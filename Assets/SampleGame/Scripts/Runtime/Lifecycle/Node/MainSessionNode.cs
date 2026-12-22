@@ -44,7 +44,6 @@ namespace SampleGame.Lifecycle {
             yield return base.LoadRoutine(handle, scope);
             yield return UniTask.WhenAll(
                 LoadScreenAsync<BackdropUIScreen>("pfb_ui_resident_backdrop_screen", scope),
-                LoadScreenAsync<BlockUIScreen>("pfb_ui_resident_block_screen", scope),
                 LoadScreenAsync<UIScreen>("pfb_ui_resident_loading_screen", scope),
                 LoadScreenAsync<FaderUIScreen>("pfb_ui_resident_fader_screen", scope),
                 LoadScreenAsync<NotificationUIScreen>("pfb_ui_resident_notification_screen", scope),
@@ -53,8 +52,6 @@ namespace SampleGame.Lifecycle {
             ).ToCoroutine(exceptionHandler: exception => throw exception);
 
             yield return _screens.ShowAsync<ResidentPresenter<BackdropUIScreen>>(immediate: true, cancellationToken: scope.Token)
-                .ToCoroutine(exceptionHandler: exception => throw exception);
-            yield return _screens.ShowAsync<ResidentPresenter<BlockUIScreen>>(immediate: true, cancellationToken: scope.Token)
                 .ToCoroutine(exceptionHandler: exception => throw exception);
             yield return _screens.ShowAsync<ResidentPresenter<FaderUIScreen>>(immediate: true, cancellationToken: scope.Token)
                 .ToCoroutine(exceptionHandler: exception => throw exception);

@@ -80,15 +80,14 @@ namespace SampleGame.Lifecycle {
         /// 常駐 UI のロード完了後に使用する遷移効果を作成する
         /// </summary>
         private ITransitionEffect[] CreateLoadingEffects() {
-            if (!_screens.TryGetPresenter<MainSessionNode.ResidentPresenter<BlockUIScreen>>(out var blocker) ||
-                !_screens.TryGetPresenter<MainSessionNode.ResidentPresenter<UIScreen>>(out _)) {
+            if (!_screens.TryGetPresenter<MainSessionNode.ResidentPresenter<UIScreen>>(out _)) {
                 return Array.Empty<ITransitionEffect>();
             }
 
             return new ITransitionEffect[] {
-                new BlockTransitionEffect(blocker.ScreenView), new LoadingTransitionEffect(
+                new LoadingTransitionEffect(
                     () => _screens.ShowAsync<MainSessionNode.ResidentPresenter<UIScreen>>(),
-                    () => _screens.HideAsync<MainSessionNode.ResidentPresenter<UIScreen>>()),
+                    immediate => _screens.HideAsync<MainSessionNode.ResidentPresenter<UIScreen>>(immediate)),
             };
         }
 

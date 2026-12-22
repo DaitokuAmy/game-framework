@@ -115,11 +115,6 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 88abedf0db0e85344a1b5737694d028c
-    m_Address: Assets/SampleGame/UI/Resident/Prefabs/Screen/pfb_ui_resident_block_screen.prefab
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
   - m_GUID: 5cf2eb6aab72cb24380f918e37c2e9c6
     m_Address: Assets/SampleGame/UI/Resident/Prefabs/Screen/pfb_ui_resident_fader_screen.prefab
     m_ReadOnly: 0
