@@ -153,7 +153,7 @@ namespace SampleGameEngine {
         private async UniTask PlayClipActionAsync(CharacterActorData.ClipActionInfo action, CancellationToken ct) {
             MotionComponent.Change(action.Clip, action.InBlend);
             if (action.SequenceClip != null) {
-                PlaySequenceClip(action.SequenceClip);
+                _ = PlaySequenceClip(action.SequenceClip);
             }
 
             var duration = action.Clip.length - action.OutBlend;
@@ -170,7 +170,7 @@ namespace SampleGameEngine {
             setup.Apply(playable);
 
             if (action.SequenceClip != null) {
-                PlaySequenceClip(action.SequenceClip);
+                _ = PlaySequenceClip(action.SequenceClip);
             }
 
             while (true) {

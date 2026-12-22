@@ -155,7 +155,11 @@ namespace GameFramework.EditorTools.Editor {
             /// Canvas重複とSortingOrder異常を検出
             /// </summary>
             private void CheckCanvasDuplication() {
+#if UNITY_6000_7_OR_NEWER
+                var canvases = Object.FindObjectsByType<Canvas>(FindObjectsInactive.Include);
+#else
                 var canvases = Object.FindObjectsByType<Canvas>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+#endif
                 var rootCanvases = new List<Canvas>();
                 var sortingOrderMap = new Dictionary<int, int>();
 
