@@ -8,9 +8,7 @@ using UnityEngine;
 #if USE_R3
 using R3;
 #endif
-#if USE_UNI_TASK
 using Cysharp.Threading.Tasks;
-#endif
 
 namespace GameFramework {
     /// <summary>
@@ -71,7 +69,6 @@ namespace GameFramework {
         }
 #endif
 
-#if USE_UNI_TASK
         /// <summary>
         /// コルーチン実行（UniTask）
         /// </summary>
@@ -100,6 +97,5 @@ namespace GameFramework {
 
             return completionSource.Task;
         }
-#endif
     }
 }

@@ -1,8 +1,6 @@
 using System.Collections;
 using System.Threading;
-#if USE_UNI_TASK
 using Cysharp.Threading.Tasks;
-#endif
 
 namespace GameFramework {
     /// <summary>
@@ -24,7 +22,6 @@ namespace GameFramework {
             }
         }
 
-#if USE_UNI_TASK
         /// <summary>
         /// LayeredTime指定で一定時間待つUniTask拡張
         /// </summary>
@@ -35,6 +32,5 @@ namespace GameFramework {
                 return timer <= 0.0f;
             }, cancellationToken: token);
         }
-#endif
     }
 }

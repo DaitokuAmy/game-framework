@@ -38,11 +38,6 @@
             "define": "USE_R3"
         },
         {
-            "name": "com.cysharp.unitask",
-            "expression": "",
-            "define": "USE_UNI_TASK"
-        },
-        {
             "name": "com.unity.cinemachine",
             "expression": "",
             "define": "USE_CINEMACHINE"

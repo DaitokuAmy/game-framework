@@ -1,9 +1,7 @@
 using System.Collections.Generic;
 using System.Threading;
-#if USE_UNI_TASK
 using System.Runtime.ExceptionServices;
 using Cysharp.Threading.Tasks;
-#endif
 
 namespace GameFramework {
     /// <summary>
@@ -88,7 +86,6 @@ namespace GameFramework {
         //     return new EventProcessAwaiter<T>(source);
         // }
         
-#if USE_UNI_TASK
         /// <summary>
         /// IProcessをUniTaskに変換
         /// </summary>
@@ -119,6 +116,5 @@ namespace GameFramework {
 
             return source.Result;
         }
-#endif
     }
 }
