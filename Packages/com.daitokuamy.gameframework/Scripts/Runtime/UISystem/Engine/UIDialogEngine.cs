@@ -1,0 +1,315 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using Cysharp.Threading.Tasks;
+using UnityEngine;
+
+namespace GameFramework.UISystem {
+    /// <summary>
+    /// 一時表示する Dialog の生成、表示順、結果および解放を管理する
+    /// </summary>
+    public sealed class UIDialogEngine : IDisposable {
+        private abstract class Request {
+            internal UIScreenEntry Entry { get; set; }
+            internal CancellationToken Token { get; }
+            internal bool Closing { get; set; }
+            internal bool Dismissed { get; set; }
+            internal bool Reuse { get; set; }
+            internal Action DetachResult { get; set; }
+            internal abstract bool HasResult { get; }
+
+            protected Request(CancellationToken token) {
+                Token = token;
+            }
+
+            internal abstract void Finish(Exception error);
+        }
+
+        private sealed class Request<TResult> : Request {
+            private bool _hasResult;
+            private TResult _result;
+            internal UniTaskCompletionSource<TResult> Completion { get; } = new();
+
+            internal Request(CancellationToken token) : base(token) { }
+
+            internal override bool HasResult => _hasResult;
+
+            internal void SetResult(TResult result) {
+                if (!_hasResult && !Closing && !Dismissed) {
+                    _hasResult = true;
+                    _result = result;
+                }
+            }
+
+            internal override void Finish(Exception error) {
+                if (error != null) {
+                    Completion.TrySetException(error);
+                }
+                else if (Dismissed || Token.IsCancellationRequested) {
+                    Completion.TrySetCanceled(Token);
+                }
+                else {
+                    Completion.TrySetResult(_result);
+                }
+            }
+        }
+
+        private readonly IUIScreenPrefabLoader _loader;
+        private readonly UIEngineViewHost _host;
+        private readonly UIEngineOperations _operations = new();
+        private readonly Dictionary<Type, UIScreenEntry> _preloaded = new();
+        private readonly HashSet<UIScreenEntry> _owned = new();
+        private readonly List<Request> _stack = new();
+        private readonly int _sortingOrder;
+        private bool _disposed;
+
+        /// <summary>
+        /// Prefab ローダー、生成先、最背面の描画順を指定して Engine を生成する
+        /// </summary>
+        public UIDialogEngine(IUIScreenPrefabLoader loader, Transform parent, int sortingOrder = 0) {
+            _loader = loader ?? throw new ArgumentNullException(nameof(loader));
+            _host = UIScreenEngine.CreateHost(parent, nameof(UIDialogEngine));
+            _sortingOrder = sortingOrder;
+        }
+
+        /// <summary>
+        /// 次の表示要求で使用する Dialog をロードして保持する
+        /// </summary>
+        public UniTask PreLoadAsync<TScreen, TPresenter>(Func<TPresenter> createPresenter, CancellationToken cancellationToken = default)
+            where TScreen : UIScreen
+            where TPresenter : UIScreenPresenter<TScreen> {
+            UIScreenEntry entry = null;
+            return _operations.Enqueue(Load, cancellationToken, _ => Release(entry));
+
+            IEnumerator Load() {
+                if (_preloaded.ContainsKey(typeof(TPresenter))) {
+                    yield break;
+                }
+
+                entry = CreateEntry(createPresenter());
+                yield return entry.Load<TScreen>(cancellationToken, initializePresenter: false);
+                _preloaded.Add(typeof(TPresenter), entry);
+            }
+        }
+
+        /// <summary>
+        /// Dialog を表示し、閉じた後に結果を返す
+        /// </summary>
+        public async UniTask<TResult> ShowAsync<TScreen, TPresenter, TParameter, TResult>(Func<TPresenter> createPresenter,
+            TParameter parameter, CancellationToken cancellationToken = default)
+            where TScreen : UIScreen
+            where TPresenter : UIDialogPresenter<TScreen, TParameter, TResult> {
+            var request = new Request<TResult>(cancellationToken);
+            TPresenter presenter = null;
+            await _operations.Enqueue(Show, cancellationToken, _ => {
+                if (presenter != null) {
+                    presenter.ResultReceiver = null;
+                }
+
+                _stack.Remove(request);
+                if (request.Reuse) {
+                    _preloaded.Remove(typeof(TPresenter));
+                }
+
+                Release(request.Entry);
+                RefreshStack();
+            });
+            return await request.Completion.Task;
+
+            IEnumerator Show() {
+                if (_preloaded.TryGetValue(typeof(TPresenter), out var cached) && !_stack.Any(active => active.Entry == cached)) {
+                    request.Entry = cached;
+                    request.Reuse = true;
+                }
+                else {
+                    request.Entry = CreateEntry(createPresenter());
+                    yield return request.Entry.Load<TScreen>(cancellationToken, initializePresenter: false);
+                }
+
+                presenter = (TPresenter)request.Entry.Presenter;
+                presenter.ResultReceiver = request.SetResult;
+                request.DetachResult = () => presenter.ResultReceiver = null;
+                presenter.Configure(parameter);
+                yield return request.Entry.InitializePresenter();
+                cancellationToken.ThrowIfCancellationRequested();
+                _stack.Add(request);
+                RefreshStack();
+                yield return request.Entry.Show(false, cancellationToken);
+                RefreshStack();
+            }
+        }
+
+        /// <summary>
+        /// 未表示の先読み済み Dialog を解放する
+        /// </summary>
+        public UniTask UnloadAsync<TPresenter>(CancellationToken cancellationToken = default) where TPresenter : UIScreenPresenter {
+            return _operations.Enqueue(Unload, cancellationToken);
+
+            IEnumerator Unload() {
+                if (_preloaded.TryGetValue(typeof(TPresenter), out var entry)) {
+                    if (_stack.Any(request => request.Entry == entry)) {
+                        throw new InvalidOperationException("The preloaded dialog is still shown.");
+                    }
+
+                    _preloaded.Remove(typeof(TPresenter));
+                    Release(entry);
+                }
+
+                yield break;
+            }
+        }
+
+        /// <summary>
+        /// 指定した Presenter の先読み済みインスタンスを保持しているかを判定する
+        /// </summary>
+        public bool IsPreLoaded<TPresenter>() where TPresenter : UIScreenPresenter {
+            return _preloaded.ContainsKey(typeof(TPresenter));
+        }
+
+        /// <summary>
+        /// 最前面の Dialog にキャンセルを要求する
+        /// </summary>
+        public bool CancelTop() {
+            if (_disposed || _stack.Count == 0 || _stack[^1].Closing) {
+                return false;
+            }
+
+            _stack[^1].Dismissed = true;
+            return true;
+        }
+
+        /// <summary>
+        /// Dialog の View と Presenter を更新し、表示または終了を進める
+        /// </summary>
+        public void Tick(float deltaTime) {
+            if (_disposed) {
+                return;
+            }
+
+            ((IUIService)_host).Update(deltaTime);
+            foreach (var request in _stack.ToArray()) {
+                if (!request.Closing && (request.HasResult || request.Dismissed || request.Token.IsCancellationRequested)) {
+                    request.Closing = true;
+                    CloseAsync(request).Forget();
+                }
+            }
+
+            _operations.Tick();
+        }
+
+        /// <summary>
+        /// Dialog の View と Presenter を後更新する
+        /// </summary>
+        public void LateTick(float deltaTime) {
+            if (!_disposed) {
+                ((IUIService)_host).LateUpdate(deltaTime);
+            }
+        }
+
+        /// <inheritdoc/>
+        public void Dispose() {
+            if (_disposed) {
+                return;
+            }
+
+            _disposed = true;
+            var cleanup = new UIEngineCleanup();
+            foreach (var request in _stack) {
+                request.DetachResult?.Invoke();
+            }
+
+            foreach (var entry in _owned.ToArray()) {
+                cleanup.Run(() => Release(entry));
+            }
+
+            _preloaded.Clear();
+            var active = _stack.ToArray();
+            _stack.Clear();
+            cleanup.Run(_operations.Dispose);
+            foreach (var request in active) {
+                cleanup.Run(() => request.Finish(new OperationCanceledException()));
+            }
+
+            cleanup.Run(((IDisposable)_host).Dispose);
+            cleanup.Run(() => UnityEngine.Object.Destroy(_host.gameObject));
+            cleanup.ThrowIfFailed();
+        }
+
+        /// <summary>
+        /// Dialog を閉じ、スタックとリソースを更新した後に完了を通知する
+        /// </summary>
+        private async UniTask CloseAsync(Request request) {
+            Exception error = null;
+            try {
+                await _operations.Enqueue(Close, default, _ => {
+                    _stack.Remove(request);
+                    request.DetachResult?.Invoke();
+                    if (request.Reuse) {
+                        _preloaded.Remove(request.Entry.Presenter.GetType());
+                    }
+
+                    Release(request.Entry);
+                    RefreshStack();
+                });
+            }
+            catch (Exception exception) {
+                error = exception;
+            }
+
+            request.Finish(error);
+
+            IEnumerator Close() {
+                if (_stack.Contains(request)) {
+                    yield return request.Entry.Hide(false, default);
+                    _stack.Remove(request);
+                    request.DetachResult?.Invoke();
+                    if (request.Reuse) {
+                        request.Entry.ReleasePresenter();
+                    }
+                    else {
+                        Release(request.Entry);
+                    }
+
+                    RefreshStack();
+                }
+            }
+        }
+
+        /// <summary>
+        /// Engine が所有する Dialog エントリを生成する
+        /// </summary>
+        private UIScreenEntry CreateEntry(UIScreenPresenter presenter) {
+            var entry = new UIScreenEntry(_loader, _host, _operations, presenter);
+            _owned.Add(entry);
+            return entry;
+        }
+
+        /// <summary>
+        /// Engine の所有権と Dialog のリソースを解放する
+        /// </summary>
+        private void Release(UIScreenEntry entry) {
+            if (entry != null && _owned.Remove(entry)) {
+                entry.Dispose();
+            }
+        }
+
+        /// <summary>
+        /// Dialog の描画順を設定し、最前面に入力を限定する
+        /// </summary>
+        private void RefreshStack() {
+            for (var i = 0; i < _stack.Count; i++) {
+                var entry = _stack[i].Entry;
+                var front = i == _stack.Count - 1 && !_stack[i].Closing && entry.IsShown;
+                entry.Screen.Interactable = front;
+                entry.Screen.BlocksRaycasts = i == _stack.Count - 1;
+                entry.Screen.transform.SetAsLastSibling();
+                if (entry.Screen.TryGetComponent<Canvas>(out var canvas)) {
+                    canvas.overrideSorting = true;
+                    canvas.sortingOrder = _sortingOrder + i;
+                }
+            }
+        }
+    }
+}

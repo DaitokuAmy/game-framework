@@ -3,6 +3,59 @@
 `UISystem` は、ゲーム内 UI を「読み込む」「更新する」「画面を切り替える」「ダイアログの結果を受け取る」ための package です。  
 このドキュメントは、Package 導入者が最初に使い方を把握するための入口としてまとめています。
 
+## UIScreenEngine と UIDialogEngine
+
+新しい画面では `UIScreenEngine` と `UIDialogEngine` を使用できます。アプリケーションがローダーと生成先の Transform を渡して Engine を生成し、不要になったら `Dispose()` します。既存の `UIView`、`UIScreen`、アニメーション付き View を利用できます。
+
+| 型 | 担当 |
+|---|---|
+| `UIScreenEngine` | Presenter 型をキーとした Screen のロード、表示、非表示、解放 |
+| `UIDialogEngine` | Dialog の先読み、表示順、入力制御、結果の返却 |
+| `NavigationEngine` / `NavNode` | 画面遷移の経路と履歴、Session 単位の表示リソースの寿命 |
+
+`IUIScreenPrefabLoader.LoadAsync` は Prefab を取得し、`Unload` は取得に成功した参照を一つ解放します。インスタンスは Engine が所有します。Presenter に必要な依存は生成ファクトリから渡します。VContainer を使う場合も、アプリケーション側でファクトリと Engine を組み立てます。
+
+### 更新と非同期処理
+
+アプリケーション側から各 Engine の `Tick(deltaTime)` と `LateTick(deltaTime)` を呼びます。Engine 管理下の View は、旧 `UIManager` の更新対象から外してください。
+
+ロードや表示の API は要求を登録して `UniTask` を返します。ローダーの完了確認、Presenter の初期化、View の表示・非表示は独自 Coroutine が Tick 内で進めます。完了通知の継続から同じ Engine に操作を要求しても、実行は次の Tick 以降です。Presenter の初期化ルーチンから Panel Presenter を登録するときは `AddPanelPresenter` を `yield return` します。自分の操作キューに新しい要求を積んで初期化ルーチン内で待つと、現在の操作が終わるまで次の要求を処理できません。
+
+### Screen と Navigation の接続
+
+SessionNode が Screen のロードと解放を所有できます。
+
+```csharp
+protected override IEnumerator LoadRoutine(TransitionHandle<INavNode> handle, IScope scope) {
+    var load = _screenEngine.LoadAsync<TitleScreen, TitlePresenter>(
+        () => new TitlePresenter(_model), scope.Token);
+    yield return load.ToCoroutine();
+}
+
+protected override void Unload(TransitionHandle<INavNode> handle) {
+    _screenEngine.UnloadAsync<TitlePresenter>().Forget();
+}
+```
+
+対応する ScreenNode は `UIEngineScreenNode<TPresenter>` を継承し、画面固有の型として登録します。
+
+```csharp
+public sealed class TitleScreenNode : UIEngineScreenNode<TitlePresenter> {
+    protected override UIScreenEngine ScreenEngine => ObjectResolver.Resolve<UIScreenEngine>();
+}
+```
+
+`session.AddScreen<TitleScreenNode>(titleId)` で登録できます。この例では VContainer のスコープで UIScreenEngine を登録し、派生 Node が ObjectResolver から取得します。VContainer を使わない場合は、派生 Node の生成ファクトリなどで参照を渡して ScreenEngine を実装します。
+
+通常遷移、即時遷移、失敗時の復元で表示操作を待機します。同じ Session 内で画面を閉じた場合はロード済み Prefab を保持し、Session を離れると `UnloadAsync` が解放を予約します。
+
+### Panel と Dialog
+
+- `UIPanel` は Screen Prefab の配下に置きます。親 Presenter の初期化ルーチンから `AddPanelPresenter(panel, presenter)` で `UIPanelPresenter<TPanel>` を登録できます。親 Screen の非表示中は Panel Presenter が停止し、再表示時に選択されていた Panel が復帰します。
+- `UIPanelContainer` には同じ Screen 内の Panel をキーと一緒に登録します。`ChangeAsync` と `HideCurrentAsync` は切り替えを Engine の Tick で実行します。Navigation の履歴には追加されません。
+- `UIDialogPresenter<TScreen, TParameter, TResult>` を実装し、選択時に `Complete(result)` を呼びます。`UIDialogEngine.ShowAsync` は閉じて入力と描画順を更新した後、結果を返します。`PreLoadAsync` したインスタンスは閉じても再利用され、`UnloadAsync` で解放されます。`CancelTop()` は最前面の Dialog の終了を要求します。
+
+
 ## まず何ができるか
 
 `UISystem` で主に扱えるのは次の 4 つです。

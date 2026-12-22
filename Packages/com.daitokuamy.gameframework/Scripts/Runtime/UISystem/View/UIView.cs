@@ -46,7 +46,7 @@ namespace GameFramework.UISystem {
             RectTransform = (RectTransform)transform;
 
             // Awakeがコールされていない場合はInitializeを実行しない
-            if (!_awaked) {
+            if (!_awaked && service is not UIEngineViewHost) {
                 return;
             }
 
@@ -87,10 +87,11 @@ namespace GameFramework.UISystem {
 
             _disposed = true;
 
-            DisposeInternal();
-            
-            _coroutineRunner.Dispose();
-            _scope.Dispose();
+            using (_scope) {
+                using (_coroutineRunner) {
+                    DisposeInternal();
+                }
+            }
         }
 
         /// <inheritdoc/>

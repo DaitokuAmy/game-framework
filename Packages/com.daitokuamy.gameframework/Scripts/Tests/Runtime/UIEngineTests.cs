@@ -1,0 +1,343 @@
+using System;
+using System.Collections;
+using System.Threading;
+using Cysharp.Threading.Tasks;
+using GameFramework.NavigationSystem;
+using GameFramework.UISystem;
+using NUnit.Framework;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+namespace GameFramework.Tests {
+    /// <summary>
+    /// UI Engine の Tick、Presenter の寿命と Navigation 連携を検証する
+    /// </summary>
+    public sealed class UIEngineTests {
+        [Test]
+        public void Screen_ChangesStateOnlyOnTickAndKeepsPanelSelection() {
+            var prefab = CreatePrefab();
+            var panelObject = new GameObject("Panel", typeof(RectTransform), typeof(CanvasGroup));
+            panelObject.transform.SetParent(prefab.transform, false);
+            panelObject.AddComponent<UIPanel>();
+            try {
+                var loader = new PrefabLoader(prefab);
+                var presenter = new TestPresenter();
+                using var engine = new UIScreenEngine(loader, null);
+                var load = engine.LoadAsync<UIScreen, TestPresenter>(() => presenter);
+                Assert.That(loader.LoadCount, Is.Zero);
+                Drain(load, engine.Tick);
+                Assert.That(presenter.Panel, Is.Not.Null);
+                Assert.That(presenter.ActiveCount, Is.Zero);
+
+                var show = engine.ShowAsync<TestPresenter>(immediate: true);
+                Assert.That(presenter.ActiveCount, Is.Zero);
+                Drain(show, engine.Tick);
+                Drain(presenter.Panel.ShowAsync(), engine.Tick);
+                Assert.That(presenter.Panel.IsVisible, Is.True);
+                Assert.That(presenter.PanelPresenter.IsActive, Is.True);
+
+                var hide = engine.HideAsync<TestPresenter>(immediate: true);
+                UniTask reopen = default;
+                var completed = false;
+                hide.GetAwaiter().OnCompleted(() => {
+                    completed = true;
+                    Assert.That(engine.IsVisible<TestPresenter>(), Is.False);
+                    reopen = engine.ShowAsync<TestPresenter>(immediate: true);
+                });
+                Drain(hide, engine.Tick);
+                Assert.That(completed, Is.True);
+                Assert.That(presenter.PanelPresenter.IsActive, Is.False);
+                Assert.That(reopen.Status, Is.EqualTo(UniTaskStatus.Pending));
+                Drain(reopen, engine.Tick);
+                Assert.That(presenter.Panel.IsVisible, Is.True);
+                Assert.That(presenter.PanelPresenter.IsActive, Is.True);
+                Assert.That(loader.LoadCount, Is.EqualTo(1));
+
+                Drain(engine.UnloadAsync<TestPresenter>(), engine.Tick);
+                Assert.That(loader.UnloadCount, Is.EqualTo(1));
+                Assert.That(engine.TryGetPresenter<TestPresenter>(out _), Is.False);
+            }
+            finally {
+                Object.Destroy(prefab);
+            }
+        }
+
+        [Test]
+        public void Navigation_ImmediateTransitionWaitsForScreenEngine() {
+            var prefab = CreatePrefab();
+            try {
+                using var engine = new UIScreenEngine(new PrefabLoader(prefab), null);
+                Drain(engine.LoadAsync<UIScreen, TestPresenter>(() => new TestPresenter()), engine.Tick);
+                using var navigation = NavigationEngineBuilder.Create()
+                    .SetRoot<TestRoot>(1, root => root.AddSession<TestSession>(2,
+                        session => session.AddScreen(3, () => new TestScreenNode(engine))))
+                    .Build();
+                var transition = navigation.TransitionTo(3, new NavigationTransitionOptions(immediate: true));
+                navigation.Tick();
+                Assert.That(transition.IsDone, Is.False);
+                Assert.That(engine.IsVisible<TestPresenter>(), Is.False);
+
+                for (var i = 0; i < 20 && !transition.IsDone; i++) {
+                    engine.Tick(0.016f);
+                    navigation.Tick();
+                }
+
+                Assert.That(transition.IsDone, Is.True);
+                Assert.That(transition.Exception, Is.Null);
+                Assert.That(engine.IsVisible<TestPresenter>(), Is.True);
+            }
+            finally {
+                Object.Destroy(prefab);
+            }
+        }
+
+        [Test]
+        public void Dialog_CompletesAfterCloseAndRetainsPreloadedInstance() {
+            var prefab = CreatePrefab();
+            try {
+                var loader = new PrefabLoader(prefab);
+                var presenter = new TestDialog();
+                using var engine = new UIDialogEngine(loader, null);
+                Drain(engine.PreLoadAsync<UIScreen, TestDialog>(() => presenter), engine.Tick);
+
+                var show = engine.ShowAsync<UIScreen, TestDialog, int, int>(() => new TestDialog(), 42);
+                for (var i = 0; i < 20 && !presenter.IsActive; i++) {
+                    engine.Tick(0.016f);
+                }
+
+                Assert.That(presenter.IsActive, Is.True);
+                presenter.Accept();
+                Assert.That(show.Status, Is.EqualTo(UniTaskStatus.Pending));
+                for (var i = 0; i < 20 && show.Status == UniTaskStatus.Pending; i++) {
+                    engine.Tick(0.016f);
+                }
+
+                Assert.That(show.Status, Is.EqualTo(UniTaskStatus.Succeeded));
+                Assert.That(show.GetAwaiter().GetResult(), Is.EqualTo(42));
+                Assert.That(presenter.IsActive, Is.False);
+                Assert.That(loader.LoadCount, Is.EqualTo(1));
+                Assert.That(loader.UnloadCount, Is.Zero);
+                Drain(engine.UnloadAsync<TestDialog>(), engine.Tick);
+                Assert.That(loader.UnloadCount, Is.EqualTo(1));
+            }
+            finally {
+                Object.Destroy(prefab);
+            }
+        }
+
+        [Test]
+        public void Screen_CanceledLoadReleasesPrefabBeforeReturningCancellation() {
+            var prefab = CreatePrefab();
+            try {
+                var pending = new UniTaskCompletionSource<GameObject>();
+                var loader = new PrefabLoader(prefab) { PendingLoad = pending };
+                using var engine = new UIScreenEngine(loader, null);
+                using var cancellation = new CancellationTokenSource();
+                var load = engine.LoadAsync<UIScreen, TestPresenter>(() => new TestPresenter(), cancellation.Token);
+                engine.Tick(0.016f);
+                cancellation.Cancel();
+                Assert.That(load.Status, Is.EqualTo(UniTaskStatus.Pending));
+                pending.TrySetResult(prefab);
+                Assert.That(loader.UnloadCount, Is.Zero);
+                engine.Tick(0.016f);
+                Assert.That(loader.UnloadCount, Is.EqualTo(1));
+                Assert.Throws<OperationCanceledException>(() => load.GetAwaiter().GetResult());
+            }
+            finally {
+                Object.Destroy(prefab);
+            }
+        }
+
+        [Test]
+        public void Screen_OperationsForDifferentPresentersAdvanceIndependently() {
+            var prefab = CreatePrefab();
+            try {
+                var pending = new UniTaskCompletionSource<GameObject>();
+                var loader = new PrefabLoader(prefab) { PendingLoad = pending };
+                using var engine = new UIScreenEngine(loader, null);
+                var first = engine.LoadAsync<UIScreen, TestPresenter>(() => new TestPresenter());
+                engine.Tick(0.016f);
+                Assert.That(first.Status, Is.EqualTo(UniTaskStatus.Pending));
+
+                loader.PendingLoad = null;
+                var second = engine.LoadAsync<UIScreen, FailingPresenter>(() => new FailingPresenter());
+                Drain(second, engine.Tick);
+                Assert.That(first.Status, Is.EqualTo(UniTaskStatus.Pending));
+                pending.TrySetResult(prefab);
+                Drain(first, engine.Tick);
+            }
+            finally {
+                Object.Destroy(prefab);
+            }
+        }
+
+        [Test]
+        public void Screen_FailedShowLeavesScreenReadyForRetry() {
+            var prefab = CreatePrefab();
+            try {
+                var presenter = new FailingPresenter();
+                using var engine = new UIScreenEngine(new PrefabLoader(prefab), null);
+                Drain(engine.LoadAsync<UIScreen, FailingPresenter>(() => presenter), engine.Tick);
+
+                var failed = engine.ShowAsync<FailingPresenter>(immediate: true);
+                engine.Tick(0.016f);
+                Assert.That(failed.Status, Is.EqualTo(UniTaskStatus.Faulted));
+                Assert.Throws<InvalidOperationException>(() => failed.GetAwaiter().GetResult());
+                Assert.That(engine.IsVisible<FailingPresenter>(), Is.False);
+
+                Drain(engine.ShowAsync<FailingPresenter>(immediate: true), engine.Tick);
+                Assert.That(engine.IsVisible<FailingPresenter>(), Is.True);
+            }
+            finally {
+                Object.Destroy(prefab);
+            }
+        }
+
+        [Test]
+        public void Screen_DisposeReleasesOtherEntriesAndCancelsPendingOperationsWhenPresenterThrows() {
+            var prefab = CreatePrefab();
+            try {
+                var loader = new PrefabLoader(prefab);
+                using var engine = new UIScreenEngine(loader, null);
+                Drain(engine.LoadAsync<UIScreen, TestPresenter>(() => new TestPresenter { ThrowOnTerminate = true }), engine.Tick);
+                Drain(engine.LoadAsync<UIScreen, FailingPresenter>(() => new FailingPresenter()), engine.Tick);
+                var pending = engine.ShowAsync<FailingPresenter>();
+
+                var error = Assert.Throws<AggregateException>(() => engine.Dispose());
+
+                Assert.That(error.InnerExceptions, Has.Count.EqualTo(1));
+                Assert.That(loader.UnloadCount, Is.EqualTo(2));
+                Assert.That(pending.Status, Is.EqualTo(UniTaskStatus.Canceled));
+                Assert.Throws<OperationCanceledException>(() => pending.GetAwaiter().GetResult());
+            }
+            finally {
+                Object.Destroy(prefab);
+            }
+        }
+
+        [Test]
+        public void Dialog_DisposeCancelsActiveAndQueuedRequestsWhenPresenterThrows() {
+            var prefab = CreatePrefab();
+            try {
+                var loader = new PrefabLoader(prefab);
+                using var engine = new UIDialogEngine(loader, null);
+                var first = engine.ShowAsync<UIScreen, TestDialog, int, int>(() => new TestDialog { ThrowOnTerminate = true }, 1);
+                var second = engine.ShowAsync<UIScreen, TestDialog, int, int>(() => new TestDialog(), 2);
+                for (var i = 0; i < 12; i++) {
+                    engine.Tick(0.016f);
+                    engine.LateTick(0.016f);
+                }
+
+                Assert.That(loader.LoadCount, Is.EqualTo(2));
+                var queued = engine.ShowAsync<UIScreen, TestDialog, int, int>(() => new TestDialog(), 3);
+                var error = Assert.Throws<AggregateException>(() => engine.Dispose());
+
+                Assert.That(error.InnerExceptions, Has.Count.EqualTo(1));
+                Assert.That(loader.UnloadCount, Is.EqualTo(2));
+                Assert.Throws<OperationCanceledException>(() => first.GetAwaiter().GetResult());
+                Assert.Throws<OperationCanceledException>(() => second.GetAwaiter().GetResult());
+                Assert.Throws<OperationCanceledException>(() => queued.GetAwaiter().GetResult());
+            }
+            finally {
+                Object.Destroy(prefab);
+            }
+        }
+
+        private sealed class FailingPresenter : UIScreenPresenter<UIScreen> {
+            private bool _fail = true;
+            public override string ScreenAssetId => "test";
+
+            protected override void PreShow() {
+                if (_fail) {
+                    _fail = false;
+                    throw new InvalidOperationException("Failed to show.");
+                }
+            }
+        }
+
+        private sealed class TestRoot : SessionNode { }
+        private sealed class TestSession : SessionNode { }
+
+        /// <summary>
+        /// TestPresenter に対応する画面ノード
+        /// </summary>
+        private sealed class TestScreenNode : UIEngineScreenNode<TestPresenter> {
+            /// <inheritdoc/>
+            protected override UIScreenEngine ScreenEngine { get; }
+
+            /// <summary>
+            /// テスト用の UI Engine を受け取る
+            /// </summary>
+            public TestScreenNode(UIScreenEngine engine) {
+                ScreenEngine = engine;
+            }
+        }
+
+        private sealed class TestPresenter : UIScreenPresenter<UIScreen> {
+            public override string ScreenAssetId => "test";
+            public UIPanel Panel { get; private set; }
+            public TestPanelPresenter PanelPresenter { get; } = new();
+            public int ActiveCount { get; private set; }
+            public bool ThrowOnTerminate { get; set; }
+
+            protected override void Terminate() {
+                if (ThrowOnTerminate) {
+                    throw new InvalidOperationException("Failed to terminate the screen presenter.");
+                }
+            }
+
+            protected override IEnumerator InitializeRoutine(IScope scope) {
+                Panel = View.GetComponentInChildren<UIPanel>(true);
+                if (Panel != null) {
+                    yield return AddPanelPresenter(Panel, PanelPresenter);
+                }
+            }
+
+            protected override void Activate(IScope scope) => ActiveCount++;
+        }
+
+        private sealed class TestPanelPresenter : UIPanelPresenter<UIPanel> { }
+
+        private sealed class TestDialog : UIDialogPresenter<UIScreen, int, int> {
+            public override string ScreenAssetId => "test";
+            public bool ThrowOnTerminate { get; set; }
+
+            public void Accept() => Complete(Parameter);
+
+            protected override void Terminate() {
+                if (ThrowOnTerminate) {
+                    throw new InvalidOperationException("Failed to terminate the dialog presenter.");
+                }
+            }
+        }
+
+        private sealed class PrefabLoader : IUIScreenPrefabLoader {
+            private readonly GameObject _prefab;
+            public int LoadCount { get; private set; }
+            public int UnloadCount { get; private set; }
+            public UniTaskCompletionSource<GameObject> PendingLoad { get; set; }
+
+            public PrefabLoader(GameObject prefab) => _prefab = prefab;
+
+            public UniTask<GameObject> LoadAsync(string assetId, CancellationToken cancellationToken) {
+                LoadCount++;
+                return PendingLoad?.Task ?? UniTask.FromResult(_prefab);
+            }
+
+            public void Unload(string assetId) => UnloadCount++;
+        }
+
+        private static GameObject CreatePrefab() {
+            return new GameObject("ScreenPrefab", typeof(RectTransform), typeof(CanvasGroup), typeof(UIScreen), typeof(Canvas));
+        }
+
+        private static void Drain(UniTask operation, Action<float> tick) {
+            for (var i = 0; i < 20 && operation.Status == UniTaskStatus.Pending; i++) {
+                tick(0.016f);
+            }
+
+            Assert.That(operation.Status, Is.EqualTo(UniTaskStatus.Succeeded));
+            operation.GetAwaiter().GetResult();
+        }
+    }
+}

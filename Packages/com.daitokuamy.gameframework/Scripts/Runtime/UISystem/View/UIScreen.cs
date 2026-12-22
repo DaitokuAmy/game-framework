@@ -100,14 +100,10 @@ namespace GameFramework.UISystem {
             else {
                 StartCoroutine(OpenRoutine(transitionDirection, _animationScope),
                     onCompleted: () => {
-                        PostOpenInternal();
-                        _animationScope.Clear();
-                        status.Complete();
+                        CompleteAnimation(PostOpenInternal, status);
                     },
                     onCanceled: () => {
-                        PostOpenInternal();
-                        _animationScope.Clear();
-                        status.Complete();
+                        CompleteAnimation(PostOpenInternal, status);
                     },
                     onError: exception => {
                         _animationScope.Clear();
@@ -178,14 +174,10 @@ namespace GameFramework.UISystem {
             else {
                 StartCoroutine(CloseRoutine(transitionDirection, _animationScope),
                     onCompleted: () => {
-                        PostCloseInternal();
-                        _animationScope.Clear();
-                        status.Complete();
+                        CompleteAnimation(PostCloseInternal, status);
                     },
                     onCanceled: () => {
-                        PostCloseInternal();
-                        _animationScope.Clear();
-                        status.Complete();
+                        CompleteAnimation(PostCloseInternal, status);
                     },
                     onError: exception => {
                         _animationScope.Clear();
@@ -218,6 +210,19 @@ namespace GameFramework.UISystem {
                     CloseAsync(immediate: true);
                 }
             }
+        }
+
+        /// <summary>
+        /// 表示の開始タイミングを UI Engine に委ねる
+        /// </summary>
+        internal void SuppressAutoOpen() => _dirtyOpenStatus = true;
+
+        /// <summary>
+        /// 開閉通知を発火せずにロード直後の非表示状態へ移す
+        /// </summary>
+        internal void InitializeHiddenForEngine() {
+            CurrentOpenStatus = OpenStatus.Closed;
+            gameObject.SetActive(false);
         }
 
         /// <summary>
@@ -368,6 +373,20 @@ namespace GameFramework.UISystem {
             }
 
             handler.OnUnregistered();
+        }
+
+        /// <summary>
+        /// アニメーション後のライフサイクルを実行し、失敗を待機元に伝える
+        /// </summary>
+        private void CompleteAnimation(Action complete, AnimationStatus status) {
+            try {
+                complete();
+                _animationScope.Clear();
+                status.Complete();
+            }
+            catch (Exception exception) {
+                status.Abort(exception);
+            }
         }
 
         /// <summary>
