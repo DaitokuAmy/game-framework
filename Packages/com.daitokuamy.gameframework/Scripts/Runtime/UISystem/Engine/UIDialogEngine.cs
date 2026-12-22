@@ -10,6 +10,9 @@ namespace GameFramework.UISystem {
     /// <summary>
     /// 一時表示する Dialog の生成、表示順、結果および解放を管理する
     /// </summary>
+    /// <remarks>
+    /// 準備キューは要求順に Prefab を取得し、表示キューは準備済みの要求の開閉と入力順を確定する
+    /// </remarks>
     public sealed class UIDialogEngine : IDisposable {
         private abstract class Request {
             internal UIScreenEntry Entry { get; set; }
@@ -58,8 +61,10 @@ namespace GameFramework.UISystem {
 
         private readonly IUIScreenPrefabLoader _loader;
         private readonly UIEngineViewHost _host;
+        private readonly UIEngineOperations _preparations = new();
         private readonly UIEngineOperations _operations = new();
         private readonly Dictionary<Type, UIScreenEntry> _preloaded = new();
+        private readonly HashSet<UIScreenEntry> _reserved = new();
         private readonly HashSet<UIScreenEntry> _owned = new();
         private readonly List<Request> _stack = new();
         private readonly int _sortingOrder;
@@ -85,7 +90,7 @@ namespace GameFramework.UISystem {
             where TScreen : UIScreen
             where TPresenter : UIScreenPresenter<TScreen> {
             UIScreenEntry entry = null;
-            return _operations.Enqueue(Load, cancellationToken, _ => Release(entry));
+            return _preparations.Enqueue(Load, cancellationToken, _ => Release(entry));
 
             IEnumerator Load() {
                 if (_preloaded.ContainsKey(typeof(TPresenter))) {
@@ -106,24 +111,20 @@ namespace GameFramework.UISystem {
             where TScreen : UIScreen
             where TPresenter : UIDialogPresenter<TScreen, TParameter, TResult> {
             var request = new Request<TResult>(cancellationToken);
-            TPresenter presenter = null;
-            await _operations.Enqueue(Show, cancellationToken, _ => {
-                if (presenter != null) {
-                    presenter.ResultReceiver = null;
-                }
+            await _preparations.Enqueue(Prepare, cancellationToken, _ => Release(request.Entry));
+            // 表示前にキャンセルされた場合も、表示キューで予約を解除する
+            try {
+                await _operations.Enqueue(Show, default, _ => Abort(request));
+            }
+            catch {
+                request.DetachResult?.Invoke();
+                throw;
+            }
 
-                _stack.Remove(request);
-                if (request.Reuse) {
-                    _preloaded.Remove(typeof(TPresenter));
-                }
-
-                Release(request.Entry);
-                RefreshStack();
-            });
             return await request.Completion.Task;
 
-            IEnumerator Show() {
-                if (_preloaded.TryGetValue(typeof(TPresenter), out var cached) && !_stack.Any(active => active.Entry == cached)) {
+            IEnumerator Prepare() {
+                if (_preloaded.TryGetValue(typeof(TPresenter), out var cached) && _reserved.Add(cached)) {
                     request.Entry = cached;
                     request.Reuse = true;
                 }
@@ -131,8 +132,11 @@ namespace GameFramework.UISystem {
                     request.Entry = CreateEntry(createPresenter());
                     yield return request.Entry.Load<TScreen>(cancellationToken, initializePresenter: false);
                 }
+            }
 
-                presenter = (TPresenter)request.Entry.Presenter;
+            IEnumerator Show() {
+                cancellationToken.ThrowIfCancellationRequested();
+                var presenter = (TPresenter)request.Entry.Presenter;
                 presenter.ResultReceiver = request.SetResult;
                 request.DetachResult = () => presenter.ResultReceiver = null;
                 presenter.Configure(parameter);
@@ -149,12 +153,12 @@ namespace GameFramework.UISystem {
         /// 未表示の先読み済み Dialog を解放する
         /// </summary>
         public UniTask UnloadAsync<TPresenter>(CancellationToken cancellationToken = default) where TPresenter : UIScreenPresenter {
-            return _operations.Enqueue(Unload, cancellationToken);
+            return _preparations.Enqueue(Unload, cancellationToken);
 
             IEnumerator Unload() {
                 if (_preloaded.TryGetValue(typeof(TPresenter), out var entry)) {
-                    if (_stack.Any(request => request.Entry == entry)) {
-                        throw new InvalidOperationException("The preloaded dialog is still shown.");
+                    if (_reserved.Contains(entry)) {
+                        throw new InvalidOperationException("The preloaded dialog is reserved by a show request.");
                     }
 
                     _preloaded.Remove(typeof(TPresenter));
@@ -202,6 +206,7 @@ namespace GameFramework.UISystem {
             }
 
             _operations.Tick();
+            _preparations.Tick();
         }
 
         /// <summary>
@@ -230,9 +235,11 @@ namespace GameFramework.UISystem {
             }
 
             _preloaded.Clear();
+            _reserved.Clear();
             var active = _stack.ToArray();
             _stack.Clear();
             cleanup.Run(_operations.Dispose);
+            cleanup.Run(_preparations.Dispose);
             foreach (var request in active) {
                 cleanup.Run(() => request.Finish(new OperationCanceledException()));
             }
@@ -248,16 +255,7 @@ namespace GameFramework.UISystem {
         private async UniTask CloseAsync(Request request) {
             Exception error = null;
             try {
-                await _operations.Enqueue(Close, default, _ => {
-                    _stack.Remove(request);
-                    request.DetachResult?.Invoke();
-                    if (request.Reuse) {
-                        _preloaded.Remove(request.Entry.Presenter.GetType());
-                    }
-
-                    Release(request.Entry);
-                    RefreshStack();
-                });
+                await _operations.Enqueue(Close, default, _ => Abort(request));
             }
             catch (Exception exception) {
                 error = exception;
@@ -272,6 +270,7 @@ namespace GameFramework.UISystem {
                     request.DetachResult?.Invoke();
                     if (request.Reuse) {
                         request.Entry.ReleasePresenter();
+                        _reserved.Remove(request.Entry);
                     }
                     else {
                         Release(request.Entry);
@@ -280,6 +279,31 @@ namespace GameFramework.UISystem {
                     RefreshStack();
                 }
             }
+        }
+
+        /// <summary>
+        /// 失敗した表示要求を取り除き、次の要求が使える状態に戻す
+        /// </summary>
+        private void Abort(Request request) {
+            _stack.Remove(request);
+            var cleanup = new UIEngineCleanup();
+            if (request.Reuse) {
+                _reserved.Remove(request.Entry);
+            }
+
+            if (request.DetachResult != null) {
+                cleanup.Run(request.DetachResult);
+                if (request.Reuse) {
+                    _preloaded.Remove(request.Entry.Presenter.GetType());
+                }
+            }
+
+            if (!request.Reuse || request.DetachResult != null) {
+                cleanup.Run(() => Release(request.Entry));
+            }
+
+            cleanup.Run(RefreshStack);
+            cleanup.ThrowIfFailed();
         }
 
         /// <summary>

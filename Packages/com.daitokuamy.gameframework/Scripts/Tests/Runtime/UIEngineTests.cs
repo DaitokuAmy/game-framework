@@ -137,6 +137,100 @@ namespace GameFramework.Tests {
             }
         }
 
+        /// <summary>
+        /// 次の Dialog のロードが終わる前に表示中の Dialog を閉じられることを検証する
+        /// </summary>
+        [Test]
+        public void Dialog_PendingLoadDoesNotDelayClosingAnOpenDialog() {
+            var prefab = CreatePrefab();
+            try {
+                var loader = new PrefabLoader(prefab);
+                using var engine = new UIDialogEngine(loader, null);
+                var firstPresenter = new TestDialog();
+                var first = engine.ShowAsync<UIScreen, TestDialog, int, int>(() => firstPresenter, 1);
+                for (var i = 0; i < 20 && !firstPresenter.IsActive; i++) {
+                    engine.Tick(0.016f);
+                }
+
+                Assert.That(firstPresenter.IsActive, Is.True);
+                var pending = new UniTaskCompletionSource<GameObject>();
+                loader.PendingLoad = pending;
+                var secondPresenter = new TestDialog();
+                var second = engine.ShowAsync<UIScreen, TestDialog, int, int>(() => secondPresenter, 2);
+                engine.Tick(0.016f);
+                Assert.That(loader.LoadCount, Is.EqualTo(2));
+
+                firstPresenter.Accept();
+                for (var i = 0; i < 20 && first.Status == UniTaskStatus.Pending; i++) {
+                    engine.Tick(0.016f);
+                }
+
+                Assert.That(first.Status, Is.EqualTo(UniTaskStatus.Succeeded));
+                Assert.That(first.GetAwaiter().GetResult(), Is.EqualTo(1));
+                Assert.That(firstPresenter.IsActive, Is.False);
+                Assert.That(second.Status, Is.EqualTo(UniTaskStatus.Pending));
+                Assert.That(secondPresenter.IsActive, Is.False);
+
+                pending.TrySetResult(prefab);
+                for (var i = 0; i < 20 && !secondPresenter.IsActive; i++) {
+                    engine.Tick(0.016f);
+                }
+
+                Assert.That(secondPresenter.IsActive, Is.True);
+                secondPresenter.Accept();
+                for (var i = 0; i < 20 && second.Status == UniTaskStatus.Pending; i++) {
+                    engine.Tick(0.016f);
+                }
+
+                Assert.That(second.Status, Is.EqualTo(UniTaskStatus.Succeeded));
+                Assert.That(second.GetAwaiter().GetResult(), Is.EqualTo(2));
+                Assert.That(loader.UnloadCount, Is.EqualTo(2));
+            }
+            finally {
+                Object.Destroy(prefab);
+            }
+        }
+
+        /// <summary>
+        /// 表示前のキャンセルで先読み済み View の予約が解放されることを検証する
+        /// </summary>
+        [Test]
+        public void Dialog_CanceledBeforeShowReturnsPreloadedInstance() {
+            var prefab = CreatePrefab();
+            try {
+                var loader = new PrefabLoader(prefab);
+                using var engine = new UIDialogEngine(loader, null);
+                var presenter = new TestDialog();
+                Drain(engine.PreloadAsync<UIScreen, TestDialog>(() => presenter), engine.Tick);
+
+                using var cancellation = new CancellationTokenSource();
+                var canceled = engine.ShowAsync<UIScreen, TestDialog, int, int>(() => new TestDialog(), 1, cancellation.Token);
+                engine.Tick(0.016f);
+                cancellation.Cancel();
+                engine.Tick(0.016f);
+                Assert.Throws<OperationCanceledException>(() => canceled.GetAwaiter().GetResult());
+                Assert.That(engine.IsPreloaded<TestDialog>(), Is.True);
+                Assert.That(loader.UnloadCount, Is.Zero);
+
+                var retry = engine.ShowAsync<UIScreen, TestDialog, int, int>(() => new TestDialog(), 2);
+                for (var i = 0; i < 20 && !presenter.IsActive; i++) {
+                    engine.Tick(0.016f);
+                }
+
+                Assert.That(presenter.IsActive, Is.True);
+                Assert.That(loader.LoadCount, Is.EqualTo(1));
+                presenter.Accept();
+                for (var i = 0; i < 20 && retry.Status == UniTaskStatus.Pending; i++) {
+                    engine.Tick(0.016f);
+                }
+
+                Assert.That(retry.GetAwaiter().GetResult(), Is.EqualTo(2));
+            }
+            finally {
+                Object.Destroy(prefab);
+            }
+        }
+
         [Test]
         public void Screen_CanceledLoadReleasesPrefabBeforeReturningCancellation() {
             var prefab = CreatePrefab();
