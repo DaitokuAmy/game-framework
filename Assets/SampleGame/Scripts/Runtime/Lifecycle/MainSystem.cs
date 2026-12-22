@@ -4,6 +4,7 @@ using GameFramework;
 using GameFramework.BootSystem;
 using GameFramework.NavigationSystem;
 using SampleGame.Application;
+using SampleGame.Presentation;
 using SampleGameEngine;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
@@ -52,8 +53,12 @@ namespace SampleGame.Lifecycle {
             _updateScheduler.RegisterUpdate(UpdateOrder.UI, screens.Tick).RegisterTo(_globalScope);
             _updateScheduler.RegisterLateUpdate(LateUpdateOrder.UI, screens.LateTick).RegisterTo(_globalScope);
 
-            var dialogs = new UIDialogManager(_screenRoot.Canvas, screens).RegisterTo(_globalScope);
+            var backdrop = new BackdropService(screens);
+            builder.RegisterInstance<IBackdropService>(backdrop);
+
+            var dialogs = new UIDialogManager(_screenRoot.Canvas).RegisterTo(_globalScope);
             builder.RegisterInstance(dialogs);
+            builder.Register<IDialogNavigator, DialogNavigator>(Lifetime.Singleton);
             _updateScheduler.RegisterUpdate(UpdateOrder.UI, dialogs.Tick).RegisterTo(_globalScope);
             _updateScheduler.RegisterLateUpdate(LateUpdateOrder.UI, dialogs.LateTick).RegisterTo(_globalScope);
 

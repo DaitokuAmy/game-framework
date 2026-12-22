@@ -1,4 +1,5 @@
 using GameFramework.NavigationSystem;
+using SampleGame.Application;
 using SampleGame.Domain;
 using SampleGame.Infrastructure;
 using VContainer;
@@ -14,6 +15,7 @@ namespace SampleGame.Lifecycle {
         /// <inheritdoc/>
         protected override void Configure(IContainerBuilder builder) {
             base.Configure(builder);
+            builder.Register<IDialogNavigator, DialogNavigator>(Lifetime.Scoped);
 
             SetupInfrastructures(builder);
             SetupManagers(builder);

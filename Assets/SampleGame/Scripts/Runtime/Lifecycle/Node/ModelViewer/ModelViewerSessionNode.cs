@@ -3,6 +3,7 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using GameFramework;
 using GameFramework.NavigationSystem;
+using SampleGame.Application;
 using SampleGame.Application.ModelViewer;
 using SampleGame.Domain;
 using SampleGame.Domain.ModelViewer;
@@ -28,6 +29,7 @@ namespace SampleGame.Lifecycle {
         /// <inheritdoc/>
         protected override void Configure(IContainerBuilder builder) {
             base.Configure(builder);
+            builder.Register<IDialogNavigator, DialogNavigator>(Lifetime.Scoped);
 
             SetupInfrastructures(builder);
             SetupManagers(builder);

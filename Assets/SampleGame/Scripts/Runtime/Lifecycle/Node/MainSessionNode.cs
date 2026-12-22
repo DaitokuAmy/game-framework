@@ -1,8 +1,11 @@
+using System;
 using System.Collections;
+using System.Threading;
 using Cysharp.Threading.Tasks;
 using GameFramework;
 using GameFramework.NavigationSystem;
 using GameFramework.UISystem;
+using SampleGame.Application;
 using SampleGame.Presentation;
 using SampleGameEngine;
 using UnityEngine;
@@ -36,19 +39,24 @@ namespace SampleGame.Lifecycle {
 
         [Inject]
         private UIScreenManager _screens;
-        [Inject]
-        private UIDialogManager _dialogs;
+
+        /// <inheritdoc/>
+        protected override void Configure(IContainerBuilder builder) {
+            base.Configure(builder);
+            builder.Register<IDialogNavigator, DialogNavigator>(Lifetime.Scoped);
+        }
 
         /// <inheritdoc/>
         protected override IEnumerator LoadRoutine(TransitionHandle<INavNode> handle, IScope scope) {
             yield return base.LoadRoutine(handle, scope);
+            var dialogPrefabs = new UIPrefabLoader().RegisterTo(scope);
             yield return UniTask.WhenAll(
                 LoadScreenAsync<BackdropUIScreen>("pfb_ui_resident_backdrop_screen", scope),
                 LoadScreenAsync<UIScreen>("pfb_ui_resident_loading_screen", scope),
                 LoadScreenAsync<FaderUIScreen>("pfb_ui_resident_fader_screen", scope),
                 LoadScreenAsync<NotificationUIScreen>("pfb_ui_resident_notification_screen", scope),
-                PreloadDialogAsync<MessageUIDialog, UIDialogManager.MessagePresenter>(scope),
-                PreloadDialogAsync<SelectionUIDialog, UIDialogManager.SelectionPresenter>(scope)
+                PreloadDialogAsync(dialogPrefabs, MessagePresenter.AssetId, scope.Token),
+                PreloadDialogAsync(dialogPrefabs, SelectionPresenter.AssetId, scope.Token)
             ).ToCoroutine(exceptionHandler: exception => throw exception);
 
             yield return _screens.ShowAsync<ResidentPresenter<BackdropUIScreen>>(immediate: true, cancellationToken: scope.Token)
@@ -73,12 +81,13 @@ namespace SampleGame.Lifecycle {
         }
 
         /// <summary>
-        /// Dialog を先読みし、Session の終了時に解放する
+        /// Presenter を生成せずに共有 Dialog の Prefab を常駐ロードする
         /// </summary>
-        private UniTask PreloadDialogAsync<TScreen, TPresenter>(IScope scope)
-            where TScreen : UIScreen where TPresenter : UIScreenPresenter<TScreen>, new() {
-            scope.ExpiredEvent += () => _dialogs.UnloadAsync<TPresenter>().Forget();
-            return _dialogs.PreloadAsync<TScreen, TPresenter>(() => new TPresenter(), scope.Token);
+        private async UniTask PreloadDialogAsync(UIPrefabLoader loader, string assetId, CancellationToken cancellationToken) {
+            var prefab = await loader.LoadAsync(assetId, cancellationToken);
+            if (prefab == null) {
+                throw new InvalidOperationException($"UI prefab '{assetId}' was not found.");
+            }
         }
     }
 }
