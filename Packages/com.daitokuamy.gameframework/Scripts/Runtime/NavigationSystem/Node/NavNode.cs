@@ -1,3 +1,4 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 
@@ -19,12 +20,11 @@ namespace GameFramework.NavigationSystem {
         private int _nodeId;
         private INavNode _parent;
 
+        /// <summary>先読みの依存解決に使う親ノード</summary>
         internal INavNode WarmUpParent { get; set; }
 
-#if USE_VCONTAINER
-        private IObjectResolver _parentObjectResolver;
-        private IObjectResolver _ownedObjectResolver;
-#endif
+        private IDisposable _ownedServices;
+
 
         /// <inheritdoc/>
         bool INavNode.IsParallelLoading => IsParallelLoading;
@@ -40,9 +40,11 @@ namespace GameFramework.NavigationSystem {
         /// <summary>Loadを並列で実行可能か</summary>
         protected virtual bool IsParallelLoading => true;
 
+        /// <inheritdoc/>
 #if USE_VCONTAINER
-        /// <summary>VContainer用のResolver</summary>
-        public IObjectResolver ObjectResolver { get; private set; }
+        public IObjectResolver Resolver { get; private set; }
+#else
+        public IServiceResolver Resolver { get; private set; }
 #endif
 
         /// <summary>Navigation制御用エンジン</summary>
@@ -58,16 +60,8 @@ namespace GameFramework.NavigationSystem {
             return OverrideTransition(nextNode, transition);
         }
 
-#if USE_VCONTAINER
-        /// <inheritdoc/>
-        void INavNode.Setup(int nodeId, INavNode parent, IObjectResolver parentObjectResolver) {
-#else
         /// <inheritdoc/>
         void INavNode.Setup(int nodeId, INavNode parent) {
-#endif
-#if USE_VCONTAINER
-            _parentObjectResolver = parentObjectResolver;
-#endif
             SetNavigationParent(nodeId, parent);
         }
 
@@ -85,7 +79,6 @@ namespace GameFramework.NavigationSystem {
             if (_parent is NavNode parentNode) {
                 parentNode._children.Add(this);
             }
-
         }
 
         /// <inheritdoc/>
@@ -95,13 +88,7 @@ namespace GameFramework.NavigationSystem {
                 return;
             }
 
-#if USE_VCONTAINER
-            var parentResolver = FindParentObjectResolver();
-            _ownedObjectResolver = CreateOwnedObjectResolver(parentResolver);
-            ObjectResolver = _ownedObjectResolver ?? parentResolver;
-            ObjectResolver?.Inject(this);
-#endif
-
+            PrepareServices(engine);
             _standbyScope = new DisposableScope();
             Standby(_standbyScope);
         }
@@ -172,11 +159,7 @@ namespace GameFramework.NavigationSystem {
 
         /// <inheritdoc/>
         void INavNode.Release() {
-            if (_standbyScope == null && Engine == null
-#if USE_VCONTAINER
-                && ObjectResolver == null
-#endif
-               ) {
+            if (_standbyScope == null && Engine == null) {
                 return;
             }
 
@@ -187,19 +170,12 @@ namespace GameFramework.NavigationSystem {
                 var scope = _standbyScope;
                 _standbyScope = null;
                 Engine = null;
-#if USE_VCONTAINER
-                var resolver = _ownedObjectResolver;
-                _ownedObjectResolver = null;
-                ObjectResolver = null;
-                try {
-                    resolver?.Dispose();
+                var owner = _ownedServices;
+                _ownedServices = null;
+                Resolver = null;
+                using (scope) {
+                    owner?.Dispose();
                 }
-                finally {
-                    scope?.Dispose();
-                }
-#else
-                scope?.Dispose();
-#endif
             }
         }
 
@@ -242,25 +218,53 @@ namespace GameFramework.NavigationSystem {
         /// </summary>
         protected virtual void Standby(IScope scope) { }
 
+        /// <summary>
+        /// 選択されたサービスコンテナからサービスを取得する
+        /// </summary>
+        protected T Resolve<T>() where T : class => Resolver.Resolve<T>();
+
 #if USE_VCONTAINER
         /// <summary>
-        /// このノードが所有する Resolver を必要に応じて作成する
+        /// このノードが所有する VContainer の子スコープを必要に応じて作成する
         /// </summary>
         internal virtual IObjectResolver CreateOwnedObjectResolver(IObjectResolver parentResolver) => null;
+#else
+        /// <summary>
+        /// このノードが所有するサービスの解決口と破棄対象を作成する
+        /// </summary>
+        internal virtual (IServiceResolver Resolver, IDisposable Owner) CreateOwnedServices(IServiceResolver parentResolver) => default;
+#endif
 
         /// <summary>
-        /// WarmUp の所有者または現在の親から最も近い Session の Resolver を取得する
+        /// 選択されたコンテナでサービスの解決口を準備する
         /// </summary>
-        private IObjectResolver FindParentObjectResolver() {
+        private void PrepareServices(NavigationEngine engine) {
+            var parentSession = FindParentSession();
+            var parentResolver = parentSession == null ? engine.ExternalResolver : parentSession.Resolver;
+#if USE_VCONTAINER
+            var scope = CreateOwnedObjectResolver(parentResolver);
+            _ownedServices = scope;
+            Resolver = scope ?? parentResolver;
+            Resolver?.Inject(this);
+#else
+            var (resolver, owner) = CreateOwnedServices(parentResolver);
+            _ownedServices = owner;
+            Resolver = resolver ?? parentResolver;
+#endif
+        }
+
+        /// <summary>
+        /// WarmUp の所有者または現在の親から最も近い Session を取得する
+        /// </summary>
+        private INavNode FindParentSession() {
             for (var parent = WarmUpParent ?? _parent; parent != null; parent = parent.Parent) {
                 if (parent is ISessionNode) {
-                    return parent.ObjectResolver;
+                    return parent;
                 }
             }
 
-            return _parentObjectResolver;
+            return null;
         }
-#endif
 
         /// <summary>
         /// 読み込み処理

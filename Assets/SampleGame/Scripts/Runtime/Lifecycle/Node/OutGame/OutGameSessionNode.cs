@@ -111,12 +111,12 @@ namespace SampleGame.Lifecycle {
         /// </summary>
         private void SetupPresentations(IScope scope) {
             var sortieUIService = _uiManager.GetService<SortieUIService>();
-            sortieUIService.BaseScreen.RegisterHandler(LogicUtility.CreateLogic<SortieBasePresenter>(ObjectResolver, false, scope));
-            sortieUIService.TopScreen.RegisterHandler(LogicUtility.CreateLogic<SortieTopPresenter>(ObjectResolver, false, scope));
-            sortieUIService.RoleSelectScreen.RegisterHandler(LogicUtility.CreateLogic<SortieRoleSelectPresenter>(ObjectResolver, false, scope));
-            sortieUIService.RoleInformationScreen.RegisterHandler(LogicUtility.CreateLogic<SortieRoleInformationPresenter>(ObjectResolver, false, scope));
-            sortieUIService.MissionSelectScreen.RegisterHandler(LogicUtility.CreateLogic<SortieMissionSelectPresenter>(ObjectResolver, false, scope));
-            sortieUIService.DifficultySelectScreen.RegisterHandler(LogicUtility.CreateLogic<SortieDifficultySelectPresenter>(ObjectResolver, false, scope));
+            sortieUIService.BaseScreen.RegisterHandler(LogicUtility.CreateLogic<SortieBasePresenter>(Resolver, false, scope));
+            sortieUIService.TopScreen.RegisterHandler(LogicUtility.CreateLogic<SortieTopPresenter>(Resolver, false, scope));
+            sortieUIService.RoleSelectScreen.RegisterHandler(LogicUtility.CreateLogic<SortieRoleSelectPresenter>(Resolver, false, scope));
+            sortieUIService.RoleInformationScreen.RegisterHandler(LogicUtility.CreateLogic<SortieRoleInformationPresenter>(Resolver, false, scope));
+            sortieUIService.MissionSelectScreen.RegisterHandler(LogicUtility.CreateLogic<SortieMissionSelectPresenter>(Resolver, false, scope));
+            sortieUIService.DifficultySelectScreen.RegisterHandler(LogicUtility.CreateLogic<SortieDifficultySelectPresenter>(Resolver, false, scope));
         }
     }
 }

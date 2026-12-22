@@ -55,12 +55,12 @@ namespace SampleGame.Lifecycle {
             yield return _appService.SetupAsync(scope.Token).ToCoroutine();
 
             // // カメラ操作用Controllerの設定
-            // var cameraManager = ObjectResolver.Resolve<CameraManager>();
+            // var cameraManager = Resolver.Resolve<CameraManager>();
             // cameraManager.SetCameraHandler("Default", new PreviewCameraHandler(_configRepository.Config.Camera));
             //
             // // Recorderのセットアップ
-            // var recorder = ObjectResolver.Resolve<ModelRecorder>();
-            // recorder.ActorSlot = ObjectResolver.Resolve<ActorEntityManager>().RootTransform;
+            // var recorder = Resolver.Resolve<ModelRecorder>();
+            // recorder.ActorSlot = Resolver.Resolve<ActorEntityManager>().RootTransform;
 
             // プレゼンテーション初期化
             SetupPresentations(scope);
@@ -114,7 +114,7 @@ namespace SampleGame.Lifecycle {
         /// Presentation層の初期化
         /// </summary>
         private void SetupPresentations(IScope scope) {
-            //LogicUtility.CreateLogic<ModelViewerPresenter>(UpdateOrder.Presenter, ObjectResolver, true, scope);
+            //LogicUtility.CreateLogic<ModelViewerPresenter>(UpdateOrder.Presenter, Resolver, true, scope);
         }
     }
 }

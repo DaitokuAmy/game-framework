@@ -41,11 +41,10 @@ protected override void Unload(TransitionHandle<INavNode> handle) {
 
 ```csharp
 public sealed class TitleScreenNode : UIEngineScreenNode<TitlePresenter> {
-    protected override UIScreenEngine ScreenEngine => ObjectResolver.Resolve<UIScreenEngine>();
 }
 ```
 
-`session.AddScreen<TitleScreenNode>(titleId)` で登録できます。この例では VContainer のスコープで UIScreenEngine を登録し、派生 Node が ObjectResolver から取得します。VContainer を使わない場合は、派生 Node の生成ファクトリなどで参照を渡して ScreenEngine を実装します。
+`session.AddScreen<TitleScreenNode>(titleId)` で登録できます。親コンテナまたは Session に登録した UIScreenEngine は、基底クラスが Session の Resolver から取得します。
 
 通常遷移、即時遷移、失敗時の復元で表示操作を待機します。同じ Session 内で画面を閉じた場合はロード済み Prefab を保持し、Session を離れると `UnloadAsync` が解放を予約します。
 

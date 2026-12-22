@@ -75,7 +75,7 @@ builder = builder.SetRouter(
 var engine = builder.Build();
 ```
 
-VContainer を使う場合は、親 resolver を渡して build できます。
+アプリ全体で使うコンテナがある場合は、親 Resolver を渡して構築できます。
 
 ```csharp
 var engine = builder.Build(globalResolver);
@@ -293,35 +293,29 @@ Node 自体は `Build()` 時に生成され、`NavigationEngine` の寿命中は
 
 このため、Node の寿命と、DI や注入済み依存の寿命は同じではありません。
 
-## VContainer 利用時
+## Session のサービス登録と解決
 
-### `Configure(...)` の役割
+各 Session は `Standby(...)` 時にサービスを登録します。ScreenNode は最も近い Session の `Resolver` を借ります。動的 Screen も、通常遷移と WarmUp の両方で Session を解決の基準にします。Node の実装内では `Resolve<T>()` でサービスを取得できます。
 
-VContainer を使う場合、各 Session は `Configure(IContainerBuilder builder)` で、それぞれのスコープにサービスを登録できます。
+VContainer がインストールされていない場合は、`Configure(IServiceRegistry)` で標準または独自コンテナに登録します。この構成の `Resolver` は `IServiceResolver` です。
 
 ```csharp
-protected override void Configure(IContainerBuilder builder) {
-    base.Configure(builder);
-    builder.Register<InventoryService>(Lifetime.Singleton);
+protected override void Configure(IServiceRegistry registry) {
+    registry.Register(resolver => new InventoryPresenter(resolver.Resolve<InventoryService>()));
+    registry.Register(_ => new InventoryService());
 }
 ```
 
-登録した依存は、その Node と子孫 Node から参照できます。
+標準の `ServiceContainer` はファクトリを初回 `Resolve` 時に実行します。子で見つからないサービスは親に問い合わせ、親で生成したサービスは親が所有します。生成した `IDisposable` はコンテナが逆順に解放します。`RegisterInstance(instance)` は既存インスタンスを借用し、`ownsInstance: true` を指定すると所有権を引き受けます。
 
-### いつ生成されるか
+### コンテナの構築方法
 
-最上位を含む Session は `Standby(...)` 時にコンテナを作ります。最上位 Session は `Build(parentResolver)` で渡した Resolver を親とし、ネストした Session は最も近い親 Session を親とします。
+`Build()` は最上位 Session にコンテナを作ります。`Build(globalResolver)` はアプリ側で管理する Resolver を親として使います。
 
-ScreenNode はコンテナを作らず、最も近い Session の Resolver を使います。最上位 Session の直下にある Screen は、最上位 Session の Resolver を使います。動的 Screen でも、通常遷移と WarmUp の両方で Session を解決の基準にします。
+- **VContainer がある場合**は、`Configure(IContainerBuilder)` で登録します。この構成の `Resolver` は `IObjectResolver` です。`Standby(...)` の前に `Inject(this)` が実行されます。
+- **VContainer がない場合**は、`Configure(IServiceRegistry)` で登録します。この構成の `Resolver` は `IServiceResolver` です。独自の Session コンテナを使う場合は `SetSessionContainerFactory(...)` を設定します。ファクトリは親 Resolver と登録コールバックを受け取り、構築した Resolver と Navigation が破棄する所有対象を返します。
 
-### いつ注入されるか
-
-`Inject(this)` は resolver 生成後、`Standby(...)` の前に実行されます。  
-そのため、`Standby(...)`、`LoadRoutine(...)`、`InitializeRoutine(...)` では注入済み依存を利用できます。
-
-### いつ破棄されるか
-
-Session は `Release()` で自身が作ったコンテナを破棄します。ScreenNode の `Release()` では借りていた Resolver への参照だけを解放します。
+いずれの構成でも、Navigation は Session の子コンテナを `Release()` で解放し、外部 Resolver はアプリ側が所有します。
 
 ## 動的ノードと部分 Refresh
 
@@ -344,7 +338,7 @@ Session は `Release()` で自身が作ったコンテナを破棄します。Sc
 - `LoadRoutine(...)` に親依存の初期化を書かない
 - 表示中だけ必要な購読やハンドラは `Activate(...)` / `Deactivate(...)` に寄せる
 - `LoadRoutine(...)` で確保したものは `Unload(...)` で解放する
-- `Configure(...)` には、その Node 配下で共有したい依存だけを置く
+- `Configure(...)` には、その Session 配下で共有したい依存だけを置く
 - Node ID は一箇所で管理する
 - `NavigationEngine` をアプリ全体で直接散発的に触るより、用途別の窓口クラスを 1 つ用意したほうが扱いやすい
 

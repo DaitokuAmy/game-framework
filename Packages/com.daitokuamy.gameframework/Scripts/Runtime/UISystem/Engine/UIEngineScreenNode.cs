@@ -7,8 +7,8 @@ namespace GameFramework.UISystem {
     /// ロード済み Screen の表示を Navigation の開閉ライフサイクルに接続する基底クラス
     /// </summary>
     public abstract class UIEngineScreenNode<TPresenter> : ScreenNode where TPresenter : UIScreenPresenter {
-        /// <summary>派生ノードが取得する UI Engine</summary>
-        protected abstract UIScreenEngine ScreenEngine { get; }
+        /// <summary>所属 Session から解決する UI Engine</summary>
+        protected virtual UIScreenEngine ScreenEngine => Resolve<UIScreenEngine>();
 
         /// <inheritdoc/>
         protected override IEnumerator OpenRoutine(TransitionHandle<INavNode> handle, IScope cancelScope, bool immediate) {

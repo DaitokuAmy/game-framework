@@ -2,7 +2,7 @@
 
 ## 目的
 
-`NavigationEngine` における Node の runtime 寿命と、`Configure` / `ObjectResolver` / `Inject` の寿命を整理するための仕様メモ。
+`NavigationEngine` における Node の runtime 寿命と、サービス登録・解決・注入のタイミングを整理するための仕様メモ。
 
 本メモは、議論の履歴ではなく、最終的な取り扱い方針だけを記載する。
 
@@ -12,7 +12,7 @@
 - `NavNodeTree`
 - `NavigationEngineBuilder`
 - `WarmUp` / `NavNodeWarmUpHandle.Dispose`
-- VContainer 利用時の `Configure` / `ObjectResolver` / `Inject`
+- VContainer 利用時の `Configure` / `Resolver` / `Inject`
 
 ## 基本方針
 
@@ -63,7 +63,7 @@
 - `Release()`
   - その Node が未使用になったあと、runtime context を破棄する
 
-このため、`Configure` 由来の依存や `ObjectResolver` の寿命は、Node インスタンスの寿命ではなく、`Standby > Release` の区間に属する。
+このため、`Configure` 由来の依存や `Resolver` の寿命は `Standby > Release` の区間に属する。
 
 ## `Setup(...)` の責務
 
@@ -110,30 +110,17 @@
 - 経路の再構築に影響する先読みは解除する。単一シーンを切り替える未アクティブの `SceneSessionNode` 自体への先読みは拒否する。
 - エラーまたはキャンセル後は先読みの登録を解放し、再試行を許可する。
 
-## VContainer 利用時の仕様
+## サービスの解決と所有権
 
-最上位を含む Session が `Standby(...)` 時にコンテナを所有する。
+最上位を含む Session が `Standby(...)` 時にコンテナを作る。ScreenNode は最も近い Session の Resolver を借りる。動的ノードは通常遷移と WarmUp のどちらでも Session の Resolver を基準にする。
 
-- 最上位 Session は `Build(parentResolver)` で渡された Resolver を親にする
-- `SessionNode` は最も近い親 Session を親にする
-- `ScreenNode` は最も近い Session の Resolver を借用する
-- 動的 Screen の WarmUp では事前準備を所有する Session を起点にし、通常遷移では実際に接続した経路で同じ規則を使う
+標準の `ServiceContainer` は登録済みのファクトリを初回解決時に実行し、登録元でインスタンスを共有する。子に登録がなければ親へ解決を委譲する。登録は `Seal()` または最初の `Resolve<T>()` で閉じる。所有するサービスは生成・所有登録の逆順で解放する。
 
-### `Configure(...)`
+VContainer の有無によって、コンパイル時にコンテナの実装を選ぶ。両構成で `Build()` は最上位 Session にコンテナを作り、`Build(globalResolver)` は渡された Resolver を最上位 Session の親として使う。
 
-最上位を含む Session が、自身のコンテナにサービスを登録する。配下の Node はこの登録を参照できる。
+VContainer がある場合は `Configure(IContainerBuilder)` で登録し、`Resolver` の型は `IObjectResolver` になる。`Standby(...)` の前に `Inject(this)` を実行する。VContainer がない場合は標準または設定済みの独自コンテナを使い、`Configure(IServiceRegistry)` で登録する。`Resolver` の型は `IServiceResolver` になる。
 
-### `Inject(this)`
-
-`Inject(this)` は resolver 生成後、Node の `Standby(...)` 本体が呼ばれる前に実行する。
-
-そのため、`Standby(...)`、`LoadRoutine(...)`、`InitializeRoutine(...)` では注入済み依存を利用できる。
-
-### 解放
-
-最上位を含む Session が所有するコンテナは `Release()` で破棄する。Screen の `Release()` では Resolver の借用を終了する。
-
-そのため、`Configure(...)` 由来の依存寿命は `Standby > Release` に一致する。
+外部 Resolver はアプリ側が所有し、Session が作ったコンテナは `Release()` で破棄する。Screen の `Release()` で Resolver の借用を終了する。
 
 ## 役割分担
 

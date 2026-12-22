@@ -8,6 +8,10 @@ using NUnit.Framework;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
+#if USE_VCONTAINER
+using VContainer;
+#endif
+
 namespace GameFramework.Tests {
     /// <summary>
     /// UI Engine の Tick、Presenter の寿命と Navigation 連携を検証する
@@ -68,10 +72,18 @@ namespace GameFramework.Tests {
             try {
                 using var engine = new UIScreenEngine(new PrefabLoader(prefab), null);
                 Drain(engine.LoadAsync<UIScreen, TestPresenter>(() => new TestPresenter()), engine.Tick);
-                using var navigation = NavigationEngineBuilder.Create()
+                var navigationBuilder = NavigationEngineBuilder.Create()
                     .SetRoot<TestRoot>(1, root => root.AddSession<TestSession>(2,
-                        session => session.AddScreen(3, () => new TestScreenNode(engine))))
-                    .Build();
+                        session => session.AddScreen<TestScreenNode>(3)));
+#if USE_VCONTAINER
+                var containerBuilder = new ContainerBuilder();
+                containerBuilder.RegisterInstance(engine);
+                using var services = containerBuilder.Build();
+#else
+                using var services = new ServiceContainer();
+                services.RegisterInstance(engine);
+#endif
+                using var navigation = navigationBuilder.Build(services);
                 var transition = navigation.TransitionTo(3, new NavigationTransitionOptions(immediate: true));
                 navigation.Tick();
                 Assert.That(transition.IsDone, Is.False);
@@ -255,25 +267,19 @@ namespace GameFramework.Tests {
             }
         }
 
-        private sealed class TestRoot : SessionNode { }
-        private sealed class TestSession : SessionNode { }
+        private sealed class TestRoot : SessionNode {
+        }
+
+        private sealed class TestSession : SessionNode {
+        }
 
         /// <summary>
         /// TestPresenter に対応する画面ノード
         /// </summary>
-        private sealed class TestScreenNode : UIEngineScreenNode<TestPresenter> {
-            /// <inheritdoc/>
-            protected override UIScreenEngine ScreenEngine { get; }
-
-            /// <summary>
-            /// テスト用の UI Engine を受け取る
-            /// </summary>
-            public TestScreenNode(UIScreenEngine engine) {
-                ScreenEngine = engine;
-            }
+        public sealed class TestScreenNode : UIEngineScreenNode<TestPresenter> {
         }
 
-        private sealed class TestPresenter : UIScreenPresenter<UIScreen> {
+        public sealed class TestPresenter : UIScreenPresenter<UIScreen> {
             public override string ScreenAssetId => "test";
             public UIPanel Panel { get; private set; }
             public TestPanelPresenter PanelPresenter { get; } = new();
@@ -296,7 +302,8 @@ namespace GameFramework.Tests {
             protected override void Activate(IScope scope) => ActiveCount++;
         }
 
-        private sealed class TestPanelPresenter : UIPanelPresenter<UIPanel> { }
+        public sealed class TestPanelPresenter : UIPanelPresenter<UIPanel> {
+        }
 
         private sealed class TestDialog : UIDialogPresenter<UIScreen, int, int> {
             public override string ScreenAssetId => "test";

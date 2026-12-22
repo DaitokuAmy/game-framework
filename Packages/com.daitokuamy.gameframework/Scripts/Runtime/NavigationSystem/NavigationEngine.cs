@@ -3,6 +3,10 @@ using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 
+#if USE_VCONTAINER
+using VContainer;
+#endif
+
 namespace GameFramework.NavigationSystem {
     /// <summary>
     /// ナビゲーション経路とノードのライフサイクルを管理する
@@ -20,6 +24,16 @@ namespace GameFramework.NavigationSystem {
         /// 開始済みのシーン操作を完了待ちの対象に登録する
         /// </summary>
         internal UnityEngine.AsyncOperation TrackSceneOperation(UnityEngine.AsyncOperation operation) => _tree.TrackSceneOperation(operation);
+
+#if USE_VCONTAINER
+        /// <summary>アプリケーションが所有する VContainer Resolver</summary>
+        internal IObjectResolver ExternalResolver { get; }
+#else
+        /// <summary>アプリケーションが所有する外部 Resolver</summary>
+        internal IServiceResolver ExternalResolver { get; }
+        /// <summary>Session の子コンテナを作成するファクトリ</summary>
+        internal Func<IServiceResolver, Action<IServiceRegistry>, (IServiceResolver Resolver, IDisposable Owner)> SessionContainerFactory { get; }
+#endif
 
         /// <summary>現在のノードID</summary>
         public int CurrentNodeId => _tree.Current?.NodeId ?? InvalidNodeId;
@@ -48,7 +62,16 @@ namespace GameFramework.NavigationSystem {
         /// ノードとルーターを初期化する
         /// </summary>
         internal NavigationEngine(IReadOnlyDictionary<int, INavNode> nodes,
-            IReadOnlyDictionary<int, int?> dynamicNodes, INavigationRouter router) {
+            IReadOnlyDictionary<int, int?> dynamicNodes, INavigationRouter router,
+#if USE_VCONTAINER
+            IObjectResolver externalResolver) {
+            ExternalResolver = externalResolver;
+#else
+            IServiceResolver externalResolver,
+            Func<IServiceResolver, Action<IServiceRegistry>, (IServiceResolver Resolver, IDisposable Owner)> sessionContainerFactory) {
+            ExternalResolver = externalResolver;
+            SessionContainerFactory = sessionContainerFactory;
+#endif
             _tree = new NavNodeTree(nodes, this);
             _dynamicNodes = dynamicNodes;
             _router = router;
@@ -234,7 +257,7 @@ namespace GameFramework.NavigationSystem {
             }
 
             return _router?.Resolve(GetFixedNode()?.NodeId ?? InvalidNodeId, nodeId)
-                ?? NavigationRouteResult.Success(nodeId, NavigationDirection.Forward);
+                   ?? NavigationRouteResult.Success(nodeId, NavigationDirection.Forward);
         }
 
         /// <summary>
@@ -300,7 +323,7 @@ namespace GameFramework.NavigationSystem {
             }
 
             if (!route.IsSuccess || !_tree.TryGetNode(route.DestinationNodeId, out var anchor)
-                || commitRoute && _dynamicNodes.ContainsKey(anchor.NodeId)) {
+                                 || commitRoute && _dynamicNodes.ContainsKey(anchor.NodeId)) {
                 return new TransitionHandle<INavNode>(new InvalidOperationException("The navigation route could not be resolved."));
             }
 
@@ -437,6 +460,5 @@ namespace GameFramework.NavigationSystem {
 
             return _tree.TryGetChildNodeId<TNode>(out nodeId);
         }
-
     }
 }

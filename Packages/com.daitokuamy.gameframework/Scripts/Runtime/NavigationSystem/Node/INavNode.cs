@@ -20,9 +20,11 @@ namespace GameFramework.NavigationSystem {
         IReadOnlyList<INavNode> Children { get; }
         /// <summary>アクティブ状態</summary>
         bool IsActive { get; }
+        /// <summary>所属するコンテナの Resolver</summary>
 #if USE_VCONTAINER
-        /// <summary>VContainer用のResolver</summary>
-        IObjectResolver ObjectResolver { get; }
+        IObjectResolver Resolver { get; }
+#else
+        IServiceResolver Resolver { get; }
 #endif
 
         /// <summary>
@@ -38,22 +40,12 @@ namespace GameFramework.NavigationSystem {
         /// <param name="transition">現在の遷移方式</param>
         ITransition OverrideTransition(INavNode nextNode, ITransition transition);
 
-#if USE_VCONTAINER
         /// <summary>
-        /// 親の設定
+        /// ノードの ID と構造上の親を設定する
         /// </summary>
-        /// <param name="nodeId">登録される識別Id</param>
-        /// <param name="parent">親階層にあたるノード</param>
-        /// <param name="parentObjectResolver">VContainer用の親Resolver</param>
-        void Setup(int nodeId, INavNode parent, IObjectResolver parentObjectResolver);
-#else
-        /// <summary>
-        /// 親の設定
-        /// </summary>
-        /// <param name="nodeId">登録される識別Id</param>
-        /// <param name="parent">親階層にあたるノード</param>
+        /// <param name="nodeId">設定するノード ID</param>
+        /// <param name="parent">構造上の親ノード。親を持たない場合は null</param>
         void Setup(int nodeId, INavNode parent);
-#endif
 
         /// <summary>
         /// スタンバイ処理

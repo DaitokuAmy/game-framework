@@ -764,7 +764,6 @@ namespace GameFramework.Tests {
             public object Dependency { get; }
         }
 
-#if USE_VCONTAINER
         /// <summary>
         /// Screen と動的 Node が所属 Session の Resolver を借用することを検証する
         /// </summary>
@@ -777,14 +776,14 @@ namespace GameFramework.Tests {
 
             Complete(system, system.TransitionTo(LeftScreenNodeId));
             Assert.That(system.TryGetNode<ResolverSessionNode>(LeftSessionNodeId, out var leftSession), Is.True);
-            Assert.That(system.GetCurrentNode().ObjectResolver, Is.SameAs(leftSession.ObjectResolver));
-            var leftService = leftSession.ObjectResolver.Resolve<SessionService>();
+            Assert.That(system.GetCurrentNode().Resolver, Is.SameAs(leftSession.Resolver));
+            var leftService = leftSession.Resolver.Resolve<SessionService>();
 
             using var warmUp = system.WarmUp(dynamicId, NavNodeWarmUpLevel.Initialized);
             system.Tick();
             Assert.That(warmUp.Exception, Is.Null);
             Assert.That(system.TryGetNode<TestScreenNode>(dynamicId, out var dynamicNode), Is.True);
-            Assert.That(dynamicNode.ObjectResolver, Is.SameAs(leftSession.ObjectResolver));
+            Assert.That(dynamicNode.Resolver, Is.SameAs(leftSession.Resolver));
             Complete(system, system.TransitionTo(dynamicId));
             Complete(system, system.Back());
             Assert.That(leftService.IsDisposed, Is.False);
@@ -794,17 +793,18 @@ namespace GameFramework.Tests {
             Assert.That(system.TryGetNode<ResolverSessionNode>(RightSessionNodeId, out var rightSession), Is.True);
             Complete(system, system.TransitionTo(dynamicId));
             Assert.That(system.GetCurrentNode(), Is.SameAs(dynamicNode));
-            Assert.That(dynamicNode.ObjectResolver, Is.SameAs(rightSession.ObjectResolver));
-            var rightService = rightSession.ObjectResolver.Resolve<SessionService>();
+            Assert.That(dynamicNode.Resolver, Is.SameAs(rightSession.Resolver));
+            var rightService = rightSession.Resolver.Resolve<SessionService>();
             Assert.That(rightService, Is.Not.SameAs(leftService));
 
             Complete(system, system.Back());
-            Assert.That(dynamicNode.ObjectResolver, Is.Null);
+            Assert.That(dynamicNode.Resolver, Is.Null);
             Assert.That(rightService.IsDisposed, Is.False);
         }
 
+#if USE_VCONTAINER
         /// <summary>
-        /// 最上位 Session に Screen を直接登録し、外部 Resolver の所有権を維持することを検証する
+        /// VContainer の登録と解決を直接使い、外部 Resolver の所有権を維持することを検証する
         /// </summary>
         [Test]
         public void RootSession_SupportsDirectScreenAndBorrowsExternalResolver() {
@@ -818,8 +818,8 @@ namespace GameFramework.Tests {
 
             Complete(system, system.TransitionTo(ScreenNodeId));
             Assert.That(system.TryGetNode<ResolverSessionNode>(RootNodeId, out var rootSession), Is.True);
-            var resolver = system.GetCurrentNode().ObjectResolver;
-            Assert.That(resolver, Is.SameAs(rootSession.ObjectResolver));
+            var resolver = system.GetCurrentNode().Resolver;
+            Assert.That(resolver, Is.SameAs(rootSession.Resolver));
             Assert.That(resolver.Resolve<object>(), Is.SameAs(sharedService));
             var sessionService = resolver.Resolve<SessionService>();
 
@@ -827,6 +827,8 @@ namespace GameFramework.Tests {
             Assert.That(sessionService.IsDisposed, Is.True);
             Assert.That(external.Resolve<object>(), Is.SameAs(sharedService));
         }
+
+#endif
 
         /// <summary>
         /// 入れ子の Session が独立したコンテナを所有し、Screen は最も近い Session を参照することを検証する
@@ -842,31 +844,44 @@ namespace GameFramework.Tests {
             Complete(system, system.TransitionTo(RightScreenNodeId));
             Assert.That(system.TryGetNode<ResolverSessionNode>(LeftSessionNodeId, out var outer), Is.True);
             Assert.That(system.TryGetNode<ResolverSessionNode>(RightSessionNodeId, out var inner), Is.True);
-            Assert.That(system.GetCurrentNode().ObjectResolver, Is.SameAs(inner.ObjectResolver));
-            Assert.That(inner.ObjectResolver, Is.Not.SameAs(outer.ObjectResolver));
-            var outerService = outer.ObjectResolver.Resolve<SessionService>();
-            var innerService = inner.ObjectResolver.Resolve<SessionService>();
+            Assert.That(system.GetCurrentNode().Resolver, Is.SameAs(inner.Resolver));
+            Assert.That(inner.Resolver, Is.Not.SameAs(outer.Resolver));
+            var outerService = outer.Resolver.Resolve<SessionService>();
+            var innerService = inner.Resolver.Resolve<SessionService>();
 
             Complete(system, system.TransitionTo(LeftScreenNodeId));
-            Assert.That(system.GetCurrentNode().ObjectResolver, Is.SameAs(outer.ObjectResolver));
+            Assert.That(system.GetCurrentNode().Resolver, Is.SameAs(outer.Resolver));
             Assert.That(innerService.IsDisposed, Is.True);
             Assert.That(outerService.IsDisposed, Is.False);
         }
 
+        /// <summary>
+        /// Session 固有のサービスを登録するテスト用ノード
+        /// </summary>
         private sealed class ResolverSessionNode : SessionNode {
+#if USE_VCONTAINER
             /// <inheritdoc/>
             protected override void Configure(IContainerBuilder builder) {
                 builder.Register(_ => new SessionService(), Lifetime.Scoped);
             }
+#else
+            /// <inheritdoc/>
+            protected override void Configure(IServiceRegistry registry) {
+                registry.Register(_ => new SessionService());
+            }
+#endif
         }
 
+        /// <summary>
+        /// Session 終了時の破棄を記録するテスト用サービス
+        /// </summary>
         private sealed class SessionService : IDisposable {
+            /// <summary>破棄済みか</summary>
             public bool IsDisposed { get; private set; }
 
             /// <inheritdoc/>
             public void Dispose() => IsDisposed = true;
         }
-#endif
 
         [Test]
         public void DynamicNode_ReturnsToEachParentAndKeepsFixedHistory() {

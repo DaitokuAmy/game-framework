@@ -96,7 +96,7 @@ namespace SampleGame.Lifecycle {
         private void SetupPresentations(IScope scope) {
             var hudUIService = _uiManager.GetService<UITestHudUIService>();
             var dialogUIService = _uiManager.GetService<UITestDialogUIService>();
-            hudUIService.UITestHudUIScreen.RegisterHandler(LogicUtility.SetupLogic(new HudUIScreenPresenter(), UpdateOrder.Presenter, ObjectResolver, false, scope));
+            hudUIService.UITestHudUIScreen.RegisterHandler(LogicUtility.SetupLogic(new HudUIScreenPresenter(), UpdateOrder.Presenter, Resolver, false, scope));
             dialogUIService.SetBuyItemDialogHandler(() => new BuyItemUIDialogPresenter().RegisterTo(scope));
         }
     }

@@ -1,5 +1,7 @@
 #if USE_VCONTAINER
 using VContainer;
+#else
+using System;
 #endif
 
 namespace GameFramework.NavigationSystem {
@@ -12,8 +14,9 @@ namespace GameFramework.NavigationSystem {
 
 #if USE_VCONTAINER
         /// <summary>
-        /// Session が所有するサービスを登録する
+        /// VContainer に Session のサービスを登録する
         /// </summary>
+        /// <param name="builder">Session が所有する VContainer の登録先</param>
         protected virtual void Configure(IContainerBuilder builder) { }
 
         /// <inheritdoc/>
@@ -25,6 +28,37 @@ namespace GameFramework.NavigationSystem {
             var builder = new ContainerBuilder();
             Configure(builder);
             return builder.Build();
+        }
+#else
+        /// <summary>
+        /// 標準または独自のコンテナに Session のサービスを登録する
+        /// </summary>
+        /// <param name="registry">Session が所有するコンテナの登録先</param>
+        protected virtual void Configure(IServiceRegistry registry) { }
+
+        /// <inheritdoc/>
+        internal sealed override (IServiceResolver Resolver, IDisposable Owner) CreateOwnedServices(IServiceResolver parentResolver) {
+            var createContainer = Engine.SessionContainerFactory;
+            if (createContainer != null) {
+                var scope = createContainer(parentResolver, Configure);
+                if (scope.Resolver == null || scope.Owner == null) {
+                    scope.Owner?.Dispose();
+                    throw new InvalidOperationException("The session container factory must return a resolver and an owner.");
+                }
+
+                return scope;
+            }
+
+            var container = new ServiceContainer(parentResolver);
+            try {
+                Configure(container);
+                container.Seal();
+                return (container, container);
+            }
+            catch {
+                container.Dispose();
+                throw;
+            }
         }
 #endif
     }

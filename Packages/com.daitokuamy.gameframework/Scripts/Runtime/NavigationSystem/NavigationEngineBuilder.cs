@@ -42,30 +42,18 @@ namespace GameFramework.NavigationSystem {
         }
 
         /// <inheritdoc/>
-        void INavNodeBuilder.Build(INavNode parentNode, Dictionary<int, INavNode> nodeMap) {
-            Build(parentNode, nodeMap);
-        }
+        void INavNodeBuilder.Build(INavNode parentNode, Dictionary<int, INavNode> nodeMap) => Build(parentNode, nodeMap);
 
-#if USE_VCONTAINER
-        /// <summary>
-        /// Session と子ノードを登録し、最上位 Session に外部 Resolver を渡す
-        /// </summary>
-        internal void Build(INavNode parentNode, Dictionary<int, INavNode> nodeMap, IObjectResolver parentObjectResolver = null) {
-#else
         /// <summary>
         /// Session と子ノードを登録する
         /// </summary>
         internal void Build(INavNode parentNode, Dictionary<int, INavNode> nodeMap) {
-#endif
             if (!nodeMap.TryAdd(_nodeId, _sessionNode)) {
                 throw new InvalidOperationException($"Node id <{_nodeId}:{_sessionNode.GetType()}> is already registered.");
             }
 
-#if USE_VCONTAINER
-            _sessionNode.Setup(_nodeId, parentNode, parentObjectResolver);
-#else
             _sessionNode.Setup(_nodeId, parentNode);
-#endif
+
             foreach (var child in _childBuilders) {
                 child.Build(_sessionNode, nodeMap);
             }
@@ -150,12 +138,8 @@ namespace GameFramework.NavigationSystem {
                 throw new InvalidOperationException($"Node id <{_nodeId}:{_screenNode.GetType()}> is already registered.");
             }
 
-#if USE_VCONTAINER
-            _screenNode.Setup(_nodeId, parentNode, null);
-#else
             _screenNode.Setup(_nodeId, parentNode);
 
-#endif
             foreach (var child in _childBuilders) {
                 child.Build(_screenNode, nodeMap);
             }
@@ -196,6 +180,9 @@ namespace GameFramework.NavigationSystem {
 
         private SessionNodeBuilder _rootSessionBuilder;
         private INavigationRouter _router;
+#if !USE_VCONTAINER
+        private Func<IServiceResolver, Action<IServiceRegistry>, (IServiceResolver Resolver, IDisposable Owner)> _sessionContainerFactory;
+#endif
         private bool _built;
 
         /// <summary>
@@ -274,17 +261,30 @@ namespace GameFramework.NavigationSystem {
             return this;
         }
 
+#if !USE_VCONTAINER
+        /// <summary>
+        /// 独自の Session コンテナを構築し、Resolver と所有対象を返すファクトリを設定する
+        /// </summary>
+        public NavigationEngineBuilder SetSessionContainerFactory(
+            Func<IServiceResolver, Action<IServiceRegistry>, (IServiceResolver Resolver, IDisposable Owner)> createContainer) {
+            _sessionContainerFactory = createContainer ?? throw new ArgumentNullException(nameof(createContainer));
+            return this;
+        }
+#endif
+
+        /// <summary>
+        /// 最上位 Session にコンテナを作る構成でエンジンを生成する
+        /// </summary>
+        public NavigationEngine Build() => Build(null);
+
+        /// <summary>
+        /// 最上位 Session が外部 Resolver を親として使う構成でエンジンを生成する
+        /// </summary>
+        /// <param name="parentResolver">アプリケーションが所有する親 Resolver。親を指定しない場合は null</param>
 #if USE_VCONTAINER
-        /// <summary>
-        /// エンジンのビルド
-        /// </summary>
-        /// <param name="parentObjectResolver">VContainer用の親となるResolver</param>
-        public NavigationEngine Build(IObjectResolver parentObjectResolver = null) {
+        public NavigationEngine Build(IObjectResolver parentResolver) {
 #else
-        /// <summary>
-        /// エンジンのビルド
-        /// </summary>
-        public NavigationEngine Build() {
+        public NavigationEngine Build(IServiceResolver parentResolver) {
 #endif
             if (_rootSessionBuilder == null) {
                 throw new InvalidOperationException("The root session is not set. Call SetRoot(...) before Build().");
@@ -295,11 +295,7 @@ namespace GameFramework.NavigationSystem {
             }
 
             var nodeMap = new Dictionary<int, INavNode>();
-#if USE_VCONTAINER
-            _rootSessionBuilder.Build(null, nodeMap, parentObjectResolver);
-#else
             _rootSessionBuilder.Build(null, nodeMap);
-#endif
             if (nodeMap.ContainsKey(NavigationEngine.InvalidNodeId)) {
                 throw new InvalidOperationException("Node ID 0 is reserved.");
             }
@@ -318,7 +314,11 @@ namespace GameFramework.NavigationSystem {
                 dynamicNodes.Add(nodeId, registration.AllowedAncestorId);
             }
 
-            var system = new NavigationEngine(nodeMap, dynamicNodes, _router);
+#if USE_VCONTAINER
+            var system = new NavigationEngine(nodeMap, dynamicNodes, _router, parentResolver);
+#else
+            var system = new NavigationEngine(nodeMap, dynamicNodes, _router, parentResolver, _sessionContainerFactory);
+#endif
             _built = true;
             return system;
         }
