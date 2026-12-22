@@ -14,9 +14,6 @@ namespace GameFramework.EditorTools.Editor {
         /// UI作業の自動化機能モジュール
         /// </summary>
         private sealed class AutomationModule : EditorToolModule<UISupportToolWindow, ConfigData, UserData> {
-            /// <summary>テンプレートフォルダ初期値パス</summary>
-            private const string DefaultTemplatePrefabFolderPath = "Assets/Sample Game/UI/Prefabs/Template";
-
             private readonly List<GameObject> _templatePrefabs = new();
             private readonly List<string> _templateLabels = new();
 
@@ -80,7 +77,6 @@ namespace GameFramework.EditorTools.Editor {
             private void DrawTemplateTools() {
                 EditorGUILayout.LabelField("テンプレート", EditorStyles.boldLabel);
 
-                EnsureTemplateFolderGuidInitialized();
                 DrawTemplateFolderField();
                 var prevIsAutoUnpackTemplatePrefab = Window.User.IsAutoUnpackTemplatePrefab;
                 Window.User.IsAutoUnpackTemplatePrefab = EditorGUILayout.ToggleLeft("配置後にPrefabを自動アンパック", Window.User.IsAutoUnpackTemplatePrefab);
@@ -144,22 +140,6 @@ namespace GameFramework.EditorTools.Editor {
                 }
 
                 ReloadTemplatePrefabs();
-            }
-
-            /// <summary>
-            /// テンプレートフォルダGUIDの初期化を保証
-            /// </summary>
-            private void EnsureTemplateFolderGuidInitialized() {
-                if (!string.IsNullOrEmpty(Window.Config.TemplatePrefabFolderGuid)) {
-                    return;
-                }
-
-                if (!AssetDatabase.IsValidFolder(DefaultTemplatePrefabFolderPath)) {
-                    return;
-                }
-
-                Window.Config.TemplatePrefabFolderGuid = AssetDatabase.AssetPathToGUID(DefaultTemplatePrefabFolderPath);
-                Window.SaveState();
             }
 
             /// <summary>
