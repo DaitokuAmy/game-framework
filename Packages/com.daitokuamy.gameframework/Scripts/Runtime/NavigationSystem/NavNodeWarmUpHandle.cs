@@ -1,14 +1,16 @@
 using System;
 using System.Threading;
+using Cysharp.Threading.Tasks;
 
 namespace GameFramework.NavigationSystem {
     /// <summary>
     /// 先読みの完了を監視し、その保持を解除するハンドル
     /// </summary>
     public sealed class NavNodeWarmUpHandle : IDisposable {
-        private readonly AsyncOperator _operation = new();
+        private UniTaskCompletionSource _completion;
         private Action<NavNodeWarmUpHandle> _release;
-        private AsyncOperationHandle? _invalidated;
+        private Exception _exception;
+        private bool _completed;
 
         /// <summary>先読み対象のID</summary>
         public int NodeId { get; }
@@ -17,13 +19,26 @@ namespace GameFramework.NavigationSystem {
         public NavNodeWarmUpLevel Level { get; }
 
         /// <summary>先読み処理が終端したか</summary>
-        public bool IsDone => _operation.IsDone;
+        public bool IsDone => _completed || _exception != null;
 
         /// <summary>失敗またはキャンセル理由</summary>
-        public Exception Exception => _operation.Exception ?? _invalidated?.Exception;
+        public Exception Exception => _exception;
 
-        /// <summary>先読み処理の完了ハンドル</summary>
-        public AsyncOperationHandle Completion => _invalidated ?? _operation.GetHandle();
+        /// <summary>先読み処理の完了または保持の失効を待機するタスク</summary>
+        public UniTask Completion {
+            get {
+                if (_exception != null) {
+                    return UniTask.FromException(_exception);
+                }
+
+                if (_completed) {
+                    return UniTask.CompletedTask;
+                }
+
+                _completion ??= new UniTaskCompletionSource();
+                return _completion.Task;
+            }
+        }
 
         internal CancellationToken Cancellation { get; }
         internal bool IsReleased => _release == null;
@@ -41,7 +56,7 @@ namespace GameFramework.NavigationSystem {
         /// <summary>
         /// 先読みの完了を待機する
         /// </summary>
-        public AsyncOperationHandleAwaiter GetAwaiter() => new(Completion);
+        public UniTask.Awaiter GetAwaiter() => Completion.GetAwaiter();
 
         /// <inheritdoc/>
         public void Dispose() {
@@ -54,9 +69,8 @@ namespace GameFramework.NavigationSystem {
         /// 先読みの完了を通知する
         /// </summary>
         internal void Complete() {
-            if (!_operation.IsDone) {
-                _operation.Completed();
-            }
+            _completed = true;
+            _completion?.TrySetResult();
         }
 
         /// <summary>
@@ -64,12 +78,8 @@ namespace GameFramework.NavigationSystem {
         /// </summary>
         internal void Fail(Exception exception) {
             _release = null;
-            if (!_operation.IsDone) {
-                _operation.Aborted(exception);
-            }
-            else if (_operation.IsCompleted) {
-                _invalidated = AsyncOperator.CreateAbortedOperator(exception).GetHandle();
-            }
+            _exception ??= exception;
+            _completion?.TrySetException(_exception);
         }
     }
 }

@@ -23,6 +23,7 @@ namespace GameFramework.NavigationSystem {
 
 #if USE_VCONTAINER
         private IObjectResolver _parentObjectResolver;
+        private IObjectResolver _ownedObjectResolver;
 #endif
 
         /// <inheritdoc/>
@@ -95,22 +96,10 @@ namespace GameFramework.NavigationSystem {
             }
 
 #if USE_VCONTAINER
-            if (ObjectResolver == null) {
-                var parentResolver = (WarmUpParent ?? _parent)?.ObjectResolver;
-                if (parentResolver != null) {
-                    ObjectResolver = parentResolver.CreateScope(Configure);
-                }
-                else if (_parentObjectResolver != null) {
-                    ObjectResolver = _parentObjectResolver.CreateScope(Configure);
-                }
-                else {
-                    var builder = new ContainerBuilder();
-                    Configure(builder);
-                    ObjectResolver = builder.Build();
-                }
-            }
-
-            ObjectResolver.Inject(this);
+            var parentResolver = FindParentObjectResolver();
+            _ownedObjectResolver = CreateOwnedObjectResolver(parentResolver);
+            ObjectResolver = _ownedObjectResolver ?? parentResolver;
+            ObjectResolver?.Inject(this);
 #endif
 
             _standbyScope = new DisposableScope();
@@ -199,7 +188,8 @@ namespace GameFramework.NavigationSystem {
                 _standbyScope = null;
                 Engine = null;
 #if USE_VCONTAINER
-                var resolver = ObjectResolver;
+                var resolver = _ownedObjectResolver;
+                _ownedObjectResolver = null;
                 ObjectResolver = null;
                 try {
                     resolver?.Dispose();
@@ -254,9 +244,22 @@ namespace GameFramework.NavigationSystem {
 
 #if USE_VCONTAINER
         /// <summary>
-        /// DIコンテナの初期化
+        /// このノードが所有する Resolver を必要に応じて作成する
         /// </summary>
-        protected virtual void Configure(IContainerBuilder builder) { }
+        internal virtual IObjectResolver CreateOwnedObjectResolver(IObjectResolver parentResolver) => null;
+
+        /// <summary>
+        /// WarmUp の所有者または現在の親から最も近い Session の Resolver を取得する
+        /// </summary>
+        private IObjectResolver FindParentObjectResolver() {
+            for (var parent = WarmUpParent ?? _parent; parent != null; parent = parent.Parent) {
+                if (parent is ISessionNode) {
+                    return parent.ObjectResolver;
+                }
+            }
+
+            return _parentObjectResolver;
+        }
 #endif
 
         /// <summary>

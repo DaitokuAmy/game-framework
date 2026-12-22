@@ -5,9 +5,9 @@ using UnityEngine;
 
 namespace SampleGame.Lifecycle {
     /// <summary>
-    /// RootNode
+    /// アプリの最上位 Session
     /// </summary>
-    public class RootNode : GameFramework.NavigationSystem.RootNode {
+    public sealed class AppSessionNode : SessionNode {
         /// <inheritdoc/>
         protected override IEnumerator InitializeRoutine(TransitionHandle<INavNode> handle, IScope scope) {
             yield return base.InitializeRoutine(handle, scope);

@@ -2,7 +2,7 @@
 
 ## 目的
 
-`NavigationSystem` は、画面遷移を `RootNode` / `SessionNode` / `ScreenNode` の階層で管理する仕組みです。
+`NavigationSystem` は、画面遷移を `SessionNode` / `ScreenNode` の階層で管理する仕組みです。
 
 利用者は主に次の 3 つを定義します。
 
@@ -14,17 +14,15 @@
 
 ### Node の役割
 
-- `RootNode`
-  - アプリ全体のルート
 - `SessionNode`
-  - 大きな機能単位やシーン単位
+  - アプリの最上位や機能・シーン単位のまとまり
 - `ScreenNode`
   - 実際の画面やダイアログ
 
 典型的には次のような構造になります。
 
 ```text
-RootNode
+SessionNode（最上位）
 └─ SessionNode
    ├─ ScreenNode
    └─ ScreenNode
@@ -46,7 +44,7 @@ RootNode
 
 ```csharp
 var builder = NavigationEngineBuilder.Create()
-    .SetRoot<AppRootNode>(Id.Root, root => {
+    .SetRoot<AppSessionNode>(Id.Root, root => {
         root.AddSession<MainSessionNode>(Id.Main, session => {
             session.AddScreen<HomeScreenNode>(Id.Home)
                 .AddScreen<SettingsScreenNode>(Id.Settings);
@@ -96,7 +94,7 @@ var engine = builder.Build(globalResolver);
 
 ## 自前の Node を作る
 
-利用者が最も触るのは `RootNode` / `SessionNode` / `ScreenNode` の実装です。  
+利用者が最も触るのは `SessionNode` / `ScreenNode` の実装です。
 最初は「Root は全体」「Session はまとまり」「Screen は実画面」と分けて考えると分かりやすくなります。
 
 ### 最小構成の例
@@ -109,7 +107,7 @@ public static class ScreenIds {
     public const int Settings = 1001;
 }
 
-public sealed class AppRootNode : RootNode {
+public sealed class AppSessionNode : SessionNode {
 }
 
 public sealed class MainSessionNode : SessionNode {
@@ -126,7 +124,7 @@ public sealed class SettingsScreenNode : ScreenNode {
 
 ```csharp
 var engine = NavigationEngineBuilder.Create()
-    .SetRoot<AppRootNode>(ScreenIds.Root, root => {
+    .SetRoot<AppSessionNode>(ScreenIds.Root, root => {
         root.AddSession<MainSessionNode>(ScreenIds.MainSession, session => {
             session.AddScreen<HomeScreenNode>(ScreenIds.Home)
                 .AddScreen<SettingsScreenNode>(ScreenIds.Settings);
@@ -226,16 +224,16 @@ public sealed class MainSessionNode : SessionNode {
 
 複数の `ScreenNode` で共有する前提があるなら、`ScreenNode` ごとに重複実装せず `SessionNode` 側へ寄せると扱いやすくなります。
 
-### `RootNode` の基本実装例
+### 最上位 Session の基本実装例
 
-`RootNode` は必須ですが、特別な処理がなければ空実装でも問題ありません。
+`SetRoot` で最上位の `SessionNode` を一つ指定します。
 
 ```csharp
-public sealed class AppRootNode : RootNode {
+public sealed class AppSessionNode : SessionNode {
 }
 ```
 
-アプリ全体で共有する仕組みを置きたい場合だけ、`RootNode` に処理を追加します。
+最上位 Session に固有の処理があれば、この派生クラスに追加します。
 
 ## 何をどこに書くべきか
 
@@ -299,7 +297,7 @@ Node 自体は `Build()` 時に生成され、`NavigationEngine` の寿命中は
 
 ### `Configure(...)` の役割
 
-VContainer を使う場合、各 Node は `Configure(IContainerBuilder builder)` で、その Node 用の依存を登録できます。
+VContainer を使う場合、各 Session は `Configure(IContainerBuilder builder)` で、それぞれのスコープにサービスを登録できます。
 
 ```csharp
 protected override void Configure(IContainerBuilder builder) {
@@ -312,12 +310,9 @@ protected override void Configure(IContainerBuilder builder) {
 
 ### いつ生成されるか
 
-resolver は `Build()` 時には作られず、その Node が `Standby(...)` される時点で生成されます。
+最上位を含む Session は `Standby(...)` 時にコンテナを作ります。最上位 Session は `Build(parentResolver)` で渡した Resolver を親とし、ネストした Session は最も近い親 Session を親とします。
 
-- `RootNode`
-  - `Build(parentResolver)` で渡した親 resolver を親にする
-- `SessionNode` / `ScreenNode`
-  - 親 Node の resolver を親にする
+ScreenNode はコンテナを作らず、最も近い Session の Resolver を使います。最上位 Session の直下にある Screen は、最上位 Session の Resolver を使います。動的 Screen でも、通常遷移と WarmUp の両方で Session を解決の基準にします。
 
 ### いつ注入されるか
 
@@ -326,8 +321,7 @@ resolver は `Build()` 時には作られず、その Node が `Standby(...)` �
 
 ### いつ破棄されるか
 
-resolver は `Release()` で破棄されます。  
-つまり、`Configure(...)` で登録した依存の寿命は「その Node が使われている runtime 期間」です。
+Session は `Release()` で自身が作ったコンテナを破棄します。ScreenNode の `Release()` では借りていた Resolver への参照だけを解放します。
 
 ## 動的ノードと部分 Refresh
 
@@ -356,9 +350,7 @@ resolver は `Release()` で破棄されます。
 
 ## どの Node を選ぶか
 
-- アプリ全体で 1 つだけ持つまとまり
-  - `RootNode`
-- 大きな画面グループ、シーン単位のまとまり
+- アプリの最上位、大きな画面グループ、シーン単位のまとまり
   - `SessionNode`
 - 実際の画面、ダイアログ、子画面
   - `ScreenNode`

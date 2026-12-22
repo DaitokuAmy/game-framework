@@ -36,7 +36,7 @@
 
 - `Standby(...)`
   - runtime context の開始
-  - VContainer 利用時は resolver 生成、`Configure(...)`、`Inject(this)` をここに含む
+  - VContainer 利用時、Session はコンテナを作り、Screen は所属先の Resolver を取得する。各ノードで `Inject(this)` を実行する
 - `LoadRoutine(...)`
 - `InitializeRoutine(...)`
 - `Activate(...)`
@@ -112,22 +112,16 @@
 
 ## VContainer 利用時の仕様
 
-VContainer が利用可能な場合、resolver は `Standby(...)` 時に lazy 生成する。
+最上位を含む Session が `Standby(...)` 時にコンテナを所有する。
 
-### 生成順序
-
-- `RootNode`
-  - `Build(parentResolver)` で渡された親 resolver を親として scope を作る
-- `SessionNode` / `ScreenNode`
-  - 親 Node の resolver を親として scope を作る
-
-動的ノードの WarmUp では、接続予定の Session の resolver を親として scope を作る。
+- 最上位 Session は `Build(parentResolver)` で渡された Resolver を親にする
+- `SessionNode` は最も近い親 Session を親にする
+- `ScreenNode` は最も近い Session の Resolver を借用する
+- 動的 Screen の WarmUp では事前準備を所有する Session を起点にし、通常遷移では実際に接続した経路で同じ規則を使う
 
 ### `Configure(...)`
 
-`Configure(IContainerBuilder builder)` は、その Node の runtime context 用登録を行う場所とする。
-
-登録した依存は、その Node と子孫 Node から参照できる。
+最上位を含む Session が、自身のコンテナにサービスを登録する。配下の Node はこの登録を参照できる。
 
 ### `Inject(this)`
 
@@ -137,7 +131,7 @@ VContainer が利用可能な場合、resolver は `Standby(...)` 時に lazy �
 
 ### 解放
 
-resolver は `Release()` で破棄する。
+最上位を含む Session が所有するコンテナは `Release()` で破棄する。Screen の `Release()` では Resolver の借用を終了する。
 
 そのため、`Configure(...)` 由来の依存寿命は `Standby > Release` に一致する。
 

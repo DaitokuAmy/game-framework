@@ -82,7 +82,7 @@ UniTask（`com.cysharp.unitask`）は必須依存です。GameFramework のパ�
   - 状態遷移と戻る操作の管理
 - [`NavigationSystem`](docs/overview/navigation-system.md)
   - `NavigationEngineBuilder`, `NavigationEngine`
-  - `RootNode` / `SessionNode` / `ScreenNode` ベースの画面遷移
+  - `SessionNode` / `ScreenNode` ベースの画面遷移
 - [`AssetSystem`](docs/overview/asset-system.md)
   - `AssetManager`, `AssetRequest<T>`, `SceneAssetRequest`
   - `Resources`, `Addressables`, `AssetDatabase` 向けの Provider
@@ -188,8 +188,7 @@ public sealed class ExampleMainSystemStarter : MainSystemStarter {
 
 現行の画面遷移は `NavigationEngine` を中心に組み立てます。
 
-- `RootNode`: アプリ全体のルート
-- `SessionNode`: シーン単位や大きな遷移単位
+- `SessionNode`: アプリの最上位やシーン単位のまとまり
 - `ScreenNode`: 画面単位の表示と振る舞い
 
 ノード型そのものは通常の C# クラスとして定義します。  
@@ -197,12 +196,12 @@ public sealed class ExampleMainSystemStarter : MainSystemStarter {
 
 ### ノード型の定義例
 
-`AppRootNode.cs`
+`AppSessionNode.cs`
 
 ```csharp
 using GameFramework.NavigationSystem;
 
-public sealed class AppRootNode : RootNode {
+public sealed class AppSessionNode : SessionNode {
 }
 ```
 
@@ -231,7 +230,7 @@ public sealed class TitleScreenNode : ScreenNode {
 
 ここでの `Lifecycle` と `Router` は役割が異なります。
 
-- `Lifecycle`: どの `RootNode` / `SessionNode` / `ScreenNode` が、どの親子関係で存在するかを定義する
+- `Lifecycle`: どの `SessionNode` / `ScreenNode` が、どの親子関係で存在するかを定義する
 - `Router`: `NavNodeTreeRouter` などを使って、そのノード群のあいだをどの順序と戻り先で遷移できるかを定義する
 
 `Lifecycle` だけでは「どの画面がどのスコープに属するか」までしか決まりません。  
@@ -239,7 +238,7 @@ public sealed class TitleScreenNode : ScreenNode {
 
 ```mermaid
 flowchart TB
-    subgraph Root["AppRootNode"]
+    subgraph Root["AppSessionNode"]
         direction LR
 
         subgraph Introduction["IntroductionSessionNode"]
@@ -330,7 +329,7 @@ public sealed class AppNavigator {
     public void Initialize(IObjectResolver resolver) {
         _engine = NavigationEngineBuilder.Create()
             // まずは画面がどのスコープに属するかを定義する
-            .SetRoot<AppRootNode>(AppNodeId.Root, root => {
+            .SetRoot<AppSessionNode>(AppNodeId.Root, root => {
                 root.AddSession<IntroductionSessionNode>(AppNodeId.Introduction, introduction => {
                     // タイトル関連の画面は IntroductionSession 配下に置く
                     introduction.AddScreen<TitleTopScreenNode>(AppNodeId.TitleTop)
@@ -381,7 +380,7 @@ public sealed class AppNavigator {
 この例では各関数が次の役割を持ちます。
 
 - `Initialize`: 画面遷移全体の初期化を行う
-- `SetRoot`: `RootNode` / `SessionNode` / `ScreenNode` の親子関係を登録する
+- `SetRoot`: `SessionNode` / `ScreenNode` の親子関係を登録する
   `SortieScreenNode` のような中間スコープもここで定義する
 - `SetRouter`: `NavNodeTreeRouter` 用の遷移ツリーを組み立てる
 - `ConnectSortieTree`: 同じ `SortieTop` 配下の遷移定義を複数ルートで再利用する

@@ -11,6 +11,8 @@ namespace GameFramework.NavigationSystem {
         
         /// <inheritdoc/>
         void IScreenNode.PreOpen(TransitionHandle<INavNode> handle) {
+            _animationScope?.Dispose();
+            _animationScope = null;
             PreOpen(handle);
             _animationScope = new DisposableScope();
         }
@@ -18,6 +20,11 @@ namespace GameFramework.NavigationSystem {
         /// <inheritdoc/>
         IEnumerator IScreenNode.OpenRoutine(TransitionHandle<INavNode> handle) {
             yield return OpenRoutine(handle, _animationScope);
+        }
+
+        /// <inheritdoc/>
+        IEnumerator IScreenNode.OpenRoutine(TransitionHandle<INavNode> handle, bool immediate) {
+            yield return OpenRoutine(handle, _animationScope, immediate);
         }
 
         /// <inheritdoc/>
@@ -30,6 +37,8 @@ namespace GameFramework.NavigationSystem {
 
         /// <inheritdoc/>
         void IScreenNode.PreClose(TransitionHandle<INavNode> handle) {
+            _animationScope?.Dispose();
+            _animationScope = null;
             _opened = false;
             PreClose(handle);
             _animationScope = new DisposableScope();
@@ -38,6 +47,11 @@ namespace GameFramework.NavigationSystem {
         /// <inheritdoc/>
         IEnumerator IScreenNode.CloseRoutine(TransitionHandle<INavNode> handle) {
             yield return CloseRoutine(handle, _animationScope);
+        }
+
+        /// <inheritdoc/>
+        IEnumerator IScreenNode.CloseRoutine(TransitionHandle<INavNode> handle, bool immediate) {
+            yield return CloseRoutine(handle, _animationScope, immediate);
         }
 
         /// <inheritdoc/>
@@ -76,6 +90,15 @@ namespace GameFramework.NavigationSystem {
         }
 
         /// <summary>
+        /// 即時指定を含む表示状態の変更を進める
+        /// </summary>
+        protected virtual IEnumerator OpenRoutine(TransitionHandle<INavNode> handle, IScope scope, bool immediate) {
+            if (!immediate) {
+                yield return OpenRoutine(handle, scope);
+            }
+        }
+
+        /// <summary>
         /// 開いた後処理
         /// </summary>
         /// <param name="handle">遷移ハンドル</param>
@@ -97,6 +120,15 @@ namespace GameFramework.NavigationSystem {
         /// <param name="scope">アニメーションキャンセル用Scope</param>
         protected virtual IEnumerator CloseRoutine(TransitionHandle<INavNode> handle, IScope scope) {
             yield break;
+        }
+
+        /// <summary>
+        /// 即時指定を含む表示状態の変更を進める
+        /// </summary>
+        protected virtual IEnumerator CloseRoutine(TransitionHandle<INavNode> handle, IScope scope, bool immediate) {
+            if (!immediate) {
+                yield return CloseRoutine(handle, scope);
+            }
         }
         
         /// <summary>

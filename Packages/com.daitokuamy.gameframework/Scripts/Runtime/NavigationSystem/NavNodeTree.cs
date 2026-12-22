@@ -284,16 +284,14 @@ namespace GameFramework.NavigationSystem {
                 }
             }
 
-            if (!immediate) {
-                var routines = new List<IEnumerator>();
-                for (var i = 0; i < _transitionInfo.NextNodes.Count; i++) {
-                    if (_transitionInfo.NextNodes[i] is IScreenNode screenNode) {
-                        routines.Add(screenNode.OpenRoutine(handle));
-                    }
+            var routines = new List<IEnumerator>();
+            for (var i = 0; i < _transitionInfo.NextNodes.Count; i++) {
+                if (_transitionInfo.NextNodes[i] is IScreenNode screenNode) {
+                    routines.Add(screenNode.OpenRoutine(handle, immediate));
                 }
-
-                yield return new MergedCoroutine(routines);
             }
+
+            yield return new MergedCoroutine(routines);
 
             for (var i = 0; i < _transitionInfo.NextNodes.Count; i++) {
                 if (_transitionInfo.NextNodes[i] is IScreenNode screenNode) {
@@ -312,16 +310,14 @@ namespace GameFramework.NavigationSystem {
                 }
             }
 
-            if (!immediate) {
-                var routines = new List<IEnumerator>();
-                for (var i = 0; i < _transitionInfo.PrevNodes.Count; i++) {
-                    if (_transitionInfo.PrevNodes[i] is IScreenNode screenNode) {
-                        routines.Add(screenNode.CloseRoutine(handle));
-                    }
+            var routines = new List<IEnumerator>();
+            for (var i = 0; i < _transitionInfo.PrevNodes.Count; i++) {
+                if (_transitionInfo.PrevNodes[i] is IScreenNode screenNode) {
+                    routines.Add(screenNode.CloseRoutine(handle, immediate));
                 }
-
-                yield return new MergedCoroutine(routines);
             }
+
+            yield return new MergedCoroutine(routines);
 
             for (var i = 0; i < _transitionInfo.PrevNodes.Count; i++) {
                 if (_transitionInfo.PrevNodes[i] is IScreenNode screenNode) {
@@ -526,6 +522,8 @@ namespace GameFramework.NavigationSystem {
             for (var i = info.OpenedScreens.Count - 1; i >= 0; i--) {
                 var screen = info.OpenedScreens[i];
                 TryCleanup(info, () => screen.PreClose(handle));
+                yield return RunRoutine(screen.CloseRoutine(handle, true), default,
+                    exception => info.Exception = new AggregateException(info.Exception, exception));
                 TryCleanup(info, () => screen.PostClose(handle));
             }
 
@@ -553,6 +551,7 @@ namespace GameFramework.NavigationSystem {
                 yield return node.InitializeRoutine(handle);
                 if (node is IScreenNode screen) {
                     screen.PreOpen(handle);
+                    yield return screen.OpenRoutine(handle, true);
                     screen.PostOpen(handle);
                 }
 

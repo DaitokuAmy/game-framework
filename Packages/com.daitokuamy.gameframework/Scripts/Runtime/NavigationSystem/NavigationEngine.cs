@@ -1,7 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Threading;
-using System.Threading.Tasks;
+using Cysharp.Threading.Tasks;
 
 namespace GameFramework.NavigationSystem {
     /// <summary>
@@ -199,7 +199,7 @@ namespace GameFramework.NavigationSystem {
         /// <summary>
         /// 先読みの完了を待って保持ハンドルを取得する
         /// </summary>
-        public async Task<NavNodeWarmUpHandle> WarmUpAsync(int nodeId, NavNodeWarmUpLevel level, CancellationToken ct = default) {
+        public async UniTask<NavNodeWarmUpHandle> WarmUpAsync(int nodeId, NavNodeWarmUpLevel level, CancellationToken ct = default) {
             var handle = WarmUp(nodeId, level, ct);
             await handle;
             return handle;
@@ -367,10 +367,10 @@ namespace GameFramework.NavigationSystem {
         }
 
         /// <summary>
-        /// 経路上で最も近いセッションまたはルートを先読みの所有者として取得する
+        /// 経路上で最も近い Session を先読みの所有者として取得する
         /// </summary>
         private static INavNode FindWarmUpOwner(List<INavNode> path) {
-            return path.FindLast(node => node is ISessionNode || node is IRootNode);
+            return path.FindLast(node => node is ISessionNode);
         }
 
         /// <summary>

@@ -22,80 +22,6 @@ namespace GameFramework.NavigationSystem {
     }
 
     /// <summary>
-    /// RootNode用のBuilder
-    /// </summary>
-    public sealed class RootNodeBuilder {
-        private readonly int _nodeId;
-        private readonly IRootNode _rootNode;
-        private readonly List<INavNodeBuilder> _childBuilders = new();
-
-        /// <summary>
-        /// コンストラクタ
-        /// </summary>
-        internal RootNodeBuilder(int nodeId, IRootNode rootNode, Action<RootNodeBuilder> buildAction = null) {
-            _nodeId = nodeId;
-            _rootNode = rootNode;
-            buildAction?.Invoke(this);
-        }
-
-        /// <summary>
-        /// SessionNodeの追加
-        /// </summary>
-        /// <param name="nodeId">登録するNode識別用Id</param>
-        /// <param name="buildAction">子要素を追加するためのアクション</param>
-        public RootNodeBuilder AddSession<TNode>(int nodeId, Action<SessionNodeBuilder> buildAction = null)
-            where TNode : ISessionNode, new() {
-            return AddSession(nodeId, static () => new TNode(), buildAction);
-        }
-
-        /// <summary>
-        /// ファクトリで生成したSessionNodeを登録する
-        /// </summary>
-        /// <param name="nodeId">登録するノードID</param>
-        /// <param name="createNode">登録時にノードを生成するファクトリ</param>
-        /// <param name="buildAction">子ノードを登録する処理</param>
-        public RootNodeBuilder AddSession(int nodeId, Func<ISessionNode> createNode, Action<SessionNodeBuilder> buildAction = null) {
-            if (createNode == null) {
-                throw new ArgumentNullException(nameof(createNode));
-            }
-
-            var child = new SessionNodeBuilder(nodeId, createNode() ?? throw new InvalidOperationException("The node factory returned null."), buildAction);
-            _childBuilders.Add(child);
-            return this;
-        }
-
-#if USE_VCONTAINER
-        /// <summary>
-        /// ビルド処理
-        /// </summary>
-        /// <param name="nodeMap">KeyValue登録用の辞書</param>
-        /// <param name="parentObjectResolver">親として設定するVContainerのResolver</param>
-        internal IRootNode Build(Dictionary<int, INavNode> nodeMap, IObjectResolver parentObjectResolver) {
-#else
-        /// <summary>
-        /// ビルド処理
-        /// </summary>
-        /// <param name="nodeMap">KeyValue登録用の辞書</param>
-        internal IRootNode Build(Dictionary<int, INavNode> nodeMap) {
-#endif
-            if (!nodeMap.TryAdd(_nodeId, _rootNode)) {
-                throw new InvalidOperationException($"Node id <{_nodeId}:{_rootNode.GetType()}> is already registered.");
-            }
-
-#if USE_VCONTAINER
-            _rootNode.Setup(_nodeId, null, parentObjectResolver);
-#else
-            _rootNode.Setup(_nodeId, null);
-#endif
-            foreach (var child in _childBuilders) {
-                child.Build(_rootNode, nodeMap);
-            }
-
-            return _rootNode;
-        }
-    }
-
-    /// <summary>
     /// SessionNode用のBuilder
     /// </summary>
     public sealed class SessionNodeBuilder : INavNodeBuilder {
@@ -117,12 +43,26 @@ namespace GameFramework.NavigationSystem {
 
         /// <inheritdoc/>
         void INavNodeBuilder.Build(INavNode parentNode, Dictionary<int, INavNode> nodeMap) {
+            Build(parentNode, nodeMap);
+        }
+
+#if USE_VCONTAINER
+        /// <summary>
+        /// Session と子ノードを登録し、最上位 Session に外部 Resolver を渡す
+        /// </summary>
+        internal void Build(INavNode parentNode, Dictionary<int, INavNode> nodeMap, IObjectResolver parentObjectResolver = null) {
+#else
+        /// <summary>
+        /// Session と子ノードを登録する
+        /// </summary>
+        internal void Build(INavNode parentNode, Dictionary<int, INavNode> nodeMap) {
+#endif
             if (!nodeMap.TryAdd(_nodeId, _sessionNode)) {
                 throw new InvalidOperationException($"Node id <{_nodeId}:{_sessionNode.GetType()}> is already registered.");
             }
 
 #if USE_VCONTAINER
-            _sessionNode.Setup(_nodeId, parentNode, null);
+            _sessionNode.Setup(_nodeId, parentNode, parentObjectResolver);
 #else
             _sessionNode.Setup(_nodeId, parentNode);
 #endif
@@ -254,7 +194,7 @@ namespace GameFramework.NavigationSystem {
     public sealed class NavigationEngineBuilder {
         private readonly Dictionary<int, (Func<NavNode> Create, int? AllowedAncestorId)> _dynamicNodes = new();
 
-        private RootNodeBuilder _rootNodeBuilder;
+        private SessionNodeBuilder _rootSessionBuilder;
         private INavigationRouter _router;
         private bool _built;
 
@@ -276,27 +216,27 @@ namespace GameFramework.NavigationSystem {
         /// </summary>
         /// <param name="nodeId">登録するNode識別用Id</param>
         /// <param name="buildAction">子要素を登録するためのアクション</param>
-        public NavigationEngineBuilder SetRoot<TNode>(int nodeId, Action<RootNodeBuilder> buildAction = null)
-            where TNode : IRootNode, new() {
+        public NavigationEngineBuilder SetRoot<TNode>(int nodeId, Action<SessionNodeBuilder> buildAction = null)
+            where TNode : ISessionNode, new() {
             return SetRoot(nodeId, static () => new TNode(), buildAction);
         }
 
         /// <summary>
-        /// ファクトリで生成したRootNodeを登録する
+        /// ファクトリで生成した最上位 Session を登録する
         /// </summary>
         /// <param name="nodeId">登録するノードID</param>
         /// <param name="createNode">登録時にノードを生成するファクトリ</param>
         /// <param name="buildAction">子ノードを登録する処理</param>
-        public NavigationEngineBuilder SetRoot(int nodeId, Func<IRootNode> createNode, Action<RootNodeBuilder> buildAction = null) {
+        public NavigationEngineBuilder SetRoot(int nodeId, Func<ISessionNode> createNode, Action<SessionNodeBuilder> buildAction = null) {
             if (createNode == null) {
                 throw new ArgumentNullException(nameof(createNode));
             }
 
-            if (_rootNodeBuilder != null) {
-                throw new InvalidOperationException("RootNode is already set.");
+            if (_rootSessionBuilder != null) {
+                throw new InvalidOperationException("The root session is already set.");
             }
 
-            _rootNodeBuilder = new RootNodeBuilder(nodeId, createNode() ?? throw new InvalidOperationException("The node factory returned null."), buildAction);
+            _rootSessionBuilder = new SessionNodeBuilder(nodeId, createNode() ?? throw new InvalidOperationException("The node factory returned null."), buildAction);
             return this;
         }
 
@@ -346,8 +286,8 @@ namespace GameFramework.NavigationSystem {
         /// </summary>
         public NavigationEngine Build() {
 #endif
-            if (_rootNodeBuilder == null) {
-                throw new InvalidOperationException("RootNode is not set. Call SetRoot(...) before Build().");
+            if (_rootSessionBuilder == null) {
+                throw new InvalidOperationException("The root session is not set. Call SetRoot(...) before Build().");
             }
 
             if (_built) {
@@ -356,9 +296,9 @@ namespace GameFramework.NavigationSystem {
 
             var nodeMap = new Dictionary<int, INavNode>();
 #if USE_VCONTAINER
-            _rootNodeBuilder.Build(nodeMap, parentObjectResolver);
+            _rootSessionBuilder.Build(null, nodeMap, parentObjectResolver);
 #else
-            _rootNodeBuilder.Build(nodeMap);
+            _rootSessionBuilder.Build(null, nodeMap);
 #endif
             if (nodeMap.ContainsKey(NavigationEngine.InvalidNodeId)) {
                 throw new InvalidOperationException("Node ID 0 is reserved.");

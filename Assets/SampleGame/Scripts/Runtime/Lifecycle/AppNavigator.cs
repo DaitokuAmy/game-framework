@@ -59,7 +59,7 @@ namespace SampleGame.Lifecycle {
 
             _scope = new DisposableScope();
             _engine = NavigationEngineBuilder.Create()
-                .SetRoot<RootNode>(Id.Root, root => {
+                .SetRoot<AppSessionNode>(Id.Root, root => {
                     root
                         .AddSession<IntroductionSessionNode>(Id.Introduction, SetupIntroductionLifecycle)
                         .AddSession<GameSessionNode>(Id.Game, game => {
