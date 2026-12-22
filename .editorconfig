@@ -1,12 +1,15 @@
 [*]
 charset = utf-8
-end_of_line = crlf
+end_of_line = lf
 trim_trailing_whitespace = false
 insert_final_newline = false
 indent_style = space
 indent_size = 4
 tab_width = 4
 max_line_length = 200
+
+[*.{cmd,bat}]
+end_of_line = crlf
 
 [*.cs]
 dotnet_diagnostic.IDE0051.severity = none

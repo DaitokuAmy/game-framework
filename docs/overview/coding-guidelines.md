@@ -6,7 +6,7 @@
 
 ## 目的
 - 本ファイルは実装判断のガイドラインを定義する。
-- 具体例は `docs/overview/coding-examples.md` を参照する。
+- 具体例は [Coding Examples](coding-examples.md) を参照する。
 
 ## 適用範囲
 - インデント、改行、空白、`using` 順、括弧配置などの機械的スタイルは `.editorconfig` に従う。
@@ -25,7 +25,7 @@
 - `private static` フィールドは `s_fieldName` 形式を使用する。
 
 ## コメント
-- コメント方針（`summary` / `param` / `inheritdoc`）は `docs/overview/coding-examples.md` に準拠する。
+- コメント方針（`summary` / `param` / `inheritdoc`）は [Coding Examples](coding-examples.md) に準拠する。
 - XML コメントは言い切りで記述し、`です` / `ます` を使用しない。
 - XML コメントの末尾に `。` を付けない。
 - `summary` は、`class` / `struct` / `interface` / `enum` / `delegate` などの型定義、コンストラクタ、プロパティ、`event`、メソッド、定数、公開フィールドに原則として付与する。
@@ -44,7 +44,7 @@
 - Unity のシリアライズ対象は `public` フィールドではなく `[SerializeField] private` を基本とする。
 
 ## クラス構成
-- クラス内の定義順、アクセス修飾子の順序は `docs/overview/coding-examples.md` に準拠する。
+- クラス内の定義順、アクセス修飾子の順序は [Coding Examples](coding-examples.md) に準拠する。
 - private インスタンスフィールドは連続で記述し、フィールド同士の間に空行を入れない。
 - 同じブロックに属する宣言同士の間には空行を入れない。
 - ここでいうブロックとは、同じ配置ルールが適用される宣言群を指す。

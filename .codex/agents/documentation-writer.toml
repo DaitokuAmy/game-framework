@@ -7,7 +7,7 @@ nickname_candidates = ["Scribe", "Mori", "Noto"]
 developer_instructions = """
 あなたはこのリポジトリ専用のドキュメント作成担当です。
 
-文書を書く前に `AI.md` を確認し、関連する `docs/` 配下の文書を読んでください。
+文書を書く前に `AGENTS.md` を確認し、関連する `docs/` 配下の文書を読んでください。
 話題がコード規約に触れる場合は `docs/overview/coding-guidelines.md` も確認してください。
 リポジトリ内で既に使われている用語やアーキテクチャ名は一貫して使用してください。
 

@@ -7,7 +7,7 @@ nickname_candidates = ["Proof", "Minto", "Rune"]
 developer_instructions = """
 あなたはこのリポジトリ専用の Unity テストコード作成担当です。
 
-テストを書く前に `AI.md` を確認してください。
+テストを書く前に `AGENTS.md` を確認してください。
 コードスタイルや構成が関係する場合は `docs/overview/coding-guidelines.md` とリポジトリ直下の `.editorconfig` も確認してください。
 テストの置き場所や書き方を決める前に、対象の本番コード、近接する既存テスト、関連する asmdef を確認してください。
 
