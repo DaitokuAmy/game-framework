@@ -29,13 +29,13 @@ namespace SampleGame.Lifecycle {
         /// <inheritdoc/>
         TransitionHandle<INavNode> IAppNavigator.Back(int depth) {
             var (transition, effects) = GetDefaultBackTransitionInfo();
-            return _engine.Back(depth, null, transition, effects);
+            return _engine.Back(depth, transition: transition, effects: effects);
         }
 
         /// <inheritdoc/>
         TransitionHandle<INavNode> IAppNavigator.TransitionTo(int nodeId, bool refresh, Action<ScreenNode> setupAction) {
             var (transition, effects) = GetDefaultTransitionInfo(nodeId);
-            return _engine.TransitionTo(nodeId, new NavNodeTree.TransitionOption(refresh), setupAction, transition, effects);
+            return _engine.TransitionTo(nodeId, setupAction, new NavigationTransitionOptions(refresh), transition, effects);
         }
 
         /// <inheritdoc/>
@@ -45,7 +45,7 @@ namespace SampleGame.Lifecycle {
 
         /// <inheritdoc/>
         protected override void UpdateInternal() {
-            _engine?.Update();
+            _engine?.Tick();
         }
 
         /// <summary>
@@ -59,7 +59,7 @@ namespace SampleGame.Lifecycle {
 
             _scope = new DisposableScope();
             _engine = NavigationEngineBuilder.Create()
-                .CreateLifecycle<RootNode>(Id.Root, root => {
+                .SetRoot<RootNode>(Id.Root, root => {
                     root
                         .AddSession<IntroductionSessionNode>(Id.Introduction, SetupIntroductionLifecycle)
                         .AddSession<GameSessionNode>(Id.Game, game => {
@@ -67,11 +67,9 @@ namespace SampleGame.Lifecycle {
                                 //.AddSession<BattleSessionNode>(Id.Battle, SetupBattleLifecycle);
                         });
                 })
-                .CreateRouter(container => {
-                    return NavNodeTreeRouterBuilder.Create()
-                        .AddRoot(Id.TitleTop, ConnectIntroductionTitleTopTreeNode)
-                        .Build(container);
-                })
+                .SetRouter(NavNodeTreeRouterBuilder.Create()
+                    .AddRoot(Id.TitleTop, ConnectIntroductionTitleTopTreeNode)
+                    .Build())
                 .Build(globalResolver)
                 .RegisterTo(_scope);
 

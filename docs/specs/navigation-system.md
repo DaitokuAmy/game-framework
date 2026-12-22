@@ -2,7 +2,7 @@
 
 ## 目的
 
-`NavigationSystem` における Node の runtime 寿命と、`Configure` / `ObjectResolver` / `Inject` の寿命を整理するための仕様メモ。
+`NavigationEngine` における Node の runtime 寿命と、`Configure` / `ObjectResolver` / `Inject` の寿命を整理するための仕様メモ。
 
 本メモは、議論の履歴ではなく、最終的な取り扱い方針だけを記載する。
 
@@ -11,7 +11,7 @@
 - `NavNode`
 - `NavNodeTree`
 - `NavigationEngineBuilder`
-- `PreLoad` / `UnPreLoad`
+- `WarmUp` / `NavNodeWarmUpHandle.Dispose`
 - VContainer 利用時の `Configure` / `ObjectResolver` / `Inject`
 
 ## 基本方針
@@ -93,37 +93,22 @@
 ただし、次のいずれかに該当する Node は保持する。
 
 - 現在 `running` 中の path に含まれる
-- いずれかの `PreLoad` path に含まれる
+- いずれかの `WarmUp` path に含まれる
 
-## `PreLoad` の仕様
+## 遷移経路と Refresh
 
-### 基本動作
+- `Resolve` / `ResolveBack` はルートと履歴を参照して行き先を解決する。履歴は遷移成功後に確定する。
+- 失敗またはキャンセル時は遷移先の処理を終了し、直前の経路を復元する。復元にも失敗した場合は両方の例外をハンドルに保持する。
+- `RefreshBaseNodeId` が指定された場合は遷移先の経路に含まれる必要がある。指定ノードを含めた子孫側を再構築する。
+- 動的ノードは 1 ID につき 1 インスタンスを使い、開くときに親へ接続する。固定ルートの履歴と動的ノードの親子経路を使って `Back` を解決する。
 
-`PreLoad(target)` は target 単体の先読みではなく、target までの path を準備する操作として扱う。
+## WarmUp
 
-`PreLoad(target)` で保証するのは次の内容である。
-
-- `Root -> ... -> target` の path が `Standby(...)` 済みである
-- target の `LoadRoutine(...)` が先行実行される
-
-### 保証しないこと
-
-`PreLoad(target)` は、親 Node の `LoadRoutine(...)` / `InitializeRoutine(...)` 完了を保証しない。
-
-つまり、`PreLoad` 時点で保証されるのは次までである。
-
-- 親 path の runtime context は存在する
-- ただし親の構築済みリソースまでは保証しない
-
-このため、親の構築処理に依存する初期化は `LoadRoutine(...)` ではなく `InitializeRoutine(...)` に記述する前提とする。
-
-### `UnPreLoad`
-
-`UnPreLoad(target)` は preload 参照を 1 つ解放する。
-
-- 同一 target への複数 `PreLoad` は参照カウントで管理する
-- 参照が 0 になり、かつ `running` 中でない場合のみ `Unload(...)` と `Release()` の対象にする
-- 共通親を持つ別の preload path が残っている場合、親 Node は `Release()` しない
+- `Loaded` は経路の Standby と対象ノードの Load を行う。`Initialized` は対象の Initialize まで行う。
+- 保持ハンドルごとに要求段階を管理する。ハンドルが解放され、遷移経路からも参照されなくなった段階を解放する。
+- 動的ノードには先読み時の Session の Resolver を使う。同じ Session の対象画面から開ける。Session を離れると保持を解除する。
+- 経路の再構築に影響する先読みは解除する。単一シーンを切り替える未アクティブの `SceneSessionNode` 自体への先読みは拒否する。
+- エラーまたはキャンセル後は先読みの登録を解放し、再試行を許可する。
 
 ## VContainer 利用時の仕様
 
@@ -136,7 +121,7 @@ VContainer が利用可能な場合、resolver は `Standby(...)` 時に lazy �
 - `SessionNode` / `ScreenNode`
   - 親 Node の resolver を親として scope を作る
 
-つまり、resolver の親子関係は Node 階層と一致する。
+動的ノードの WarmUp では、接続予定の Session の resolver を親として scope を作る。
 
 ### `Configure(...)`
 
@@ -168,14 +153,14 @@ resolver は `Release()` で破棄する。
 
 - path の `Standby(...)` 順序制御
 - 遷移時の path 差分計算
-- `PreLoad` / `UnPreLoad` の保持管理
+- `WarmUp` / `NavNodeWarmUpHandle.Dispose` の保持管理
 - 不要 path の `Release()` 判定
 
 ## 非保証事項
 
-次は `NavigationSystem` の保証対象に含めない。
+次は `NavigationEngine` の保証対象に含めない。
 
-- `PreLoad` が親の scene / UI / manager 構築まで完了していること
+- `WarmUp` が親の scene / UI / manager 構築まで完了していること
 - preload 済み Node が常に即時表示可能であること
 - preload 保持理由の内部表現
 

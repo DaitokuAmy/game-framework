@@ -19,6 +19,8 @@ namespace GameFramework.NavigationSystem {
         private int _nodeId;
         private INavNode _parent;
 
+        internal INavNode WarmUpParent { get; set; }
+
 #if USE_VCONTAINER
         private IObjectResolver _parentObjectResolver;
 #endif
@@ -62,6 +64,16 @@ namespace GameFramework.NavigationSystem {
         /// <inheritdoc/>
         void INavNode.Setup(int nodeId, INavNode parent) {
 #endif
+#if USE_VCONTAINER
+            _parentObjectResolver = parentObjectResolver;
+#endif
+            SetNavigationParent(nodeId, parent);
+        }
+
+        /// <summary>
+        /// ノードを経路内の親に接続する
+        /// </summary>
+        internal void SetNavigationParent(int nodeId, INavNode parent) {
             _nodeId = nodeId;
 
             if (_parent is NavNode prevParentNode) {
@@ -73,9 +85,6 @@ namespace GameFramework.NavigationSystem {
                 parentNode._children.Add(this);
             }
 
-#if USE_VCONTAINER
-            _parentObjectResolver = parentObjectResolver;
-#endif
         }
 
         /// <inheritdoc/>
@@ -87,8 +96,9 @@ namespace GameFramework.NavigationSystem {
 
 #if USE_VCONTAINER
             if (ObjectResolver == null) {
-                if (_parent?.ObjectResolver != null) {
-                    ObjectResolver = _parent.ObjectResolver.CreateScope(Configure);
+                var parentResolver = (WarmUpParent ?? _parent)?.ObjectResolver;
+                if (parentResolver != null) {
+                    ObjectResolver = parentResolver.CreateScope(Configure);
                 }
                 else if (_parentObjectResolver != null) {
                     ObjectResolver = _parentObjectResolver.CreateScope(Configure);
@@ -137,23 +147,38 @@ namespace GameFramework.NavigationSystem {
 
         /// <inheritdoc/>
         void INavNode.Deactivate(TransitionHandle<INavNode> handle) {
-            Deactivate(handle);
-            _activateScope?.Dispose();
-            _activateScope = null;
+            var scope = _activateScope;
+            try {
+                Deactivate(handle);
+            }
+            finally {
+                _activateScope = null;
+                scope?.Dispose();
+            }
         }
 
         /// <inheritdoc/>
         void INavNode.Terminate(TransitionHandle<INavNode> handle) {
-            Terminate(handle);
-            _initializeScope?.Dispose();
-            _initializeScope = null;
+            var scope = _initializeScope;
+            try {
+                Terminate(handle);
+            }
+            finally {
+                _initializeScope = null;
+                scope?.Dispose();
+            }
         }
 
         /// <inheritdoc/>
         void INavNode.Unload(TransitionHandle<INavNode> handle) {
-            Unload(handle);
-            _loadScope?.Dispose();
-            _loadScope = null;
+            var scope = _loadScope;
+            try {
+                Unload(handle);
+            }
+            finally {
+                _loadScope = null;
+                scope?.Dispose();
+            }
         }
 
         /// <inheritdoc/>
@@ -166,14 +191,26 @@ namespace GameFramework.NavigationSystem {
                 return;
             }
 
-            Release();
+            try {
+                Release();
+            }
+            finally {
+                var scope = _standbyScope;
+                _standbyScope = null;
+                Engine = null;
 #if USE_VCONTAINER
-            ObjectResolver?.Dispose();
-            ObjectResolver = null;
+                var resolver = ObjectResolver;
+                ObjectResolver = null;
+                try {
+                    resolver?.Dispose();
+                }
+                finally {
+                    scope?.Dispose();
+                }
+#else
+                scope?.Dispose();
 #endif
-            Engine = null;
-            _standbyScope?.Dispose();
-            _standbyScope = null;
+            }
         }
 
         /// <inheritdoc/>
@@ -192,9 +229,7 @@ namespace GameFramework.NavigationSystem {
                 ((INavNode)this).Unload(handle);
             }
 
-            if (_standbyScope != null) {
-                ((INavNode)this).Release();
-            }
+            ((INavNode)this).Release();
         }
 
         /// <summary>

@@ -177,7 +177,7 @@ public sealed class ExampleMainSystemStarter : MainSystemStarter {
 
 ## 画面遷移
 
-現行の画面遷移は `NavigationSystem` を中心に組み立てます。
+現行の画面遷移は `NavigationEngine` を中心に組み立てます。
 
 - `RootNode`: アプリ全体のルート
 - `SessionNode`: シーン単位や大きな遷移単位
@@ -217,7 +217,7 @@ public sealed class TitleScreenNode : ScreenNode {
 
 ### `NavigationEngine` の構築例
 
-`NavigationEngineBuilder` を使った構築処理は、ノード定義とは別に `MainSystem` や専用の初期化クラスで行います。  
+`NavigationEngineBuilder` を使った構築処理は、ノード定義とは別に `MainSystem` や専用の初期化クラスで行います。
 このリポジトリのサンプルでは [Assets/SampleGame/Scripts/Runtime/Lifecycle/MainSystem.cs](Assets/SampleGame/Scripts/Runtime/Lifecycle/MainSystem.cs) と [Assets/SampleGame/Scripts/Runtime/Lifecycle/AppNavigator.cs](Assets/SampleGame/Scripts/Runtime/Lifecycle/AppNavigator.cs) に分けて実装しています。
 
 ここでの `Lifecycle` と `Router` は役割が異なります。
@@ -301,8 +301,8 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    Lifecycle["CreateLifecycle<br/>所属関係を定義"]
-    Router["CreateRouter<br/>遷移ルートを定義"]
+    Lifecycle["SetRoot<br/>所属関係を定義"]
+    Router["SetRouter<br/>遷移ルートを定義"]
     Engine["NavigationEngine"]
     Result["生成・破棄と遷移制御"]
 
@@ -321,7 +321,7 @@ public sealed class AppNavigator {
     public void Initialize(IObjectResolver resolver) {
         _engine = NavigationEngineBuilder.Create()
             // まずは画面がどのスコープに属するかを定義する
-            .CreateLifecycle<AppRootNode>(AppNodeId.Root, root => {
+            .SetRoot<AppRootNode>(AppNodeId.Root, root => {
                 root.AddSession<IntroductionSessionNode>(AppNodeId.Introduction, introduction => {
                     // タイトル関連の画面は IntroductionSession 配下に置く
                     introduction.AddScreen<TitleTopScreenNode>(AppNodeId.TitleTop)
@@ -340,8 +340,7 @@ public sealed class AppNavigator {
                 });
             })
             // 次に、どの画面からどの画面へ進めるかを遷移ツリーとして定義する
-            .CreateRouter(container => {
-                return NavNodeTreeRouterBuilder.Create()
+            .SetRouter(NavNodeTreeRouterBuilder.Create()
                     .AddRoot(AppNodeId.TitleTop, titleTop => {
                         // TitleTop を起点にした遷移ルート
                         titleTop.Connect(AppNodeId.TitleOption);
@@ -352,8 +351,7 @@ public sealed class AppNavigator {
                         // HomeTop を起点にしても同じ SortieTop 系ルートを使う
                         homeTop.Connect(AppNodeId.SortieTop, ConnectSortieTree);
                     })
-                    .Build(container);
-            })
+                    .Build())
             // Lifecycle と Router をまとめて NavigationEngine を生成する
             .Build(resolver);
     }
@@ -366,7 +364,7 @@ public sealed class AppNavigator {
 
     public void Update() {
         // 毎フレーム呼ぶことで遷移処理を進行させる
-        _engine.Update();
+        _engine.Tick();
     }
 }
 ```
@@ -374,14 +372,14 @@ public sealed class AppNavigator {
 この例では各関数が次の役割を持ちます。
 
 - `Initialize`: 画面遷移全体の初期化を行う
-- `CreateLifecycle`: `RootNode` / `SessionNode` / `ScreenNode` の親子関係を登録する
+- `SetRoot`: `RootNode` / `SessionNode` / `ScreenNode` の親子関係を登録する
   `SortieScreenNode` のような中間スコープもここで定義する
-- `CreateRouter`: `NavNodeTreeRouter` 用の遷移ツリーを組み立てる
+- `SetRouter`: `NavNodeTreeRouter` 用の遷移ツリーを組み立てる
 - `ConnectSortieTree`: 同じ `SortieTop` 配下の遷移定義を複数ルートで再利用する
 - `Build`: 定義した内容から `NavigationEngine` を生成する
-- `Update`: 毎フレーム `NavigationEngine` を進行させる
+- `Tick`: 毎フレーム `NavigationEngine` を進行させる
 
-このように、画面の所属関係は `CreateLifecycle`、画面間の移動ルールは `CreateRouter` で分けて記述します。  
+このように、画面の所属関係は `SetRoot`、画面間の移動ルールは `SetRouter` で分けて記述します。
 `NavigationEngine` はこの 2 つを組み合わせることで、画面の生成・破棄と、前進・戻るを含む遷移制御をまとめて扱えます。
 
 ### 遷移実行の例
@@ -389,11 +387,11 @@ public sealed class AppNavigator {
 構築した `NavigationEngine` は、`MainSystem` やナビゲーション専用クラスから呼び出します。
 
 ```csharp
-_engine.TransitionTo<TitleScreenNode>(AppNodeId.Title, new CrossTransition());
+_engine.TransitionTo(AppNodeId.Title, transition: new CrossTransition());
 _engine.Back();
 ```
 
-- `TransitionTo<TitleScreenNode>(...)`: 指定した画面へ遷移を開始する
+- `TransitionTo(...)`: 指定した画面へ遷移を開始する
 - `Back()`: ルーターで定義した戻り先へ戻る
 
 ## UI の考え方

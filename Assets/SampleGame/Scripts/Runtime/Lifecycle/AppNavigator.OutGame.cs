@@ -10,31 +10,31 @@ namespace SampleGame.Lifecycle {
         /// <inheritdoc/>
         async UniTask IAppNavigator.TransitionToSortieTop() {
             var (transition, effects) = GetDefaultTransitionInfo<OutGameSessionNode>();
-            await _engine.TransitionTo<SortieTopScreenNode>(Id.SortieTop, transition, effects);
+            await _engine.TransitionTo<SortieTopScreenNode>(Id.SortieTop, null, transition: transition, effects: effects);
         }
 
         /// <inheritdoc/>
         async UniTask IAppNavigator.TransitionToSortieRoleSelect() {
             var (transition, effects) = GetDefaultTransitionInfo<OutGameSessionNode>();
-            await _engine.TransitionTo<SortieRoleSelectScreenNode>(Id.SortieRoleSelectTop, transition, effects);
+            await _engine.TransitionTo<SortieRoleSelectScreenNode>(Id.SortieRoleSelectTop, null, transition: transition, effects: effects);
         }
 
         /// <inheritdoc/>
         async UniTask IAppNavigator.TransitionToSortieRoleInformation() {
             var (transition, effects) = GetDefaultTransitionInfo<OutGameSessionNode>();
-            await _engine.TransitionTo<SortieRoleInformationScreenNode>(Id.SortieRoleInformation, transition, effects);
+            await _engine.TransitionTo<SortieRoleInformationScreenNode>(Id.SortieRoleInformation, null, transition: transition, effects: effects);
         }
 
         /// <inheritdoc/>
         async UniTask IAppNavigator.TransitionToSortieMissionSelect() {
             var (transition, effects) = GetDefaultTransitionInfo<OutGameSessionNode>();
-            await _engine.TransitionTo<SortieMissionSelectScreenNode>(Id.SortieMissionSelect, transition, effects);
+            await _engine.TransitionTo<SortieMissionSelectScreenNode>(Id.SortieMissionSelect, null, transition: transition, effects: effects);
         }
 
         /// <inheritdoc/>
         async UniTask IAppNavigator.TransitionToSortieDifficultySelect() {
             var (transition, effects) = GetDefaultTransitionInfo<OutGameSessionNode>();
-            await _engine.TransitionTo<SortieDifficultySelectScreenNode>(Id.SortieDifficultySelect, transition, effects);
+            await _engine.TransitionTo<SortieDifficultySelectScreenNode>(Id.SortieDifficultySelect, null, transition: transition, effects: effects);
         }
 
         /// <summary>

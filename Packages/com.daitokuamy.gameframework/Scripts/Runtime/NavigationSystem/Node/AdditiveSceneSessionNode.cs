@@ -20,12 +20,14 @@ namespace GameFramework.NavigationSystem {
 
         /// <inheritdoc/>
         protected override IEnumerator LoadRoutine(TransitionHandle<INavNode> handle, IScope scope) {
-            yield return SceneManager.LoadSceneAsync(ScenePath, LoadSceneMode.Additive);
+            yield return Engine.TrackSceneOperation(SceneManager.LoadSceneAsync(ScenePath, LoadSceneMode.Additive));
         }
 
         /// <inheritdoc/>
         protected override void Unload(TransitionHandle<INavNode> handle) {
-            SceneManager.UnloadSceneAsync(ScenePath);
+            if (SceneManager.GetSceneByPath(ScenePath).isLoaded || SceneManager.GetSceneByName(ScenePath).isLoaded) {
+                Engine.TrackSceneOperation(SceneManager.UnloadSceneAsync(ScenePath));
+            }
         }
     }
 }

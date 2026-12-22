@@ -193,13 +193,14 @@ namespace GameFramework.NavigationSystem {
     }
 
     /// <summary>
-    /// NavigationEngineのBuilder
+    /// NavigationSystemのBuilder
     /// </summary>
     public sealed class NavigationEngineBuilder {
-        private readonly Dictionary<int, INavNode> _nodeMap = new();
+        private readonly Dictionary<int, (Func<NavNode> Create, int? AllowedAncestorId)> _dynamicNodes = new();
 
         private RootNodeBuilder _rootNodeBuilder;
-        private Func<NavNodeTree, INavNodeStateRouter> _createRouterFunc;
+        private INavigationRouter _router;
+        private bool _built;
 
         /// <summary>
         /// コンストラクタ
@@ -219,7 +220,7 @@ namespace GameFramework.NavigationSystem {
         /// </summary>
         /// <param name="nodeId">登録するNode識別用Id</param>
         /// <param name="buildAction">子要素を登録するためのアクション</param>
-        public NavigationEngineBuilder CreateLifecycle<TNode>(int nodeId, Action<RootNodeBuilder> buildAction)
+        public NavigationEngineBuilder SetRoot<TNode>(int nodeId, Action<RootNodeBuilder> buildAction = null)
             where TNode : IRootNode, new() {
             if (_rootNodeBuilder != null) {
                 throw new InvalidOperationException("RootNode is already set.");
@@ -230,11 +231,22 @@ namespace GameFramework.NavigationSystem {
         }
 
         /// <summary>
-        /// Node遷移用のルーター設定
+        /// 遷移経路を解決するRouterを設定する
         /// </summary>
-        /// <param name="createFunc">Routerの生成処理</param>
-        public NavigationEngineBuilder CreateRouter(Func<NavNodeTree, INavNodeStateRouter> createFunc) {
-            _createRouterFunc = createFunc;
+        public NavigationEngineBuilder SetRouter(INavigationRouter router) {
+            _router = router;
+            return this;
+        }
+
+        /// <summary>
+        /// 遷移時に親へ接続するノードを登録する
+        /// </summary>
+        public NavigationEngineBuilder RegisterDynamicNode<TNode>(int nodeId, int? allowedAncestorNodeId = null)
+            where TNode : NavNode, new() {
+            if (nodeId == NavigationEngine.InvalidNodeId || !_dynamicNodes.TryAdd(nodeId, (() => new TNode(), allowedAncestorNodeId))) {
+                throw new ArgumentException($"Invalid or duplicate dynamic node ID: {nodeId}", nameof(nodeId));
+            }
+
             return this;
         }
 
@@ -251,16 +263,40 @@ namespace GameFramework.NavigationSystem {
         public NavigationEngine Build() {
 #endif
             if (_rootNodeBuilder == null) {
-                throw new InvalidOperationException("RootNode is not set. Call CreateLifecycle(...) before Build().");
+                throw new InvalidOperationException("RootNode is not set. Call SetRoot(...) before Build().");
             }
 
+            if (_built) {
+                throw new InvalidOperationException("The builder has already created a navigation system.");
+            }
+
+            var nodeMap = new Dictionary<int, INavNode>();
 #if USE_VCONTAINER
-            var rootNode = _rootNodeBuilder.Build(_nodeMap, parentObjectResolver);
+            _rootNodeBuilder.Build(nodeMap, parentObjectResolver);
 #else
-            var rootNode = _rootNodeBuilder.Build(_nodeMap);
+            _rootNodeBuilder.Build(nodeMap);
 #endif
-            var engine = new NavigationEngine(rootNode, _nodeMap, _createRouterFunc);
-            return engine;
+            if (nodeMap.ContainsKey(NavigationEngine.InvalidNodeId)) {
+                throw new InvalidOperationException("Node ID 0 is reserved.");
+            }
+
+            var dynamicNodes = new Dictionary<int, int?>();
+            foreach (var (nodeId, registration) in _dynamicNodes) {
+                if (nodeMap.ContainsKey(nodeId) || registration.AllowedAncestorId is int ancestor && !nodeMap.ContainsKey(ancestor)) {
+                    throw new InvalidOperationException($"Invalid dynamic node registration: {nodeId}");
+                }
+            }
+
+            foreach (var (nodeId, registration) in _dynamicNodes) {
+                var node = registration.Create();
+                node.SetNavigationParent(nodeId, null);
+                nodeMap.Add(nodeId, node);
+                dynamicNodes.Add(nodeId, registration.AllowedAncestorId);
+            }
+
+            var system = new NavigationEngine(nodeMap, dynamicNodes, _router);
+            _built = true;
+            return system;
         }
     }
 }

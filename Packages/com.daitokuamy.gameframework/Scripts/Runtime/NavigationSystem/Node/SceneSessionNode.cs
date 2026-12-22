@@ -23,10 +23,10 @@ namespace GameFramework.NavigationSystem {
         /// <inheritdoc/>
         protected override IEnumerator LoadRoutine(TransitionHandle<INavNode> handle, IScope scope) {
             if (!string.IsNullOrEmpty(EmptyScenePath)) {
-                yield return SceneManager.LoadSceneAsync(EmptyScenePath, LoadSceneMode.Single);
+                yield return Engine.TrackSceneOperation(SceneManager.LoadSceneAsync(EmptyScenePath, LoadSceneMode.Single));
             }
 
-            yield return SceneManager.LoadSceneAsync(ScenePath, LoadSceneMode.Single);
+            yield return Engine.TrackSceneOperation(SceneManager.LoadSceneAsync(ScenePath, LoadSceneMode.Single));
         }
 
         /// <inheritdoc/>

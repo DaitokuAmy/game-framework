@@ -10,13 +10,13 @@ namespace SampleGame.Lifecycle {
         /// <inheritdoc/>
         async UniTask IAppNavigator.TransitionToTitleTop() {
             var (transition, effects) = GetDefaultTransitionInfo<IntroductionSessionNode>();
-            await _engine.TransitionTo<TitleTopScreenNode>(Id.TitleTop, transition, effects);
+            await _engine.TransitionTo<TitleTopScreenNode>(Id.TitleTop, null, transition: transition, effects: effects);
         }
         
         /// <inheritdoc/>
         async UniTask IAppNavigator.TransitionToTitleOption() {
             var (transition, effects) = GetDefaultTransitionInfo<IntroductionSessionNode>();
-            await _engine.TransitionTo<TitleOptionScreenNode>(Id.TitleOption, transition, effects);
+            await _engine.TransitionTo<TitleOptionScreenNode>(Id.TitleOption, null, transition: transition, effects: effects);
         }
 
         /// <summary>

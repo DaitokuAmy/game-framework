@@ -3,128 +3,10 @@ using System.Collections.Generic;
 
 namespace GameFramework.NavigationSystem {
     /// <summary>
-    /// NavNodeTreeRouter用のBuilder
-    /// </summary>
-    public sealed class NavNodeTreeRouterNodeBuilder {
-        /// <summary>
-        /// Shortcut情報
-        /// </summary>
-        private class ShortcutInfo {
-            public int? BaseNodeId;
-            public NavNodeTreeRouterNodeBuilder BaseNodeBuilder;
-        }
-
-        private readonly NavNodeTreeRouterNodeBuilder _parent;
-        private readonly int _nodeId;
-        private readonly List<NavNodeTreeRouterNodeBuilder> _children = new();
-        private readonly List<ShortcutInfo> _shortcutInfos = new();
-
-        private StateTreeNode<int> _node;
-
-        /// <summary>
-        /// コンストラクタ
-        /// </summary>
-        internal NavNodeTreeRouterNodeBuilder(int nodeId, NavNodeTreeRouterNodeBuilder parent, Action<NavNodeTreeRouterNodeBuilder> buildAction) {
-            _nodeId = nodeId;
-            _parent = parent;
-            buildAction?.Invoke(this);
-        }
-
-        /// <summary>
-        /// 遷移先の接続
-        /// </summary>
-        /// <param name="nodeId">接続するNodeId</param>
-        /// <param name="buildAction">ネスト時に利用するアクション</param>
-        public NavNodeTreeRouterNodeBuilder Connect(int nodeId, Action<NavNodeTreeRouterNodeBuilder> buildAction = null) {
-            var child = new NavNodeTreeRouterNodeBuilder(nodeId, this, buildAction);
-            _children.Add(child);
-            return this;
-        }
-
-        /// <summary>
-        /// Shortcutの指定
-        /// </summary>
-        /// <param name="baseNodeId">スコープを表すNodeId（該当Node以下）</param>
-        public NavNodeTreeRouterNodeBuilder SetShortcutScope(int baseNodeId) {
-            _shortcutInfos.Add(new ShortcutInfo { BaseNodeId = baseNodeId });
-            return this;
-        }
-
-        /// <summary>
-        /// Shortcutの指定
-        /// </summary>
-        /// <param name="baseNodeBuilder">スコープを表すNodeBuilder</param>
-        public NavNodeTreeRouterNodeBuilder SetShortcutScope(NavNodeTreeRouterNodeBuilder baseNodeBuilder) {
-            _shortcutInfos.Add(new ShortcutInfo { BaseNodeBuilder = baseNodeBuilder });
-            return this;
-        }
-
-        /// <summary>
-        /// GlobalShortcutの指定
-        /// </summary>
-        public NavNodeTreeRouterNodeBuilder SetGlobalShortcut() {
-            _shortcutInfos.Add(new ShortcutInfo { BaseNodeId = null });
-            return this;
-        }
-
-        /// <summary>
-        /// 構築処理
-        /// </summary>
-        internal void Build(NavNodeTreeRouter router) {
-            _node = router.ConnectRoot(_nodeId);
-
-            foreach (var info in _shortcutInfos) {
-                var baseNode = info.BaseNodeBuilder?._node ?? FindNodeInParent(info.BaseNodeId);
-                router.SetShortcutNode(_node, baseNode);
-            }
-
-            foreach (var child in _children) {
-                child.Build(router, _node);
-            }
-        }
-
-        /// <summary>
-        /// 構築処理
-        /// </summary>
-        internal void Build(NavNodeTreeRouter router, StateTreeNode<int> parent) {
-            _node = parent.Connect(_nodeId);
-
-            foreach (var info in _shortcutInfos) {
-                var baseNode = info.BaseNodeBuilder?._node ?? FindNodeInParent(info.BaseNodeId);
-                router.SetShortcutNode(_node, baseNode);
-            }
-
-            foreach (var child in _children) {
-                child.Build(router, _node);
-            }
-        }
-
-        /// <summary>
-        /// 親要素の生成済みNodeを再帰的に探す
-        /// </summary>
-        private StateTreeNode<int> FindNodeInParent(int? nodeId) {
-            if (nodeId == null) {
-                return null;
-            }
-
-            var p = _parent;
-            while (p != null) {
-                if (p._nodeId == nodeId) {
-                    return p._node;
-                }
-
-                p = p._parent;
-            }
-
-            throw new KeyNotFoundException($"Not found base node key:{nodeId}");
-        }
-    }
-
-    /// <summary>
-    /// StateTreeRouterを構築するためのBuilder
+    /// NavNodeTreeRouterの構成を定義するBuilder
     /// </summary>
     public sealed class NavNodeTreeRouterBuilder {
-        private readonly List<NavNodeTreeRouterNodeBuilder> _rootBuilders = new();
+        private readonly List<NavNodeTreeRouterNodeBuilder> _roots = new();
 
         /// <summary>
         /// コンストラクタ
@@ -135,29 +17,144 @@ namespace GameFramework.NavigationSystem {
         /// <summary>
         /// Builderの生成
         /// </summary>
-        public static NavNodeTreeRouterBuilder Create() {
-            return new NavNodeTreeRouterBuilder();
-        }
+        /// <returns>生成したBuilder</returns>
+        public static NavNodeTreeRouterBuilder Create() => new();
 
         /// <summary>
-        /// ルートの追加
+        /// 最上位ノードの追加
         /// </summary>
+        /// <param name="nodeId">追加するノードID</param>
+        /// <param name="buildAction">追加したノードの構築処理</param>
+        /// <returns>このBuilder</returns>
         public NavNodeTreeRouterBuilder AddRoot(int nodeId, Action<NavNodeTreeRouterNodeBuilder> buildAction = null) {
-            var builder = new NavNodeTreeRouterNodeBuilder(nodeId, null, buildAction);
-            _rootBuilders.Add(builder);
+            var builder = Add(nodeId, null);
+            _roots.Add(builder);
+            buildAction?.Invoke(builder);
             return this;
         }
 
         /// <summary>
-        /// 構築処理
+        /// Routerの構築
         /// </summary>
-        public NavNodeTreeRouter Build(NavNodeTree lifecycle) {
-            var router = new NavNodeTreeRouter(lifecycle);
-            foreach (var rootBuilder in _rootBuilders) {
-                rootBuilder.Build(router);
+        /// <returns>構築したRouter</returns>
+        public NavNodeTreeRouter Build() {
+            var roots = new List<NavNodeRoute>();
+            var builderRoutes = new Dictionary<NavNodeTreeRouterNodeBuilder, NavNodeRoute>();
+            foreach (var builder in _roots) {
+                roots.Add(BuildRoute(builder, null, builderRoutes));
             }
 
-            return router;
+            var globalShortcuts = new Dictionary<int, NavNodeRoute>();
+            var scopedShortcuts = new Dictionary<NavNodeRoute, Dictionary<int, NavNodeRoute>>();
+            foreach (var pair in builderRoutes) {
+                var builder = pair.Key;
+                var route = pair.Value;
+                if (builder.IsGlobalShortcut) {
+                    if (!globalShortcuts.TryAdd(route.NodeId, route)) {
+                        throw new InvalidOperationException($"Global shortcut destination is duplicated. Node ID: {route.NodeId}");
+                    }
+
+                    route.IsGlobalShortcut = true;
+                }
+
+                var scope = ResolveShortcutScope(builder, builderRoutes);
+                if (scope == null) {
+                    continue;
+                }
+
+                if (!scopedShortcuts.TryGetValue(scope, out var shortcuts)) {
+                    shortcuts = new Dictionary<int, NavNodeRoute>();
+                    scopedShortcuts.Add(scope, shortcuts);
+                }
+
+                if (!shortcuts.TryAdd(route.NodeId, route)) {
+                    throw new InvalidOperationException($"Scoped shortcut destination is duplicated. Node ID: {route.NodeId}");
+                }
+
+                route.ShortcutScope = scope;
+            }
+
+            return new NavNodeTreeRouter(roots, globalShortcuts, scopedShortcuts);
+        }
+
+        /// <summary>
+        /// Routerノードの追加
+        /// </summary>
+        /// <param name="nodeId">追加するノードID</param>
+        /// <param name="parent">親ノードのBuilder</param>
+        /// <returns>追加したノードのBuilder</returns>
+        internal NavNodeTreeRouterNodeBuilder Add(int nodeId, NavNodeTreeRouterNodeBuilder parent) {
+            if (nodeId == 0) {
+                throw new ArgumentOutOfRangeException(nameof(nodeId));
+            }
+
+            var siblings = parent == null ? _roots : parent.Children;
+            foreach (var sibling in siblings) {
+                if (sibling.NodeId == nodeId) {
+                    throw new InvalidOperationException($"Router node ID is duplicated under the same parent. Node ID: {nodeId}");
+                }
+            }
+
+            return new NavNodeTreeRouterNodeBuilder(this, nodeId, parent);
+        }
+
+        /// <summary>
+        /// Routerノードから経路を構築
+        /// </summary>
+        /// <param name="builder">構築対象のノードBuilder</param>
+        /// <param name="parent">親経路</param>
+        /// <param name="builderRoutes">Builderと経路の対応表</param>
+        /// <returns>構築した経路</returns>
+        private NavNodeRoute BuildRoute(NavNodeTreeRouterNodeBuilder builder, NavNodeRoute parent,
+            Dictionary<NavNodeTreeRouterNodeBuilder, NavNodeRoute> builderRoutes) {
+            var route = new NavNodeRoute(builder.NodeId, parent);
+            builderRoutes.Add(builder, route);
+            foreach (var child in builder.Children) {
+                BuildRoute(child, route, builderRoutes);
+            }
+
+            return route;
+        }
+
+        /// <summary>
+        /// ショートカットの有効範囲を解決
+        /// </summary>
+        /// <param name="builder">ショートカット対象のBuilder</param>
+        /// <param name="builderRoutes">Builderと経路の対応表</param>
+        /// <returns>有効範囲となる経路。未設定の場合はnull</returns>
+        private NavNodeRoute ResolveShortcutScope(NavNodeTreeRouterNodeBuilder builder,
+            Dictionary<NavNodeTreeRouterNodeBuilder, NavNodeRoute> builderRoutes) {
+            if (builder.ShortcutScope != null) {
+                if (!builderRoutes.TryGetValue(builder.ShortcutScope, out var explicitScope)) {
+                    throw new InvalidOperationException("Shortcut scope does not belong to this Router.");
+                }
+
+                return explicitScope;
+            }
+
+            if (!builder.ShortcutScopeNodeId.HasValue) {
+                return null;
+            }
+
+            NavNodeTreeRouterNodeBuilder matched = null;
+            foreach (var candidate in builderRoutes.Keys) {
+                if (candidate.NodeId != builder.ShortcutScopeNodeId.Value) {
+                    continue;
+                }
+
+                if (matched != null) {
+                    throw new InvalidOperationException(
+                        $"Shortcut scope node ID is ambiguous. Use the Builder overload. Node ID: {builder.ShortcutScopeNodeId.Value}");
+                }
+
+                matched = candidate;
+            }
+
+            if (matched == null) {
+                throw new InvalidOperationException($"Shortcut scope was not found. Node ID: {builder.ShortcutScopeNodeId.Value}");
+            }
+
+            return builderRoutes[matched];
         }
     }
 }

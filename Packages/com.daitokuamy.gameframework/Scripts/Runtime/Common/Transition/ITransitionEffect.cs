@@ -30,4 +30,9 @@ namespace GameFramework {
         /// </summary>
         void EndTransition();
     }
+    /// <summary>
+    /// ナビゲーションの復元が終わるまで保持する入力ブロック演出
+    /// </summary>
+    public interface ITransitionInputBlocker : ITransitionEffect {
+    }
 }

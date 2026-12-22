@@ -6,7 +6,7 @@ namespace SampleGame.Presentation {
     /// <summary>
     /// GraphicsRaycastをブロックするTransitionEffect
     /// </summary>
-    public class BlockTransitionEffect : ITransitionEffect {
+    public class BlockTransitionEffect : ITransitionInputBlocker {
         private BlockUIScreen.Handle _handle;
         
         /// <summary>

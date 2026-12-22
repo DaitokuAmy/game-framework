@@ -2,42 +2,14 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using CancellationToken = System.Threading.CancellationToken;
 using UnityEngine;
 
 namespace GameFramework.NavigationSystem {
     /// <summary>
     /// NavNode構造を管理するツリー
     /// </summary>
-    public sealed class NavNodeTree : ITransitionResolver, IStateContainer<int, INavNode, NavNodeTree.TransitionOption> {
-        /// <summary>
-        /// 遷移オプション
-        /// </summary>
-        public readonly struct TransitionOption {
-            public static readonly TransitionOption Default = new(false);
-            
-            /// <summary>Rootから再構築して遷移するか</summary>
-            public readonly bool Refresh;
-            
-            /// <summary>
-            /// コンストラクタ
-            /// </summary>
-            public TransitionOption(bool refresh) {
-                Refresh = refresh;
-            }
-        }
-
-        /// <summary>
-        /// PreLoadの状態
-        /// </summary>
-        private enum PreLoadState {
-            /// <summary>PreLoad無し</summary>
-            None,
-            /// <summary>PreLoad中</summary>
-            PreLoading,
-            /// <summary>PreLoad済み</summary>
-            PreLoaded,
-        }
-
+    internal sealed class NavNodeTree : ITransitionResolver {
         /// <summary>
         /// 遷移情報
         /// </summary>
@@ -49,7 +21,14 @@ namespace GameFramework.NavigationSystem {
             /// <summary>遷移演出リスト</summary>
             public IReadOnlyList<ITransitionEffect> Effects { get; set; }
             /// <summary>遷移演出アクティブ状態</summary>
-            public bool EffectActive { get; set; }
+            public List<ITransitionEffect> BegunEffects { get; } = new();
+            public List<IScreenNode> OpenedScreens { get; } = new();
+            public bool PreviousTouched { get; set; }
+            public bool Refresh { get; set; }
+            public ThreadPriority? LoadingPriority { get; set; }
+            public bool Finished { get; set; }
+            public INavNode Prev { get; set; }
+            public INavNode Next { get; set; }
 
             /// <inheritdoc/>
             public TransitionDirection Direction { get; set; }
@@ -57,10 +36,6 @@ namespace GameFramework.NavigationSystem {
             public TransitionState State { get; set; }
             /// <inheritdoc/>
             public Exception Exception { get; set; }
-            /// <inheritdoc/>
-            public INavNode Prev => PrevNodes.FirstOrDefault();
-            /// <inheritdoc/>
-            public INavNode Next => NextNodes.LastOrDefault();
 
             /// <inheritdoc/>
             public event Action<INavNode> FinishedEvent;
@@ -77,21 +52,25 @@ namespace GameFramework.NavigationSystem {
         /// <summary>
         /// プリロード情報
         /// </summary>
-        private class PreLoadInfo {
+        private sealed class WarmUpInfo {
             public INavNode Node;
-            public PreLoadState State;
-            public AsyncOperator AsyncOperator;
-            public int ReferenceCount;
+            public List<NavNodeWarmUpHandle> Handles { get; } = new();
+            public Coroutine Work;
+            public bool Loaded;
+            public bool Initialized;
+            public bool Loading;
+            public bool Initializing;
+            public INavNode Owner;
         }
 
-        private readonly IRootNode _rootNode;
         private readonly IReadOnlyDictionary<int, INavNode> _nodeMap;
         private readonly List<INavNode> _runningNodes = new();
-        private readonly Dictionary<INavNode, PreLoadInfo> _preLoadInfos = new();
+        private readonly Dictionary<INavNode, WarmUpInfo> _warmUps = new();
         private readonly NavigationEngine _engine;
 
         private TransitionInfo _transitionInfo;
         private CoroutineRunner _coroutineRunner;
+        private readonly List<AsyncOperation> _sceneOperations = new();
 
         /// <inheritdoc/>
         public INavNode Current => _runningNodes.Count > 0 ? _runningNodes[^1] : null;
@@ -101,13 +80,11 @@ namespace GameFramework.NavigationSystem {
         /// <summary>
         /// コンストラクタ
         /// </summary>
-        /// <param name="rootNode">ルートとして登録するノード</param>
         /// <param name="nodeMap">RootNode以下に登録されているNodeのマッピング情報</param>
         /// <param name="engine">Navigation制御用エンジン</param>
-        public NavNodeTree(IRootNode rootNode, IReadOnlyDictionary<int, INavNode> nodeMap, NavigationEngine engine) {
+        public NavNodeTree(IReadOnlyDictionary<int, INavNode> nodeMap, NavigationEngine engine) {
             _coroutineRunner = new();
             _engine = engine;
-            _rootNode = rootNode;
             _nodeMap = nodeMap;
         }
 
@@ -115,47 +92,89 @@ namespace GameFramework.NavigationSystem {
         /// 廃棄時処理
         /// </summary>
         public void Dispose() {
-            if (_transitionInfo != null && _transitionInfo.State != TransitionState.Completed && _transitionInfo.State != TransitionState.Canceled) {
-                _transitionInfo.State = TransitionState.Canceled;
-                _transitionInfo.Exception = new OperationCanceledException();
-                _transitionInfo.SendFinish();
-                _transitionInfo = null;
+            var transition = _transitionInfo;
+            _transitionInfo = null;
+            if (transition != null) {
+                transition.State = TransitionState.Canceled;
+                transition.Exception = new OperationCanceledException();
+                RestoreLoadingPriority(transition);
+                EndEffects(transition);
             }
 
-            // 非同期処理停止
-            _coroutineRunner.StopAllCoroutines();
             _coroutineRunner.Dispose();
             _coroutineRunner = null;
 
-            var preLoadInfos = _preLoadInfos.Values.ToArray();
-            _preLoadInfos.Clear();
-            foreach (var info in preLoadInfos) {
-                if (!info.AsyncOperator.IsDone) {
-                    info.AsyncOperator.Aborted(new OperationCanceledException());
+            var warmUps = _warmUps.Values.ToArray();
+            _warmUps.Clear();
+            _runningNodes.Clear();
+            var errors = new List<Exception>();
+            foreach (var node in _nodeMap.Values.OrderByDescending(GetDisposalDepth)) {
+                try {
+                    node.Shutdown(TransitionHandle<INavNode>.Empty);
+                }
+                catch (Exception exception) {
+                    errors.Add(exception);
+                }
+                finally {
+                    _engine.DetachUnusedDynamicNode(node);
                 }
             }
 
-            var emptyHandle = TransitionHandle<INavNode>.Empty;
-            foreach (var node in _nodeMap.Values.OrderByDescending(GetNodeDepth)) {
-                node.Shutdown(emptyHandle);
+            foreach (var info in warmUps) {
+                if (info.Owner != null) {
+                    ((NavNode)info.Node).WarmUpParent = null;
+                }
+
+                foreach (var handle in info.Handles) {
+                    handle.Fail(new OperationCanceledException());
+                }
+            }
+
+            transition?.SendFinish();
+            if (errors.Count > 0) {
+                throw new AggregateException(errors);
+            }
+
+            int GetDisposalDepth(INavNode node) {
+                return node is NavNode { WarmUpParent: INavNode owner } && node.Parent == null
+                    ? GetNodeDepth(owner) + 1
+                    : GetNodeDepth(node);
             }
         }
 
+        /// <summary>
+        /// 開始済みのシーン操作を完了待ちの対象に登録する
+        /// </summary>
+        internal AsyncOperation TrackSceneOperation(AsyncOperation operation) {
+            _sceneOperations.RemoveAll(pending => pending.isDone);
+            if (operation != null) {
+                _sceneOperations.Add(operation);
+            }
 
-        /// <inheritdoc/>
-        INavNode IStateContainer<int, INavNode, TransitionOption>.FindState(int key) {
-            return _nodeMap.GetValueOrDefault(key);
+            return operation;
         }
 
-        /// <inheritdoc/>
-        int[] IStateContainer<int, INavNode, TransitionOption>.GetStateKeys() {
-            return _nodeMap.Keys.ToArray();
+        /// <summary>
+        /// 開始済みのシーン操作がすべて終了するまで待つ
+        /// </summary>
+        private IEnumerator WaitForSceneOperations() {
+            while (_sceneOperations.Exists(operation => !operation.isDone)) {
+                yield return null;
+            }
+
+            _sceneOperations.Clear();
         }
+
+        /// <summary>
+        /// 登録済みのノードをIDで取得する
+        /// </summary>
+        public bool TryGetNode(int nodeId, out INavNode node) => _nodeMap.TryGetValue(nodeId, out node);
 
         /// <inheritdoc/>
         void ITransitionResolver.Start() {
             _transitionInfo.State = TransitionState.Standby;
             foreach (var effect in _transitionInfo.Effects) {
+                _transitionInfo.BegunEffects.Add(effect);
                 effect.BeginTransition();
             }
 
@@ -172,18 +191,17 @@ namespace GameFramework.NavigationSystem {
         /// <inheritdoc/>
         IEnumerator ITransitionResolver.EnterEffectRoutine() {
             yield return new MergedCoroutine(_transitionInfo.Effects.Select(x => x.EnterEffectRoutine()).ToArray());
-            _transitionInfo.EffectActive = true;
         }
 
         /// <inheritdoc/>
         IEnumerator ITransitionResolver.ExitEffectRoutine() {
-            _transitionInfo.EffectActive = false;
             yield return new MergedCoroutine(_transitionInfo.Effects.Select(x => x.ExitEffectRoutine()).ToArray());
         }
 
         /// <inheritdoc/>
         IEnumerator ITransitionResolver.LoadNextRoutine() {
             _transitionInfo.State = TransitionState.Initializing;
+            yield return WaitForSceneOperations();
 
             for (var i = 0; i < _transitionInfo.NextNodes.Count; i++) {
                 _transitionInfo.NextNodes[i].Standby(_engine);
@@ -191,17 +209,20 @@ namespace GameFramework.NavigationSystem {
 
             var handle = new TransitionHandle<INavNode>(_transitionInfo);
             var routines = new List<IEnumerator>();
-            var preLoadingInfos = new List<PreLoadInfo>();
+            var pendingWarmUps = new List<WarmUpInfo>();
 
             for (var i = 0; i < _transitionInfo.NextNodes.Count; i++) {
                 var node = _transitionInfo.NextNodes[i];
-                // PreLoad対象はSkip
-                if (_preLoadInfos.TryGetValue(node, out var preLoadInfo)) {
-                    if (preLoadInfo.State == PreLoadState.PreLoading) {
-                        preLoadingInfos.Add(preLoadInfo);
+                // 先読み中または先読み済みのロードは共有する
+                if (_warmUps.TryGetValue(node, out var warmUp)) {
+                    if (warmUp.Work != null) {
+                        pendingWarmUps.Add(warmUp);
+                        continue;
                     }
 
-                    continue;
+                    if (warmUp.Loaded) {
+                        continue;
+                    }
                 }
                 
                 // 並列ロードしない物は順番にロード
@@ -217,15 +238,29 @@ namespace GameFramework.NavigationSystem {
             // 並列読み込み待ち
             yield return new MergedCoroutine(routines);
 
-            // PreLoad中の物があれば待つ
-            foreach (var info in preLoadingInfos) {
-                while (info.State == PreLoadState.PreLoading) {
+            // 進行中の先読みを待つ
+            foreach (var info in pendingWarmUps) {
+                while (info.Work != null) {
                     yield return null;
+                }
+
+                if (!info.Loaded) {
+                    yield return info.Node.LoadRoutine(handle);
                 }
             }
 
             for (var i = 0; i < _transitionInfo.NextNodes.Count; i++) {
-                yield return _transitionInfo.NextNodes[i].InitializeRoutine(handle);
+                var node = _transitionInfo.NextNodes[i];
+                if (!_warmUps.TryGetValue(node, out var info) || !info.Initialized) {
+                    yield return node.InitializeRoutine(handle);
+                    if (info != null) {
+                        info.Initialized = true;
+                    }
+                }
+
+                if (info != null) {
+                    info.Loaded = true;
+                }
             }
         }
 
@@ -244,6 +279,7 @@ namespace GameFramework.NavigationSystem {
             var handle = new TransitionHandle<INavNode>(_transitionInfo);
             for (var i = 0; i < _transitionInfo.NextNodes.Count; i++) {
                 if (_transitionInfo.NextNodes[i] is IScreenNode screenNode) {
+                    _transitionInfo.OpenedScreens.Add(screenNode);
                     screenNode.PreOpen(handle);
                 }
             }
@@ -268,6 +304,7 @@ namespace GameFramework.NavigationSystem {
 
         /// <inheritdoc/>
         IEnumerator ITransitionResolver.ClosePrevRoutine(bool immediate) {
+            _transitionInfo.PreviousTouched = true;
             var handle = new TransitionHandle<INavNode>(_transitionInfo);
             for (var i = 0; i < _transitionInfo.PrevNodes.Count; i++) {
                 if (_transitionInfo.PrevNodes[i] is IScreenNode screenNode) {
@@ -295,6 +332,7 @@ namespace GameFramework.NavigationSystem {
 
         /// <inheritdoc/>
         void ITransitionResolver.DeactivatePrev() {
+            _transitionInfo.PreviousTouched = true;
             var handle = new TransitionHandle<INavNode>(_transitionInfo);
             for (var i = 0; i < _transitionInfo.PrevNodes.Count; i++) {
                 _transitionInfo.PrevNodes[i].Deactivate(handle);
@@ -303,44 +341,45 @@ namespace GameFramework.NavigationSystem {
 
         /// <inheritdoc/>
         void ITransitionResolver.UnloadPrev() {
+            _transitionInfo.PreviousTouched = true;
             var handle = new TransitionHandle<INavNode>(_transitionInfo);
 
             // 終了
             for (var i = 0; i < _transitionInfo.PrevNodes.Count; i++) {
-                _transitionInfo.PrevNodes[i].Terminate(handle);
+                var node = _transitionInfo.PrevNodes[i];
+                if (!_warmUps.TryGetValue(node, out var info) || !info.Initialized) {
+                    node.Terminate(handle);
+                }
             }
 
             // アンロード
             for (var i = 0; i < _transitionInfo.PrevNodes.Count; i++) {
                 var node = _transitionInfo.PrevNodes[i];
-                // PreLoad対象はSkip
-                if (_preLoadInfos.TryGetValue(node, out _)) {
+                // 先読みで保持しているノードはアンロードしない
+                if (_warmUps.ContainsKey(node)) {
                     continue;
                 }
 
-                _transitionInfo.PrevNodes[i].Unload(handle);
-                ReleaseIfUnused(node);
+                node.Unload(handle);
+                if (_transitionInfo.Refresh && _transitionInfo.NextNodes.Contains(node)) {
+                    node.Release();
+                }
+                else {
+                    ReleaseIfUnused(node);
+                }
             }
         }
 
         /// <inheritdoc/>
         void ITransitionResolver.Finish() {
-            foreach (var effect in _transitionInfo.Effects) {
-                effect.EndTransition();
-            }
-
-            // 遷移完了時に先頭にいる物にフォーカスを充てる
-            if (_runningNodes.Count > 0) {
-                _runningNodes[^1].SetFocus(true);
-            }
-
-            _transitionInfo.State = TransitionState.Completed;
+            _transitionInfo.Finished = true;
         }
 
         /// <summary>
         /// 更新処理
         /// </summary>
         public void Update() {
+            ReleaseUnusedWarmUps();
             _coroutineRunner?.Update();
 
             var runningNodes = _runningNodes.ToArray();
@@ -352,155 +391,252 @@ namespace GameFramework.NavigationSystem {
             }
         }
 
-        /// <inheritdoc/>
-        public TransitionHandle<INavNode> TransitionTo(int nodeId, TransitionOption option, bool back, Action<INavNode> setupAction, ITransition transition, params ITransitionEffect[] effects) {
-            if (IsTransitioning) {
-                throw new Exception("In transitioning");
+        /// <summary>
+        /// 新旧経路の差分を求め、遷移ルーチンを予約する
+        /// </summary>
+        public TransitionHandle<INavNode> TransitionTo(IReadOnlyList<INavNode> nextPath, NavigationTransitionOptions options, bool back,
+            Action<INavNode> setupAction, ITransition transition, IReadOnlyList<ITransitionEffect> effects,
+            Action<Exception> finishRoute, CancellationToken ct) {
+            var previousPath = _runningNodes.ToArray();
+            var sharedCount = 0;
+            while (sharedCount < previousPath.Length && sharedCount < nextPath.Count &&
+                   previousPath[sharedCount] == nextPath[sharedCount]) {
+                sharedCount++;
             }
 
-            if (!_nodeMap.TryGetValue(nodeId, out var nextNode)) {
-                throw new KeyNotFoundException($"Not found nodeId:{nodeId}");
-            }
-
-            // 遷移する必要がなければ無視
-            if (Current == nextNode) {
-                return TransitionHandle<INavNode>.Empty;
-            }
-
-            var prevNode = Current;
-
-            // 遷移先の共通親を探す
-            var baseParent = default(INavNode);
-            if (!option.Refresh) {
-                baseParent = prevNode;
-                while (baseParent != null) {
-                    var p = nextNode;
-                    while (p != null) {
-                        if (p == baseParent) {
-                            break;
-                        }
-
-                        p = p.Parent;
+            if (options.Refresh) {
+                var refreshIndex = 0;
+                if (options.RefreshBaseNodeId is int baseId) {
+                    refreshIndex = nextPath.ToList().FindIndex(node => node.NodeId == baseId);
+                    if (refreshIndex < 0) {
+                        return new TransitionHandle<INavNode>(new ArgumentException("Refresh base node must be on the destination path."));
                     }
-
-                    if (p != null) {
-                        break;
-                    }
-
-                    baseParent = baseParent.Parent;
                 }
+
+                sharedCount = Math.Min(sharedCount, refreshIndex);
             }
 
-            // 閉じるNodeリスト
-            var prevNodes = new List<INavNode>();
-            if (prevNode != null) {
-                var p = prevNode;
-                while (p != baseParent) {
-                    prevNodes.Add(p);
-                    p = p.Parent;
-                }
-            }
-
-            // 開くNodeリスト
-            var nextNodes = new List<INavNode>();
-            if (nextNode != null) {
-                var p = nextNode;
-                while (p != baseParent) {
-                    nextNodes.Insert(0, p);
-                    p = p.Parent;
-                }
-            }
-
-            // 遷移情報を生成            
-            _transitionInfo = new TransitionInfo {
+            var info = new TransitionInfo {
                 Direction = back ? TransitionDirection.Back : TransitionDirection.Forward,
-                PrevNodes = prevNodes,
-                NextNodes = nextNodes,
-                State = TransitionState.Standby,
-                Effects = effects
+                Prev = Current,
+                Next = nextPath[^1],
+                PrevNodes = previousPath.Skip(sharedCount).Reverse().ToArray(),
+                NextNodes = nextPath.Skip(sharedCount).ToArray(),
+                Effects = effects,
+                Refresh = options.Refresh,
+                State = TransitionState.Standby
             };
-            var transitionInfo = _transitionInfo;
-
-            // コルーチンの登録
-            void FinishTransition() {
-                if (ReferenceEquals(_transitionInfo, transitionInfo)) {
-                    _transitionInfo = null;
-                }
-
-                transitionInfo.SendFinish();
-            }
-
-            _coroutineRunner.StartCoroutine(TransitionRoutine(nextNode, setupAction, transition),
-                FinishTransition,
-                FinishTransition,
-                ex => {
-                    Debug.LogException(ex);
-                    FinishTransition();
-                });
-
-            // ハンドルの返却
-            return new TransitionHandle<INavNode>(_transitionInfo);
+            _transitionInfo = info;
+            var handle = new TransitionHandle<INavNode>(info);
+            transition = options.Refresh ? new OutInTransition() : transition ?? new OutInTransition();
+            _coroutineRunner.StartCoroutine(ExecuteTransition(info, previousPath, nextPath, setupAction, transition, options.Immediate, options.Refresh, finishRoute, ct));
+            return handle;
         }
 
-        /// <inheritdoc/>
-        public TransitionHandle<INavNode> Reset(Action<INavNode> setupAction, params ITransitionEffect[] effects) {
-            if (IsTransitioning) {
-                throw new Exception("In transitioning");
+        /// <summary>
+        /// 遷移を実行し、終了処理と経路の確定を行う
+        /// </summary>
+        private IEnumerator ExecuteTransition(TransitionInfo info, IReadOnlyList<INavNode> previousPath,
+            IReadOnlyList<INavNode> nextPath, Action<INavNode> setupAction, ITransition transition, bool immediate, bool refresh,
+            Action<Exception> finishRoute, CancellationToken ct) {
+            info.LoadingPriority = Application.backgroundLoadingPriority;
+            var hasChanges = info.PrevNodes.Count != 0 || info.NextNodes.Count != 0;
+            yield return RunRoutine(ApplyTransition(), ct, exception => info.Exception = exception);
+            if (_transitionInfo != info) {
+                yield break;
             }
 
-            if (Current == null) {
-                throw new Exception("Current situation is null");
+            RestoreLoadingPriority(info);
+            yield return WaitForSceneOperations();
+            if (info.Exception == null) {
+                EndEffects(info, keepInputBlocked: true);
             }
 
-            // 閉じるNodeリスト
-            var prevNodes = new List<INavNode>();
-            var node = Current;
-            while (node != null) {
-                prevNodes.Add(node);
-                node = node.Parent;
+            if (info.Exception == null) {
+                TryCleanup(info, () => ReleaseDepartedWarmUps(info.PrevNodes));
             }
 
-            // 開くNodeリスト
-            var nextNodes = new List<INavNode>();
-            for (var i = prevNodes.Count - 1; i >= 0; i--) {
-                nextNodes.Add(prevNodes[i]);
+            if (info.Exception != null) {
+                if (hasChanges) {
+                    yield return RunRoutine(RestorePath(info, previousPath), default, exception => {
+                        info.Exception = new AggregateException(info.Exception, exception);
+                        _runningNodes.RemoveAll(node => info.PrevNodes.Contains(node) || info.NextNodes.Contains(node));
+                        foreach (var node in info.PrevNodes.Concat(info.NextNodes).Distinct()) {
+                            if (_warmUps.TryGetValue(node, out var warmUp) && !warmUp.Loaded) {
+                                TryCleanup(info, () => FailWarmUp(warmUp, exception));
+                            }
+                        }
+                        foreach (var node in info.PrevNodes) {
+                            TryCleanup(info, () => node.Shutdown(new TransitionHandle<INavNode>(info)));
+                        }
+
+                        TryCleanup(info, () => Current?.SetFocus(true));
+                    });
+                }
             }
+            yield return WaitForSceneOperations();
+            EndEffects(info);
+            info.State = info.Exception == null ? TransitionState.Completed : TransitionState.Canceled;
+            finishRoute(info.Exception);
+            _transitionInfo = null;
+            info.SendFinish();
 
-            // 遷移はOutIn専用
-            var transition = (ITransition)new OutInTransition();
-
-            // 遷移情報を生成            
-            _transitionInfo = new TransitionInfo {
-                Direction = TransitionDirection.Forward,
-                PrevNodes = prevNodes,
-                NextNodes = nextNodes,
-                State = TransitionState.Standby,
-                Effects = effects
-            };
-            var transitionInfo = _transitionInfo;
-
-            // 初期化通知
-            setupAction?.Invoke(Current);
-
-            // コルーチンの登録
-            void FinishTransition() {
-                if (ReferenceEquals(_transitionInfo, transitionInfo)) {
-                    _transitionInfo = null;
+            IEnumerator ApplyTransition() {
+                setupAction?.Invoke(info.Next);
+                if (!hasChanges) {
+                    yield break;
                 }
 
-                transitionInfo.SendFinish();
+                // 遷移中は遷移先を公開する。失敗時は直前の経路へ戻す。
+                SetRunningPath(nextPath);
+                if (refresh) {
+                    InvalidateWarmUps(info.PrevNodes.Concat(info.NextNodes));
+                }
+                StandbyPath(info.Next);
+                foreach (var node in info.PrevNodes.Concat(info.NextNodes.OfType<SceneSessionNode>())) {
+                    transition = node.OverrideTransition(info.Next, transition);
+                }
+
+                yield return transition.TransitionRoutine(this, immediate);
+                if (!info.Finished) {
+                    throw new InvalidOperationException("The transition did not finish.");
+                }
+
+                Current?.SetFocus(true);
+            }
+        }
+
+        /// <summary>
+        /// 遷移先のリソースを解放し、遷移元の経路と先読みを復元する
+        /// </summary>
+        private IEnumerator RestorePath(TransitionInfo info, IReadOnlyList<INavNode> previousPath) {
+            var handle = new TransitionHandle<INavNode>(info);
+            SetRunningPath(previousPath);
+            if (!info.PreviousTouched) {
+                foreach (var node in info.NextNodes.Reverse()) {
+                    if (!previousPath.Contains(node)) {
+                        TryCleanup(info, () => ReleaseIfUnused(node));
+                    }
+                }
+
+                Current?.SetFocus(true);
+                yield break;
             }
 
-            _coroutineRunner.StartCoroutine(transition.TransitionRoutine(this),
-                FinishTransition,
-                FinishTransition,
-                ex => {
-                    Debug.LogException(ex);
-                    FinishTransition();
-                });
+            for (var i = info.OpenedScreens.Count - 1; i >= 0; i--) {
+                var screen = info.OpenedScreens[i];
+                TryCleanup(info, () => screen.PreClose(handle));
+                TryCleanup(info, () => screen.PostClose(handle));
+            }
 
-            // ハンドルの返却
-            return new TransitionHandle<INavNode>(_transitionInfo);
+            var resetWarmUps = new List<WarmUpInfo>();
+            foreach (var node in info.NextNodes.Reverse().Concat(info.PrevNodes).Distinct()) {
+                TryCleanup(info, () => node.Shutdown(handle));
+                if (_warmUps.TryGetValue(node, out var warmUp)) {
+                    if (warmUp.Work != null) {
+                        _coroutineRunner.StopCoroutine(warmUp.Work);
+                        warmUp.Work = null;
+                    }
+
+                    warmUp.Loaded = false;
+                    warmUp.Initialized = false;
+                    warmUp.Loading = false;
+                    warmUp.Initializing = false;
+                    resetWarmUps.Add(warmUp);
+                }
+            }
+
+            yield return WaitForSceneOperations();
+            StandbyPath(Current);
+            foreach (var node in info.PrevNodes.Reverse()) {
+                yield return node.LoadRoutine(handle);
+                yield return node.InitializeRoutine(handle);
+                if (node is IScreenNode screen) {
+                    screen.PreOpen(handle);
+                    screen.PostOpen(handle);
+                }
+
+                node.Activate(handle);
+                if (_warmUps.TryGetValue(node, out var infoForNode)) {
+                    infoForNode.Loaded = true;
+                    infoForNode.Initialized = true;
+                }
+            }
+
+            Current?.SetFocus(true);
+            foreach (var warmUp in resetWarmUps.OrderBy(GetWarmUpDepth)) {
+                if (!warmUp.Node.IsActive && warmUp.Handles.Any(request => !request.IsReleased)) {
+                    yield return RunRoutine(WarmUpRoutine(warmUp), default, exception => FailWarmUp(warmUp, exception));
+                }
+            }
+        }
+
+        /// <summary>
+        /// 現在の経路として参照するノード列を更新する
+        /// </summary>
+        private void SetRunningPath(IReadOnlyList<INavNode> path) {
+            _runningNodes.Clear();
+            _runningNodes.AddRange(path);
+        }
+
+        /// <summary>
+        /// コルーチンを進め、例外またはキャンセルを呼び出し元へ通知する
+        /// </summary>
+        private static IEnumerator RunRoutine(IEnumerator routine, CancellationToken ct, Action<Exception> onError) {
+            var coroutine = new Coroutine(routine);
+            while (true) {
+                bool running;
+                try {
+                    ct.ThrowIfCancellationRequested();
+                    running = coroutine.MoveNext();
+                }
+                catch (Exception exception) {
+                    onError(exception);
+                    yield break;
+                }
+
+                if (!running) {
+                    yield break;
+                }
+
+                yield return null;
+            }
+        }
+
+        /// <summary>
+        /// 後始末を実行し、例外を遷移結果に記録する
+        /// </summary>
+        private static void TryCleanup(TransitionInfo info, Action action) {
+            try {
+                action();
+            }
+            catch (Exception exception) {
+                info.Exception = info.Exception == null ? exception : new AggregateException(info.Exception, exception);
+            }
+        }
+
+        /// <summary>
+        /// 遷移前のバックグラウンド読み込み優先度に戻す
+        /// </summary>
+        private static void RestoreLoadingPriority(TransitionInfo info) {
+            if (info.LoadingPriority is ThreadPriority priority) {
+                Application.backgroundLoadingPriority = priority;
+                info.LoadingPriority = null;
+            }
+        }
+
+        /// <summary>
+        /// 開始済みの演出を終了し、必要に応じて入力ブロックを保持する
+        /// </summary>
+        private static void EndEffects(TransitionInfo info, bool keepInputBlocked = false) {
+            foreach (var effect in info.BegunEffects.ToArray()) {
+                if (keepInputBlocked && effect is ITransitionInputBlocker) {
+                    continue;
+                }
+
+                info.BegunEffects.Remove(effect);
+                TryCleanup(info, effect.EndTransition);
+            }
         }
 
         /// <summary>
@@ -594,115 +730,192 @@ namespace GameFramework.NavigationSystem {
         }
 
         /// <summary>
-        /// NavNodeのプリロード
+        /// 対象ノードの先読みを予約して保持ハンドルを返す
         /// </summary>
-        public AsyncOperationHandle PreLoad(int nodeId) {
-            if (IsTransitioning) {
-                throw new Exception("In transitioning");
-            }
-
-            if (!_nodeMap.TryGetValue(nodeId, out var node)) {
-                return AsyncOperationHandle.CanceledHandle;
-            }
-
-            // PreLoad情報を確認
-            if (!_preLoadInfos.TryGetValue(node, out var preLoadInfo)) {
-                preLoadInfo = new PreLoadInfo { Node = node, State = PreLoadState.None, AsyncOperator = new AsyncOperator(), ReferenceCount = 1 };
-                _preLoadInfos.Add(node, preLoadInfo);
-            }
-            else {
-                preLoadInfo.ReferenceCount++;
-            }
-
-            // PreLoad実行済み
-            if (preLoadInfo.State != PreLoadState.None) {
-                return preLoadInfo.AsyncOperator;
-            }
-
-            // Load実行
-            _coroutineRunner.StartCoroutine(PreLoadRoutine(preLoadInfo),
-                () => { preLoadInfo.AsyncOperator.Completed(); },
-                () => { preLoadInfo.AsyncOperator.Aborted(); },
-                ex => { preLoadInfo.AsyncOperator.Aborted(ex); });
-            return preLoadInfo.AsyncOperator;
-        }
-
-        /// <summary>
-        /// NavNodeのプリロード状態解除
-        /// </summary>
-        public void UnPreLoad(int nodeId) {
-            if (IsTransitioning) {
-                throw new Exception("In transitioning");
-            }
-
-            if (!_nodeMap.TryGetValue(nodeId, out var node)) {
-                return;
-            }
-
-            if (!_preLoadInfos.TryGetValue(node, out var preLoadInfo)) {
-                return;
-            }
-
-            // 参照カウンタを下げる
-            preLoadInfo.ReferenceCount--;
-            if (preLoadInfo.ReferenceCount > 0) {
-                return;
-            }
-
-            // PreLoad情報から除外
-            if (!_preLoadInfos.Remove(node)) {
-                return;
-            }
-
-            // Running中の物は無視
-            if (_runningNodes.Contains(preLoadInfo.Node)) {
-                return;
-            }
-
-            // Unload実行
-            preLoadInfo.State = PreLoadState.None;
-            if (!preLoadInfo.AsyncOperator.IsDone) {
-                preLoadInfo.AsyncOperator.Completed();
-            }
-
-            preLoadInfo.Node.Unload(TransitionHandle<INavNode>.Empty);
-            ReleaseUnusedPath(preLoadInfo.Node);
-        }
-
-        /// <summary>
-        /// 遷移ルーチン
-        /// </summary>
-        private IEnumerator TransitionRoutine(INavNode nextNode, Action<INavNode> setupAction, ITransition transition) {
-            StandbyPath(nextNode);
-
-            // アクティブなNodeの更新
-            _runningNodes.Clear();
-            {
-                var n = nextNode;
-                while (n != null) {
-                    _runningNodes.Insert(0, n);
-                    n = n.Parent;
+        public NavNodeWarmUpHandle WarmUp(INavNode node, INavNode owner, NavNodeWarmUpLevel level, CancellationToken ct) {
+            var handle = new NavNodeWarmUpHandle(node.NodeId, level, ct, ReleaseWarmUp);
+            if (!_warmUps.TryGetValue(node, out var info)) {
+                info = new WarmUpInfo { Node = node, Owner = owner, Loaded = node.IsActive, Initialized = node.IsActive };
+                _warmUps.Add(node, info);
+                if (owner != null) {
+                    ((NavNode)node).WarmUpParent = owner;
                 }
             }
 
-            // 初期化処理
-            setupAction?.Invoke(Current);
+            info.Handles.Add(handle);
+            if (info.Work == null) {
+                info.Work = _coroutineRunner.StartCoroutine(RunRoutine(WarmUpRoutine(info), default, error => FailWarmUp(info, error)),
+                    () => info.Work = null);
+            }
 
-            yield return transition.TransitionRoutine(this);
+            return handle;
         }
 
         /// <summary>
-        /// プリロードコルーチン
+        /// 対象ノードの先読みを所有するノードを取得する
         /// </summary>
-        private IEnumerator PreLoadRoutine(PreLoadInfo preLoadInfo) {
-            if (preLoadInfo.State == PreLoadState.PreLoaded) {
-                yield break;
+        internal INavNode GetWarmUpOwner(INavNode node) => _warmUps.TryGetValue(node, out var info) ? info.Owner : null;
+
+        /// <summary>
+        /// 対象ノードをロードし、要求に応じて初期化まで行う
+        /// </summary>
+        private IEnumerator WarmUpRoutine(WarmUpInfo info) {
+            StandbyPath(info.Owner ?? info.Node);
+            info.Node.Standby(_engine);
+            var handle = TransitionHandle<INavNode>.Empty;
+            if (!info.Loaded) {
+                info.Loading = true;
+                yield return info.Node.LoadRoutine(handle);
+                info.Loading = false;
+                info.Loaded = true;
             }
 
-            preLoadInfo.State = PreLoadState.PreLoading;
-            StandbyPath(preLoadInfo.Node);
-            yield return preLoadInfo.Node.LoadRoutine(TransitionHandle<INavNode>.Empty);
-            preLoadInfo.State = PreLoadState.PreLoaded;
+            if (!info.Initialized && info.Handles.Any(x => !x.IsReleased && x.Level == NavNodeWarmUpLevel.Initialized)) {
+                info.Initializing = true;
+                yield return info.Node.InitializeRoutine(handle);
+                info.Initializing = false;
+                info.Initialized = true;
+            }
+
+            foreach (var request in info.Handles.ToArray()) {
+                if (!request.IsReleased) {
+                    request.Complete();
+                }
+            }
+        }
+
+        /// <summary>
+        /// 指定された先読みハンドルの保持を解放する
+        /// </summary>
+        private void ReleaseWarmUp(NavNodeWarmUpHandle handle) {
+            handle.Fail(new OperationCanceledException());
+            if (!IsTransitioning && _coroutineRunner != null && _nodeMap.TryGetValue(handle.NodeId, out var node) &&
+                _warmUps.TryGetValue(node, out var info) && info.Work == null) {
+                ConvergeWarmUp(info);
+            }
+        }
+
+        /// <summary>
+        /// キャンセル済みの要求と不要になった先読みを処理する
+        /// </summary>
+        private void ReleaseUnusedWarmUps() {
+            foreach (var info in _warmUps.Values.ToArray()) {
+                foreach (var handle in info.Handles.ToArray()) {
+                    if (handle.Cancellation.IsCancellationRequested) {
+                        handle.Fail(new OperationCanceledException(handle.Cancellation));
+                    }
+                }
+
+                if (!IsTransitioning || info.Work != null && info.Handles.All(handle => handle.IsReleased)) {
+                    ConvergeWarmUp(info);
+                }
+            }
+        }
+
+        /// <summary>
+        /// 残りの保持要求に合わせて先読みの状態を調整する
+        /// </summary>
+        private void ConvergeWarmUp(WarmUpInfo info) {
+            info.Handles.RemoveAll(handle => handle.IsReleased);
+            if (info.Handles.Count == 0) {
+                if (info.Work != null) {
+                    _coroutineRunner.StopCoroutine(info.Work);
+                    info.Work = null;
+                }
+
+                RemoveWarmUp(info);
+            }
+            else if (info.Work == null && info.Initialized && !_runningNodes.Contains(info.Node) &&
+                     info.Handles.All(handle => handle.Level == NavNodeWarmUpLevel.Loaded)) {
+                info.Node.Terminate(TransitionHandle<INavNode>.Empty);
+                info.Initialized = false;
+            }
+        }
+
+        /// <summary>
+        /// 先読みのリソースを解放し、保持ハンドルに失敗理由を通知する
+        /// </summary>
+        private void FailWarmUp(WarmUpInfo info, Exception exception) {
+            var handles = info.Handles.ToArray();
+            try {
+                RemoveWarmUp(info);
+            }
+            catch (Exception cleanupError) {
+                exception = new AggregateException(exception, cleanupError);
+            }
+
+            foreach (var handle in handles) {
+                handle.Fail(exception);
+            }
+        }
+
+        /// <summary>
+        /// 先読みの登録を解除し、不要になったリソースを解放する
+        /// </summary>
+        private void RemoveWarmUp(WarmUpInfo info) {
+            _warmUps.Remove(info.Node);
+            if (info.Owner != null) {
+                ((NavNode)info.Node).WarmUpParent = null;
+            }
+
+            if (info.Node.IsActive) {
+                return;
+            }
+
+            var handle = TransitionHandle<INavNode>.Empty;
+            if (info.Initialized || info.Initializing) {
+                info.Node.Terminate(handle);
+            }
+
+            if (info.Loaded || info.Loading) {
+                info.Node.Unload(handle);
+                info.Loaded = false;
+            }
+
+            ReleaseUnusedPath(info.Node);
+            if (info.Owner != null) {
+                ReleaseUnusedPath(info.Owner);
+            }
+
+            _engine.DetachUnusedDynamicNode(info.Node);
+        }
+
+        /// <summary>
+        /// 遷移元で閉じたノードが所有する先読みを解放する
+        /// </summary>
+        private void ReleaseDepartedWarmUps(IReadOnlyList<INavNode> departed) {
+            foreach (var info in _warmUps.Values.ToArray()) {
+                if (info.Owner == null || !departed.Contains(info.Owner) || _runningNodes.Contains(info.Owner)) {
+                    continue;
+                }
+
+                foreach (var handle in info.Handles.ToArray()) {
+                    handle.Fail(new OperationCanceledException("The warm-up owner was closed."));
+                }
+
+                ConvergeWarmUp(info);
+            }
+        }
+
+        /// <summary>
+        /// 再構築する経路に依存する先読みを失効させる
+        /// </summary>
+        private void InvalidateWarmUps(IEnumerable<INavNode> nodes) {
+            var invalidated = new HashSet<INavNode>(nodes);
+            foreach (var info in _warmUps.Values.OrderByDescending(GetWarmUpDepth).ToArray()) {
+                for (var node = info.Node; node != null; node = node == info.Node ? info.Owner ?? node.Parent : node.Parent) {
+                    if (!invalidated.Contains(node)) {
+                        continue;
+                    }
+
+                    foreach (var handle in info.Handles.ToArray()) {
+                        handle.Fail(new OperationCanceledException("The warm-up path is being refreshed."));
+                    }
+
+                    ConvergeWarmUp(info);
+                    break;
+                }
+            }
         }
 
         /// <summary>
@@ -740,7 +953,7 @@ namespace GameFramework.NavigationSystem {
         /// 未使用なら node の runtime を解放する
         /// </summary>
         private void ReleaseIfUnused(INavNode node) {
-            if (IsNodeRequired(node)) {
+            if (IsRequired(node)) {
                 return;
             }
 
@@ -750,13 +963,18 @@ namespace GameFramework.NavigationSystem {
         /// <summary>
         /// node がまだ必要かどうか
         /// </summary>
-        private bool IsNodeRequired(INavNode node) {
+        internal bool IsOnCurrentPath(INavNode node) => _runningNodes.Contains(node);
+
+        /// <summary>
+        /// 現在の経路または先読みでノードが必要か判定する
+        /// </summary>
+        internal bool IsRequired(INavNode node) {
             if (_runningNodes.Contains(node)) {
                 return true;
             }
 
-            foreach (var info in _preLoadInfos.Values) {
-                if (info.ReferenceCount <= 0) {
+            foreach (var info in _warmUps.Values) {
+                if (info.Handles.All(handle => handle.IsReleased)) {
                     continue;
                 }
 
@@ -766,11 +984,18 @@ namespace GameFramework.NavigationSystem {
                         return true;
                     }
 
-                    current = current.Parent;
+                    current = current == info.Node ? info.Owner ?? current.Parent : current.Parent;
                 }
             }
 
             return false;
+        }
+
+        /// <summary>
+        /// 先読みの解放順を決めるために所有経路上の深さを求める
+        /// </summary>
+        private static int GetWarmUpDepth(WarmUpInfo info) {
+            return info.Owner != null ? GetNodeDepth(info.Owner) + 1 : GetNodeDepth(info.Node);
         }
 
         /// <summary>

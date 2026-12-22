@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Threading;
 using GameFramework.NavigationSystem;
 using NUnit.Framework;
 
@@ -462,10 +463,10 @@ namespace GameFramework.Tests {
         }
 
         /// <summary>
-        /// CreateLifecycle未設定のままBuildすると例外になることを検証
+        /// SetRoot未設定のままBuildすると例外になることを検証
         /// </summary>
         [Test]
-        public void Build_WithoutCreateLifecycle_ShouldThrowInvalidOperationException() {
+        public void Build_WithoutSetRoot_ShouldThrowInvalidOperationException() {
             var builder = NavigationEngineBuilder.Create();
 
             Assert.Throws<InvalidOperationException>(() => builder.Build());
@@ -505,16 +506,16 @@ namespace GameFramework.Tests {
         }
 
         /// <summary>
-        /// 進行中のPreLoadがDisposeで中断として終端することを検証
+        /// 進行中のWarmUpがDisposeで中断として終端することを検証
         /// </summary>
         [Test]
-        public void Dispose_ShouldAbortPendingPreLoadHandle() {
+        public void Dispose_ShouldAbortPendingWarmUpHandle() {
             var engine = default(NavigationEngine);
             try {
                 engine = CreateBuilder<LifecycleTrackingRootNode, LifecycleTrackingSessionNode, BlockingLifecycleTrackingScreenNode>().Build();
 
-                var handle = engine.PreLoad(ScreenNodeId);
-                engine.Update();
+                var handle = engine.WarmUp(ScreenNodeId, NavNodeWarmUpLevel.Loaded);
+                engine.Tick();
 
                 Assert.That(BlockingLifecycleTrackingScreenNode.LoadCount, Is.EqualTo(1));
                 Assert.That(handle.IsDone, Is.False);
@@ -542,8 +543,8 @@ namespace GameFramework.Tests {
             try {
                 engine = CreateBuilder<LifecycleTrackingRootNode, LifecycleTrackingSessionNode, BlockingLifecycleTrackingScreenNode>().Build();
 
-                var handle = engine.TransitionTo<BlockingLifecycleTrackingScreenNode>(ScreenNodeId, new DelayedActivationTransition());
-                engine.Update();
+                var handle = engine.TransitionTo<BlockingLifecycleTrackingScreenNode>(ScreenNodeId, null, transition: new DelayedActivationTransition());
+                engine.Tick();
 
                 Assert.That(BlockingLifecycleTrackingScreenNode.LoadCount, Is.EqualTo(1));
                 Assert.That(handle.IsDone, Is.False);
@@ -566,16 +567,16 @@ namespace GameFramework.Tests {
         }
 
         /// <summary>
-        /// PreLoad で親の Load / Initialize に依存しないことを検証
+        /// WarmUp で親の Load / Initialize に依存しないことを検証
         /// </summary>
         [Test]
-        public void PreLoad_ShouldStandbyPathLoadTargetOnlyAndSkipInitialize() {
+        public void WarmUp_ShouldStandbyPathLoadTargetOnlyAndSkipInitialize() {
             var engine = default(NavigationEngine);
             try {
                 engine = CreateBuilder<LifecycleTrackingRootNode, LifecycleTrackingSessionNode, LifecycleTrackingScreenNode>().Build();
 
-                var handle = engine.PreLoad(ScreenNodeId);
-                engine.Update();
+                var handle = engine.WarmUp(ScreenNodeId, NavNodeWarmUpLevel.Loaded);
+                engine.Tick();
 
                 Assert.That(LifecycleTrackingRootNode.StandbyCount, Is.EqualTo(1));
                 Assert.That(LifecycleTrackingSessionNode.StandbyCount, Is.EqualTo(1));
@@ -588,7 +589,7 @@ namespace GameFramework.Tests {
                 Assert.That(LifecycleTrackingScreenNode.InitializeCount, Is.EqualTo(0));
                 Assert.That(handle.IsDone, Is.True);
 
-                engine.UnPreLoad(ScreenNodeId);
+                handle.Dispose();
                 Assert.That(LifecycleTrackingRootNode.ReleaseCount, Is.EqualTo(1));
                 Assert.That(LifecycleTrackingSessionNode.ReleaseCount, Is.EqualTo(1));
                 Assert.That(LifecycleTrackingScreenNode.ReleaseCount, Is.EqualTo(1));
@@ -599,18 +600,18 @@ namespace GameFramework.Tests {
         }
 
         /// <summary>
-        /// 共有親を持つ複数 PreLoad で親が保持されることを検証
+        /// 共有親を持つ複数 WarmUp で親が保持されることを検証
         /// </summary>
         [Test]
-        public void PreLoad_ShouldKeepSharedParentUntilAllBranchesAreReleased() {
+        public void WarmUp_ShouldKeepSharedParentUntilAllBranchesAreReleased() {
             var engine = default(NavigationEngine);
             try {
                 engine = CreateBranchingBuilder<SharedReleaseRootNode, LeftReleaseSessionNode, LeftReleaseScreenNode, RightReleaseSessionNode, RightReleaseScreenNode>().Build();
 
-                engine.PreLoad(LeftScreenNodeId);
-                engine.Update();
-                engine.PreLoad(RightScreenNodeId);
-                engine.Update();
+                using var warmUpLeftScreenNodeId = engine.WarmUp(LeftScreenNodeId, NavNodeWarmUpLevel.Loaded);
+                engine.Tick();
+                using var warmUpRightScreenNodeId = engine.WarmUp(RightScreenNodeId, NavNodeWarmUpLevel.Loaded);
+                engine.Tick();
 
                 Assert.That(SharedReleaseRootNode.StandbyCount, Is.EqualTo(1));
                 Assert.That(LeftReleaseSessionNode.StandbyCount, Is.EqualTo(1));
@@ -618,7 +619,7 @@ namespace GameFramework.Tests {
                 Assert.That(RightReleaseSessionNode.StandbyCount, Is.EqualTo(1));
                 Assert.That(RightReleaseScreenNode.StandbyCount, Is.EqualTo(1));
 
-                engine.UnPreLoad(LeftScreenNodeId);
+                warmUpLeftScreenNodeId.Dispose();
 
                 Assert.That(SharedReleaseRootNode.ReleaseCount, Is.EqualTo(0));
                 Assert.That(LeftReleaseSessionNode.ReleaseCount, Is.EqualTo(1));
@@ -626,7 +627,7 @@ namespace GameFramework.Tests {
                 Assert.That(RightReleaseSessionNode.ReleaseCount, Is.EqualTo(0));
                 Assert.That(RightReleaseScreenNode.ReleaseCount, Is.EqualTo(0));
 
-                engine.UnPreLoad(RightScreenNodeId);
+                warmUpRightScreenNodeId.Dispose();
 
                 Assert.That(SharedReleaseRootNode.ReleaseCount, Is.EqualTo(1));
                 Assert.That(RightReleaseSessionNode.ReleaseCount, Is.EqualTo(1));
@@ -638,24 +639,24 @@ namespace GameFramework.Tests {
         }
 
         /// <summary>
-        /// Running 中の Node を UnPreLoad しても Release されないことを検証
+        /// Running 中の Node を ReleaseWarmUp しても Release されないことを検証
         /// </summary>
         [Test]
-        public void UnPreLoad_ShouldNotReleaseRunningNodePath() {
+        public void ReleaseWarmUp_ShouldNotReleaseRunningNodePath() {
             var engine = default(NavigationEngine);
             try {
                 engine = CreateBuilder<LifecycleTrackingRootNode, LifecycleTrackingSessionNode, LifecycleTrackingScreenNode>().Build();
 
-                engine.PreLoad(ScreenNodeId);
-                engine.Update();
+                using var warmUpScreenNodeId = engine.WarmUp(ScreenNodeId, NavNodeWarmUpLevel.Loaded);
+                engine.Tick();
 
-                var handle = engine.TransitionTo<LifecycleTrackingScreenNode>(ScreenNodeId, new DelayedActivationTransition());
-                engine.Update();
-                engine.Update();
+                var transitionHandle = engine.TransitionTo<LifecycleTrackingScreenNode>(ScreenNodeId, null, transition: new DelayedActivationTransition());
+                engine.Tick();
+                engine.Tick();
 
-                Assert.That(handle.IsDone, Is.True);
+                Assert.That(transitionHandle.IsDone, Is.True);
 
-                engine.UnPreLoad(ScreenNodeId);
+                warmUpScreenNodeId.Dispose();
 
                 Assert.That(LifecycleTrackingRootNode.ReleaseCount, Is.EqualTo(0));
                 Assert.That(LifecycleTrackingSessionNode.ReleaseCount, Is.EqualTo(0));
@@ -675,7 +676,7 @@ namespace GameFramework.Tests {
             try {
                 engine = CreateBuilder<TrackingScreenNode>().Build();
 
-                var handle = engine.TransitionTo<TrackingScreenNode>(ScreenNodeId, new DelayedActivationTransition());
+                var handle = engine.TransitionTo<TrackingScreenNode>(ScreenNodeId, null, transition: new DelayedActivationTransition());
                 var screen = TrackingScreenNode.Current;
 
                 Assert.That(screen, Is.Not.Null);
@@ -686,7 +687,7 @@ namespace GameFramework.Tests {
                 Assert.That(screen.UpdateAlwaysCount, Is.EqualTo(0));
                 Assert.That(screen.UpdateCount, Is.EqualTo(0));
 
-                engine.Update();
+                engine.Tick();
 
                 Assert.That(screen.LoadCount, Is.EqualTo(1));
                 Assert.That(screen.InitializeCount, Is.EqualTo(1));
@@ -696,7 +697,7 @@ namespace GameFramework.Tests {
                 Assert.That(((INavNode)screen).IsActive, Is.False);
                 Assert.That(handle.IsDone, Is.False);
 
-                engine.Update();
+                engine.Tick();
 
                 Assert.That(screen.ActivateCount, Is.EqualTo(1));
                 Assert.That(screen.UpdateAlwaysCount, Is.EqualTo(2));
@@ -707,6 +708,214 @@ namespace GameFramework.Tests {
             finally {
                 engine?.Dispose();
             }
+        }
+
+        [Test]
+        public void DynamicNode_ReturnsToEachParentAndKeepsFixedHistory() {
+            const int dynamicId = 100;
+            var router = new NavNodeStackRouter();
+            using var system = CreateBranchingBuilder<TestRootNode, TestSessionNode, TestScreenNode, TestSessionNode, TestScreenNode>()
+                .SetRouter(router)
+                .RegisterDynamicNode<TestScreenNode>(dynamicId, RootNodeId)
+                .Build();
+
+            Complete(system, system.TransitionTo(LeftScreenNodeId));
+            Complete(system, system.TransitionTo(dynamicId));
+            var dynamicNode = system.GetCurrentNode();
+            Assert.That(dynamicNode.Parent.NodeId, Is.EqualTo(LeftScreenNodeId));
+            Complete(system, system.Back());
+            Assert.That(system.CurrentNodeId, Is.EqualTo(LeftScreenNodeId));
+            Assert.That(dynamicNode.Parent, Is.Null);
+
+            Complete(system, system.TransitionToPath(RightScreenNodeId, new[] { dynamicId }));
+            Assert.That(system.GetCurrentNode(), Is.SameAs(dynamicNode));
+            Assert.That(dynamicNode.Parent.NodeId, Is.EqualTo(RightScreenNodeId));
+            Complete(system, system.Back(2));
+            Assert.That(system.CurrentNodeId, Is.EqualTo(LeftScreenNodeId));
+        }
+
+        [Test]
+        public void FailedTransition_RestoresPreviousNodeAndDoesNotCommitHistory() {
+            const int dynamicId = 100;
+            using var system = CreateBranchingBuilder<TestRootNode, TestSessionNode, TestScreenNode, TestSessionNode, TestScreenNode>()
+                .SetRouter(new NavNodeStackRouter())
+                .RegisterDynamicNode<TestScreenNode>(dynamicId)
+                .Build();
+
+            Complete(system, system.TransitionTo(LeftScreenNodeId));
+            var previous = system.GetCurrentNode();
+            var failed = system.TransitionToPath(RightScreenNodeId, new[] { dynamicId }, transition: new FailingTransition());
+            TickUntilDone(system, failed);
+
+            Assert.That(failed.Exception, Is.TypeOf<InvalidOperationException>());
+            Assert.That(system.GetCurrentNode(), Is.SameAs(previous));
+            Assert.That(previous.IsActive, Is.True);
+            Assert.That(system.Back().Exception, Is.Not.Null);
+            Assert.That(system.TryGetNode<INavNode>(dynamicId, out var dynamicNode), Is.True);
+            Assert.That(dynamicNode.Parent, Is.Null);
+            Complete(system, system.TransitionTo(dynamicId));
+        }
+
+        [Test]
+        public void DynamicWarmUp_UsesSessionOwnershipWithoutAttachingTheNode() {
+            const int dynamicId = 100;
+            using var system = CreateBranchingBuilder<TestRootNode, TestSessionNode, TestScreenNode, TestSessionNode, TestScreenNode>()
+                .RegisterDynamicNode<TestScreenNode>(dynamicId)
+                .Build();
+
+            Complete(system, system.TransitionTo(LeftScreenNodeId));
+            using var warmUp = system.WarmUp(dynamicId, NavNodeWarmUpLevel.Initialized);
+            system.Tick();
+            Assert.That(warmUp.IsDone, Is.True);
+            Assert.That(warmUp.Exception, Is.Null);
+            Assert.That(system.TryGetNode<INavNode>(dynamicId, out var node), Is.True);
+            Assert.That(node.Parent, Is.Null);
+
+            Complete(system, system.TransitionTo(dynamicId));
+            Complete(system, system.Back());
+            Assert.That(node.Parent, Is.Null);
+            Complete(system, system.TransitionTo(RightScreenNodeId));
+            Complete(system, system.TransitionTo(dynamicId));
+            Assert.That(node.Parent.NodeId, Is.EqualTo(RightScreenNodeId));
+        }
+
+        [Test]
+        public void Refresh_RecreatesOnlyTheSelectedPartOfThePath() {
+            using var system = CreateBuilder<LifecycleTrackingRootNode, LifecycleTrackingSessionNode, LifecycleTrackingScreenNode>().Build();
+            Complete(system, system.TransitionTo(ScreenNodeId));
+
+            Complete(system, system.TransitionTo(ScreenNodeId, new NavigationTransitionOptions(refresh: true, refreshBaseNodeId: ScreenNodeId)));
+
+            Assert.That(LifecycleTrackingScreenNode.LoadCount, Is.EqualTo(2));
+            Assert.That(LifecycleTrackingSessionNode.LoadCount, Is.EqualTo(1));
+            Assert.That(LifecycleTrackingRootNode.LoadCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void FailedWarmUp_CanBeRetriedAndUsedByTransition() {
+            using var system = CreateBuilder<RetryLoadScreenNode>().Build();
+            Assert.That(system.TryGetNode<RetryLoadScreenNode>(ScreenNodeId, out var node), Is.True);
+            node.FailNextLoad = true;
+
+            using var failed = system.WarmUp(ScreenNodeId, NavNodeWarmUpLevel.Loaded);
+            system.Tick();
+            Assert.That(failed.Exception, Is.TypeOf<InvalidOperationException>());
+
+            using var retry = system.WarmUp(ScreenNodeId, NavNodeWarmUpLevel.Initialized);
+            system.Tick();
+            Assert.That(retry.IsDone, Is.True);
+            Assert.That(retry.Exception, Is.Null);
+
+            Complete(system, system.TransitionTo(ScreenNodeId, transition: new CrossTransition()));
+            Assert.That(node.LoadCount, Is.EqualTo(2));
+            Assert.That(node.InitializeCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void CanceledTransition_RestoresPreviousNodeAndReleasesDynamicParent() {
+            const int dynamicId = 100;
+            using var system = CreateBuilder<TestScreenNode>().RegisterDynamicNode<BlockingLifecycleTrackingScreenNode>(dynamicId).Build();
+            Complete(system, system.TransitionTo(ScreenNodeId));
+            using var cancellation = new CancellationTokenSource();
+
+            var handle = system.TransitionTo(dynamicId, ct: cancellation.Token);
+            system.Tick();
+            Assert.That(handle.IsDone, Is.False);
+            cancellation.Cancel();
+            TickUntilDone(system, handle);
+
+            Assert.That(handle.Exception, Is.TypeOf<OperationCanceledException>());
+            Assert.That(system.CurrentNodeId, Is.EqualTo(ScreenNodeId));
+            Assert.That(system.GetCurrentNode().IsActive, Is.True);
+            Assert.That(system.TryGetNode<INavNode>(dynamicId, out var dynamicNode), Is.True);
+            Assert.That(dynamicNode.Parent, Is.Null);
+        }
+
+        [Test]
+        public void FailedTransition_ReleasesInputAfterRestorationAndRebuildsWarmUp() {
+            using var system = CreateBranchingBuilder<TestRootNode, TestSessionNode, TestScreenNode, TestSessionNode, RetryLoadScreenNode>()
+                .Build();
+            Complete(system, system.TransitionTo(LeftScreenNodeId));
+            var previous = system.GetCurrentNode();
+            using var warmUp = system.WarmUp(RightScreenNodeId, NavNodeWarmUpLevel.Initialized);
+            system.Tick();
+            Assert.That(warmUp.Exception, Is.Null);
+
+            var blocker = new RestorationInputBlocker(previous);
+            var failed = system.TransitionTo(RightScreenNodeId, transition: new FailingTransition(), effects: new[] { blocker });
+            TickUntilDone(system, failed);
+
+            Assert.That(failed.Exception, Is.TypeOf<InvalidOperationException>());
+            Assert.That(blocker.PreviousWasActiveAtEnd, Is.True);
+            Assert.That(warmUp.Exception, Is.Null);
+            Assert.That(system.TryGetNode<RetryLoadScreenNode>(RightScreenNodeId, out var node), Is.True);
+            Assert.That(node.InitializeCount, Is.EqualTo(2));
+            Complete(system, system.TransitionTo(RightScreenNodeId));
+            Assert.That(node.InitializeCount, Is.EqualTo(2));
+        }
+
+        private sealed class RestorationInputBlocker : ITransitionInputBlocker {
+            private readonly INavNode _previous;
+
+            public RestorationInputBlocker(INavNode previous) {
+                _previous = previous;
+            }
+
+            public bool PreviousWasActiveAtEnd { get; private set; }
+
+            public void BeginTransition() { }
+            public void Update() { }
+            public IEnumerator EnterEffectRoutine() { yield break; }
+            public IEnumerator ExitEffectRoutine() { yield break; }
+
+            public void EndTransition() {
+                PreviousWasActiveAtEnd = _previous.IsActive;
+            }
+        }
+
+        private sealed class RetryLoadScreenNode : ScreenNode {
+            public bool FailNextLoad { get; set; }
+            public int LoadCount { get; private set; }
+            public int InitializeCount { get; private set; }
+
+            protected override IEnumerator LoadRoutine(TransitionHandle<INavNode> handle, IScope scope) {
+                LoadCount++;
+                if (FailNextLoad) {
+                    FailNextLoad = false;
+                    throw new InvalidOperationException("Load failed.");
+                }
+
+                yield break;
+            }
+
+            protected override IEnumerator InitializeRoutine(TransitionHandle<INavNode> handle, IScope scope) {
+                InitializeCount++;
+                yield break;
+            }
+        }
+
+        private sealed class FailingTransition : ITransition {
+            public IEnumerator TransitionRoutine(ITransitionResolver resolver, bool immediate = false) {
+                resolver.Start();
+                resolver.DeactivatePrev();
+                yield return resolver.ClosePrevRoutine(true);
+                resolver.UnloadPrev();
+                yield return resolver.LoadNextRoutine();
+                throw new InvalidOperationException("Transition failed.");
+            }
+        }
+
+        private static void Complete(NavigationEngine system, TransitionHandle<INavNode> handle) {
+            TickUntilDone(system, handle);
+            Assert.That(handle.Exception, Is.Null);
+        }
+
+        private static void TickUntilDone(NavigationEngine system, TransitionHandle<INavNode> handle) {
+            for (var i = 0; i < 20 && !handle.IsDone; i++) {
+                system.Tick();
+            }
+
+            Assert.That(handle.IsDone, Is.True);
         }
 
         /// <summary>
@@ -725,7 +934,7 @@ namespace GameFramework.Tests {
             where TSession : SessionNode, new()
             where TScreen : ScreenNode, new() {
             return NavigationEngineBuilder.Create()
-                .CreateLifecycle<TRoot>(RootNodeId, root =>
+                .SetRoot<TRoot>(RootNodeId, root =>
                     root.AddSession<TSession>(SessionNodeId, session =>
                         session.AddScreen<TScreen>(ScreenNodeId)));
         }
@@ -740,7 +949,7 @@ namespace GameFramework.Tests {
             where TRightSession : SessionNode, new()
             where TRightScreen : ScreenNode, new() {
             return NavigationEngineBuilder.Create()
-                .CreateLifecycle<TRoot>(RootNodeId, root =>
+                .SetRoot<TRoot>(RootNodeId, root =>
                     root.AddSession<TLeftSession>(LeftSessionNodeId, left =>
                             left.AddScreen<TLeftScreen>(LeftScreenNodeId))
                         .AddSession<TRightSession>(RightSessionNodeId, right =>

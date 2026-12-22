@@ -46,7 +46,7 @@ RootNode
 
 ```csharp
 var builder = NavigationEngineBuilder.Create()
-    .CreateLifecycle<AppRootNode>(Id.Root, root => {
+    .SetRoot<AppRootNode>(Id.Root, root => {
         root.AddSession<MainSessionNode>(Id.Main, session => {
             session.AddScreen<HomeScreenNode>(Id.Home)
                 .AddScreen<SettingsScreenNode>(Id.Settings);
@@ -60,12 +60,12 @@ var builder = NavigationEngineBuilder.Create()
 ### 2. 必要なら Router を定義する
 
 ```csharp
-builder = builder.CreateRouter(container =>
+builder = builder.SetRouter(
     NavNodeTreeRouterBuilder.Create()
         .AddRoot(Id.Home, home => {
             home.Connect(Id.Settings);
         })
-        .Build(container));
+        .Build());
 ```
 
 `Router` を作ると、`Back()` や遷移履歴を使った制御ができます。  
@@ -85,20 +85,14 @@ var engine = builder.Build(globalResolver);
 
 ## `NavigationEngine` の主な API
 
-- `TransitionTo<TScreen>(nodeId, ...)`
-  - 指定した画面へ遷移する
-- `Back(...)`
-  - Router の履歴を使って戻る
-- `Reset(...)`
-  - 現在の path を閉じて同じ path を開き直す
-- `PreLoad(nodeId)`
-  - 遷移前に対象画面のロードを先行する
-- `UnPreLoad(nodeId)`
-  - 先行ロード状態を解除する
-- `Update()`
-  - 毎フレーム呼ぶ
 
-`Back(...)` は Router を構築している場合に使います。
+- `TransitionTo(nodeId, ...)` は固定ノードまたは動的ノードへ遷移します。遷移先を設定する場合は型付きのオーバーロードを使います。
+- `Back(depth)` は、動的ノードの親または Router の経路をたどります。
+- `Reset()` は現在の経路をルートから開き直します。
+- `WarmUp(nodeId, level)` は先読みの保持ハンドルを返します。
+- `Tick()` を毎フレーム呼び出します。
+
+既存コードを移行する際は、Builder を `NavigationEngineBuilder`、毎フレームの呼び出しを `Tick()`、Router の設定を `SetRouter(router)` に変更してください。
 
 ## 自前の Node を作る
 
@@ -132,7 +126,7 @@ public sealed class SettingsScreenNode : ScreenNode {
 
 ```csharp
 var engine = NavigationEngineBuilder.Create()
-    .CreateLifecycle<AppRootNode>(ScreenIds.Root, root => {
+    .SetRoot<AppRootNode>(ScreenIds.Root, root => {
         root.AddSession<MainSessionNode>(ScreenIds.MainSession, session => {
             session.AddScreen<HomeScreenNode>(ScreenIds.Home)
                 .AddScreen<SettingsScreenNode>(ScreenIds.Settings);
@@ -296,7 +290,7 @@ Node 自体は `Build()` 時に生成され、`NavigationEngine` の寿命中は
 現在の設計では、runtime context は利用時に `Standby(...)` で立ち上がります。
 
 - `Build()` しただけでは `Standby(...)` されない
-- 遷移時や `PreLoad` 時に、必要な path が `Standby(...)` される
+- 遷移時や `WarmUp` 時に、必要な path が `Standby(...)` される
 - 不要になった Node は `Release()` で runtime context が破棄される
 
 このため、Node の寿命と、DI や注入済み依存の寿命は同じではありません。
@@ -335,34 +329,20 @@ resolver は `Build()` 時には作られず、その Node が `Standby(...)` �
 resolver は `Release()` で破棄されます。  
 つまり、`Configure(...)` で登録した依存の寿命は「その Node が使われている runtime 期間」です。
 
-## `PreLoad` の考え方
+## 動的ノードと部分 Refresh
 
-`PreLoad` は便利ですが、通常の画面実装より少し応用的な機能です。  
-まずは通常遷移を正しく実装し、そのあと必要になったら使うのがおすすめです。
+`RegisterDynamicNode<ShopScreenNode>(Id.Shop, Id.Main)` は、しばしば複数の画面から開くショップなどを登録します。第 2 引数は接続を許す固定ノードです。そのノード自身と配下から開けます。
 
-### `PreLoad` がやること
+`TransitionTo(Id.Shop)` は現在ノードの直下で同じショップを開き、`Back()` は開いた元に戻ります。固定起点や複数段の動的経路を指定する場合は `TransitionToPath(fixedNodeId, dynamicNodeIds)` を使います。Router には固定ノードを登録します。
 
-`PreLoad(target)` は、target 単体の先読みではなく、target までの path を利用可能状態にしてから target の `LoadRoutine(...)` を先に実行します。
+`new NavigationTransitionOptions(refresh: true, refreshBaseNodeId: Id.Settings)` を渡すと、遷移先の経路を指定ノードから再構築します。起点を省略するとルートから再構築します。
 
-保証されるのは次の内容です。
+## WarmUp
 
-- target までの path が `Standby(...)` 済み
-- target の `LoadRoutine(...)` が実行済み
+`WarmUp(id, NavNodeWarmUpLevel.Loaded)` は親経路を Standby にし、対象ノードをロードします。`Initialized` は対象の初期化まで実行します。遷移せずに完了を待つには `WarmUpAsync` を使用します。先読み中も `Tick()` を継続してください。
 
-### `PreLoad` が保証しないこと
+先読みを保持する間はハンドルを保存し、不要になったら `Dispose()` を呼びます。動的ノードの先読みは接続予定の Session に属します。その Session から離れると保持が解除されます。
 
-次は保証しません。
-
-- 親 Node の `LoadRoutine(...)` 完了
-- 親 Node の `InitializeRoutine(...)` 完了
-- 親の scene / UI / manager の構築完了
-
-そのため、`PreLoad` は「今すぐ表示できる状態を作る」APIではなく、「事前に読めるものだけを読む」APIとして使うのが安全です。
-
-### `UnPreLoad`
-
-`UnPreLoad(target)` は preload 状態を解除します。  
-ただし、その Node や親 path がまだ使用中なら、すぐには解放されません。
 
 ## 自前の Node を実装するときの注意点
 
