@@ -41,7 +41,9 @@
       "version": "file:com.daitokuamy.gameframework",
       "depth": 0,
       "source": "embedded",
-      "dependencies": {}
+      "dependencies": {
+        "com.cysharp.unitask": "2.5.11"
+      }
     },
     "com.daitokuamy.unitydebugmenu": {
       "version": "https://github.com/DaitokuAmy/unity-debug-menu.git?path=/Packages/com.daitokuamy.unitydebugmenu",

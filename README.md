@@ -41,13 +41,22 @@ https://github.com/DaitokuAmy/game-framework.git?path=/Packages/com.daitokuamy.g
 
 ## 依存パッケージについて
 
-`Packages/com.daitokuamy.gameframework/package.json` の `dependencies` は空ですが、現行コードは機能ごとに追加パッケージとの連携を前提にしています。
+UniTask（`com.cysharp.unitask`）は必須依存です。GameFramework のパッケージマニフェストでは `2.5.11` を依存バージョンとして指定しています。
 
-特に次のパッケージは導入候補として先に確認してください。
+導入先では、OpenUPM など UniTask を配信する Scoped Registry を設定するか、プロジェクトの `Packages/manifest.json` に UniTask を直接追加してください。公式 Git リポジトリから `2.5.11` を取得する場合は、`dependencies` に次のエントリを追加します。
+
+```json
+{
+  "com.cysharp.unitask": "https://github.com/Cysharp/UniTask.git?path=src/UniTask/Assets/Plugins/UniTask#2.5.11"
+}
+```
+
+プロジェクトがすでに UniTask を直接参照している場合は、その参照を使えます。別のバージョンを選ぶ場合は、GameFramework と組み合わせて確認してください。
+
+次のパッケージは利用する機能に応じて確認してください。
 
 - `com.unity.cinemachine`
 - `com.unity.addressables`
-- `com.cysharp.unitask`
 - `org.nuget.r3`
 - `jp.hadashikick.vcontainer`
 - `com.cysharp.memorypack`
