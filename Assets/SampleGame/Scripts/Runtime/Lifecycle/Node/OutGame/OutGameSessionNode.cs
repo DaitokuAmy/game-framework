@@ -1,14 +1,6 @@
-using System.Collections;
-using System.Collections.Generic;
-using System.Threading;
-using Cysharp.Threading.Tasks;
-using GameFramework;
 using GameFramework.NavigationSystem;
-using GameFramework.UISystem;
 using SampleGame.Domain;
 using SampleGame.Infrastructure;
-using SampleGame.Presentation.OutGame;
-using SampleGameEngine;
 using VContainer;
 
 namespace SampleGame.Lifecycle {
@@ -16,53 +8,18 @@ namespace SampleGame.Lifecycle {
     /// OutGame用のSessionNode
     /// </summary>
     public class OutGameSessionNode : SceneSessionNode {
-        [Inject]
-        private UIManager _uiManager;
-        
         /// <inheritdoc/>
         protected override string ScenePath => "Assets/SampleGame/Scenes/out_game.unity";
 
         /// <inheritdoc/>
         protected override void Configure(IContainerBuilder builder) {
             base.Configure(builder);
-            
+
             SetupInfrastructures(builder);
             SetupManagers(builder);
             SetupDomains(builder);
             SetupApplications(builder);
             SetupFactories(builder);
-        }
-
-        /// <inheritdoc/>
-        protected override IEnumerator LoadRoutine(TransitionHandle<INavNode> handle, IScope scope) {
-            yield return base.LoadRoutine(handle, scope);
-
-            // UI読み込み
-            var tasks = new List<UniTask>();
-            tasks.Add(LoadUIAsync(scope, scope.Token));
-
-            yield return UniTask.WhenAll(tasks).ToCoroutine();
-        }
-
-        /// <inheritdoc/>
-        protected override IEnumerator InitializeRoutine(TransitionHandle<INavNode> handle, IScope scope) {
-            yield return base.InitializeRoutine(handle, scope);
-
-            // 初期化処理
-            //yield return _outGameAppService.SetupAsync(_battleId, _playerId, scope.Token).ToCoroutine();
-            
-            SetupPresentations(scope);
-        }
-
-        /// <summary>
-        /// UIの読み込み
-        /// </summary>
-        private UniTask LoadUIAsync(IScope unloadScope, CancellationToken ct) {
-            UniTask LoadAsync(string assetKey) {
-                return _uiManager.LoadSceneAsync(assetKey).RegisterTo(unloadScope).ToUniTask(cancellationToken: ct);
-            }
-
-            return UniTask.WhenAll(LoadAsync("out_game"));
         }
 
         /// <summary>
@@ -104,19 +61,6 @@ namespace SampleGame.Lifecycle {
         private void SetupFactories(IContainerBuilder builder) {
             // builder.Register<ICharacterActorFactory, CharacterActorFactory>(Lifetime.Singleton);
             // builder.Register<IFieldActorFactory, FieldActorFactory>(Lifetime.Singleton);
-        }
-
-        /// <summary>
-        /// Presentation初期化
-        /// </summary>
-        private void SetupPresentations(IScope scope) {
-            var sortieUIService = _uiManager.GetService<SortieUIService>();
-            sortieUIService.BaseScreen.RegisterHandler(LogicUtility.CreateLogic<SortieBasePresenter>(Resolver, false, scope));
-            sortieUIService.TopScreen.RegisterHandler(LogicUtility.CreateLogic<SortieTopPresenter>(Resolver, false, scope));
-            sortieUIService.RoleSelectScreen.RegisterHandler(LogicUtility.CreateLogic<SortieRoleSelectPresenter>(Resolver, false, scope));
-            sortieUIService.RoleInformationScreen.RegisterHandler(LogicUtility.CreateLogic<SortieRoleInformationPresenter>(Resolver, false, scope));
-            sortieUIService.MissionSelectScreen.RegisterHandler(LogicUtility.CreateLogic<SortieMissionSelectPresenter>(Resolver, false, scope));
-            sortieUIService.DifficultySelectScreen.RegisterHandler(LogicUtility.CreateLogic<SortieDifficultySelectPresenter>(Resolver, false, scope));
         }
     }
 }

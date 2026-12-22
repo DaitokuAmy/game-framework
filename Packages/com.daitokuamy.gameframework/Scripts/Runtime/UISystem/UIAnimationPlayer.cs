@@ -30,7 +30,7 @@ namespace GameFramework.UISystem {
             Exception IProcess.Exception => null;
             /// <summary>完了チェック</summary>
             bool IProcess.IsDone => _playingInfo == null || IsFinished;
-            
+
             /// <summary>終了通知</summary>
             event Action IEventProcess.ExitEvent {
                 add {
@@ -48,7 +48,7 @@ namespace GameFramework.UISystem {
                     _playingInfo.FinishedEvent -= value;
                 }
             }
-            
+
             /// <summary>終了通知</summary>
             public event Action FinishedEvent {
                 add {
@@ -66,7 +66,7 @@ namespace GameFramework.UISystem {
                     _playingInfo.FinishedEvent -= value;
                 }
             }
-        
+
             /// <inheritdoc/>
             public EventProcessAwaiter GetAwaiter() {
                 return new EventProcessAwaiter(this);
@@ -133,11 +133,12 @@ namespace GameFramework.UISystem {
             /// 即時終了
             /// </summary>
             public void Skip() {
-                if (IsFinished) {
+                if (!IsValid) {
                     return;
                 }
 
-                Time = Reverse ? 0.0f : Animation.Duration - 0.001f;
+                StartIfNeeded();
+                Time = Reverse ? 0.0f : Animation.Duration;
                 Loop = false;
                 Apply();
                 Animation = null;
@@ -164,11 +165,7 @@ namespace GameFramework.UISystem {
                     return false;
                 }
 
-                // 初回は再生開始を通知
-                if (First) {
-                    Animation.OnPlay();
-                    First = false;
-                }
+                StartIfNeeded();
 
                 var duration = Animation.Duration;
                 Time += Reverse ? -deltaTime : deltaTime;
@@ -190,13 +187,18 @@ namespace GameFramework.UISystem {
                     return;
                 }
 
-                // 初回は再生開始を通知
+                StartIfNeeded();
+                Animation.SetTime(Time);
+            }
+
+            /// <summary>
+            /// 初回の評価前にアニメーションを初期化する
+            /// </summary>
+            private void StartIfNeeded() {
                 if (First) {
                     Animation.OnPlay();
                     First = false;
                 }
-
-                Animation.SetTime(Time);
             }
         }
 
@@ -240,10 +242,7 @@ namespace GameFramework.UISystem {
 
             // 再生情報を構築してリストに登録
             var playingInfo = new PlayingInfo {
-                Animation = animation,
-                Time = Mathf.Clamp(reverse ? animation.Duration - startOffset : startOffset, 0.0f, animation.Duration),
-                Reverse = reverse,
-                Loop = loop
+                Animation = animation, Time = Mathf.Clamp(reverse ? animation.Duration - startOffset : startOffset, 0.0f, animation.Duration), Reverse = reverse, Loop = loop
             };
 
             _playingInfos.Add(playingInfo);
@@ -286,11 +285,7 @@ namespace GameFramework.UISystem {
             }
 
             // 再生情報を構築してリストに登録
-            var playingInfo = new PlayingInfo {
-                Animation = animation,
-                Time = reverse ? animation.Duration : 0.0f,
-                Reverse = reverse
-            };
+            var playingInfo = new PlayingInfo { Animation = animation, Time = reverse ? animation.Duration : 0.0f, Reverse = reverse };
 
             playingInfo.Skip();
         }

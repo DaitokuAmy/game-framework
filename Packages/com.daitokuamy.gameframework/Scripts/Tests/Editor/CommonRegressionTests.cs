@@ -1,5 +1,3 @@
-using System;
-using System.Collections.Generic;
 using NUnit.Framework;
 
 namespace GameFramework.Tests {
@@ -7,38 +5,6 @@ namespace GameFramework.Tests {
     /// Common 配下の回帰テスト
     /// </summary>
     public sealed class CommonRegressionTests {
-        /// <summary>
-        /// 初回遷移前でも CheckTransition が安全に判定できることを検証
-        /// </summary>
-        [Test]
-        public void StateTreeRouter_CheckTransitionBeforeFirstTransition_ReturnsExpectedValue() {
-            using var stateContainer = new TestStateContainer();
-            using var router = new StateTreeRouter<string, object, object>(stateContainer);
-
-            router.ConnectRoot("Root");
-
-            Assert.DoesNotThrow(() => router.CheckTransition("Missing"));
-            Assert.That(router.CheckTransition("Missing"), Is.False);
-            Assert.That(router.CheckTransition("Root"), Is.True);
-        }
-
-        /// <summary>
-        /// null キー遷移が例外ハンドルで失敗することを検証
-        /// </summary>
-        [Test]
-        public void StateStackRouter_TransitionToNullKey_ReturnsArgumentNullException() {
-            using var stateContainer = new TestStateContainer();
-            stateContainer.Register("StateA", new object());
-            using var router = new StateStackRouter<string, object, object>(stateContainer);
-
-            var handle = default(TransitionHandle<object>);
-
-            Assert.DoesNotThrow(() => handle = router.TransitionTo(null));
-            Assert.That(handle.Exception, Is.TypeOf<ArgumentNullException>());
-            Assert.That(stateContainer.TransitionCount, Is.EqualTo(0));
-            Assert.That(router.CurrentKey, Is.Null);
-        }
-
         /// <summary>
         /// 追加時キャンセルで待機中の低優先度コマンドが破棄されることを検証
         /// </summary>
@@ -76,94 +42,54 @@ namespace GameFramework.Tests {
         }
 
         /// <summary>
-        /// LateUpdatable が解除後に再登録できることを検証
+        /// 後更新と固定更新を解除後に再登録できることを検証する
         /// </summary>
-        [Test]
-        public void UpdateScheduler_LateUpdatable_CanReregisterAfterUnregister() {
+        [TestCase(false)]
+        [TestCase(true)]
+        /// <param name="fixedUpdate">固定更新を対象にするか</param>
+        public void UpdateScheduler_CanReregisterAfterDisposal(bool fixedUpdate) {
             using var scheduler = new UpdateScheduler();
-            var lateUpdatable = new TestLateUpdatable();
+            var callCount = 0;
+            System.Action callback = () => callCount++;
+            System.Func<int, System.Action, System.IDisposable> register = fixedUpdate
+                ? scheduler.RegisterFixedUpdate
+                : scheduler.RegisterLateUpdate;
+            System.Action tick = fixedUpdate ? scheduler.FixedUpdate : scheduler.LateUpdate;
 
-            scheduler.RegisterLateUpdatable(lateUpdatable, 0);
-            scheduler.LateUpdate();
-            scheduler.UnregisterLateUpdatable(lateUpdatable);
-            scheduler.LateUpdate();
+            using var first = register(0, callback);
+            tick();
+            first.Dispose();
+            tick();
+            Assert.That(callCount, Is.EqualTo(1));
 
-            Assert.That(lateUpdatable.RegisteredCount, Is.EqualTo(1));
-            Assert.That(lateUpdatable.UnregisteredCount, Is.EqualTo(1));
-            Assert.That(lateUpdatable.UpdateCount, Is.EqualTo(1));
-
-            Assert.DoesNotThrow(() => scheduler.RegisterLateUpdatable(lateUpdatable, 0));
-
-            scheduler.LateUpdate();
-
-            Assert.That(lateUpdatable.RegisteredCount, Is.EqualTo(2));
-            Assert.That(lateUpdatable.UpdateCount, Is.EqualTo(2));
+            using var second = register(0, callback);
+            tick();
+            Assert.That(callCount, Is.EqualTo(2));
         }
 
         /// <summary>
-        /// FixedUpdatable が解除後に再登録できることを検証
+        /// 登録順、実行中の解除、次回更新への登録を検証する
         /// </summary>
         [Test]
-        public void UpdateScheduler_FixedUpdatable_CanReregisterAfterUnregister() {
+        public void UpdateScheduler_ChangesDuringUpdateRespectExecutionOrder() {
             using var scheduler = new UpdateScheduler();
-            var fixedUpdatable = new TestFixedUpdatable();
+            var calls = new System.Collections.Generic.List<int>();
+            using var canceled = scheduler.RegisterUpdate(20, () => calls.Add(99));
+            using var sameOrder = scheduler.RegisterUpdate(10, () => calls.Add(10));
+            using var first = scheduler.RegisterUpdate(0, () => {
+                calls.Add(0);
+                canceled.Dispose();
+                scheduler.RegisterUpdate(5, () => calls.Add(5));
+            });
+            using var last = scheduler.RegisterUpdate(10, () => calls.Add(11));
 
-            scheduler.RegisterFixedUpdatable(fixedUpdatable, 0);
-            scheduler.FixedUpdate();
-            scheduler.UnregisterFixedUpdatable(fixedUpdatable);
-            scheduler.FixedUpdate();
+            scheduler.Update();
+            Assert.That(calls, Is.EqualTo(new[] { 0, 10, 11 }));
 
-            Assert.That(fixedUpdatable.RegisteredCount, Is.EqualTo(1));
-            Assert.That(fixedUpdatable.UnregisteredCount, Is.EqualTo(1));
-            Assert.That(fixedUpdatable.UpdateCount, Is.EqualTo(1));
-
-            Assert.DoesNotThrow(() => scheduler.RegisterFixedUpdatable(fixedUpdatable, 0));
-
-            scheduler.FixedUpdate();
-
-            Assert.That(fixedUpdatable.RegisteredCount, Is.EqualTo(2));
-            Assert.That(fixedUpdatable.UpdateCount, Is.EqualTo(2));
-        }
-
-        /// <summary>
-        /// テスト用の StateContainer
-        /// </summary>
-        private sealed class TestStateContainer : IStateContainer<string, object, object> {
-            private readonly Dictionary<string, object> _states = new();
-
-            public object Current { get; private set; }
-            public bool IsTransitioning { get; set; }
-            public int TransitionCount { get; private set; }
-
-            public void Dispose() {
-            }
-
-            public object FindState(string key) {
-                return key != null && _states.TryGetValue(key, out var state) ? state : null;
-            }
-
-            public string[] GetStateKeys() {
-                var keys = new string[_states.Count];
-                _states.Keys.CopyTo(keys, 0);
-                return keys;
-            }
-
-            public void Register(string key, object state) {
-                _states[key] = state;
-            }
-
-            public TransitionHandle<object> TransitionTo(string key, object option, bool back, Action<object> setupAction, ITransition transition,
-                params ITransitionEffect[] effects) {
-                TransitionCount++;
-                Current = FindState(key);
-                setupAction?.Invoke(Current);
-                return TransitionHandle<object>.Empty;
-            }
-
-            public TransitionHandle<object> Reset(Action<object> setupAction, params ITransitionEffect[] effects) {
-                setupAction?.Invoke(Current);
-                return TransitionHandle<object>.Empty;
-            }
+            first.Dispose();
+            calls.Clear();
+            scheduler.Update();
+            Assert.That(calls, Is.EqualTo(new[] { 5, 10, 11 }));
         }
 
         /// <summary>
@@ -185,50 +111,6 @@ namespace GameFramework.Tests {
 
             protected override bool UpdateInternal() {
                 return _keepRunning;
-            }
-        }
-
-        /// <summary>
-        /// テスト用 LateUpdatable
-        /// </summary>
-        private sealed class TestLateUpdatable : ILateUpdatable, ILateUpdatableEventHandler {
-            public bool IsActive => true;
-            public int RegisteredCount { get; private set; }
-            public int UnregisteredCount { get; private set; }
-            public int UpdateCount { get; private set; }
-
-            public void Update() {
-                UpdateCount++;
-            }
-
-            public void OnRegistered(UpdateScheduler runner) {
-                RegisteredCount++;
-            }
-
-            public void OnUnregistered(UpdateScheduler runner) {
-                UnregisteredCount++;
-            }
-        }
-
-        /// <summary>
-        /// テスト用 FixedUpdatable
-        /// </summary>
-        private sealed class TestFixedUpdatable : IFixedUpdatable, IFixedUpdatableEventHandler {
-            public bool IsActive => true;
-            public int RegisteredCount { get; private set; }
-            public int UnregisteredCount { get; private set; }
-            public int UpdateCount { get; private set; }
-
-            public void Update() {
-                UpdateCount++;
-            }
-
-            public void OnRegistered(UpdateScheduler runner) {
-                RegisteredCount++;
-            }
-
-            public void OnUnregistered(UpdateScheduler runner) {
-                UnregisteredCount++;
             }
         }
     }

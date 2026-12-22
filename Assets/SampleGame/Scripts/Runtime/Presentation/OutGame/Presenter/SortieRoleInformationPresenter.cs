@@ -1,12 +1,11 @@
-using GameFramework;
+using GameFramework.UISystem;
 
 namespace SampleGame.Presentation.OutGame {
     /// <summary>
     /// 出撃画面兵科情報用のPresenter
     /// </summary>
-    public class SortieRoleInformationPresenter : UIScreenLogic<SortieRoleInformationUIScreen> {
+    public class SortieRoleInformationPresenter : UIScreenPresenter<SortieRoleInformationUIScreen> {
         /// <inheritdoc/>
-        protected override void ActivateInternal(IScope scope) {
-        }
+        public override string ScreenAssetId => "Assets/SampleGame/UI/OutGame/Prefabs/Screen/pfb_ui_out_game_sortie_role_information_screen.prefab";
     }
 }

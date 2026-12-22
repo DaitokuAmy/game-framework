@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace GameFramework {
     /// <summary>
-    /// モニタリング対象のIStateContainerにつけるインターフェース
+    /// State Monitor に状態コンテナの情報を提供する
     /// </summary>
     public interface IMonitoredStateContainer {
         /// <summary>
@@ -18,7 +18,7 @@ namespace GameFramework {
             /// <summary>遷移後のState情報</summary>
             public string NextStateInfo;
         }
-        
+
         /// <summary>表示名</summary>
         string Label { get; }
         /// <summary>遷移中か</summary>

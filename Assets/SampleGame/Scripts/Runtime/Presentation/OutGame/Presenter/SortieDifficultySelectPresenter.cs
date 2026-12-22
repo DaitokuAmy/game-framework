@@ -1,4 +1,5 @@
 using GameFramework;
+using GameFramework.UISystem;
 using SampleGame.Application;
 using VContainer;
 using R3;
@@ -7,13 +8,16 @@ namespace SampleGame.Presentation.OutGame {
     /// <summary>
     /// 出撃画面難易度選択用のPresenter
     /// </summary>
-    public class SortieDifficultySelectPresenter : UIScreenLogic<SortieDifficultySelectUIScreen> {
+    public class SortieDifficultySelectPresenter : UIScreenPresenter<SortieDifficultySelectUIScreen> {
         [Inject]
         private IAppNavigator _appNavigator;
 
         /// <inheritdoc/>
-        protected override void ActivateInternal(IScope scope) {
-            Screen.SelectedIndexSubject
+        public override string ScreenAssetId => "Assets/SampleGame/UI/OutGame/Prefabs/Screen/pfb_ui_out_game_sortie_difficulty_select_screen.prefab";
+
+        /// <inheritdoc/>
+        protected override void Activate(IScope scope) {
+            View.SelectedIndexSubject
                 .TakeUntil(scope)
                 .Subscribe(idx => {
                     switch (idx) {
@@ -23,7 +27,7 @@ namespace SampleGame.Presentation.OutGame {
                     }
                 });
 
-            Screen.ClickedCloseButtonSubject
+            View.ClickedCloseButtonSubject
                 .TakeUntil(scope)
                 .Subscribe(_ => {
                     _appNavigator.Back();

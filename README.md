@@ -78,8 +78,7 @@ UniTask（`com.cysharp.unitask`）は必須依存です。GameFramework のパ�
   - 更新順制御、独自コルーチン、スコープ解放、階層的な時間制御
 - `State / Transition`
   - `FiniteStateMachine`, `EnumFiniteStateMachine`
-  - `StateStackRouter`, `StateTreeRouter`
-  - 状態遷移と戻る操作の管理
+  - 状態とその遷移の管理
 - [`NavigationSystem`](docs/overview/navigation-system.md)
   - `NavigationEngineBuilder`, `NavigationEngine`
   - `SessionNode` / `ScreenNode` ベースの画面遷移

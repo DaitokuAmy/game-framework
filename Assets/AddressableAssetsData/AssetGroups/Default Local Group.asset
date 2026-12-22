@@ -60,6 +60,81 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: da313beddcd99174fa6a1aba66a1fc87
+    m_Address: Assets/SampleGame/UI/OutGame/Prefabs/Screen/pfb_ui_out_game_sortie_base_screen.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: a40c418c178a6274a892517f43100047
+    m_Address: Assets/SampleGame/UI/OutGame/Prefabs/Screen/pfb_ui_out_game_sortie_difficulty_select_screen.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 240161d137c38c74d83bb7d6270b21a0
+    m_Address: Assets/SampleGame/UI/OutGame/Prefabs/Screen/pfb_ui_out_game_sortie_mission_select_screen.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 3dd321b39e7219a45bd8d7a201510125
+    m_Address: Assets/SampleGame/UI/OutGame/Prefabs/Screen/pfb_ui_out_game_sortie_role_information_screen.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: eabc328819bef264682f7878101d60c3
+    m_Address: Assets/SampleGame/UI/OutGame/Prefabs/Screen/pfb_ui_out_game_sortie_role_select_screen.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 4f7fe62b2a6bb7549854b0b5ea8f947c
+    m_Address: Assets/SampleGame/UI/OutGame/Prefabs/Screen/pfb_ui_out_game_sortie_top_screen.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: e2cbc547de584bb4189cb25f8fec913a
+    m_Address: Assets/SampleGame/UI/Introduction/Prefabs/Screen/pfb_ui_introduction_title_option_screen.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 63130eba35f969945ac8327de27981b7
+    m_Address: Assets/SampleGame/UI/Introduction/Prefabs/Screen/pfb_ui_introduction_title_top_screen.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 79ca7be57c8ef5c4881adf87000a1d45
+    m_Address: Assets/SampleGame/UI/Resident/Prefabs/Dialog/pfb_ui_resident_message_dialog.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 7cf114ade055a0e4ab664eeb4e1b21d9
+    m_Address: Assets/SampleGame/UI/Resident/Prefabs/Dialog/pfb_ui_resident_selection_dialog.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 2bf4e2f706f7434aaed88698338ef939
+    m_Address: Assets/SampleGame/UI/Resident/Prefabs/Screen/pfb_ui_resident_backdrop_screen.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 88abedf0db0e85344a1b5737694d028c
+    m_Address: Assets/SampleGame/UI/Resident/Prefabs/Screen/pfb_ui_resident_block_screen.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 5cf2eb6aab72cb24380f918e37c2e9c6
+    m_Address: Assets/SampleGame/UI/Resident/Prefabs/Screen/pfb_ui_resident_fader_screen.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: ab1b3e5f5cac9ae43a9b169e3cf23944
+    m_Address: Assets/SampleGame/UI/Resident/Prefabs/Screen/pfb_ui_resident_loading_screen.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+  - m_GUID: 422e8e61560fee74d92d5a06f96cea1f
+    m_Address: Assets/SampleGame/UI/Resident/Prefabs/Screen/pfb_ui_resident_notification_screen.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: ccde74308c09be146ace406d5c88cfe8, type: 2}
   m_SchemaSet:

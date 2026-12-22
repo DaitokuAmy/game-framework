@@ -1,30 +1,40 @@
+using System;
 using UnityEngine;
 
 namespace GameFramework {
     /// <summary>
     /// Updateに対応したMonoBehaviour
     /// </summary>
-    public abstract class UpdatableMonoBehaviour : MonoBehaviour, IUpdatable, IUpdatableEventHandler {
-        private UpdateScheduler _updateScheduler;
+    public abstract class UpdatableMonoBehaviour : MonoBehaviour {
+        private IDisposable _updateRegistration;
 
-        /// <summary>有効状態</summary>
+        /// <summary>更新の有効状態</summary>
         public virtual bool IsActive => isActiveAndEnabled;
 
-        /// <inheritdoc/>
-        void IUpdatable.Update() {
-            UpdateInternal();
+        /// <summary>
+        /// 更新処理をスケジューラに登録する
+        /// </summary>
+        /// <param name="scheduler">登録先のスケジューラ</param>
+        /// <param name="order">実行順</param>
+        public void RegisterUpdate(UpdateScheduler scheduler, int order) {
+            var registration = scheduler.RegisterUpdate(order, UpdateIfActive);
+            _updateRegistration?.Dispose();
+            _updateRegistration = registration;
         }
 
-        /// <inheritdoc/>
-        void IUpdatableEventHandlerBase<IUpdatable>.OnRegistered(UpdateScheduler updateScheduler) {
-            _updateScheduler = updateScheduler;
-        }
+        /// <summary>
+        /// 生成時の処理を呼び出す
+        /// </summary>
+        private void Awake() => AwakeInternal();
 
-        /// <inheritdoc/>
-        void IUpdatableEventHandlerBase<IUpdatable>.OnUnregistered(UpdateScheduler updateScheduler) {
-            if (updateScheduler == _updateScheduler) {
-                _updateScheduler = null;
-            }
+        /// <summary>
+        /// 更新登録を解除して廃棄する
+        /// </summary>
+        private void OnDestroy() {
+            OnDestroyInternal();
+
+            _updateRegistration?.Dispose();
+            _updateRegistration = null;
         }
 
         /// <summary>
@@ -46,21 +56,11 @@ namespace GameFramework {
         }
 
         /// <summary>
-        /// 生成時処理
+        /// 有効な間だけ更新処理を呼び出す
         /// </summary>
-        private void Awake() {
-            AwakeInternal();
-        }
-
-        /// <summary>
-        /// 廃棄時処理
-        /// </summary>
-        private void OnDestroy() {
-            OnDestroyInternal();
-
-            if (_updateScheduler != null) {
-                _updateScheduler.UnregisterUpdatable(this);
-                _updateScheduler = null;
+        private void UpdateIfActive() {
+            if (IsActive) {
+                UpdateInternal();
             }
         }
     }

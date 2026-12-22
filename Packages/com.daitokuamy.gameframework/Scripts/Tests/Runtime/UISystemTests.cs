@@ -51,7 +51,7 @@ namespace GameFramework.Tests {
 
             _uiManager = new UIManager();
             _uiManager.Initialize(loader);
-            _updateScheduler.RegisterUpdatable(_uiManager, 0);
+            _uiManager.RegisterUpdate(_updateScheduler, 0);
 
             var firstHandle = _uiManager.LoadPrefabAsync("dialog");
             _updateScheduler.Update();
@@ -79,7 +79,7 @@ namespace GameFramework.Tests {
 
                 _uiManager = new UIManager();
                 _uiManager.Initialize(loader);
-                _updateScheduler.RegisterUpdatable(_uiManager, 0);
+                _uiManager.RegisterUpdate(_updateScheduler, 0);
 
                 var handle = _uiManager.LoadPrefabAsync("dialog");
                 _updateScheduler.Update();
@@ -182,39 +182,6 @@ namespace GameFramework.Tests {
             }
             finally {
                 player.Dispose();
-            }
-        }
-
-        /// <summary>
-        /// Remove で子画面の GameObject ごと破棄されることを検証
-        /// </summary>
-        [UnityTest]
-        public IEnumerator Remove_ShouldDestroyChildScreenGameObject() {
-            var root = CreateUiGameObject("ContainerRoot");
-            var childObject = CreateUiGameObject("ChildScreen");
-            try {
-                var service = root.AddComponent<TestUIService>();
-                var container = root.AddComponent<UIScreenContainer>();
-                SetOpenOnStart(container, false);
-
-                childObject.transform.SetParent(root.transform, false);
-                var childScreen = childObject.AddComponent<TestScreen>();
-                SetOpenOnStart(childScreen, false);
-
-                ((IUIService)service).Initialize();
-                ((IUIService)service).Update(0.0f);
-
-                container.Add("child", childScreen);
-                Assert.That(container.Remove("child"), Is.True);
-
-                yield return null;
-
-                Assert.That(childScreen == null, Is.True);
-                Assert.That(childObject == null, Is.True);
-            }
-            finally {
-                DestroyImmediateIfExists(root);
-                DestroyImmediateIfExists(childObject);
             }
         }
 

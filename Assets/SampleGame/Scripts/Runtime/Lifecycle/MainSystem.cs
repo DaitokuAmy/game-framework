@@ -3,10 +3,7 @@ using System.Collections;
 using GameFramework;
 using GameFramework.BootSystem;
 using GameFramework.NavigationSystem;
-using GameFramework.UISystem;
 using SampleGame.Application;
-using SampleGame.Infrastructure;
-using SampleGame.Presentation;
 using SampleGameEngine;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
@@ -34,6 +31,9 @@ namespace SampleGame.Lifecycle {
             public Action<ScreenNode> SetupAction;
         }
 
+        [SerializeField]
+        private UIScreenRoot _screenRoot;
+
         private DisposableScope _globalScope;
         private IObjectResolver _globalResolver;
         private UpdateScheduler _updateScheduler;
@@ -46,24 +46,23 @@ namespace SampleGame.Lifecycle {
 
             _updateScheduler = new UpdateScheduler().RegisterTo(_globalScope);
             builder.RegisterInstance(_updateScheduler);
-            UpdatableUtility.Initialize(_updateScheduler);
 
-            builder.Register(_ => {
-                var uiManager = new UIManager();
-                uiManager.Initialize(new UIAssetLoader());
-                uiManager.RegisterUpdatable(UpdateOrder.UI);
-                uiManager.RegisterLateUpdatable(LateUpdateOrder.UI);
-                ResidentUIUtility.Initialize(uiManager);
-                DialogUIUtility.Initialize(uiManager);
-                return uiManager;
-            }, Lifetime.Singleton);
+            var screens = new UIScreenManager(_screenRoot.Canvas).RegisterTo(_globalScope);
+            builder.RegisterInstance(screens);
+            _updateScheduler.RegisterUpdate(UpdateOrder.UI, screens.Tick).RegisterTo(_globalScope);
+            _updateScheduler.RegisterLateUpdate(LateUpdateOrder.UI, screens.LateTick).RegisterTo(_globalScope);
 
-            var appNavigator = new AppNavigator();
+            var dialogs = new UIDialogManager(_screenRoot.Canvas, screens).RegisterTo(_globalScope);
+            builder.RegisterInstance(dialogs);
+            _updateScheduler.RegisterUpdate(UpdateOrder.UI, dialogs.Tick).RegisterTo(_globalScope);
+            _updateScheduler.RegisterLateUpdate(LateUpdateOrder.UI, dialogs.LateTick).RegisterTo(_globalScope);
+
+            var appNavigator = new AppNavigator(screens);
             builder.RegisterInstance<IAppNavigator>(appNavigator);
-            appNavigator.RegisterUpdatable(UpdateOrder.Controller);
+            appNavigator.RegisterUpdate(_updateScheduler, (int)UpdateOrder.Controller);
 
             _globalResolver = builder.Build().RegisterTo(_globalScope);
-            
+
             // AppNavigator初期化
             appNavigator.RegisterTo(_globalScope);
             appNavigator.Initialize(_globalResolver);
@@ -78,9 +77,6 @@ namespace SampleGame.Lifecycle {
 
             // Addressables初期化
             yield return Addressables.InitializeAsync();
-
-            // 常駐UI読み込み
-            yield return _globalResolver.Resolve<UIManager>().LoadPrefabAsync("resident");
 
             // Debug初期化
             SetupDebug();

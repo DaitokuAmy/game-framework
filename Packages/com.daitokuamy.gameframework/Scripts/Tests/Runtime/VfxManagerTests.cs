@@ -16,7 +16,7 @@ namespace GameFramework.Tests {
             void IVfxComponent.Play() => IsPlaying = true;
             void IVfxComponent.Stop() => IsPlaying = false;
             void IVfxComponent.StopImmediate() => IsPlaying = false;
-            
+
             public bool IsPlaying { get; private set; }
 
             void IVfxComponent.Tick(float deltaTime) {
@@ -80,9 +80,9 @@ namespace GameFramework.Tests {
             _manager = new VfxManager();
             _prefab = new GameObject("VfxPrefab");
             _prefab.AddComponent<MockVfxComponent>();
-            
+
             _updateScheduler = new UpdateScheduler();
-            _updateScheduler.RegisterLateUpdatable(_manager, 0);
+            _manager.RegisterLateUpdate(_updateScheduler, 0);
         }
 
         /// <summary>
@@ -100,10 +100,7 @@ namespace GameFramework.Tests {
         /// </summary>
         [UnityTest]
         public IEnumerator Play_ShouldTriggerPlayOnComponent() {
-            var context = new VfxContext {
-                prefab = _prefab,
-                localScale = Vector3.one
-            };
+            var context = new VfxContext { prefab = _prefab, localScale = Vector3.one };
 
             var handle = _manager.Play(context);
             ManualUpdate();
@@ -118,10 +115,7 @@ namespace GameFramework.Tests {
         /// </summary>
         [UnityTest]
         public IEnumerator Stop_ShouldTriggerStopOnComponent() {
-            var context = new VfxContext {
-                prefab = _prefab,
-                localScale = Vector3.one
-            };
+            var context = new VfxContext { prefab = _prefab, localScale = Vector3.one };
 
             var handle = _manager.Play(context);
             ManualUpdate();
@@ -139,10 +133,7 @@ namespace GameFramework.Tests {
         /// </summary>
         [UnityTest]
         public IEnumerator Dispose_Handle_ShouldCleanupAndInvalidate() {
-            var context = new VfxContext {
-                prefab = _prefab,
-                localScale = Vector3.one
-            };
+            var context = new VfxContext { prefab = _prefab, localScale = Vector3.one };
 
             var handle = _manager.Play(context);
             ManualUpdate();
@@ -160,10 +151,7 @@ namespace GameFramework.Tests {
         /// </summary>
         [UnityTest]
         public IEnumerator AutoDispose_ShouldReleaseAfterPlayEnds() {
-            var context = new VfxContext {
-                prefab = _prefab,
-                localScale = Vector3.one
-            };
+            var context = new VfxContext { prefab = _prefab, localScale = Vector3.one };
 
             var handle = _manager.Play(context);
             ManualUpdate();
@@ -181,10 +169,7 @@ namespace GameFramework.Tests {
         /// </summary>
         [UnityTest]
         public IEnumerator ReleasedHandle_ShouldNotAffectNextPlayback() {
-            var context = new VfxContext {
-                prefab = _prefab,
-                localScale = Vector3.one
-            };
+            var context = new VfxContext { prefab = _prefab, localScale = Vector3.one };
 
             var releasedHandle = _manager.Play(context);
             ManualUpdate();
@@ -217,10 +202,7 @@ namespace GameFramework.Tests {
             _prefab = new GameObject("TimedVfxPrefab");
             _prefab.AddComponent<TimedMockVfxComponent>();
 
-            var context = new VfxContext {
-                prefab = _prefab,
-                localScale = Vector3.one
-            };
+            var context = new VfxContext { prefab = _prefab, localScale = Vector3.one };
 
             var oldHandle = _manager.Play(context);
             ManualUpdate();

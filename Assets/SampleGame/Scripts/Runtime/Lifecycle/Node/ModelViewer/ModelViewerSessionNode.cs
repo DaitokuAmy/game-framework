@@ -114,7 +114,6 @@ namespace SampleGame.Lifecycle {
         /// Presentation層の初期化
         /// </summary>
         private void SetupPresentations(IScope scope) {
-            //LogicUtility.CreateLogic<ModelViewerPresenter>(UpdateOrder.Presenter, Resolver, true, scope);
         }
     }
 }

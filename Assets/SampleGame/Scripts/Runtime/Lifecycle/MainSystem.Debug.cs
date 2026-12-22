@@ -1,8 +1,6 @@
 using System.Linq;
-using GameFramework.UISystem;
 using UnityDebugMenu;
 using UnityEngine;
-using VContainer;
 
 namespace SampleGame.Lifecycle {
     /// <summary>
@@ -25,14 +23,8 @@ namespace SampleGame.Lifecycle {
 
             DebugMenu.AddWindowItem("Common/UI", _ => {
                 if (DebugMenuUtil.ButtonField("Canvas Toggle", "実行")) {
-                    var uiManager = _globalResolver.Resolve<UIManager>();
-                    var canvases = uiManager.GetCanvases();
-                    if (canvases.Length > 0) {
-                        var active = canvases[0].gameObject.activeSelf;
-                        foreach (var canvas in canvases) {
-                            canvas.gameObject.SetActive(!active);
-                        }
-                    }
+                    var canvas = _screenRoot.Canvas.gameObject;
+                    canvas.SetActive(!canvas.activeSelf);
                 }
             });
         }

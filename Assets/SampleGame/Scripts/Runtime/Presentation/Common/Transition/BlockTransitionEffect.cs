@@ -7,15 +7,23 @@ namespace SampleGame.Presentation {
     /// GraphicsRaycastをブロックするTransitionEffect
     /// </summary>
     public class BlockTransitionEffect : ITransitionInputBlocker {
+        private readonly BlockUIScreen _screen;
         private BlockUIScreen.Handle _handle;
-        
+
+        /// <summary>
+        /// 入力を遮断する常駐 Screen を受け取る
+        /// </summary>
+        public BlockTransitionEffect(BlockUIScreen screen) {
+            _screen = screen;
+        }
+
         /// <summary>
         /// 遷移開始
         /// </summary>
-        void ITransitionEffect.BeginTransition(){
-            _handle = ResidentUIUtility.StartBlocking();
+        void ITransitionEffect.BeginTransition() {
+            _handle = _screen.StartBlocking(100);
         }
-        
+
         /// <summary>
         /// 開始ルーチン
         /// </summary>
@@ -35,11 +43,11 @@ namespace SampleGame.Presentation {
         IEnumerator ITransitionEffect.ExitEffectRoutine() {
             yield break;
         }
-        
+
         /// <summary>
         /// 遷移終了
         /// </summary>
-        void ITransitionEffect.EndTransition(){
+        void ITransitionEffect.EndTransition() {
             _handle.Dispose();
         }
     }

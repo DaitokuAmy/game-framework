@@ -75,7 +75,6 @@ GameFramework では、更新順や寿命を暗黙に散らさず、基盤側で
 
 代表例:
 - `UpdateScheduler` による更新順管理
-- `Logic` による activate / deactivate / dispose 管理
 - `IScope` による寿命単位の管理
 - `IProcess` による逐次処理の表現
 

@@ -77,7 +77,11 @@ namespace GameFramework.UISystem {
         /// <summary>
         /// 次の表示要求で使用する Dialog をロードして保持する
         /// </summary>
-        public UniTask PreLoadAsync<TScreen, TPresenter>(Func<TPresenter> createPresenter, CancellationToken cancellationToken = default)
+        /// <typeparam name="TScreen">対応する View 型</typeparam>
+        /// <typeparam name="TPresenter">対象の Presenter 型</typeparam>
+        /// <param name="createPresenter">先読みする Presenter を生成する処理</param>
+        /// <param name="cancellationToken">操作を中止するトークン</param>
+        public UniTask PreloadAsync<TScreen, TPresenter>(Func<TPresenter> createPresenter, CancellationToken cancellationToken = default)
             where TScreen : UIScreen
             where TPresenter : UIScreenPresenter<TScreen> {
             UIScreenEntry entry = null;
@@ -164,7 +168,8 @@ namespace GameFramework.UISystem {
         /// <summary>
         /// 指定した Presenter の先読み済みインスタンスを保持しているかを判定する
         /// </summary>
-        public bool IsPreLoaded<TPresenter>() where TPresenter : UIScreenPresenter {
+        /// <typeparam name="TPresenter">対象の Presenter 型</typeparam>
+        public bool IsPreloaded<TPresenter>() where TPresenter : UIScreenPresenter {
             return _preloaded.ContainsKey(typeof(TPresenter));
         }
 

@@ -1,50 +1,54 @@
+using System;
 using UnityEngine;
 
 namespace GameFramework {
     /// <summary>
     /// Update/LateUpdateに対応したMonoBehaviour
     /// </summary>
-    public abstract class UpdateAndLateUpdatableMonoBehaviour : MonoBehaviour, IUpdatable, IUpdatableEventHandler, ILateUpdatable, ILateUpdatableEventHandler {
-        private UpdateScheduler _updateScheduler;
-        private UpdateScheduler _lateUpdateScheduler;
+    public abstract class UpdateAndLateUpdatableMonoBehaviour : MonoBehaviour {
+        private IDisposable _updateRegistration;
+        private IDisposable _lateUpdateRegistration;
 
-        /// <summary>有効状態</summary>
+        /// <summary>更新の有効状態</summary>
         public virtual bool IsActive => isActiveAndEnabled;
 
-        /// <inheritdoc/>
-        // ReSharper disable once Unity.DuplicateEventFunction
-        void IUpdatable.Update() {
-            UpdateInternal();
+        /// <summary>
+        /// 更新処理をスケジューラに登録する
+        /// </summary>
+        /// <param name="scheduler">登録先のスケジューラ</param>
+        /// <param name="order">実行順</param>
+        public void RegisterUpdate(UpdateScheduler scheduler, int order) {
+            var registration = scheduler.RegisterUpdate(order, UpdateIfActive);
+            _updateRegistration?.Dispose();
+            _updateRegistration = registration;
         }
 
-        /// <inheritdoc/>
-        // ReSharper disable once Unity.DuplicateEventFunction
-        void ILateUpdatable.Update() {
-            LateUpdateInternal();
+        /// <summary>
+        /// 更新処理をスケジューラに登録する
+        /// </summary>
+        /// <param name="scheduler">登録先のスケジューラ</param>
+        /// <param name="order">実行順</param>
+        public void RegisterLateUpdate(UpdateScheduler scheduler, int order) {
+            var registration = scheduler.RegisterLateUpdate(order, LateUpdateIfActive);
+            _lateUpdateRegistration?.Dispose();
+            _lateUpdateRegistration = registration;
         }
 
-        /// <inheritdoc/>
-        void IUpdatableEventHandlerBase<IUpdatable>.OnRegistered(UpdateScheduler updateScheduler) {
-            _updateScheduler = updateScheduler;
-        }
+        /// <summary>
+        /// 生成時の処理を呼び出す
+        /// </summary>
+        private void Awake() => AwakeInternal();
 
-        /// <inheritdoc/>
-        void IUpdatableEventHandlerBase<IUpdatable>.OnUnregistered(UpdateScheduler updateScheduler) {
-            if (updateScheduler == _updateScheduler) {
-                _updateScheduler = null;
-            }
-        }
+        /// <summary>
+        /// 更新登録を解除して廃棄する
+        /// </summary>
+        private void OnDestroy() {
+            OnDestroyInternal();
 
-        /// <inheritdoc/>
-        void IUpdatableEventHandlerBase<ILateUpdatable>.OnRegistered(UpdateScheduler updateScheduler) {
-            _lateUpdateScheduler = updateScheduler;
-        }
-
-        /// <inheritdoc/>
-        void IUpdatableEventHandlerBase<ILateUpdatable>.OnUnregistered(UpdateScheduler updateScheduler) {
-            if (updateScheduler == _lateUpdateScheduler) {
-                _lateUpdateScheduler = null;
-            }
+            _updateRegistration?.Dispose();
+            _updateRegistration = null;
+            _lateUpdateRegistration?.Dispose();
+            _lateUpdateRegistration = null;
         }
 
         /// <summary>
@@ -72,26 +76,20 @@ namespace GameFramework {
         }
 
         /// <summary>
-        /// 生成時処理
+        /// 有効な間だけ更新処理を呼び出す
         /// </summary>
-        private void Awake() {
-            AwakeInternal();
+        private void UpdateIfActive() {
+            if (IsActive) {
+                UpdateInternal();
+            }
         }
 
         /// <summary>
-        /// 廃棄時処理
+        /// 有効な間だけ更新処理を呼び出す
         /// </summary>
-        private void OnDestroy() {
-            OnDestroyInternal();
-
-            if (_updateScheduler != null) {
-                _updateScheduler.UnregisterUpdatable(this);
-                _updateScheduler = null;
-            }
-
-            if (_lateUpdateScheduler != null) {
-                _lateUpdateScheduler.UnregisterLateUpdatable(this);
-                _lateUpdateScheduler = null;
+        private void LateUpdateIfActive() {
+            if (IsActive) {
+                LateUpdateInternal();
             }
         }
     }

@@ -1,5 +1,6 @@
+using System;
 using System.Collections;
-using System.Linq;
+using Cysharp.Threading.Tasks;
 using GameFramework;
 
 namespace SampleGame.Presentation {
@@ -7,37 +8,30 @@ namespace SampleGame.Presentation {
     /// ロード画面を表示するTransitionEffect
     /// </summary>
     public class LoadingTransitionEffect : ITransitionEffect {
-        // 表示するロード画面のキー
-        private readonly string[] _loadKeys;
+        private readonly Func<UniTask> _show;
+        private readonly Func<UniTask> _hide;
+        private bool _needsHide;
 
         /// <summary>
-        /// コンストラクタ
+        /// ローディング画面の表示と非表示を行う処理を受け取る
         /// </summary>
-        public LoadingTransitionEffect(string[] loadKeys) {
-            _loadKeys = loadKeys;
+        public LoadingTransitionEffect(Func<UniTask> show, Func<UniTask> hide) {
+            _show = show;
+            _hide = hide;
         }
 
-        /// <summary>
-        /// コンストラクタ
-        /// </summary>
-        public LoadingTransitionEffect() {
-            _loadKeys = new[] {
-                 "Normal",
-            };
-        }
-        
         /// <summary>
         /// 遷移開始
         /// </summary>
-        void ITransitionEffect.BeginTransition(){
+        void ITransitionEffect.BeginTransition() {
         }
 
         /// <summary>
         /// 開始ルーチン
         /// </summary>
         IEnumerator ITransitionEffect.EnterEffectRoutine() {
-            var loadKey = _loadKeys.OrderBy(key => RandomUtil.Range(0.0f, 1.0f)).FirstOrDefault();
-            yield return ResidentUIUtility.ShowLoading(loadKey);
+            _needsHide = true;
+            yield return _show().ToCoroutine(exceptionHandler: exception => throw exception);
         }
 
         /// <summary>
@@ -50,13 +44,18 @@ namespace SampleGame.Presentation {
         /// 終了ルーチン
         /// </summary>
         IEnumerator ITransitionEffect.ExitEffectRoutine() {
-            yield return ResidentUIUtility.HideLoading();
+            yield return _hide().ToCoroutine(exceptionHandler: exception => throw exception);
+            _needsHide = false;
         }
-        
+
         /// <summary>
         /// 遷移終了
         /// </summary>
-        void ITransitionEffect.EndTransition(){
+        void ITransitionEffect.EndTransition() {
+            if (_needsHide) {
+                _needsHide = false;
+                _hide().Forget();
+            }
         }
     }
 }

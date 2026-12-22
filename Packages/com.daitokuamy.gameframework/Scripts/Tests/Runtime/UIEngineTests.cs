@@ -110,7 +110,7 @@ namespace GameFramework.Tests {
                 var loader = new PrefabLoader(prefab);
                 var presenter = new TestDialog();
                 using var engine = new UIDialogEngine(loader, null);
-                Drain(engine.PreLoadAsync<UIScreen, TestDialog>(() => presenter), engine.Tick);
+                Drain(engine.PreloadAsync<UIScreen, TestDialog>(() => presenter), engine.Tick);
 
                 var show = engine.ShowAsync<UIScreen, TestDialog, int, int>(() => new TestDialog(), 42);
                 for (var i = 0; i < 20 && !presenter.IsActive; i++) {

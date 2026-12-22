@@ -3,9 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using GameFramework;
 using GameFramework.UISystem;
-using R3;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace SampleGameEngine {
     /// <summary>
@@ -22,6 +20,8 @@ namespace SampleGameEngine {
             /// <summary>
             /// コンストラクタ
             /// </summary>
+            /// <param name="blockUIScreen">入力遮断を管理する Screen</param>
+            /// <param name="blockInfo">解除対象のブロック情報</param>
             public Handle(BlockUIScreen blockUIScreen, BlockInfo blockInfo) {
                 _blockInfo = blockInfo;
                 _blockUIScreen = blockUIScreen;
@@ -43,19 +43,32 @@ namespace SampleGameEngine {
         /// ブロック情報
         /// </summary>
         public class BlockInfo {
+            /// <summary>入力を遮断する Canvas の描画順</summary>
             public int BlockOrder;
         }
 
-        [SerializeField, Tooltip("押下検知用ボタン")]
-        private Button _button;
         [SerializeField, Tooltip("オーダー変更用")]
         private Canvas _canvas;
 
         // ブロック情報
         private readonly List<BlockInfo> _blockInfos = new();
 
-        /// <summary>ブロック中のタップ検知</summary>
-        public Observable<Unit> ClickedSubject => _button != null ? _button.OnClickAsObservable() : Observable.Empty<Unit>();
+        /// <summary>
+        /// ブロックを開始する
+        /// </summary>
+        /// <param name="order">入力を遮断する Canvas の描画順</param>
+        public Handle StartBlocking(int order = 1000) {
+            var blockInfo = IncrementBlockCount(order);
+            return new Handle(this, blockInfo);
+        }
+
+        /// <summary>
+        /// ブロックを止める
+        /// </summary>
+        public void ClearBlockingAll() {
+            _blockInfos.Clear();
+            UpdateBlocking();
+        }
 
         /// <summary>
         /// 初期化処理
@@ -71,28 +84,10 @@ namespace SampleGameEngine {
         }
 
         /// <summary>
-        /// ブロックを開始する
-        /// </summary>
-        public Handle StartBlocking(int order = 1000) {
-            var blockInfo = IncrementBlockCount(order);
-            return new Handle(this, blockInfo);
-        }
-
-        /// <summary>
-        /// ブロックを止める
-        /// </summary>
-        public void ClearBlockingAll() {
-            _blockInfos.Clear();
-            UpdateBlocking();
-        }
-
-        /// <summary>
         /// ブロックしている回数を増やす
         /// </summary>
         private BlockInfo IncrementBlockCount(int order) {
-            var blockInfo = new BlockInfo {
-                BlockOrder = order
-            };
+            var blockInfo = new BlockInfo { BlockOrder = order };
             _blockInfos.Add(blockInfo);
             UpdateBlocking();
             return blockInfo;
@@ -116,10 +111,6 @@ namespace SampleGameEngine {
             var blocking = _blockInfos.Count > 0;
             if (CanvasGroup != null) {
                 CanvasGroup.blocksRaycasts = blocking;
-            }
-
-            if (_button != null) {
-                _button.enabled = blocking;
             }
 
             if (_canvas != null && blocking) {

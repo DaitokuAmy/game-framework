@@ -3,6 +3,8 @@ using GameFramework;
 using GameFramework.NavigationSystem;
 using SampleGame.Application;
 using SampleGame.Presentation;
+using SampleGameEngine;
+using GameFramework.UISystem;
 using UnityEngine;
 using VContainer;
 
@@ -13,17 +15,15 @@ namespace SampleGame.Lifecycle {
     public partial class AppNavigator : DisposableUpdatable, IAppNavigator {
         private static ITransition OutInTransition => new OutInTransition();
         private static ITransition CrossTransition => new CrossTransition();
-        private static ITransitionEffect[] BlockOnlyEffects => new ITransitionEffect[] { new BlockTransitionEffect() };
-        private static ITransitionEffect[] LoadingEffects => new ITransitionEffect[] { new BlockTransitionEffect(), new LoadingTransitionEffect() };
-        private static ITransitionEffect[] FadeEffects => new ITransitionEffect[] { new BlockTransitionEffect(), new FaderTransitionEffect(Color.black) };
-
+        private readonly UIScreenManager _screens;
         private DisposableScope _scope;
         private NavigationEngine _engine;
 
         /// <summary>
         /// コンストラクタ
         /// </summary>
-        public AppNavigator() {
+        public AppNavigator(UIScreenManager screens) {
+            _screens = screens;
         }
 
         /// <inheritdoc/>
@@ -59,12 +59,12 @@ namespace SampleGame.Lifecycle {
 
             _scope = new DisposableScope();
             _engine = NavigationEngineBuilder.Create()
-                .SetRoot<AppSessionNode>(Id.Root, root => {
+                .SetRoot<MainSessionNode>(Id.Root, root => {
                     root
                         .AddSession<IntroductionSessionNode>(Id.Introduction, SetupIntroductionLifecycle)
                         .AddSession<GameSessionNode>(Id.Game, game => {
                             game.AddSession<OutGameSessionNode>(Id.OutGame, SetupOutGameLifecycle);
-                                //.AddSession<BattleSessionNode>(Id.Battle, SetupBattleLifecycle);
+                            //.AddSession<BattleSessionNode>(Id.Battle, SetupBattleLifecycle);
                         });
                 })
                 .SetRouter(NavNodeTreeRouterBuilder.Create()
@@ -74,6 +74,22 @@ namespace SampleGame.Lifecycle {
                 .RegisterTo(_scope);
 
             SetupDebug(_scope);
+        }
+
+        /// <summary>
+        /// 常駐 UI のロード完了後に使用する遷移効果を作成する
+        /// </summary>
+        private ITransitionEffect[] CreateLoadingEffects() {
+            if (!_screens.TryGetPresenter<MainSessionNode.ResidentPresenter<BlockUIScreen>>(out var blocker) ||
+                !_screens.TryGetPresenter<MainSessionNode.ResidentPresenter<UIScreen>>(out _)) {
+                return Array.Empty<ITransitionEffect>();
+            }
+
+            return new ITransitionEffect[] {
+                new BlockTransitionEffect(blocker.ScreenView), new LoadingTransitionEffect(
+                    () => _screens.ShowAsync<MainSessionNode.ResidentPresenter<UIScreen>>(),
+                    () => _screens.HideAsync<MainSessionNode.ResidentPresenter<UIScreen>>()),
+            };
         }
 
         /// <summary>
@@ -89,7 +105,7 @@ namespace SampleGame.Lifecycle {
             if (currentSessionNode != nextSessionNode) {
                 // OutInTransition, LoadingEffectsにする
                 transition = OutInTransition;
-                effects = LoadingEffects;
+                effects = CreateLoadingEffects();
             }
 
             return (transition, effects);
@@ -108,7 +124,7 @@ namespace SampleGame.Lifecycle {
             if (sessionNode == null) {
                 // OutInTransition, LoadingEffectsにする
                 transition = OutInTransition;
-                effects = LoadingEffects;
+                effects = CreateLoadingEffects();
             }
 
             return (transition, effects);
@@ -127,7 +143,7 @@ namespace SampleGame.Lifecycle {
             if (currentSessionNode != backSessionNode) {
                 // OutInTransition, LoadingEffectsにする
                 transition = OutInTransition;
-                effects = LoadingEffects;
+                effects = CreateLoadingEffects();
             }
 
             return (transition, effects);

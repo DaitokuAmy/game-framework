@@ -52,7 +52,9 @@ public sealed class TitleScreenNode : UIEngineScreenNode<TitlePresenter> {
 
 - `UIPanel` は Screen Prefab の配下に置きます。親 Presenter の初期化ルーチンから `AddPanelPresenter(panel, presenter)` で `UIPanelPresenter<TPanel>` を登録できます。親 Screen の非表示中は Panel Presenter が停止し、再表示時に選択されていた Panel が復帰します。
 - `UIPanelContainer` には同じ Screen 内の Panel をキーと一緒に登録します。`ChangeAsync` と `HideCurrentAsync` は切り替えを Engine の Tick で実行します。Navigation の履歴には追加されません。
-- `UIDialogPresenter<TScreen, TParameter, TResult>` を実装し、選択時に `Complete(result)` を呼びます。`UIDialogEngine.ShowAsync` は閉じて入力と描画順を更新した後、結果を返します。`PreLoadAsync` したインスタンスは閉じても再利用され、`UnloadAsync` で解放されます。`CancelTop()` は最前面の Dialog の終了を要求します。
+- `UIDialogPresenter<TScreen, TParameter, TResult>` を実装し、選択時に `Complete(result)` を呼びます。`UIDialogEngine.ShowAsync` は閉じて入力と描画順を更新した後、結果を返します。`PreloadAsync` したインスタンスは閉じても再利用され、`UnloadAsync` で解放されます。`CancelTop()` は最前面の Dialog の終了を要求します。
+
+SampleGame では、`MainSessionNode` が `UI/Resident/Prefabs/Screen` のローディング、入力ブロック、フェーダー、通知をロードし、`UI/Resident/Prefabs/Dialog` のメッセージと選択ダイアログを先読みします。読み込みと解放には、アプリ側の `UIScreenManager` と `UIDialogManager` を使います。
 
 
 ## まず何ができるか
@@ -72,7 +74,7 @@ public sealed class TitleScreenNode : UIEngineScreenNode<TitlePresenter> {
   - ひとまとまりの UI ルート
 - `UIScreen`
   - 開閉できる画面
-- `UIScreenContainer`
+- `UIPanelContainer`
   - 子画面の切り替え
 - `UIDialogContainer`
   - ダイアログの表示と結果取得
@@ -105,7 +107,7 @@ public sealed class ExampleUiBootstrap : MonoBehaviour
 
         _uiManager = new UIManager();
         _uiManager.Initialize(new ExampleUIAssetLoader());
-        _updateScheduler.RegisterUpdatable(_uiManager, 0);
+        _uiManager.RegisterUpdate(_updateScheduler, 0);
     }
 
     private void Update()
@@ -137,30 +139,6 @@ Package 導入後に作ることが多いのは、次の 3 種類です。
 
 UI 全体のまとまりを表すルートです。  
 たとえば「タイトル UI 一式」「バトル UI 一式」のように、機能単位で 1 つ作る想定です。
-
-```csharp
-using GameFramework.UISystem;
-using UnityEngine;
-
-public sealed class TitleUIService : UIService
-{
-    [SerializeField]
-    private UIScreenContainer _screenContainer;
-
-    public void ShowTop()
-    {
-        _screenContainer.Transition("Top");
-    }
-
-    public void ShowConfig()
-    {
-        _screenContainer.Transition("Config");
-    }
-}
-```
-
-呼び出し側は `UIManager.GetService<TitleUIService>()` で取得して、この service 経由で画面操作を行います。  
-Package 利用者は、外側から直接 `UIScreen` を触り回すより、service に用途別メソッドを生やす形にすると使いやすくなります。
 
 ### `UIScreen`
 
@@ -200,31 +178,14 @@ public sealed class ConfirmDialog : UIDialog
 }
 ```
 
-## 画面を切り替えたいとき
+## 画面や画面内の表示を切り替えたいとき
 
-複数の子画面を 1 つずつ切り替えたい場合は `UIScreenContainer` を使います。
-
-使い方の考え方は単純です。
-
-- 親に `UIScreenContainer` を置く
-- 子に複数の `UIScreen` をぶら下げる
-- それぞれに文字列キーを割り当てる
-- `Transition("キー")` を呼んで切り替える
-
-呼び出し側のイメージは次のとおりです。
-
-```csharp
-_screenContainer.Transition("Top");
-_screenContainer.Transition("Config");
-_screenContainer.Clear();
-```
-
-「今どの画面を見せるか」を管理したいなら、まず `UIScreenContainer` を使うと考えて大丈夫です。
+画面間は [Navigation](navigation-system.md) の ScreenNode を通して遷移します。画面内で複数の部品を切り替える場合は、同じ Screen の配下に `UIPanel` を配置し、`UIPanelContainer.ChangeAsync(key)` を呼びます。画面の表示・非表示と Panel の選択は UIScreenEngine の Tick で反映されます。
 
 ## ダイアログを出したいとき
 
 ダイアログ表示には `UIDialogContainer` を使います。  
-これは `UIScreenContainer` と違って、ダイアログをスタックして扱うためのクラスです。
+ダイアログをスタックして扱うためのクラスです。
 
 基本の流れは次のとおりです。
 
@@ -327,7 +288,7 @@ var itemView = InstantiateView(_template, _contentRoot);
   - ボタン押下時の簡易アニメーションを付けたいとき
 
 最初から全部を使う必要はありません。  
-まずは `UIService`、`UIScreenContainer`、`UIDialogContainer` の 3 つを軸に組み立てるのがおすすめです。
+まずは `UIScreenEngine`、`UIPanelContainer`、`UIDialogEngine` の 3 つを軸に組み立てるのがおすすめです。
 
 ## 最初に迷ったときの選び方
 
@@ -338,7 +299,9 @@ var itemView = InstantiateView(_template, _contentRoot);
 - 1 枚の画面を作りたい
   - `UIScreen`
 - 複数画面を切り替えたい
-  - `UIScreenContainer`
+  - `NavigationEngine` と `ScreenNode`
+- 画面内で部品を切り替えたい
+  - `UIPanelContainer`
 - ダイアログを開いて結果を受け取りたい
   - `UIDialogContainer`
 - 画面ではない UI 部品を作りたい
@@ -349,6 +312,5 @@ var itemView = InstantiateView(_template, _contentRoot);
 - `UIManager` は自動では更新されない
 - `AssetHandle` を破棄すると、その UI 一式も解放される
 - 動的生成した `UIView` は `InstantiateView()` などで初期化が必要
-- `UIScreenContainer.Remove()` は対象 `GameObject` を破棄する
 
-実装を読む順番に迷ったら、まず `UIManager`、次に `UIService`、その後に `UIScreen`、`UIScreenContainer`、`UIDialogContainer` の順で追うと理解しやすいです。
+実装を読む順番に迷ったら、まず `UIManager`、次に `UIService`、その後に `UIScreen`、`UIPanelContainer`、`UIDialogContainer` の順で追うと理解しやすいです。

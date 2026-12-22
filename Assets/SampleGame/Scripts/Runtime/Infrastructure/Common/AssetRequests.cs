@@ -15,27 +15,8 @@ namespace SampleGame.Infrastructure {
         /// <summary>
         /// コンストラクタ
         /// </summary>
-        public UIPrefabAssetRequest(string assetKey) {
-            Address = $"Assets/SampleGame/UI/Root/pfb_ui_{assetKey}.prefab";
-        }
-    }
-
-    /// <summary>
-    /// UIシーンの読み込み要求
-    /// </summary>
-    public readonly struct UISceneRequest : ISceneRequest {
-        /// <inheritdoc/>
-        public string Address { get; }
-        /// <inheritdoc/>
-        public bool ActivateOnLoad => false;
-        /// <inheritdoc/>
-        public bool IsValid => !string.IsNullOrEmpty(Address);
-
-        /// <summary>
-        /// コンストラクタ
-        /// </summary>
-        public UISceneRequest(string assetKey) {
-            Address = $"Assets/SampleGame/UI/Root/scn_ui_{assetKey}.unity";
+        public UIPrefabAssetRequest(string address) {
+            Address = address;
         }
     }
 

@@ -1,4 +1,5 @@
 using GameFramework;
+using GameFramework.UISystem;
 using SampleGame.Application;
 using R3;
 using SampleGame.Presentation.Introduction;
@@ -8,28 +9,26 @@ namespace SampleGame.Presentation.OutGame {
     /// <summary>
     /// タイトルトップ用のPresenter
     /// </summary>
-    public class TitleTopPresenter : UIScreenLogic<TitleTopUIScreen> {
+    public class TitleTopPresenter : UIScreenPresenter<TitleTopUIScreen> {
         [Inject]
         private IAppNavigator _appNavigator;
 
         /// <inheritdoc/>
-        protected override void ActivateInternal(IScope scope) {
-            Screen.ClickedStartButtonSubject
+        public override string ScreenAssetId => "Assets/SampleGame/UI/Introduction/Prefabs/Screen/pfb_ui_introduction_title_top_screen.prefab";
+
+        /// <inheritdoc/>
+        protected override void Activate(IScope scope) {
+            View.ClickedStartButtonSubject
                 .TakeUntil(scope)
                 .Subscribe(_ => {
                     _appNavigator.TransitionToSortieTop();
                 });
-            Screen.ClickedOptionButtonSubject
+            View.ClickedOptionButtonSubject
                 .TakeUntil(scope)
                 .Subscribe(_ => {
                     _appNavigator.TransitionToTitleOption();
                 });
-            Screen.ClickedUITestButtonSubject
-                .TakeUntil(scope)
-                .Subscribe(_ => {
-                    _appNavigator.TransitionToUITest();
-                });
-            Screen.ClickedModelViewerButtonSubject
+            View.ClickedModelViewerButtonSubject
                 .TakeUntil(scope)
                 .Subscribe(_ => {
                     _appNavigator.TransitionToModelViewer();

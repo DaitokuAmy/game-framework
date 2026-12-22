@@ -15,6 +15,8 @@ namespace GameFramework.UISystem {
         private UIAnimationComponent _backAnimation;
 
         private UIAnimationPlayer _animationPlayer;
+        private UIAnimationPlayer.Handle _openAnimationHandle;
+        private UIAnimationPlayer.Handle _closeAnimationHandle;
 
         /// <summary>アニメーションプレイヤー</summary>
         protected UIAnimationPlayer AnimationPlayer => _animationPlayer;
@@ -32,9 +34,15 @@ namespace GameFramework.UISystem {
         }
 
         /// <inheritdoc/>
+        protected override void PreOpen(TransitionDirection transitionDirection, bool immediate) {
+            base.PreOpen(transitionDirection, immediate);
+            _openAnimationHandle = immediate ? UIAnimationPlayer.Handle.Empty : _animationPlayer.Play(_openAnimation);
+        }
+
+        /// <inheritdoc/>
         protected override IEnumerator OpenRoutine(TransitionDirection transitionDirection, IScope cancelScope) {
             yield return base.OpenRoutine(transitionDirection, cancelScope);
-            yield return _animationPlayer.Play(_openAnimation);
+            yield return _openAnimationHandle;
         }
 
         /// <inheritdoc/>
@@ -44,14 +52,22 @@ namespace GameFramework.UISystem {
         }
 
         /// <inheritdoc/>
+        protected override void PreClose(TransitionDirection transitionDirection, bool immediate) {
+            base.PreClose(transitionDirection, immediate);
+            _closeAnimationHandle = immediate
+                ? UIAnimationPlayer.Handle.Empty
+                : _animationPlayer.Play(GetCloseAnimation(transitionDirection));
+        }
+
+        /// <inheritdoc/>
         protected override IEnumerator CloseRoutine(TransitionDirection transitionDirection, IScope cancelScope) {
             yield return base.CloseRoutine(transitionDirection, cancelScope);
-            yield return _animationPlayer.Play(GetCloseAnimation(transitionDirection));
+            yield return _closeAnimationHandle;
         }
 
         /// <inheritdoc/>
         protected override void PostClose(TransitionDirection transitionDirection, bool immediate) {
-            base.PostOpen(transitionDirection, immediate);
+            base.PostClose(transitionDirection, immediate);
             _animationPlayer.Skip(GetCloseAnimation(transitionDirection));
         }
 
