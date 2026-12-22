@@ -45,7 +45,21 @@ namespace GameFramework.NavigationSystem {
         /// <param name="buildAction">子要素を追加するためのアクション</param>
         public RootNodeBuilder AddSession<TNode>(int nodeId, Action<SessionNodeBuilder> buildAction = null)
             where TNode : ISessionNode, new() {
-            var child = new SessionNodeBuilder(nodeId, new TNode(), buildAction);
+            return AddSession(nodeId, static () => new TNode(), buildAction);
+        }
+
+        /// <summary>
+        /// ファクトリで生成したSessionNodeを登録する
+        /// </summary>
+        /// <param name="nodeId">登録するノードID</param>
+        /// <param name="createNode">登録時にノードを生成するファクトリ</param>
+        /// <param name="buildAction">子ノードを登録する処理</param>
+        public RootNodeBuilder AddSession(int nodeId, Func<ISessionNode> createNode, Action<SessionNodeBuilder> buildAction = null) {
+            if (createNode == null) {
+                throw new ArgumentNullException(nameof(createNode));
+            }
+
+            var child = new SessionNodeBuilder(nodeId, createNode() ?? throw new InvalidOperationException("The node factory returned null."), buildAction);
             _childBuilders.Add(child);
             return this;
         }
@@ -124,7 +138,21 @@ namespace GameFramework.NavigationSystem {
         /// <param name="buildAction">子要素を追加するためのアクション</param>
         public SessionNodeBuilder AddSession<TNode>(int nodeId, Action<SessionNodeBuilder> buildAction = null)
             where TNode : ISessionNode, new() {
-            var child = new SessionNodeBuilder(nodeId, new TNode(), buildAction);
+            return AddSession(nodeId, static () => new TNode(), buildAction);
+        }
+
+        /// <summary>
+        /// ファクトリで生成したSessionNodeを登録する
+        /// </summary>
+        /// <param name="nodeId">登録するノードID</param>
+        /// <param name="createNode">登録時にノードを生成するファクトリ</param>
+        /// <param name="buildAction">子ノードを登録する処理</param>
+        public SessionNodeBuilder AddSession(int nodeId, Func<ISessionNode> createNode, Action<SessionNodeBuilder> buildAction = null) {
+            if (createNode == null) {
+                throw new ArgumentNullException(nameof(createNode));
+            }
+
+            var child = new SessionNodeBuilder(nodeId, createNode() ?? throw new InvalidOperationException("The node factory returned null."), buildAction);
             _childBuilders.Add(child);
             return this;
         }
@@ -136,7 +164,21 @@ namespace GameFramework.NavigationSystem {
         /// <param name="buildAction">子要素を追加するためのアクション</param>
         public SessionNodeBuilder AddScreen<TNode>(int nodeId, Action<ScreenNodeBuilder> buildAction = null)
             where TNode : IScreenNode, new() {
-            var child = new ScreenNodeBuilder(nodeId, new TNode(), buildAction);
+            return AddScreen(nodeId, static () => new TNode(), buildAction);
+        }
+
+        /// <summary>
+        /// ファクトリで生成したScreenNodeを登録する
+        /// </summary>
+        /// <param name="nodeId">登録するノードID</param>
+        /// <param name="createNode">登録時にノードを生成するファクトリ</param>
+        /// <param name="buildAction">子ノードを登録する処理</param>
+        public SessionNodeBuilder AddScreen(int nodeId, Func<IScreenNode> createNode, Action<ScreenNodeBuilder> buildAction = null) {
+            if (createNode == null) {
+                throw new ArgumentNullException(nameof(createNode));
+            }
+
+            var child = new ScreenNodeBuilder(nodeId, createNode() ?? throw new InvalidOperationException("The node factory returned null."), buildAction);
             _childBuilders.Add(child);
             return this;
         }
@@ -186,7 +228,21 @@ namespace GameFramework.NavigationSystem {
         /// <param name="buildAction">子要素を追加するためのアクション</param>
         public ScreenNodeBuilder AddScreen<TNode>(int nodeId, Action<ScreenNodeBuilder> buildAction = null)
             where TNode : IScreenNode, new() {
-            var child = new ScreenNodeBuilder(nodeId, new TNode(), buildAction);
+            return AddScreen(nodeId, static () => new TNode(), buildAction);
+        }
+
+        /// <summary>
+        /// ファクトリで生成したScreenNodeを登録する
+        /// </summary>
+        /// <param name="nodeId">登録するノードID</param>
+        /// <param name="createNode">登録時にノードを生成するファクトリ</param>
+        /// <param name="buildAction">子ノードを登録する処理</param>
+        public ScreenNodeBuilder AddScreen(int nodeId, Func<IScreenNode> createNode, Action<ScreenNodeBuilder> buildAction = null) {
+            if (createNode == null) {
+                throw new ArgumentNullException(nameof(createNode));
+            }
+
+            var child = new ScreenNodeBuilder(nodeId, createNode() ?? throw new InvalidOperationException("The node factory returned null."), buildAction);
             _childBuilders.Add(child);
             return this;
         }
@@ -222,11 +278,25 @@ namespace GameFramework.NavigationSystem {
         /// <param name="buildAction">子要素を登録するためのアクション</param>
         public NavigationEngineBuilder SetRoot<TNode>(int nodeId, Action<RootNodeBuilder> buildAction = null)
             where TNode : IRootNode, new() {
+            return SetRoot(nodeId, static () => new TNode(), buildAction);
+        }
+
+        /// <summary>
+        /// ファクトリで生成したRootNodeを登録する
+        /// </summary>
+        /// <param name="nodeId">登録するノードID</param>
+        /// <param name="createNode">登録時にノードを生成するファクトリ</param>
+        /// <param name="buildAction">子ノードを登録する処理</param>
+        public NavigationEngineBuilder SetRoot(int nodeId, Func<IRootNode> createNode, Action<RootNodeBuilder> buildAction = null) {
+            if (createNode == null) {
+                throw new ArgumentNullException(nameof(createNode));
+            }
+
             if (_rootNodeBuilder != null) {
                 throw new InvalidOperationException("RootNode is already set.");
             }
 
-            _rootNodeBuilder = new RootNodeBuilder(nodeId, new TNode(), buildAction);
+            _rootNodeBuilder = new RootNodeBuilder(nodeId, createNode() ?? throw new InvalidOperationException("The node factory returned null."), buildAction);
             return this;
         }
 
@@ -243,7 +313,21 @@ namespace GameFramework.NavigationSystem {
         /// </summary>
         public NavigationEngineBuilder RegisterDynamicNode<TNode>(int nodeId, int? allowedAncestorNodeId = null)
             where TNode : NavNode, new() {
-            if (nodeId == NavigationEngine.InvalidNodeId || !_dynamicNodes.TryAdd(nodeId, (() => new TNode(), allowedAncestorNodeId))) {
+            return RegisterDynamicNode(nodeId, static () => new TNode(), allowedAncestorNodeId);
+        }
+
+        /// <summary>
+        /// ビルド時にファクトリで生成する動的ノードを登録する
+        /// </summary>
+        /// <param name="nodeId">登録するノードID</param>
+        /// <param name="createNode">ビルド時にノードを生成するファクトリ</param>
+        /// <param name="allowedAncestorNodeId">接続先を制限する固定ノードID</param>
+        public NavigationEngineBuilder RegisterDynamicNode(int nodeId, Func<NavNode> createNode, int? allowedAncestorNodeId = null) {
+            if (createNode == null) {
+                throw new ArgumentNullException(nameof(createNode));
+            }
+
+            if (nodeId == NavigationEngine.InvalidNodeId || !_dynamicNodes.TryAdd(nodeId, (createNode, allowedAncestorNodeId))) {
                 throw new ArgumentException($"Invalid or duplicate dynamic node ID: {nodeId}", nameof(nodeId));
             }
 
@@ -288,7 +372,7 @@ namespace GameFramework.NavigationSystem {
             }
 
             foreach (var (nodeId, registration) in _dynamicNodes) {
-                var node = registration.Create();
+                var node = registration.Create() ?? throw new InvalidOperationException($"The node factory for ID {nodeId} returned null.");
                 node.SetNavigationParent(nodeId, null);
                 nodeMap.Add(nodeId, node);
                 dynamicNodes.Add(nodeId, registration.AllowedAncestorId);

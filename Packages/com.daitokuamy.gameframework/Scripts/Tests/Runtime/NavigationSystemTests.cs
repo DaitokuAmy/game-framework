@@ -711,6 +711,41 @@ namespace GameFramework.Tests {
         }
 
         [Test]
+        public void NodeFactories_PassDependenciesAndCreateDynamicNodeOnce() {
+            const int dynamicId = 100;
+            var dependency = new object();
+            var dynamicCreations = 0;
+            var builder = NavigationEngineBuilder.Create()
+                .SetRoot(RootNodeId, () => new TestRootNode(), root =>
+                    root.AddSession(SessionNodeId, () => new TestSessionNode(), session =>
+                        session.AddScreen(ScreenNodeId, () => new FactoryScreenNode(dependency))))
+                .RegisterDynamicNode(dynamicId, () => {
+                    dynamicCreations++;
+                    return new FactoryScreenNode(dependency);
+                });
+
+            Assert.That(dynamicCreations, Is.Zero);
+            using var system = builder.Build();
+            Assert.That(system.TryGetNode<FactoryScreenNode>(ScreenNodeId, out var screen), Is.True);
+            Assert.That(screen.Dependency, Is.SameAs(dependency));
+            Complete(system, system.TransitionTo(ScreenNodeId));
+            Complete(system, system.TransitionTo(dynamicId));
+            Assert.That(system.GetCurrentNode(), Is.TypeOf<FactoryScreenNode>());
+            Assert.That(((FactoryScreenNode)system.GetCurrentNode()).Dependency, Is.SameAs(dependency));
+            Complete(system, system.Back());
+            Complete(system, system.TransitionTo(dynamicId));
+            Assert.That(dynamicCreations, Is.EqualTo(1));
+        }
+
+        private sealed class FactoryScreenNode : ScreenNode {
+            public FactoryScreenNode(object dependency) {
+                Dependency = dependency;
+            }
+
+            public object Dependency { get; }
+        }
+
+        [Test]
         public void DynamicNode_ReturnsToEachParentAndKeepsFixedHistory() {
             const int dynamicId = 100;
             var router = new NavNodeStackRouter();
