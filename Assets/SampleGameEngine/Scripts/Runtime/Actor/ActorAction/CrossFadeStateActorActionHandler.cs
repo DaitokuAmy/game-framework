@@ -11,7 +11,7 @@ namespace SampleGameEngine {
     /// ActorAction再生制御用クラス(CrossFadeState)
     /// </summary>
     public class CrossFadeStateActorActionHandler : ActorActionHandler<CrossFadeStateActorAction> {
-        private readonly SequenceController _sequenceController;
+        private readonly SequencePlayer _sequenceController;
 
         private SequenceHandle _sequenceHandle;
         private AnimatorControllerPlayable _playable;
@@ -21,7 +21,7 @@ namespace SampleGameEngine {
         /// </summary>
         /// <param name="playable">AnimatorControllerを制御しているPlayable</param>
         /// <param name="sequenceController">シーケンス再生用</param>
-        public CrossFadeStateActorActionHandler(AnimatorControllerPlayable playable, SequenceController sequenceController) {
+        public CrossFadeStateActorActionHandler(AnimatorControllerPlayable playable, SequencePlayer sequenceController) {
             _playable = playable;
             _sequenceController = sequenceController;
         }

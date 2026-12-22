@@ -14,7 +14,7 @@ namespace SampleGameEngine {
     /// </summary>
     public class SequentialClipActorActionHandler : ActorActionHandler<SequentialClipActorAction> {
         private readonly MotionHandle _motionHandle;
-        private readonly SequenceController _sequenceController;
+        private readonly SequencePlayer _sequenceController;
         private readonly List<SequenceHandle> _sequenceHandles = new();
 
         // 現在再生中のClipIndex
@@ -31,7 +31,7 @@ namespace SampleGameEngine {
         /// </summary>
         /// <param name="motionHandle">Motion再生用のHandle</param>
         /// <param name="sequenceController">シーケンス再生用</param>
-        public SequentialClipActorActionHandler(MotionHandle motionHandle, SequenceController sequenceController) {
+        public SequentialClipActorActionHandler(MotionHandle motionHandle, SequencePlayer sequenceController) {
             _motionHandle = motionHandle;
             _sequenceController = sequenceController;
         }

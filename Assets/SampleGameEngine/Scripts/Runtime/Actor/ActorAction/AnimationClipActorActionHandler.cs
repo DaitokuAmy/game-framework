@@ -10,7 +10,7 @@ namespace SampleGameEngine {
     /// </summary>
     public class AnimationClipActorActionHandler : ActorActionHandler<AnimationClipActorAction> {
         private readonly MotionHandle _motionHandle;
-        private readonly SequenceController _sequenceController;
+        private readonly SequencePlayer _sequenceController;
         
         private SequenceHandle _sequenceHandle;
 
@@ -19,7 +19,7 @@ namespace SampleGameEngine {
         /// </summary>
         /// <param name="motionHandle">Motion再生用のHandle</param>
         /// <param name="sequenceController">シーケンス再生用</param>
-        public AnimationClipActorActionHandler(MotionHandle motionHandle, SequenceController sequenceController) {
+        public AnimationClipActorActionHandler(MotionHandle motionHandle, SequencePlayer sequenceController) {
             _motionHandle = motionHandle;
             _sequenceController = sequenceController;
         }

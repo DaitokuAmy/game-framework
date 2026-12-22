@@ -8,7 +8,7 @@ namespace SampleGameEngine {
     /// ActorAction再生制御用クラス(時間待機)
     /// </summary>
     public class TimerActorActionHandler : ActorActionHandler<TimerActorAction> {
-        private readonly SequenceController _sequenceController;
+        private readonly SequencePlayer _sequenceController;
 
         private SequenceHandle _sequenceHandle;
 
@@ -16,7 +16,7 @@ namespace SampleGameEngine {
         /// コンストラクタ
         /// </summary>
         /// <param name="sequenceController">シーケンス再生用</param>
-        public TimerActorActionHandler(SequenceController sequenceController) {
+        public TimerActorActionHandler(SequencePlayer sequenceController) {
             _sequenceController = sequenceController;
         }
 

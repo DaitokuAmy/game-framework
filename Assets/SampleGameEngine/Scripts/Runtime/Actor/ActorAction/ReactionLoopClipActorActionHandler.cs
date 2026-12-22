@@ -11,7 +11,7 @@ namespace SampleGameEngine {
     /// </summary>
     public class ReactionLoopClipActorActionHandler : ActorActionHandler<ReactionLoopClipActorAction> {
         private readonly MotionHandle _motionHandle;
-        private readonly SequenceController _sequenceController;
+        private readonly SequencePlayer _sequenceController;
         private readonly List<SequenceHandle> _sequenceHandles = new();
 
         private bool? _result;
@@ -21,7 +21,7 @@ namespace SampleGameEngine {
         /// </summary>
         /// <param name="motionHandle">Motion再生用のHandle</param>
         /// <param name="sequenceController">シーケンス再生用</param>
-        public ReactionLoopClipActorActionHandler(MotionHandle motionHandle, SequenceController sequenceController) {
+        public ReactionLoopClipActorActionHandler(MotionHandle motionHandle, SequencePlayer sequenceController) {
             _motionHandle = motionHandle;
             _sequenceController = sequenceController;
         }

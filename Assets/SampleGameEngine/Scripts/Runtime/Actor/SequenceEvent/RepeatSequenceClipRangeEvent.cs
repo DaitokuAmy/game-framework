@@ -16,7 +16,7 @@ namespace SampleGameEngine {
     /// イベントハンドラ
     /// </summary>
     public sealed class RepeatSequenceClipRangeEventHandler : RangeSequenceEventHandler<RepeatSequenceClipRangeEvent> {
-        private SequenceController _sequenceController;
+        private SequencePlayer _sequenceController;
         
         private int _counter;
         private float _interval;
@@ -24,7 +24,7 @@ namespace SampleGameEngine {
         /// <summary>
         /// 初期化処理
         /// </summary>
-        public void Setup(SequenceController sequenceController) {
+        public void Setup(SequencePlayer sequenceController) {
             _sequenceController = sequenceController;
         }
 

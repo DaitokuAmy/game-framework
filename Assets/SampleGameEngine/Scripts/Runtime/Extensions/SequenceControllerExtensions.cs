@@ -11,7 +11,7 @@ namespace SampleGameEngine {
         /// <summary>
         /// Body用カメライベントのバインド
         /// </summary>
-        public static void BindBodyCameraEvent(this IReadOnlySequenceController source, Body body, CameraManager cameraManager) {
+        public static void BindBodyCameraEvent(this IReadOnlySequencePlayer source, Body body, CameraManager cameraManager) {
             source.BindRangeEventHandler<CameraRangeEvent, CameraRangeEventHandler>(handler => { handler.Setup(cameraManager); });
             source.BindRangeEventHandler<MotionCameraRangeEvent, MotionCameraRangeEventHandler>(
                 handler => { handler.Setup(cameraManager, body.Transform, body.LayeredTime); });
@@ -23,7 +23,7 @@ namespace SampleGameEngine {
         /// <summary>
         /// Body用エフェクトイベントのバインド
         /// </summary>
-        public static void BindBodyEffectEvent(this IReadOnlySequenceController self, Body body, VfxManager vfxManager) {
+        public static void BindBodyEffectEvent(this IReadOnlySequencePlayer self, Body body, VfxManager vfxManager) {
             self.BindRangeEventHandler<BodyEffectRangeEvent, BodyEffectRangeEventHandler>(handler => handler.Setup(vfxManager, body));
             self.BindSignalEventHandler<BodyEffectSignalEvent, BodyEffectSignalEventHandler>(handler => handler.Setup(vfxManager, body));
         }
@@ -31,7 +31,7 @@ namespace SampleGameEngine {
         /// <summary>
         /// Body用ギミックイベントのバインド
         /// </summary>
-        public static void BindBodyGimmickEvent(this IReadOnlySequenceController self, Body body) {
+        public static void BindBodyGimmickEvent(this IReadOnlySequencePlayer self, Body body) {
             var gimmickComponent = body.GetBodyComponent<GimmickComponent>();
             if (gimmickComponent == null) {
                 return;

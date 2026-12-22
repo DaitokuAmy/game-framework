@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eb031e23d9cea5d44bde3387be404dea, type: 3}
+  m_Name: DebugMenuConfig
+  m_EditorClassIdentifier: UnityDebugMenu::UnityDebugMenu.DebugMenuConfig
+  skin: {fileID: 11400000, guid: 10a25e3d376b73c42aad36d1aa922e0c, type: 2}
+  minWindowWidth: 200
+  minWindowHeight: 200
+  baseResolution: 720
+  menuToggleTouchCount: 2
+  menuToggleTouchTime: 3
+  menuToggleFastTouchCount: 3
+  menuToggleFastTouchTime: 1
+  startBackgroundActive: 1
+  startWrapFieldValues: 1
+  editorMenuOpen:
+    active: 1
+    shift: 1
+    alt: 0
+    controlOrCommand: 0
+    keycode: 18

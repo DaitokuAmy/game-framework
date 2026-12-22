@@ -6,14 +6,16 @@ namespace GameFramework.ActorSystem {
     /// <summary>
     /// SequenceController提供用のMonoBehaviour
     /// </summary>
-    public sealed class SequenceControllerProvider : MonoBehaviour, ISequenceControllerProvider {
+    public sealed class SequenceControllerProvider : MonoBehaviour, ISequencePlayerProvider {
         /// <summary>再生に使用しているController</summary>
-        public SequenceController SequenceController { get; private set; }
+        public SequencePlayer SequenceController { get; private set; }
+
+        IReadOnlySequencePlayer ISequencePlayerProvider.SequencePlayer => SequenceController;
 
         /// <summary>
         /// SequenceControllerの設定
         /// </summary>
-        public static void SetController(GameObject gameObject, SequenceController sequenceController) {
+        public static void SetController(GameObject gameObject, SequencePlayer sequenceController) {
             var provider = gameObject.GetComponent<SequenceControllerProvider>();
             if (provider == null) {
                 provider = gameObject.AddComponent<SequenceControllerProvider>();
@@ -25,7 +27,7 @@ namespace GameFramework.ActorSystem {
         /// <summary>
         /// SequenceControllerの設定
         /// </summary>
-        private void SetControllerInternal(SequenceController controller) {
+        private void SetControllerInternal(SequencePlayer controller) {
             SequenceController = controller;
         }
     }

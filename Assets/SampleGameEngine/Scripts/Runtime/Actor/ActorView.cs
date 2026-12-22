@@ -13,16 +13,16 @@ namespace SampleGameEngine {
         private readonly CoroutineRunner _coroutineRunner;
 
         /// <summary>外部公開用のシーケンス制御クラス</summary>
-        public IReadOnlySequenceController SequenceController => SequenceControllerInternal;
+        public IReadOnlySequencePlayer SequenceController => SequenceControllerInternal;
         
         /// <summary>シーケンス制御クラス</summary>
-        protected SequenceController SequenceControllerInternal { get; private set; }
+        protected SequencePlayer SequenceControllerInternal { get; private set; }
         
         /// <summary>
         /// コンストラクタ
         /// </summary>
         protected ActorView(Body body) : base(body) {
-            SequenceControllerInternal = new SequenceController();
+            SequenceControllerInternal = new SequencePlayer();
             _coroutineRunner = new CoroutineRunner();
         }
 

@@ -12,7 +12,7 @@ namespace SampleGameEngine {
     /// ActorAction再生制御用クラス(TriggerState)
     /// </summary>
     public class TriggerStateActorActionHandler : ActorActionHandler<TriggerStateActorAction> {
-        private readonly SequenceController _sequenceController;
+        private readonly SequencePlayer _sequenceController;
         private readonly List<SequenceHandle> _sequenceHandles = new();
 
         private AnimatorControllerPlayable _playable;
@@ -22,7 +22,7 @@ namespace SampleGameEngine {
         /// </summary>
         /// <param name="playable">AnimatorControllerを制御しているPlayable</param>
         /// <param name="sequenceController">シーケンス再生用</param>
-        public TriggerStateActorActionHandler(AnimatorControllerPlayable playable, SequenceController sequenceController) {
+        public TriggerStateActorActionHandler(AnimatorControllerPlayable playable, SequencePlayer sequenceController) {
             _playable = playable;
             _sequenceController = sequenceController;
         }
