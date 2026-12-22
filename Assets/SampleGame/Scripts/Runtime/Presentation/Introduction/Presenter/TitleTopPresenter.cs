@@ -28,11 +28,6 @@ namespace SampleGame.Presentation.OutGame {
                 .Subscribe(_ => {
                     _appNavigator.TransitionToTitleOption();
                 });
-            View.ClickedModelViewerButtonSubject
-                .TakeUntil(scope)
-                .Subscribe(_ => {
-                    _appNavigator.TransitionToModelViewer();
-                });
         }
     }
 }

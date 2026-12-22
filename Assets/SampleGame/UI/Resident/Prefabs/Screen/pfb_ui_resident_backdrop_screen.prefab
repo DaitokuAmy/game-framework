@@ -62,7 +62,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.41960785, g: 0.41960785, b: 0.41960785, a: 0.78431374}
+  m_Color: {r: 0, g: 0, b: 0, a: 0.78431374}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -105,6 +105,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _openOnStart: 1
   _canvas: {fileID: 7913977548352775299}
+  _showDuration: 0.1
+  _hideDuration: 0.1
 --- !u!223 &7913977548352775299
 Canvas:
   m_ObjectHideFlags: 0

@@ -6,9 +6,6 @@
         "GUID:e3695dd90e1123f4f9b8cd3922d359e2",
         "GUID:a8aee891689d13c4eba2c7d06bd50ee8",
         "GUID:44e494fa473b758449a167c0d02e277e",
-        "GUID:85b654615a3197642a8aa060f9a9b403",
-        "GUID:8cc0f66793fe74e45ab79b7c2c56077c",
-        "GUID:abc30cb273e0c8e4794b88bf5e5fa977",
         "GUID:b7ce230c26f0a4c31a26e8847a04cc87",
         "GUID:526a68179ba708f42814333ae5280b37",
         "GUID:8840e1423876d4c98a6b78f91796086c",
@@ -24,7 +21,9 @@
         "GUID:75469ad4d38634e559750d17036d5f7c",
         "GUID:832a8ef6e615e9a41a5076e1c9a43782",
         "GUID:847b179520b009e4c8d15c296b1cbf35",
-        "GUID:d8b63aba1907145bea998dd612889d6b"
+        "GUID:d8b63aba1907145bea998dd612889d6b",
+        "GUID:8cc0f66793fe74e45ab79b7c2c56077c",
+        "GUID:af489eaf9812472391aff853b356351a"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

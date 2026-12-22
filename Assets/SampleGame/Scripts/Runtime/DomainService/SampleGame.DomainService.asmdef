@@ -1,0 +1,18 @@
+{
+    "name": "SampleGame.DomainService",
+    "rootNamespace": "",
+    "references": [
+        "GUID:e3695dd90e1123f4f9b8cd3922d359e2",
+        "GUID:9dffa8fac81f43cfb8fb12f44d4a9d1d",
+        "GUID:85b654615a3197642a8aa060f9a9b403"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": true
+}

@@ -35,8 +35,6 @@ namespace SampleGame.Lifecycle {
             public const int Battle = 300;
             public const int BattleHud = 301;
             public const int BattlePause = 302;
-
-            public const int ModelViewer = 400;
         }
     }
 }

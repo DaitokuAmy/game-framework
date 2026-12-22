@@ -1,6 +1,6 @@
 using GameFramework.NavigationSystem;
 using SampleGame.Application;
-using SampleGame.Domain;
+using SampleGame.DomainService;
 using SampleGame.Infrastructure;
 using VContainer;
 
