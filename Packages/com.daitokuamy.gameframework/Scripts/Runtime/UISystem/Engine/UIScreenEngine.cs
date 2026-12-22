@@ -121,7 +121,7 @@ namespace GameFramework.UISystem {
         /// </summary>
         public void Tick(float deltaTime) {
             if (!_disposed) {
-                ((IUIService)_host).Update(deltaTime);
+                _host.Tick(deltaTime);
                 _operations.Tick();
             }
         }
@@ -131,7 +131,7 @@ namespace GameFramework.UISystem {
         /// </summary>
         public void LateTick(float deltaTime) {
             if (!_disposed) {
-                ((IUIService)_host).LateUpdate(deltaTime);
+                _host.LateTick(deltaTime);
             }
         }
 
@@ -149,7 +149,7 @@ namespace GameFramework.UISystem {
 
             _entries.Clear();
             cleanup.Run(_operations.Dispose);
-            cleanup.Run(((IDisposable)_host).Dispose);
+            cleanup.Run(_host.Dispose);
             cleanup.Run(() => UnityEngine.Object.Destroy(_host.gameObject));
             cleanup.ThrowIfFailed();
         }
@@ -165,9 +165,7 @@ namespace GameFramework.UISystem {
             rect.anchorMax = Vector2.one;
             rect.offsetMin = Vector2.zero;
             rect.offsetMax = Vector2.zero;
-            var host = root.AddComponent<UIEngineViewHost>();
-            ((IUIService)host).Initialize();
-            return host;
+            return root.AddComponent<UIEngineViewHost>();
         }
 
         /// <summary>

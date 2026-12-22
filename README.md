@@ -86,7 +86,7 @@ UniTask（`com.cysharp.unitask`）は必須依存です。GameFramework のパ�
   - `AssetManager`, `AssetRequest<T>`, `SceneAssetRequest`
   - `Resources`, `Addressables`, `AssetDatabase` 向けの Provider
 - [`UISystem`](docs/overview/ui-system.md)
-  - `UIManager`, `UIService`, `UIScreen`, `UIDialog`, `UIAnimationPlayer`
+  - `UIScreenEngine`, `UIDialogEngine`, `UIScreen`, `UIDialog`, `UIAnimationPlayer`
   - プレハブやシーンから UI をロードして管理
 - `TweenSystem`
   - `TweenPlayer`, `Tween`, `Sequence`, `TweenHandle`
@@ -403,11 +403,11 @@ _engine.Back();
 
 ## UI の考え方
 
-UI は `UIManager` を中心に扱います。
+画面と Dialog は `UIScreenEngine` と `UIDialogEngine` で管理します。
 
-- `IUIAssetLoader` 経由で UI シーンまたは UI プレハブをロードする
-- 読み込まれた `UIService` が `UIScreen` / `UIDialog` を管理する
-- `UIManager` 自体を `UpdateScheduler` に登録して更新する
+- `IUIScreenPrefabLoader` 経由で画面や Dialog の Prefab をロードする
+- アプリケーション側から Engine の `Tick` と `LateTick` を呼び、View と Presenter を更新する
+- `NavigationEngine` と NavNode が画面遷移と Session の寿命を管理する
 
 サンプル実装は以下が参考になります。
 

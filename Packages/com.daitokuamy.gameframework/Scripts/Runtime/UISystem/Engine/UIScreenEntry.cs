@@ -72,16 +72,14 @@ namespace GameFramework.UISystem {
                 container.Bind(this, _operations);
             }
 
-            foreach (var view in Screen.GetComponentsInChildren<UIView>(true)) {
-                ((IUIView)view).Initialize(_host);
-            }
+            _host.InitializeViews(_instance);
 
             foreach (var panel in _panels) {
-                ((IUIView)panel).Start();
+                panel.StartView();
                 panel.InitializeHiddenForEngine();
             }
 
-            ((IUIView)Screen).Start();
+            Screen.StartView();
             Screen.InitializeHiddenForEngine();
             if (initializePresenter) {
                 yield return _presenter.Initialize(Screen);
@@ -181,7 +179,7 @@ namespace GameFramework.UISystem {
                 _instance = null;
                 cleanup.Run(() => instance.SetActive(false));
                 foreach (var view in instance.GetComponentsInChildren<UIView>(true).Reverse()) {
-                    cleanup.Run(((IUIView)view).Dispose);
+                    cleanup.Run(((IDisposable)view).Dispose);
                 }
 
                 cleanup.Run(() => Object.Destroy(instance));

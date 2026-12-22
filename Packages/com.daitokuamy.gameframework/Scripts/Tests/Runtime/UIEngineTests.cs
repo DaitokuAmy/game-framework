@@ -349,11 +349,138 @@ namespace GameFramework.Tests {
             }
         }
 
+        /// <summary>
+        /// View が Tick 中に自身を解放しても、他の View の更新と破棄が継続することを検証する
+        /// </summary>
+        [Test]
+        public void Screen_ViewCanDisposeItselfDuringTick() {
+            var prefab = CreatePrefab();
+            var parent = new GameObject("Parent", typeof(RectTransform));
+            try {
+                var disposing = new GameObject("Disposing", typeof(RectTransform), typeof(TickProbeView));
+                disposing.transform.SetParent(prefab.transform, false);
+                var survivor = new GameObject("Survivor", typeof(RectTransform), typeof(TickProbeView));
+                survivor.transform.SetParent(prefab.transform, false);
+                using var engine = new UIScreenEngine(new PrefabLoader(prefab), parent.transform);
+                Drain(engine.LoadAsync<UIScreen, TestPresenter>(() => new TestPresenter()), engine.Tick);
+                Drain(engine.ShowAsync<TestPresenter>(immediate: true), engine.Tick);
+
+                var probes = parent.GetComponentsInChildren<TickProbeView>();
+                probes[0].DisposeOnTick = true;
+                engine.Tick(0.016f);
+                engine.LateTick(0.016f);
+                engine.Tick(0.016f);
+
+                Assert.That(probes[0].DisposeCount, Is.EqualTo(1));
+                Assert.That(probes[0].TickCount, Is.EqualTo(1));
+                Assert.That(probes[0].LateTickCount, Is.Zero);
+                Assert.That(probes[1].TickCount, Is.EqualTo(2));
+                Assert.That(probes[1].LateTickCount, Is.EqualTo(1));
+                engine.Dispose();
+                Assert.That(probes[1].DisposeCount, Is.EqualTo(1));
+            }
+            finally {
+                Object.Destroy(parent);
+                Object.Destroy(prefab);
+            }
+        }
+
+        /// <summary>
+        /// View の更新と廃棄を記録する
+        /// </summary>
+        private sealed class TickProbeView : UIView {
+            /// <summary>通常更新で自身を廃棄するか</summary>
+            public bool DisposeOnTick { get; set; }
+            /// <summary>通常更新の回数</summary>
+            public int TickCount { get; private set; }
+            /// <summary>後更新の回数</summary>
+            public int LateTickCount { get; private set; }
+            /// <summary>廃棄の回数</summary>
+            public int DisposeCount { get; private set; }
+
+            /// <inheritdoc/>
+            protected override void UpdateInternal(float deltaTime) {
+                TickCount++;
+                if (DisposeOnTick) {
+                    ((IDisposable)this).Dispose();
+                }
+            }
+
+            /// <inheritdoc/>
+            protected override void LateUpdateInternal(float deltaTime) => LateTickCount++;
+
+            /// <inheritdoc/>
+            protected override void DisposeInternal() => DisposeCount++;
+        }
+
+        /// <summary>
+        /// 表示開始時のスコープが終了演出の完了まで有効であることを検証する
+        /// </summary>
+        [Test]
+        public void Screen_ShowScopeSurvivesUntilPostHide() {
+            var prefab = new GameObject("ScreenPrefab", typeof(RectTransform), typeof(CanvasGroup), typeof(DeferredCloseScreen));
+            try {
+                using var engine = new UIScreenEngine(new PrefabLoader(prefab), null);
+                var presenter = new ShowScopePresenter();
+                Drain(engine.LoadAsync<DeferredCloseScreen, ShowScopePresenter>(() => presenter), engine.Tick);
+                Drain(engine.ShowAsync<ShowScopePresenter>(immediate: true), engine.Tick);
+                Assert.That(presenter.WasActiveOnPreShow, Is.False);
+                var scope = presenter.ShowScope;
+                Assert.That(scope.IsValid, Is.True);
+
+                var hide = engine.HideAsync<ShowScopePresenter>();
+                engine.Tick(0.016f);
+                Assert.That(presenter.IsActive, Is.False);
+                Assert.That(hide.Status, Is.EqualTo(UniTaskStatus.Pending));
+                Assert.That(scope.IsValid, Is.True);
+
+                Drain(hide, engine.Tick);
+                Assert.That(presenter.ScopeWasValidDuringPostHide, Is.True);
+                Assert.That(scope.IsValid, Is.False);
+            }
+            finally {
+                Object.Destroy(prefab);
+            }
+        }
+
+        /// <summary>
+        /// 閉じる演出が1フレーム以上続くテスト用 Screen
+        /// </summary>
+        private sealed class DeferredCloseScreen : UIScreen {
+            /// <inheritdoc/>
+            protected override IEnumerator CloseRoutine(TransitionDirection direction, IScope scope) {
+                yield return null;
+            }
+        }
+
+        /// <summary>
+        /// 表示スコープの有効期間を記録する Presenter
+        /// </summary>
+        private sealed class ShowScopePresenter : UIScreenPresenter<DeferredCloseScreen> {
+            /// <inheritdoc/>
+            public override string ScreenAssetId => "test";
+            /// <summary>表示開始時に渡されたスコープ</summary>
+            public IScope ShowScope { get; private set; }
+            /// <summary>表示開始時に入力受付中だったか</summary>
+            public bool WasActiveOnPreShow { get; private set; }
+            /// <summary>非表示完了の処理中に表示スコープが有効だったか</summary>
+            public bool ScopeWasValidDuringPostHide { get; private set; }
+
+            /// <inheritdoc/>
+            protected override void PreShow(IScope scope) {
+                ShowScope = scope;
+                WasActiveOnPreShow = IsActive;
+            }
+
+            /// <inheritdoc/>
+            protected override void PostHide() => ScopeWasValidDuringPostHide = ShowScope.IsValid;
+        }
+
         private sealed class FailingPresenter : UIScreenPresenter<UIScreen> {
             private bool _fail = true;
             public override string ScreenAssetId => "test";
 
-            protected override void PreShow() {
+            protected override void PreShow(IScope scope) {
                 if (_fail) {
                     _fail = false;
                     throw new InvalidOperationException("Failed to show.");

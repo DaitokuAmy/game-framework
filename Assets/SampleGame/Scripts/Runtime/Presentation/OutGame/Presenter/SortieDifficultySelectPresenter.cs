@@ -18,9 +18,12 @@ namespace SampleGame.Presentation.OutGame {
         public override string ScreenAssetId => "Assets/SampleGame/UI/OutGame/Prefabs/Screen/pfb_ui_out_game_sortie_difficulty_select_screen.prefab";
 
         /// <inheritdoc/>
-        protected override void Activate(IScope scope) {
+        protected override void PreShow(IScope scope) {
             _backdrop.ShowBehind(View.SortingOrder).RegisterTo(scope);
+        }
 
+        /// <inheritdoc/>
+        protected override void Activate(IScope scope) {
             View.SelectedIndexSubject
                 .TakeUntil(scope)
                 .Subscribe(idx => {

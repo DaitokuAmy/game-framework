@@ -37,7 +37,7 @@ namespace SampleGame.Presentation {
         }
 
         /// <inheritdoc/>
-        protected override void Activate(IScope scope) {
+        protected override void PreShow(IScope scope) {
             _backdrop.ShowBehind(_sortingOrder).RegisterTo(scope);
         }
 

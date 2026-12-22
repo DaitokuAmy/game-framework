@@ -8,11 +8,8 @@ namespace GameFramework.UISystem {
     /// <summary>
     /// UIViewクラス
     /// </summary>
-    public class UIView : MonoBehaviour, IUIView {
-        // Awakeフラグ
-        private bool _awaked = false;
-        // 初期化済みフラグ
-        private bool _initialized = false;
+    public class UIView : MonoBehaviour, IDisposable {
+        private UIEngineViewHost _host;
         // 開始済みフラグ
         private bool _started = false;
         // 廃棄済みフラグ
@@ -26,47 +23,32 @@ namespace GameFramework.UISystem {
         public virtual bool IsActive => isActiveAndEnabled;
         /// <summary>RectTransform</summary>
         public RectTransform RectTransform { get; private set; }
-        /// <summary>所属しているUIServiceへの参照</summary>
-        protected UIService Service { get; private set; }
         /// <summary>現在更新中のDeltaTime</summary>
         protected float DeltaTime { get; private set; }
 
-        /// <inheritdoc/>
-        void IUIView.Initialize(UIService service) {
-            if (_disposed || _initialized) {
+        /// <summary>
+        /// Engine の Host に所属する View として初期化する
+        /// </summary>
+        /// <param name="host">View を管理する Host</param>
+        internal void Initialize(UIEngineViewHost host) {
+            if (_disposed || _host != null) {
                 return;
             }
 
-            if (service == null) {
-                Debug.LogError($"Not found service instance. [{this.name}]");
-                return;
-            }
-            
-            Service = service;
+            _host = host;
             RectTransform = (RectTransform)transform;
-
-            // Awakeがコールされていない場合はInitializeを実行しない
-            if (!_awaked && service is not UIEngineViewHost) {
-                return;
-            }
-
-            _initialized = true;
-            
             _scope = new DisposableScope();
             _coroutineRunner = new CoroutineRunner();
 
             InitializeInternal(_scope);
-            
-            Service.RegisterView(this);
+            host.Register(this);
         }
 
-        /// <inheritdoc/>
-        void IUIView.Start() {
-            if (_disposed || _started) {
-                return;
-            }
-
-            if (!_initialized) {
+        /// <summary>
+        /// 初期化済みの View を開始する
+        /// </summary>
+        internal void StartView() {
+            if (_disposed || _started || _host == null) {
                 return;
             }
 
@@ -77,13 +59,11 @@ namespace GameFramework.UISystem {
 
         /// <inheritdoc/>
         void IDisposable.Dispose() {
-            if (!_initialized || _disposed) {
+            if (_host == null || _disposed) {
                 return;
             }
             
-            if (Service != null) {
-                Service.UnregisterView(this);
-            }
+            _host.Unregister(this);
 
             _disposed = true;
 
@@ -94,32 +74,36 @@ namespace GameFramework.UISystem {
             }
         }
 
-        /// <inheritdoc/>
-        void IUIView.Update(float deltaTime) {
+        /// <summary>
+        /// View の通常更新を進める
+        /// </summary>
+        internal void Tick(float deltaTime) {
             DeltaTime = deltaTime;
             _coroutineRunner.Update();
 
-            if (IsActive) {
+            if (!_disposed && IsActive) {
                 UpdateInternal(deltaTime);
             }
         }
 
-        /// <inheritdoc/>
-        void IUIView.LateUpdate(float deltaTime) {
+        /// <summary>
+        /// View の後更新を進める
+        /// </summary>
+        internal void LateTick(float deltaTime) {
             if (IsActive) {
                 LateUpdateInternal(deltaTime);
             }
         }
 
         /// <summary>
-        /// UIViewが存在するService管理化としてUIViewを生成する
+        /// 同じ Host の管理下に View を生成する
         /// </summary>
         protected T InstantiateView<T>(T origin, Transform parent, bool worldPositionSpace = false)
             where T : UIView {
             var instance = Instantiate(origin.gameObject, parent, worldPositionSpace);
             var views = instance.GetComponentsInChildren<UIView>(true);
             foreach (var view in views) {
-                ((IUIView)view).Initialize(Service);
+                view.Initialize(_host);
             }
 
             var foundView = views.OfType<T>().FirstOrDefault();
@@ -135,10 +119,7 @@ namespace GameFramework.UISystem {
         /// マニュアル初期化（InstantiateViewを呼べない場合に使用してください）
         /// </summary>
         protected void ManualInitialize(GameObject target) {
-            var views = target.GetComponentsInChildren<UIView>(true);
-            foreach (var view in views) {
-                ((IUIView)view).Initialize(Service);
-            }
+            _host.InitializeViews(target);
         }
 
         /// <summary>
@@ -186,19 +167,6 @@ namespace GameFramework.UISystem {
         /// 廃棄処理
         /// </summary>
         protected virtual void DisposeInternal() {
-        }
-
-        /// <summary>
-        /// 生成時処理
-        /// </summary>
-        private void Awake() {
-            _awaked = true;
-            
-            // Initializeの後に呼び出されている可能性があるため、初期化を改めて実行
-            if (Service != null) {
-                var view = (IUIView)this;
-                view.Initialize(Service);
-            }
         }
 
         /// <summary>

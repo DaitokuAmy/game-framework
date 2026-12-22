@@ -7,6 +7,7 @@ namespace GameFramework.UISystem {
     /// </summary>
     public abstract class UIScreenPresenter : IUIScreenHandler {
         private DisposableScope _lifetime;
+        private DisposableScope _showScope;
         private DisposableScope _visible;
 
         /// <summary>
@@ -41,7 +42,8 @@ namespace GameFramework.UISystem {
         /// <summary>
         /// Screen の表示を開始する前に呼ばれる
         /// </summary>
-        protected virtual void PreShow() { }
+        /// <param name="scope">表示開始から非表示完了まで有効なスコープ</param>
+        protected virtual void PreShow(IScope scope) { }
 
         /// <summary>
         /// Screen の表示が完了した後に呼ばれる
@@ -120,7 +122,11 @@ namespace GameFramework.UISystem {
         void IUIScreenHandler.OnUnregistered() => Release();
 
         /// <inheritdoc/>
-        void IUIScreenHandler.PreOpen() => PreShow();
+        void IUIScreenHandler.PreOpen() {
+            _showScope?.Dispose();
+            _showScope = new DisposableScope();
+            PreShow(_showScope);
+        }
 
         /// <inheritdoc/>
         void IUIScreenHandler.PostOpen() => PostShow();
@@ -158,7 +164,10 @@ namespace GameFramework.UISystem {
         void IUIScreenHandler.PreClose() => PreHide();
 
         /// <inheritdoc/>
-        void IUIScreenHandler.PostClose() => PostHide();
+        void IUIScreenHandler.PostClose() {
+            using var scope = TakeShowScope();
+            PostHide();
+        }
 
         /// <summary>
         /// Presenter のスコープを破棄する
@@ -176,9 +185,23 @@ namespace GameFramework.UISystem {
             }
 
             cleanup.Run(Terminate);
+            var showScope = TakeShowScope();
+            if (showScope != null) {
+                cleanup.Run(showScope.Dispose);
+            }
+
             Screen = null;
             cleanup.Run(lifetime.Dispose);
             cleanup.ThrowIfFailed();
+        }
+
+        /// <summary>
+        /// 表示スコープの所有権を返し、Presenter から切り離す
+        /// </summary>
+        private DisposableScope TakeShowScope() {
+            var scope = _showScope;
+            _showScope = null;
+            return scope;
         }
     }
 

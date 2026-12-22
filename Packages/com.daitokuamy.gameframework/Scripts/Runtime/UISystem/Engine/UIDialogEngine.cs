@@ -197,7 +197,7 @@ namespace GameFramework.UISystem {
                 return;
             }
 
-            ((IUIService)_host).Update(deltaTime);
+            _host.Tick(deltaTime);
             foreach (var request in _stack.ToArray()) {
                 if (!request.Closing && (request.HasResult || request.Dismissed || request.Token.IsCancellationRequested)) {
                     request.Closing = true;
@@ -214,7 +214,7 @@ namespace GameFramework.UISystem {
         /// </summary>
         public void LateTick(float deltaTime) {
             if (!_disposed) {
-                ((IUIService)_host).LateUpdate(deltaTime);
+                _host.LateTick(deltaTime);
             }
         }
 
@@ -244,7 +244,7 @@ namespace GameFramework.UISystem {
                 cleanup.Run(() => request.Finish(new OperationCanceledException()));
             }
 
-            cleanup.Run(((IDisposable)_host).Dispose);
+            cleanup.Run(_host.Dispose);
             cleanup.Run(() => UnityEngine.Object.Destroy(_host.gameObject));
             cleanup.ThrowIfFailed();
         }
