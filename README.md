@@ -225,7 +225,7 @@ public sealed class TitleScreenNode : ScreenNode {
 ### `NavigationEngine` の構築例
 
 `NavigationEngineBuilder` を使った構築処理は、ノード定義とは別に `MainSystem` や専用の初期化クラスで行います。
-このリポジトリのサンプルでは [Assets/SampleGame/Scripts/Runtime/Lifecycle/MainSystem.cs](Assets/SampleGame/Scripts/Runtime/Lifecycle/MainSystem.cs) と [Assets/SampleGame/Scripts/Runtime/Lifecycle/AppNavigator.cs](Assets/SampleGame/Scripts/Runtime/Lifecycle/AppNavigator.cs) に分けて実装しています。
+このリポジトリのサンプルでは [Assets/SampleGame/Scripts/Main/Lifecycle/MainSystem.cs](Assets/SampleGame/Scripts/Main/Lifecycle/MainSystem.cs) と [Assets/SampleGame/Scripts/Main/Lifecycle/AppNavigator.cs](Assets/SampleGame/Scripts/Main/Lifecycle/AppNavigator.cs) に分けて実装しています。
 
 ここでの `Lifecycle` と `Router` は役割が異なります。
 
@@ -411,8 +411,8 @@ _engine.Back();
 
 サンプル実装は以下が参考になります。
 
-- [Assets/SampleGame/Scripts/Runtime/Lifecycle/MainSystem.cs](Assets/SampleGame/Scripts/Runtime/Lifecycle/MainSystem.cs)
-- [Assets/SampleGame/Scripts/Runtime/Lifecycle/AppNavigator.cs](Assets/SampleGame/Scripts/Runtime/Lifecycle/AppNavigator.cs)
+- [Assets/SampleGame/Scripts/Main/Lifecycle/MainSystem.cs](Assets/SampleGame/Scripts/Main/Lifecycle/MainSystem.cs)
+- [Assets/SampleGame/Scripts/Main/Lifecycle/AppNavigator.cs](Assets/SampleGame/Scripts/Main/Lifecycle/AppNavigator.cs)
 
 ## ドキュメント方針
 
@@ -430,5 +430,5 @@ README では導入手順と全体像を中心に扱います。
 現時点で具体的な実装を追う場合は、次のファイルが入口になります。
 
 - [Packages/com.daitokuamy.gameframework](Packages/com.daitokuamy.gameframework)
-- [Assets/SampleGame/Scripts/Runtime/Lifecycle/MainSystem.cs](Assets/SampleGame/Scripts/Runtime/Lifecycle/MainSystem.cs)
-- [Assets/SampleGame/Scripts/Runtime/Lifecycle/AppNavigator.cs](Assets/SampleGame/Scripts/Runtime/Lifecycle/AppNavigator.cs)
+- [Assets/SampleGame/Scripts/Main/Lifecycle/MainSystem.cs](Assets/SampleGame/Scripts/Main/Lifecycle/MainSystem.cs)
+- [Assets/SampleGame/Scripts/Main/Lifecycle/AppNavigator.cs](Assets/SampleGame/Scripts/Main/Lifecycle/AppNavigator.cs)
