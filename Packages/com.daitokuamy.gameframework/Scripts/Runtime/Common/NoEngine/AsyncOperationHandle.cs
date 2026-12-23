@@ -201,7 +201,7 @@ namespace GameFramework {
     /// <summary>
     /// 一連の処理を表すインターフェース
     /// </summary>
-    public readonly struct AsyncOperationHandle : IProcess {
+    public readonly struct AsyncOperationHandle : IEnumerator {
         /// <summary>キャンセル済みHandle</summary>
         public static readonly AsyncOperationHandle CanceledHandle = new(new OperationCanceledException());
         /// <summary>完了済みHandle</summary>
@@ -279,7 +279,7 @@ namespace GameFramework {
     /// <summary>
     /// 一連の処理を表すインターフェース
     /// </summary>
-    public readonly struct AsyncOperationHandle<T> : IProcess<T> {
+    public readonly struct AsyncOperationHandle<T> : IEnumerator {
         /// <summary>キャンセル済みHandle</summary>
         public static readonly AsyncOperationHandle<T> CanceledHandle = new(new OperationCanceledException());
         /// <summary>完了済みHandle</summary>

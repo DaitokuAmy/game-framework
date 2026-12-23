@@ -45,10 +45,10 @@ namespace GameFramework.Tests {
             var player = new TimelinePlayer(_playableDirector, DirectorUpdateMode.Manual);
 
             var handle = player.Play(null);
-            var process = (IProcess)handle;
+            var completion = handle.WaitAsync();
 
-            Assert.That(process.IsDone, Is.True);
-            Assert.That(process.Exception, Is.Null);
+            Assert.That(handle.IsDone, Is.True);
+            Assert.DoesNotThrow(() => completion.GetAwaiter().GetResult());
         }
 
         /// <summary>

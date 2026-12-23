@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.IO;
 using Object = UnityEngine.Object;
 
@@ -33,10 +32,6 @@ namespace GameFramework.AssetSystem {
             public Exception Exception => _exception;
             /// <inheritdoc/>
             public bool IsValid => !_isReleased && _asset != null;
-            /// <inheritdoc/>
-            TAsset IProcess<TAsset>.Result => Asset;
-            /// <inheritdoc/>
-            object IEnumerator.Current => null;
 
             /// <summary>
             /// コンストラクタ
@@ -54,16 +49,6 @@ namespace GameFramework.AssetSystem {
             /// <inheritdoc/>
             public void Dispose() {
                 Release();
-            }
-
-            /// <inheritdoc/>
-            bool IEnumerator.MoveNext() {
-                return false;
-            }
-
-            /// <inheritdoc/>
-            void IEnumerator.Reset() {
-                throw new NotImplementedException();
             }
         }
 

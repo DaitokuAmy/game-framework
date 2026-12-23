@@ -5,7 +5,7 @@ namespace GameFramework {
     /// <summary>
     /// コマンドのハンドル
     /// </summary>
-    public struct CommandHandle : IProcess, IDisposable {
+    public struct CommandHandle : IEnumerator, IDisposable {
         /// <summary>空のコマンド</summary>
         public static readonly CommandHandle Empty = new();
 

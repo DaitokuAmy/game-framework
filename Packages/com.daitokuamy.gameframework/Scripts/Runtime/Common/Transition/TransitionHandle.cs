@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using Cysharp.Threading.Tasks;
 
 namespace GameFramework {
     /// <summary>
@@ -25,7 +26,7 @@ namespace GameFramework {
     /// <summary>
     /// 遷移確認用ハンドル
     /// </summary>
-    public struct TransitionHandle<TState> : IEventProcess<TState>
+    public struct TransitionHandle<TState> : IEnumerator
         where TState : class {
         /// <summary>無効なハンドル</summary>
         public static readonly TransitionHandle<TState> Empty = new();
@@ -34,20 +35,6 @@ namespace GameFramework {
 
         /// <inheritdoc/>
         object IEnumerator.Current => null;
-
-        /// <summary>終了通知</summary>
-        event Action<TState> IEventProcess<TState>.ExitEvent {
-            add {
-                if (_transitionInfo != null) {
-                    _transitionInfo.FinishedEvent += value;
-                }
-            }
-            remove {
-                if (_transitionInfo != null) {
-                    _transitionInfo.FinishedEvent -= value;
-                }
-            }
-        }
 
         /// <summary>結果</summary>
         public TState Result => Next;
@@ -97,9 +84,32 @@ namespace GameFramework {
             throw new NotImplementedException();
         }
         
-        /// <inheritdoc/>
-        public EventProcessAwaiter<TState> GetAwaiter() {
-            return new EventProcessAwaiter<TState>(this);
+        /// <summary>完了を待機する</summary>
+        public UniTask<TState> WaitAsync() {
+            if (IsDone) {
+                return Exception is { } exception ? UniTask.FromException<TState>(exception) : UniTask.FromResult(Result);
+            }
+
+            var completion = new UniTaskCompletionSource<TState>();
+            var handle = this;
+            var source = _transitionInfo;
+            source.FinishedEvent += OnCompleted;
+            return completion.Task;
+
+            void OnCompleted(TState result) {
+                source.FinishedEvent -= OnCompleted;
+                if (handle.Exception is { } exception) {
+                    completion.TrySetException(exception);
+                }
+                else {
+                    completion.TrySetResult(result);
+                }
+            }
+        }
+
+        /// <summary>完了待機用の awaiter を取得する</summary>
+        public UniTask<TState>.Awaiter GetAwaiter() {
+            return WaitAsync().GetAwaiter();
         }
     }
 }

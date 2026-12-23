@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Runtime.CompilerServices;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 
 namespace GameFramework.UISystem {
@@ -13,7 +14,7 @@ namespace GameFramework.UISystem {
         /// <summary>
         /// Animation再生制御用ハンドル
         /// </summary>
-        public readonly struct Handle : IDisposable, IEventProcess {
+        public readonly struct Handle : IDisposable, IEnumerator {
             /// <summary>空のHandle</summary>
             public static readonly Handle Empty = new();
 
@@ -26,28 +27,8 @@ namespace GameFramework.UISystem {
 
             /// <summary>未使用</summary>
             object IEnumerator.Current => null;
-            /// <summary>未使用</summary>
-            Exception IProcess.Exception => null;
             /// <summary>完了チェック</summary>
-            bool IProcess.IsDone => _playingInfo == null || IsFinished;
-
-            /// <summary>終了通知</summary>
-            event Action IEventProcess.ExitEvent {
-                add {
-                    if (_playingInfo == null) {
-                        return;
-                    }
-
-                    _playingInfo.FinishedEvent += value;
-                }
-                remove {
-                    if (_playingInfo == null) {
-                        return;
-                    }
-
-                    _playingInfo.FinishedEvent -= value;
-                }
-            }
+            public bool IsDone => _playingInfo == null || IsFinished;
 
             /// <summary>終了通知</summary>
             public event Action FinishedEvent {
@@ -67,9 +48,26 @@ namespace GameFramework.UISystem {
                 }
             }
 
-            /// <inheritdoc/>
-            public EventProcessAwaiter GetAwaiter() {
-                return new EventProcessAwaiter(this);
+            /// <summary>完了を待機する</summary>
+            public UniTask WaitAsync() {
+                if (IsDone) {
+                    return UniTask.CompletedTask;
+                }
+
+                var completion = new UniTaskCompletionSource();
+                var source = _playingInfo;
+                source.FinishedEvent += OnCompleted;
+                return completion.Task;
+
+                void OnCompleted() {
+                    source.FinishedEvent -= OnCompleted;
+                    completion.TrySetResult();
+                }
+            }
+
+            /// <summary>完了待機用の awaiter を取得する</summary>
+            public UniTask.Awaiter GetAwaiter() {
+                return WaitAsync().GetAwaiter();
             }
 
             /// <summary>
@@ -103,7 +101,7 @@ namespace GameFramework.UISystem {
 
             /// <inheritdoc/>
             bool IEnumerator.MoveNext() {
-                return !((IProcess)this).IsDone;
+                return !IsDone;
             }
 
             /// <inheritdoc/>

@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using Cysharp.Threading.Tasks;
 using GameFramework.Pooling;
 using UnityEngine;
 using UnityEngine.Playables;
@@ -16,7 +17,7 @@ namespace GameFramework.CutsceneSystem {
         /// <summary>
         /// 再生管理用ハンドル
         /// </summary>
-        public struct Handle : IDisposable, IEventProcess {
+        public struct Handle : IDisposable, IEnumerator {
             private CutsceneManager _manager;
             private int _handleId;
 
@@ -29,27 +30,6 @@ namespace GameFramework.CutsceneSystem {
             /// <summary>未使用</summary>
             object IEnumerator.Current => null;
 
-            /// <summary>エラー</summary>
-            Exception IProcess.Exception => null;
-
-            /// <summary>終了通知</summary>
-            event Action IEventProcess.ExitEvent {
-                add {
-                    if (!TryGetPlayingInfo(out var playingInfo) || !playingInfo.Initialized) {
-                        return;
-                    }
-
-                    playingInfo.OneshotStopEvent += value;
-                }
-                remove {
-                    if (!TryGetPlayingInfo(out var playingInfo) || !playingInfo.Initialized) {
-                        return;
-                    }
-
-                    playingInfo.OneshotStopEvent -= value;
-                }
-            }
-
             /// <summary>
             /// コンストラクタ
             /// </summary>
@@ -58,9 +38,26 @@ namespace GameFramework.CutsceneSystem {
                 _handleId = handleId;
             }
 
-            /// <inheritdoc/>
-            public EventProcessAwaiter GetAwaiter() {
-                return new EventProcessAwaiter(this);
+            /// <summary>完了を待機する</summary>
+            public UniTask WaitAsync() {
+                if (!TryGetPlayingInfo(out var playingInfo) || !playingInfo.Initialized || !playingInfo.IsPlaying()) {
+                    return UniTask.CompletedTask;
+                }
+
+                var completion = new UniTaskCompletionSource();
+                var source = playingInfo;
+                source.OneshotStopEvent += OnCompleted;
+                return completion.Task;
+
+                void OnCompleted() {
+                    source.OneshotStopEvent -= OnCompleted;
+                    completion.TrySetResult();
+                }
+            }
+
+            /// <summary>完了待機用の awaiter を取得する</summary>
+            public UniTask.Awaiter GetAwaiter() {
+                return WaitAsync().GetAwaiter();
             }
 
             /// <summary>

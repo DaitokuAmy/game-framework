@@ -7,7 +7,7 @@ namespace GameFramework {
     /// <summary>
     /// コルーチン本体
     /// </summary>
-    public class Coroutine : IProcess {
+    public class Coroutine : IEnumerator {
         private IEnumerator _enumerator;
         private Stack<object> _stack;
         private object _current;

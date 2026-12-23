@@ -1,7 +1,6 @@
 #if USE_ADDRESSABLES
 
 using System;
-using System.Collections;
 using UnityEngine.AddressableAssets;
 using UnityEngine.ResourceManagement.AsyncOperations;
 using Object = UnityEngine.Object;
@@ -29,10 +28,6 @@ namespace GameFramework.AssetSystem {
             public Exception Exception => _handle.IsValid() ? _handle.OperationException : null;
             /// <inheritdoc/>
             public bool IsValid => !_isReleased && _handle.IsValid();
-            /// <inheritdoc/>
-            TAsset IProcess<TAsset>.Result => Asset;
-            /// <inheritdoc/>
-            object IEnumerator.Current => null;
 
             /// <summary>
             /// コンストラクター
@@ -56,16 +51,6 @@ namespace GameFramework.AssetSystem {
             /// <inheritdoc/>
             public void Dispose() {
                 Release();
-            }
-
-            /// <inheritdoc/>
-            bool IEnumerator.MoveNext() {
-                return !IsDone;
-            }
-
-            /// <inheritdoc/>
-            void IEnumerator.Reset() {
-                throw new NotImplementedException();
             }
         }
 

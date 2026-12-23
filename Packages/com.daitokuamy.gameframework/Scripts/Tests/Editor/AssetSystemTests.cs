@@ -1,6 +1,8 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Threading;
+using Cysharp.Threading.Tasks;
 using GameFramework.AssetSystem;
 using NUnit.Framework;
 using UnityEngine;
@@ -27,8 +29,8 @@ namespace GameFramework.Tests {
                 var second = storage.LoadAsync<TestAsset>("asset");
 
                 Assert.That(loader.LoadCount, Is.EqualTo(1));
-                Assert.That(first.Result, Is.SameAs(asset));
-                Assert.That(second.Result, Is.SameAs(asset));
+                Assert.That(first.GetAwaiter().GetResult(), Is.SameAs(asset));
+                Assert.That(second.GetAwaiter().GetResult(), Is.SameAs(asset));
             }
             finally {
                 Object.DestroyImmediate(asset);
@@ -48,7 +50,7 @@ namespace GameFramework.Tests {
                 using var storage = new SimpleAssetStorage(loader);
                 var process = storage.LoadAsync<TestAsset, TestAssetRequest>(new TestAssetRequest("custom"));
 
-                Assert.That(process.Result, Is.SameAs(asset));
+                Assert.That(process.GetAwaiter().GetResult(), Is.SameAs(asset));
             }
             finally {
                 Object.DestroyImmediate(asset);
@@ -99,6 +101,82 @@ namespace GameFramework.Tests {
             finally {
                 Object.DestroyImmediate(firstAsset);
                 Object.DestroyImmediate(secondAsset);
+            }
+        }
+
+        /// <summary>失敗したハンドルを解放し、同じ要求を再試行できることを検証</summary>
+        [Test]
+        public void SimpleAssetStorage_LoadAsync_WhenLoadFails_AllowsRetry() {
+            var asset = ScriptableObject.CreateInstance<TestAsset>();
+            try {
+                var failure = new InvalidOperationException("Load failed.");
+                var loader = new FakeAssetLoader { NextFailure = failure };
+                loader.Register("asset", asset);
+                using var storage = new SimpleAssetStorage(loader);
+
+                var failed = storage.LoadAsync<TestAsset>("asset");
+
+                Assert.That(Assert.Throws<InvalidOperationException>(() => failed.GetAwaiter().GetResult()), Is.SameAs(failure));
+                Assert.That(loader.GetReleaseCount("asset"), Is.EqualTo(1));
+                Assert.That(storage.LoadAsync<TestAsset>("asset").GetAwaiter().GetResult(), Is.SameAs(asset));
+                Assert.That(loader.LoadCount, Is.EqualTo(2));
+            }
+            finally {
+                Object.DestroyImmediate(asset);
+            }
+        }
+
+        /// <summary>待機の個別キャンセルとストレージ破棄を検証</summary>
+        [Test]
+        public void SimpleAssetStorage_LoadAsync_CancelingOneWaiter_PreservesSharedLoad() {
+            var asset = ScriptableObject.CreateInstance<TestAsset>();
+            try {
+                var loader = new FakeAssetLoader { IsPending = true };
+                loader.Register("asset", asset);
+                using var storage = new SimpleAssetStorage(loader);
+                using var cancellation = new CancellationTokenSource();
+                var cancelable = storage.LoadAsync<TestAsset>("asset", cancellation.Token);
+                var shared = storage.LoadAsync<TestAsset>("asset");
+
+                cancellation.Cancel();
+
+                Assert.That(cancelable.Status, Is.EqualTo(UniTaskStatus.Canceled));
+                Assert.That(shared.Status, Is.EqualTo(UniTaskStatus.Pending));
+                Assert.That(loader.LoadCount, Is.EqualTo(1));
+                Assert.That(loader.GetReleaseCount("asset"), Is.Zero);
+
+                storage.Dispose();
+
+                Assert.That(shared.Status, Is.EqualTo(UniTaskStatus.Canceled));
+                Assert.That(loader.GetReleaseCount("asset"), Is.EqualTo(1));
+                Assert.Throws<ObjectDisposedException>(() => storage.LoadAsync<TestAsset>("asset"));
+            }
+            finally {
+                Object.DestroyImmediate(asset);
+            }
+        }
+
+        /// <summary>同期取得で LRU の使用順が更新されることを検証</summary>
+        [Test]
+        public void LruAssetStorage_GetAsset_UpdatesUsageOrder() {
+            var asset = ScriptableObject.CreateInstance<TestAsset>();
+            try {
+                var loader = new FakeAssetLoader();
+                loader.Register("first", asset);
+                loader.Register("second", asset);
+                loader.Register("third", asset);
+                using var storage = new LruAssetStorage(2, loader);
+                storage.LoadAsync<TestAsset>("first").GetAwaiter().GetResult();
+                storage.LoadAsync<TestAsset>("second").GetAwaiter().GetResult();
+
+                Assert.That(storage.GetAsset<TestAsset>("first"), Is.SameAs(asset));
+                storage.LoadAsync<TestAsset>("third").GetAwaiter().GetResult();
+
+                Assert.That(loader.GetReleaseCount("first"), Is.Zero);
+                Assert.That(loader.GetReleaseCount("second"), Is.EqualTo(1));
+            }
+            finally {
+                Object.DestroyImmediate(asset);
             }
         }
 
@@ -165,6 +243,9 @@ namespace GameFramework.Tests {
             private readonly Dictionary<string, TestAsset> _assets = new();
             private readonly Dictionary<string, FakeAssetLoadHandle<TestAsset>> _handles = new();
 
+            public Exception NextFailure { get; set; }
+            public bool IsPending { get; set; }
+
             public int LoadCount { get; private set; }
 
             public void Register(string address, TestAsset asset) {
@@ -184,7 +265,8 @@ namespace GameFramework.Tests {
                 where TAsset : Object {
                 LoadCount++;
 
-                var handle = new FakeAssetLoadHandle<TAsset>(_assets[request.Address] as TAsset);
+                var handle = new FakeAssetLoadHandle<TAsset>(_assets[request.Address] as TAsset, NextFailure, IsPending);
+                NextFailure = null;
                 _handles[request.Address] = (FakeAssetLoadHandle<TestAsset>)(object)handle;
                 return handle;
             }
@@ -195,18 +277,20 @@ namespace GameFramework.Tests {
         /// </summary>
         private sealed class FakeAssetLoadHandle<TAsset> : IAssetLoadHandle<TAsset>
             where TAsset : Object {
+            private readonly Exception _failure;
             private bool _isReleased;
 
             public int ReleaseCount { get; private set; }
-            public bool IsDone => true;
+            public bool IsDone { get; }
             public TAsset Asset => _isReleased ? null : Result;
             public bool IsValid => !_isReleased && Result != null;
-            public Exception Exception => null;
+            public Exception Exception => _isReleased ? null : _failure;
             public TAsset Result { get; }
-            public object Current => null;
 
-            public FakeAssetLoadHandle(TAsset asset) {
+            public FakeAssetLoadHandle(TAsset asset, Exception failure, bool isPending) {
+                IsDone = !isPending;
                 Result = asset;
+                _failure = failure;
             }
 
             public void Release() {
@@ -220,13 +304,6 @@ namespace GameFramework.Tests {
 
             public void Dispose() {
                 Release();
-            }
-
-            public bool MoveNext() {
-                return false;
-            }
-
-            public void Reset() {
             }
         }
 
@@ -276,7 +353,6 @@ namespace GameFramework.Tests {
             public Scene Scene => default;
             public bool IsValid => !_isReleased;
             public Exception Exception => null;
-            public Scene Result => Scene;
             public object Current => null;
 
             public AsyncOperationHandle ActivateAsync() {

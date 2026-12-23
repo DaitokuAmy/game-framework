@@ -63,6 +63,8 @@ storage の選び方は次の理解で十分である。
 `Resources` から prefab を読む例を、`Storage` を所有する class も含めて示す。
 
 ```csharp
+using System.Threading;
+using Cysharp.Threading.Tasks;
 using GameFramework.AssetSystem;
 using UnityEngine;
 
@@ -73,11 +75,8 @@ public sealed class TitlePrefabRepository : System.IDisposable {
         _storage = new SimpleAssetStorage(new ResourcesAssetLoader());
     }
 
-    public IEnumerator LoadAsync() {
-        var process = _storage.LoadAsync<GameObject>("UI/pfb_title");
-        yield return process;
-
-        var prefab = process.Result;
+    public UniTask<GameObject> LoadAsync(CancellationToken cancellationToken = default) {
+        return _storage.LoadAsync<GameObject>("UI/pfb_title", cancellationToken);
     }
 
     public void Unload() {
@@ -94,9 +93,8 @@ public sealed class TitlePrefabRepository : System.IDisposable {
 
 1. owner class が `Storage` を保持する
 2. 必要なタイミングで `LoadAsync(...)` する
-3. `yield return process` で完了を待つ
-4. `process.Result` で結果を受け取る
-5. 不要になったら `Unload(...)` または owner ごと `Dispose()` する
+3. `await` で完了を待って結果を受け取る
+4. 不要になったら `Unload(...)` または owner ごと `Dispose()` する
 
 ### Scene を読む
 Scene の読み込みもほぼ同じである。
@@ -214,7 +212,7 @@ storage を破棄すると、内部で保持していたハンドルもまとめ
 最初は文字列 request だけで十分である。
 
 ```csharp
-var process = storage.LoadAsync<Texture2D>("Icons/icn_sword");
+var icon = await storage.LoadAsync<Texture2D>("Icons/icn_sword");
 ```
 
 ただし、アドレスの組み立てを毎回書きたくない場合は、独自 request struct を作ることもできる。

@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using Cysharp.Threading.Tasks;
 using UnityEngine.Playables;
 using UnityEngine.Timeline;
 
@@ -11,31 +12,15 @@ namespace GameFramework.PlayableSystem {
         /// <summary>
         /// 再生制御用ハンドル
         /// </summary>
-        public readonly struct Handle : IEventProcess {
+        public readonly struct Handle : IEnumerator {
             public static readonly Handle Empty = new();
 
             private readonly PlayingInfo _playingInfo;
 
             /// <inheritdoc/>
             object IEnumerator.Current => null;
-            /// <inheritdoc/>
-            bool IProcess.IsDone => _playingInfo == null || _playingInfo.IsDone;
-            /// <inheritdoc/>
-            Exception IProcess.Exception => null;
-
-            /// <summary>終了通知</summary>
-            event Action IEventProcess.ExitEvent {
-                add {
-                    if (_playingInfo != null) {
-                        _playingInfo.StopEvent += value;
-                    }
-                }
-                remove {
-                    if (_playingInfo != null) {
-                        _playingInfo.StopEvent -= value;
-                    }
-                }
-            }
+            /// <summary>再生が完了しているか</summary>
+            public bool IsDone => _playingInfo == null || _playingInfo.IsDone;
 
             /// <summary>
             /// コンストラクタ
@@ -46,16 +31,33 @@ namespace GameFramework.PlayableSystem {
 
             /// <inheritdoc/>
             bool IEnumerator.MoveNext() {
-                return !((IProcess)this).IsDone;
+                return !IsDone;
             }
 
             /// <inheritdoc/>
             void IEnumerator.Reset() {
             }
         
-            /// <inheritdoc/>
-            public EventProcessAwaiter GetAwaiter() {
-                return new EventProcessAwaiter(this);
+            /// <summary>完了を待機する</summary>
+            public UniTask WaitAsync() {
+                if (IsDone) {
+                    return UniTask.CompletedTask;
+                }
+
+                var completion = new UniTaskCompletionSource();
+                var source = _playingInfo;
+                source.StopEvent += OnCompleted;
+                return completion.Task;
+
+                void OnCompleted() {
+                    source.StopEvent -= OnCompleted;
+                    completion.TrySetResult();
+                }
+            }
+
+            /// <summary>完了待機用の awaiter を取得する</summary>
+            public UniTask.Awaiter GetAwaiter() {
+                return WaitAsync().GetAwaiter();
             }
         }
 

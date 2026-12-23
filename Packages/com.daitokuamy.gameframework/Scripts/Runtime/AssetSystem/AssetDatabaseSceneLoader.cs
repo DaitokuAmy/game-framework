@@ -57,8 +57,6 @@ namespace GameFramework.AssetSystem {
             /// <inheritdoc/>
             public bool IsValid => !_isReleased && _asyncOperation != null;
             /// <inheritdoc/>
-            Scene IProcess<Scene>.Result => Scene;
-            /// <inheritdoc/>
             object IEnumerator.Current => null;
 
             /// <summary>

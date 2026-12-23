@@ -50,8 +50,6 @@ namespace GameFramework.AssetSystem {
             /// <inheritdoc/>
             public bool IsValid => _handle.IsValid;
             /// <inheritdoc/>
-            public Scene Result => _handle.Scene;
-            /// <inheritdoc/>
             public object Current => null;
 
             /// <summary>

@@ -73,7 +73,7 @@ Storage の public API には次の 2 系統を持たせる。
 理由は次の通りである。
 - `Release` は Storage 側で管理したい
 - Scene だけは `ActivateAsync` を外へ見せたい
-- `IProcess<Scene>` だけだと手動アクティブ化を表現できない
+- `WaitForLoadAsync` で読み込みを待機し、`ActivateAsync` でアクティブ化を開始できる
 
 ## 実装済みの型
 - `AssetRequest<TAsset>`
@@ -100,11 +100,16 @@ Storage の public API には次の 2 系統を持たせる。
 ## Storage の基本方針
 ### AssetStorage
 `AssetStorage` の基底 API は次を基本とする。
-- `LoadAsync<TAsset>(AssetRequest<TAsset> request)`
-- `LoadAsync<TAsset, TRequest>(TRequest request)`
+- `LoadAsync<TAsset>(AssetRequest<TAsset> request, CancellationToken cancellationToken = default)`
+- `LoadAsync<TAsset, TRequest>(TRequest request, CancellationToken cancellationToken = default)`
 - `Unload<TAsset>(AssetRequest<TAsset> request)`
 - `Unload<TAsset, TRequest>(TRequest request)`
 - `Clear()`
+- `TryGet` / `GetAsset`
+
+`LoadAsync` は `UniTask<TAsset>` を返す。同じアセット型とアドレスの要求は進行中のロードを共有する。
+呼び出し元のキャンセルはその呼び出しの待機にだけ適用する。解放されたロードの待機はキャンセルされる。ロードが失敗するとハンドルを解放し、以降の要求で再試行できる。
+`Clear()` で全件を解放するとストレージを再利用できる。`Dispose()` はストレージの利用を終了する。
 
 SampleGame 側では `MainSystem` が Loader や Storage を共有しない。
 Repository や Loader などの consumer が `AssetUtility` 経由で必要な Loader 群を生成し、自身の Storage を所有する。
@@ -125,8 +130,6 @@ Repository や Loader などの consumer が `AssetUtility` 経由で必要な L
 - 同じ request を何度読み込んでも、Storage が保持するキャッシュを返す
 - `Unload` された時点で、Storage 内の都合で handle を解放する
 
-`SimpleAssetStorage` は保持が明示的に管理されるため、同期取得 API を持ってよい。
-
 ### LruAssetStorage
 `LruAssetStorage` は上限付きキャッシュを持ち、古い entry から自動的に解放する Storage とする。
 性質は次の通りである。
@@ -134,7 +137,7 @@ Repository や Loader などの consumer が `AssetUtility` 経由で必要な L
 - 上限超過時に LRU entry を解放する
 - `Unload` と `Clear` は明示解放として扱う
 
-`LruAssetStorage` には同期取得 API を持たせない。
+同期取得でキャッシュにアクセスすると使用順も更新される。
 
 ### SimpleSceneStorage
 `SimpleSceneStorage` は明示的に `Unload` するまで保持する単純な Scene キャッシュ Storage とする。

@@ -1,12 +1,18 @@
 using System;
-using GameFramework;
+using System.Collections;
 using UnityEngine.SceneManagement;
 
 namespace GameFramework.AssetSystem {
     /// <summary>
     /// シーン読み込み結果のハンドル
     /// </summary>
-    public interface ISceneLoadHandle : IProcess<Scene>, IDisposable {
+    public interface ISceneLoadHandle : IEnumerator, IDisposable {
+        /// <summary>読み込みが完了したか</summary>
+        bool IsDone { get; }
+
+        /// <summary>読み込み失敗時の例外</summary>
+        Exception Exception { get; }
+
         /// <summary>読み込み結果</summary>
         Scene Scene { get; }
 

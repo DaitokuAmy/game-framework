@@ -5,7 +5,7 @@ namespace GameFramework.UISystem {
     /// <summary>
     /// アニメーション用ハンドル
     /// </summary>
-    public struct AnimationHandle : IProcess {
+    public struct AnimationHandle : IEnumerator {
         private readonly AnimationStatus _animationStatus;
 
         /// <summary>アニメーション完了しているか</summary>

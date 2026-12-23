@@ -13,16 +13,14 @@ namespace GameFramework.VfxSystem {
         /// <summary>
         /// 再生管理用ハンドル
         /// </summary>
-        public struct Handle : IDisposable, IProcess {
+        public struct Handle : IDisposable, IEnumerator {
             private VfxManager _manager;
             private int _handleId;
             
             /// <inheritdoc/>
             object IEnumerator.Current => null;
-            /// <inheritdoc/>
-            bool IProcess.IsDone => !IsPlaying;
-            /// <inheritdoc/>
-            Exception IProcess.Exception => null;
+            /// <summary>再生が完了しているか</summary>
+            public bool IsDone => !IsPlaying;
 
             /// <summary>有効なハンドルか</summary>
             public bool IsValid => TryGetPlayingInfo(out var playingInfo) && playingInfo.IsHandleActive;

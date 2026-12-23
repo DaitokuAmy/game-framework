@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 
 namespace GameFramework.ProjectileSystem {
@@ -11,32 +12,15 @@ namespace GameFramework.ProjectileSystem {
         /// <summary>
         /// 飛翔ハンドル
         /// </summary>
-        public readonly struct Handle : IEventProcess, IDisposable {
+        public readonly struct Handle : IEnumerator, IDisposable {
             private readonly ProjectilePlayer _player;
             private readonly int _handleId;
 
             /// <inheritdoc/>
             object IEnumerator.Current => null;
 
-            /// <inheritdoc/>
-            Exception IProcess.Exception => null;
-
-            /// <inheritdoc/>
-            bool IProcess.IsDone => !TryGetPlayingInfo(out var playingInfo) || playingInfo.IsDone;
-
-            /// <inheritdoc/>
-            event Action IEventProcess.ExitEvent {
-                add {
-                    if (TryGetPlayingInfo(out var playingInfo)) {
-                        playingInfo.ExitEvent += value;
-                    }
-                }
-                remove {
-                    if (TryGetPlayingInfo(out var playingInfo)) {
-                        playingInfo.ExitEvent -= value;
-                    }
-                }
-            }
+            /// <summary>飛翔処理が完了しているか</summary>
+            public bool IsDone => !TryGetPlayingInfo(out var playingInfo) || playingInfo.IsDone;
 
             /// <summary>有効なハンドルか</summary>
             public bool IsValid => TryGetPlayingInfo(out var playingInfo) && playingInfo.IsValid;
@@ -62,16 +46,33 @@ namespace GameFramework.ProjectileSystem {
 
             /// <inheritdoc/>
             bool IEnumerator.MoveNext() {
-                return !((IProcess)this).IsDone;
+                return !IsDone;
             }
 
             /// <inheritdoc/>
             void IEnumerator.Reset() {
             }
         
-            /// <inheritdoc/>
-            public EventProcessAwaiter GetAwaiter() {
-                return new EventProcessAwaiter(this);
+            /// <summary>完了を待機する</summary>
+            public UniTask WaitAsync() {
+                if (!TryGetPlayingInfo(out var playingInfo) || playingInfo.IsDone) {
+                    return UniTask.CompletedTask;
+                }
+
+                var completion = new UniTaskCompletionSource();
+                var source = playingInfo;
+                source.ExitEvent += OnCompleted;
+                return completion.Task;
+
+                void OnCompleted() {
+                    source.ExitEvent -= OnCompleted;
+                    completion.TrySetResult();
+                }
+            }
+
+            /// <summary>完了待機用の awaiter を取得する</summary>
+            public UniTask.Awaiter GetAwaiter() {
+                return WaitAsync().GetAwaiter();
             }
 
             /// <summary>
