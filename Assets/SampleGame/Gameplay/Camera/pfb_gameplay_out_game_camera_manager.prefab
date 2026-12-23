@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 200028045853783035}
   - component: {fileID: 2097689919021848511}
   m_Layer: 0
-  m_Name: pfb_sys_battle_camera_manager
+  m_Name: pfb_gameplay_out_game_camera_manager
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -25,7 +25,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 91983942919843589}
   serializedVersion: 2
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
@@ -47,7 +47,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _brain: {fileID: 2927817395143134437}
   _mainCameraGroup: {fileID: 0}
-  _mainCameraGroupPrefab: {fileID: 4901741500173030407, guid: b3b46bad6ee049243b76360db358be14, type: 3}
+  _mainCameraGroupPrefab: {fileID: 4901741500173030407, guid: ce29ef3a104fb7b458d2e00dbd12dc68, type: 3}
   _defaultCameraName: Default
 --- !u!1 &4568277298335014595
 GameObject:

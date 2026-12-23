@@ -244,7 +244,7 @@ GameObject:
   - component: {fileID: 1116634366020071126}
   - component: {fileID: 6751011782122071151}
   m_Layer: 0
-  m_Name: pfb_sys_out_game_camera_group_main
+  m_Name: pfb_gameplay_battle_camera_group_main
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
