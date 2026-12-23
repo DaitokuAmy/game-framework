@@ -1,6 +1,5 @@
 using System.Threading;
 using Cysharp.Threading.Tasks;
-using GameFramework;
 using SampleGame.Application;
 using SampleGame.Core;
 using VContainer;
@@ -15,7 +14,7 @@ namespace SampleGame.OutGame.Application {
         [Inject]
         private IDialogNavigator _dialogNavigator;
 
-        private bool _confirmingDeparture;
+        private CancellationTokenSource _confirmation;
 
         /// <summary>決定したミッションの ID</summary>
         public string SelectedMissionId { get; private set; }
@@ -27,6 +26,10 @@ namespace SampleGame.OutGame.Application {
         /// ミッション選択を開く
         /// </summary>
         public UniTask OpenMissionSelectionAsync() {
+            if (_appNavigator.IsTransitioning) {
+                return UniTask.CompletedTask;
+            }
+
             SelectedMissionId = null;
             return _appNavigator.TransitionToSortieMissionSelectAsync();
         }
@@ -34,13 +37,19 @@ namespace SampleGame.OutGame.Application {
         /// <summary>
         /// 兵科選択を開く
         /// </summary>
-        public UniTask OpenRoleSelectionAsync() => _appNavigator.TransitionToSortieRoleSelectAsync();
+        public UniTask OpenRoleSelectionAsync() => _appNavigator.IsTransitioning
+            ? UniTask.CompletedTask
+            : _appNavigator.TransitionToSortieRoleSelectAsync();
 
         /// <summary>
         /// 選択した兵科の情報を開く
         /// </summary>
         /// <param name="role">決定した兵科</param>
         public UniTask OpenRoleInformationAsync(SortieRole role) {
+            if (_appNavigator.IsTransitioning) {
+                return UniTask.CompletedTask;
+            }
+
             SelectedRole = role;
             return _appNavigator.TransitionToSortieRoleInformationAsync();
         }
@@ -50,6 +59,10 @@ namespace SampleGame.OutGame.Application {
         /// </summary>
         /// <param name="missionId">決定したミッションの ID</param>
         public UniTask OpenDifficultySelectionAsync(string missionId) {
+            if (_appNavigator.IsTransitioning) {
+                return UniTask.CompletedTask;
+            }
+
             SelectedMissionId = missionId;
             return _appNavigator.TransitionToSortieDifficultySelectAsync();
         }
@@ -59,24 +72,41 @@ namespace SampleGame.OutGame.Application {
         /// </summary>
         /// <param name="cancellationToken">難易度選択画面が閉じたときに確認を中止するトークン</param>
         public async UniTask ConfirmDepartureAsync(CancellationToken cancellationToken) {
-            if (_confirmingDeparture || cancellationToken.IsCancellationRequested) {
+            if (_appNavigator.IsTransitioning || _confirmation != null || cancellationToken.IsCancellationRequested) {
                 return;
             }
 
-            using var confirmationScope = new DisposableScope();
-            confirmationScope.ExpiredEvent += () => _confirmingDeparture = false;
-            _confirmingDeparture = true;
+            using var confirmation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            _confirmation = confirmation;
+            bool confirmed;
+            try {
+                confirmed = await _dialogNavigator.ShowMessageDialogAsync("出撃確認", "選択した難易度で出撃しますか？",
+                    decideText: "出撃", useBackgroundCancel: true, cancellationToken: confirmation.Token);
+            }
+            catch (System.OperationCanceledException) when (confirmation.IsCancellationRequested) {
+                return;
+            }
+            finally {
+                _confirmation = null;
+            }
 
-            var confirmed = await _dialogNavigator.ShowMessageDialogAsync("出撃確認", "選択した難易度で出撃しますか？",
-                decideText: "出撃", useBackgroundCancel: true, cancellationToken: cancellationToken);
-            if (confirmed && !cancellationToken.IsCancellationRequested) {
+            if (confirmed && !confirmation.IsCancellationRequested) {
                 await _appNavigator.TransitionToBattleAsync();
             }
         }
 
         /// <summary>
-        /// 出撃準備を一つ前の画面に戻す
+        /// 出撃確認を開いている場合は取り消し、それ以外は出撃準備を一つ前の画面に戻す
         /// </summary>
-        public void Back() => _appNavigator.Back();
+        public void Back() {
+            if (_confirmation != null) {
+                _confirmation.Cancel();
+                return;
+            }
+
+            if (!_appNavigator.IsTransitioning) {
+                _appNavigator.Back();
+            }
+        }
     }
 }

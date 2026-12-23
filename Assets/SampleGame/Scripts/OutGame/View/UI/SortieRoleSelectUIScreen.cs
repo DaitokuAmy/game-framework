@@ -5,6 +5,7 @@ using R3;
 using SampleGame.Core;
 using SampleGameEngine;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace SampleGame.OutGame.View {
     /// <summary>
@@ -32,5 +33,10 @@ namespace SampleGame.OutGame.View {
         public Observable<SortieRole> SelectedRoleSubject => _options
             .Select(option => option.Button.ClickedSubject.Select(_ => option.Role))
             .Merge();
+
+        /// <summary>
+        /// 最初の兵科へキーボードフォーカスを移す
+        /// </summary>
+        public void FocusFirstItem() => _options[0].Button.GetComponentInChildren<Button>().Select();
     }
 }

@@ -27,6 +27,7 @@ namespace SampleGame.OutGame.Presentation {
 
         /// <inheritdoc/>
         protected override void Activate(IScope scope) {
+            View.FocusFirstItem(scope);
             View.SelectedIndexSubject
                 .TakeUntil(scope)
                 .Subscribe(_ => _sortieUseCase.ConfirmDepartureAsync(scope.Token).Forget());

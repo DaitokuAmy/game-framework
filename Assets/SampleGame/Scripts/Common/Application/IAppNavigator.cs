@@ -7,6 +7,9 @@ namespace SampleGame.Application {
     /// Situation遷移に関するサービスインターフェース
     /// </summary>
     public partial interface IAppNavigator {
+        /// <summary>画面遷移が進行中か</summary>
+        bool IsTransitioning { get; }
+
         /// <summary>
         /// 戻る処理
         /// </summary>

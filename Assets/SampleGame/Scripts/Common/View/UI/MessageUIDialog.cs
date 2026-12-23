@@ -4,6 +4,8 @@ using R3;
 using SampleGameEngine;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 namespace SampleGame.View {
     /// <summary>
@@ -34,22 +36,6 @@ namespace SampleGame.View {
         protected override int CanceledIndex => (int)Result.Cancel;
 
         /// <summary>
-        /// アクティブ時処理
-        /// </summary>
-        protected override void ActivateInternal(IScope scope) {
-            base.ActivateInternal(scope);
-            
-            // ボタンの監視
-            _decideButtonView.ClickedSubject
-                .TakeUntil(scope)
-                .Subscribe(_ => SelectIndex((int)Result.Decide));
-            
-            _cancelButtonView.ClickedSubject
-                .TakeUntil(scope)
-                .Subscribe(_ => SelectIndex((int)Result.Cancel));
-        }
-
-        /// <summary>
         /// 初期化処理
         /// </summary>
         /// <param name="title">タイトル</param>
@@ -65,6 +51,49 @@ namespace SampleGame.View {
             SetText(_decideButtonView, decideText);
             SetText(_cancelButtonView, cancelText);
             UseBackgroundButton = useBackgroundCancel;
+        }
+
+        /// <summary>
+        /// アクティブ時処理
+        /// </summary>
+        protected override void ActivateInternal(IScope scope) {
+            base.ActivateInternal(scope);
+
+            // ボタンの監視
+            _decideButtonView.ClickedSubject
+                .TakeUntil(scope)
+                .Subscribe(_ => SelectIndex((int)Result.Decide));
+
+            _cancelButtonView.ClickedSubject
+                .TakeUntil(scope)
+                .Subscribe(_ => SelectIndex((int)Result.Cancel));
+
+            FocusDefaultButton(scope);
+        }
+
+        /// <summary>
+        /// 確認ダイアログにフォーカスを移し、閉じると元の項目へ戻す
+        /// </summary>
+        /// <param name="scope">ダイアログがアクティブな期間のスコープ</param>
+        private void FocusDefaultButton(IScope scope) {
+            var eventSystem = EventSystem.current;
+            if (eventSystem == null) {
+                return;
+            }
+
+            var view = _cancelButtonView.gameObject.activeInHierarchy ? _cancelButtonView : _decideButtonView;
+            var button = view.GetComponentInChildren<Button>();
+            if (button == null) {
+                return;
+            }
+
+            var previous = eventSystem.currentSelectedGameObject;
+            button.Select();
+            scope.ExpiredEvent += () => {
+                if (eventSystem != null && previous != null && previous.activeInHierarchy) {
+                    eventSystem.SetSelectedGameObject(previous);
+                }
+            };
         }
 
         /// <summary>

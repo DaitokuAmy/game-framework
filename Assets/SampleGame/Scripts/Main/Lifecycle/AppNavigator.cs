@@ -28,6 +28,9 @@ namespace SampleGame.Main.Lifecycle {
         private NavigationEngine _engine;
 
         /// <inheritdoc/>
+        bool IAppNavigator.IsTransitioning => _engine?.IsTransitioning ?? false;
+
+        /// <inheritdoc/>
         TransitionHandle<INavNode> IAppNavigator.Back(int depth) {
             var (transition, effects) = GetDefaultBackTransitionInfo();
             return _engine.Back(depth, transition: transition, effects: effects);

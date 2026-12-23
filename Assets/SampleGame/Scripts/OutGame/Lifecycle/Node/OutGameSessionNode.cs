@@ -23,6 +23,7 @@ namespace SampleGame.OutGame.Lifecycle {
         protected override void Configure(IContainerBuilder builder) {
             base.Configure(builder);
             builder.Register<IDialogNavigator, DialogNavigator>(Lifetime.Scoped);
+            builder.Register<UserInputGateway>(Lifetime.Scoped);
 
             SetupInfrastructures(builder);
             SetupManagers(builder);
@@ -35,6 +36,12 @@ namespace SampleGame.OutGame.Lifecycle {
         protected override IEnumerator InitializeRoutine(TransitionHandle<INavNode> handle, IScope scope) {
             yield return base.InitializeRoutine(handle, scope);
             yield return Resolver.Resolve<IMasterRepository>().LoadAsync(scope.Token).ToCoroutine(exceptionHandler: exception => throw exception);
+        }
+
+        /// <inheritdoc/>
+        protected override void Activate(TransitionHandle<INavNode> handle, IScope scope) {
+            base.Activate(handle, scope);
+            Resolver.Resolve<UserInputGateway>().Activate(scope);
         }
 
         /// <summary>
