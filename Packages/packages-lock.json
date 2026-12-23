@@ -28,7 +28,7 @@
       "depth": 0,
       "source": "git",
       "dependencies": {},
-      "hash": "bd4118bcfa6270ff0afa1a6f47e802376e0d1b03"
+      "hash": "df658310c4267a96e4ac4d9deffadeee45791909"
     },
     "com.daitokuamy.gameaibehaviour": {
       "version": "https://github.com/DaitokuAmy/game-ai-behaviour.git?path=/Packages/com.daitokuamy.gameaibehaviour",
