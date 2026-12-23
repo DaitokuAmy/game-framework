@@ -60,8 +60,6 @@ namespace SampleGame.OutGame.Lifecycle {
         /// </summary>
         private void SetupManagers(IContainerBuilder builder) {
             //builder.Register<ActorEntityManager>(Lifetime.Singleton);
-            //var cameraManager = ServiceResolver.Resolve<CameraManager>();
-            //cameraManager.RegisterTask(TaskOrder.Camera);
         }
 
         /// <summary>

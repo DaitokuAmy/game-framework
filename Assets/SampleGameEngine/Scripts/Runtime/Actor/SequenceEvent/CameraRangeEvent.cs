@@ -18,8 +18,6 @@ namespace SampleGameEngine {
             public CinemachineBlendDefinition blendDefinition;
         }
 
-        [Tooltip("グループキー")]
-        public string groupKey = "";
         [Tooltip("遷移に使うカメラ名")]
         public string cameraName = "";
         [Tooltip("入り用のブレンド設定")]
@@ -32,17 +30,18 @@ namespace SampleGameEngine {
     /// CameraRangeEvent用のハンドラ
     /// </summary>
     public sealed class CameraRangeEventHandler : RangeSequenceEventHandler<CameraRangeEvent> {
-        private CameraManager _cameraManager;
+        private readonly CameraSequenceSwitch _cameraSwitch = new();
+
+        private CinemachineBodyComponent _cameraBody;
         private Func<string, bool> _checkFunc;
-        private bool _activateCamera;
 
         /// <summary>
         /// 初期化
         /// </summary>
-        /// <param name="cameraManager">操作対象のCameraManager</param>
-        /// <param name="checkFunc">適用するかのチェックフラグ</param>
-        public void Setup(CameraManager cameraManager, Func<string, bool> checkFunc = null) {
-            _cameraManager = cameraManager;
+        /// <param name="cameraBody">操作対象のCinemachineBodyComponent</param>
+        /// <param name="checkFunc">カメラの登録キーを受け取り、切り替えを許可する場合に <c>true</c> を返す関数</param>
+        public void Setup(CinemachineBodyComponent cameraBody, Func<string, bool> checkFunc = null) {
+            _cameraBody = cameraBody;
             _checkFunc = checkFunc;
         }
 
@@ -50,17 +49,10 @@ namespace SampleGameEngine {
         /// 開始時処理
         /// </summary>
         protected override void OnEnter(CameraRangeEvent sequenceEvent) {
-            _activateCamera = false;
-
             if (_checkFunc?.Invoke(sequenceEvent.cameraName) ?? true) {
-                if (sequenceEvent.toBlend.active) {
-                    _cameraManager.Activate(sequenceEvent.groupKey, sequenceEvent.cameraName, sequenceEvent.toBlend.blendDefinition);
-                }
-                else {
-                    _cameraManager.Activate(sequenceEvent.groupKey, sequenceEvent.cameraName);
-                }
+                var blend = sequenceEvent.toBlend.active ? sequenceEvent.toBlend.blendDefinition : (CinemachineBlendDefinition?)null;
+                _cameraSwitch.Enter(_cameraBody, sequenceEvent.cameraName, blend);
 
-                _activateCamera = true;
             }
         }
 
@@ -68,13 +60,9 @@ namespace SampleGameEngine {
         /// 終了時処理
         /// </summary>
         protected override void OnExit(CameraRangeEvent sequenceEvent) {
-            if (_activateCamera) {
-                if (sequenceEvent.fromBlend.active) {
-                    _cameraManager.Deactivate(sequenceEvent.groupKey, sequenceEvent.cameraName, sequenceEvent.fromBlend.blendDefinition);
-                }
-                else {
-                    _cameraManager.Deactivate(sequenceEvent.groupKey, sequenceEvent.cameraName);
-                }
+            if (_cameraBody != null) {
+                var blend = sequenceEvent.fromBlend.active ? sequenceEvent.fromBlend.blendDefinition : (CinemachineBlendDefinition?)null;
+                _cameraSwitch.Exit(_cameraBody, blend);
             }
         }
 

@@ -8,10 +8,6 @@ namespace SampleGameEngine {
         [Space]
         [Tooltip("遷移に使うカメラ名")]
         public string cameraName = "";
-        [Tooltip("オーナーのCameraGroupKeyを使うか")]
-        public bool useOwnerGroupKey;
-        [Tooltip("グループキー")]
-        public string groupKey = "";
     }
 
     /// <summary>
@@ -20,12 +16,7 @@ namespace SampleGameEngine {
     public abstract class CustomUniqueCameraRangeEventHandlerBase<TEvent> : UniqueCameraRangeEventHandlerBase<TEvent>
         where TEvent : CustomUniqueCameraRangeEventBase {
 
-        /// <summary>
-        /// カメラ名の取得
-        /// </summary>
-        protected override void GetCameraName(TEvent sequenceEvent, out string groupKey, out string cameraName) {
-            groupKey = sequenceEvent.useOwnerGroupKey ? OwnerGroupKey : sequenceEvent.groupKey;
-            cameraName = sequenceEvent.cameraName;
-        }
+        /// <inheritdoc/>
+        protected override string GetCameraName(TEvent sequenceEvent) => sequenceEvent.cameraName;
     }
 }

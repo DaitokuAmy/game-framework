@@ -32,25 +32,22 @@ namespace SampleGameEngine {
         /// <summary>カットブレンド</summary>
         private static readonly CinemachineBlendDefinition CutBlend = new CinemachineBlendDefinition(CinemachineBlendDefinition.Styles.Cut, 0); 
         
-        private CameraManager _cameraManager;
-        private string _ownerGroupKey;
+        private readonly CameraSequenceSwitch _cameraSwitch = new();
+
+        private CinemachineBodyComponent _cameraBody;
         private bool _activeCamera;
 
-        /// <summary>制御に使うCameraManager</summary>
-        public CameraManager CameraManager => _cameraManager;
-        /// <summary>所持者のグループキー</summary>
-        public string OwnerGroupKey => _ownerGroupKey;
+        /// <summary>制御に使うCinemachineBodyComponent</summary>
+        public CinemachineBodyComponent CameraBody => _cameraBody;
         /// <summary>カメラをアクティブにしているか</summary>
         public bool ActiveCamera => _activeCamera;
 
         /// <summary>
         /// 初期化
         /// </summary>
-        /// <param name="cameraManager">操作対象のCameraManager</param>
-        /// <param name="cameraGroupKey">登録するカメラグループキー</param>
-        protected void SetupInternal(CameraManager cameraManager, string cameraGroupKey) {
-            _cameraManager = cameraManager;
-            _ownerGroupKey = cameraGroupKey;
+        /// <param name="cameraBody">操作対象のCinemachineBodyComponent</param>
+        protected void SetupInternal(CinemachineBodyComponent cameraBody) {
+            _cameraBody = cameraBody;
         }
 
         /// <summary>
@@ -89,7 +86,9 @@ namespace SampleGameEngine {
         /// <summary>
         /// カメラ名の取得
         /// </summary>
-        protected abstract void GetCameraName(TEvent sequenceEvent, out string groupKey, out string cameraName);
+        /// <param name="sequenceEvent">切り替えを要求するシーケンスイベント</param>
+        /// <returns>使用するカメラの登録キー</returns>
+        protected abstract string GetCameraName(TEvent sequenceEvent);
 
         /// <summary>
         /// アクティブ状態かチェック
@@ -109,17 +108,17 @@ namespace SampleGameEngine {
         /// <summary>
         /// カメラのアクティブ化
         /// </summary>
+        /// <param name="sequenceEvent">切り替え元のシーケンスイベント</param>
+        /// <param name="forceCut">イベントのブレンド指定に関係なくカットする場合は <c>true</c></param>
         private void ActivateCamera(TEvent sequenceEvent, bool forceCut = false) {
             if (_activeCamera) {
                 return;
             }
 
-            GetCameraName(sequenceEvent, out var groupKey, out var cameraName);
-            if (sequenceEvent.toBlend.active || forceCut) {
-                _cameraManager.Activate(groupKey, cameraName, forceCut ? CutBlend : sequenceEvent.toBlend.blendDefinition);
-            }
-            else {
-                _cameraManager.Activate(groupKey, cameraName); 
+            var cameraName = GetCameraName(sequenceEvent);
+            var blend = forceCut ? CutBlend : sequenceEvent.toBlend.active ? sequenceEvent.toBlend.blendDefinition : (CinemachineBlendDefinition?)null;
+            if (!_cameraSwitch.Enter(_cameraBody, cameraName, blend)) {
+                return;
             }
 
             _activeCamera = true;
@@ -130,19 +129,15 @@ namespace SampleGameEngine {
         /// <summary>
         /// カメラの非アクティブ化
         /// </summary>
+        /// <param name="sequenceEvent">解除する切り替えを要求したシーケンスイベント</param>
+        /// <param name="forceCut">イベントのブレンド指定に関係なくカットする場合は <c>true</c></param>
         private void DeactivateCamera(TEvent sequenceEvent, bool forceCut = false) {
             if (!_activeCamera) {
                 return;
             }
 
-            GetCameraName(sequenceEvent, out var groupKey, out var cameraName);
-            if (sequenceEvent.fromBlend.active || forceCut) {
-                _cameraManager.Deactivate(groupKey, cameraName, forceCut ? CutBlend : sequenceEvent.fromBlend.blendDefinition);
-            }
-            else {
-                _cameraManager.Deactivate(groupKey, cameraName);
-            }
-
+            var blend = forceCut ? CutBlend : sequenceEvent.fromBlend.active ? sequenceEvent.fromBlend.blendDefinition : (CinemachineBlendDefinition?)null;
+            _cameraSwitch.Exit(_cameraBody, blend);
             _activeCamera = false;
             
             OnDeactivated(sequenceEvent);

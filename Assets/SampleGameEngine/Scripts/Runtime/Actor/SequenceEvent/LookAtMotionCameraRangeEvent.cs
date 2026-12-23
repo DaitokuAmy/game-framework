@@ -19,8 +19,6 @@ namespace SampleGameEngine {
             public CinemachineBlendDefinition blendDefinition;
         }
         
-        [Tooltip("カメラグループキー")]
-        public string groupKey = "";
         [Tooltip("切り替えるカメラ名")]
         public string cameraName = "";
         
@@ -45,15 +43,20 @@ namespace SampleGameEngine {
     /// イベントハンドラ
     /// </summary>
     public sealed class LookAtMotionCameraRangeEventHandler : RangeSequenceEventHandler<LookAtMotionCameraRangeEvent> {
-        private CameraManager _cameraManager;
+        private readonly CameraSequenceSwitch _cameraSwitch = new();
+
+        private CinemachineBodyComponent _cameraBody;
         private Transform _root;
         private LayeredTime _layeredTime;
         
         /// <summary>
         /// 初期化処理
         /// </summary>
-        public void Setup(CameraManager manager, Transform root, LayeredTime layeredTime = null) {
-            _cameraManager = manager;
+        /// <param name="cameraBody">カメラの取得と切り替えを行うBodyコンポーネント</param>
+        /// <param name="root">カメラ演出の基準となるTransform</param>
+        /// <param name="layeredTime">演出の再生に使用する時間。<c>null</c> の場合はカメラの更新時間を使用</param>
+        public void Setup(CinemachineBodyComponent cameraBody, Transform root, LayeredTime layeredTime = null) {
+            _cameraBody = cameraBody;
             _root = root;
             _layeredTime = layeredTime;
         }
@@ -62,9 +65,8 @@ namespace SampleGameEngine {
         /// 開始時処理
         /// </summary>
         protected override void OnEnter(LookAtMotionCameraRangeEvent sequenceEvent) {
-            if (_cameraManager != null) {
-                var component = _cameraManager.GetCameraComponent<LookAtMotionCameraComponent>(sequenceEvent.groupKey, sequenceEvent.cameraName);
-                if (component != null) {
+            if (_cameraBody != null) {
+                if (_cameraBody.TryGetCameraComponent<LookAtMotionCameraComponent>(sequenceEvent.cameraName, out var component)) {
                     var parent = _root;
                     var relativePos = Vector3.zero;
                     var relativeRot = Quaternion.identity;
@@ -79,12 +81,8 @@ namespace SampleGameEngine {
                     component.Setup(sequenceEvent.context, sequenceEvent.slotIndex, sequenceEvent.startTime, parent, relativePos, relativeRot, _layeredTime);
                 }
                     
-                if (sequenceEvent.toBlend.active) {
-                    _cameraManager.Activate(sequenceEvent.groupKey, sequenceEvent.cameraName, sequenceEvent.toBlend.blendDefinition);
-                }
-                else {
-                    _cameraManager.Activate(sequenceEvent.groupKey, sequenceEvent.cameraName);
-                }
+                var blend = sequenceEvent.toBlend.active ? sequenceEvent.toBlend.blendDefinition : (CinemachineBlendDefinition?)null;
+                _cameraSwitch.Enter(_cameraBody, sequenceEvent.cameraName, blend);
             }
         }
 
@@ -92,13 +90,9 @@ namespace SampleGameEngine {
         /// 終了時処理
         /// </summary>
         protected override void OnExit(LookAtMotionCameraRangeEvent sequenceEvent) {
-            if (_cameraManager != null) {
-                if (sequenceEvent.fromBlend.active) {
-                    _cameraManager.Deactivate(sequenceEvent.groupKey, sequenceEvent.cameraName, sequenceEvent.fromBlend.blendDefinition);
-                }
-                else {
-                    _cameraManager.Deactivate(sequenceEvent.groupKey, sequenceEvent.cameraName);
-                }
+            if (_cameraBody != null) {
+                var blend = sequenceEvent.fromBlend.active ? sequenceEvent.fromBlend.blendDefinition : (CinemachineBlendDefinition?)null;
+                _cameraSwitch.Exit(_cameraBody, blend);
             }
         }
 

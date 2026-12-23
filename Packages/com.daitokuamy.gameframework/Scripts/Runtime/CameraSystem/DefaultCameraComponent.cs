@@ -8,10 +8,10 @@ namespace GameFramework.CameraSystem {
     public class DefaultCameraComponent : ICameraComponent {
         private int _defaultPriority;
         
-        // アクティブ状態
+        /// <inheritdoc/>
         bool ICameraComponent.IsActive => VirtualCamera != null && VirtualCamera.gameObject.activeSelf;
 
-        // 基本カメラ
+        /// <inheritdoc/>
         ICinemachineCamera ICameraComponent.BaseCamera => VirtualCamera;
 
         /// <summary>制御対象の仮想カメラ</summary>
@@ -26,13 +26,7 @@ namespace GameFramework.CameraSystem {
         }
         
         /// <inheritdoc/>
-        void ICameraComponent.Initialize(CameraManager cameraManager) {
-            // Target指定が文字列で行われていたら取り直す
-            var cameraTarget = VirtualCamera.GetComponent<CameraTarget>();
-            if (cameraTarget != null) {
-                cameraTarget.SetupCameraTarget(cameraManager, VirtualCamera);
-            }
-            
+        void ICameraComponent.Initialize() {
             // 初期化時点でのPriorityをキャッシュ
             if (VirtualCamera != null) {
                 _defaultPriority = VirtualCamera.Priority;

@@ -11,13 +11,16 @@ namespace SampleGameEngine {
         /// <summary>
         /// Body用カメライベントのバインド
         /// </summary>
-        public static void BindBodyCameraEvent(this IReadOnlySequencePlayer source, Body body, CameraManager cameraManager) {
-            source.BindRangeEventHandler<CameraRangeEvent, CameraRangeEventHandler>(handler => { handler.Setup(cameraManager); });
+        /// <param name="source">イベントをバインドするシーケンスプレイヤー</param>
+        /// <param name="body">カメラの基準姿勢と再生時間を提供するBody</param>
+        /// <param name="cameraBody">カメラの取得と切り替えを行うBodyコンポーネント</param>
+        public static void BindBodyCameraEvent(this IReadOnlySequencePlayer source, Body body, CinemachineBodyComponent cameraBody) {
+            source.BindRangeEventHandler<CameraRangeEvent, CameraRangeEventHandler>(handler => { handler.Setup(cameraBody); });
             source.BindRangeEventHandler<MotionCameraRangeEvent, MotionCameraRangeEventHandler>(
-                handler => { handler.Setup(cameraManager, body.Transform, body.LayeredTime); });
-            source.BindRangeEventHandler<LookAtMotionCameraRangeEvent, LookAtMotionCameraRangeEventHandler>(handler => { handler.Setup(cameraManager, body.Transform, body.LayeredTime); });
+                handler => { handler.Setup(cameraBody, body.Transform, body.LayeredTime); });
+            source.BindRangeEventHandler<LookAtMotionCameraRangeEvent, LookAtMotionCameraRangeEventHandler>(handler => { handler.Setup(cameraBody, body.Transform, body.LayeredTime); });
             source.BindRangeEventHandler<SplineCameraRangeEvent, SplineCameraRangeEventHandler>(
-                handler => { handler.Setup(cameraManager, body.Transform, body.LayeredTime); });
+                handler => { handler.Setup(cameraBody, body.Transform, body.LayeredTime); });
         }
 
         /// <summary>
