@@ -424,7 +424,9 @@ namespace GameFramework.NavigationSystem {
             };
             _transitionInfo = info;
             var handle = new TransitionHandle<INavNode>(info);
-            transition = options.Refresh ? new OutInTransition() : transition ?? new OutInTransition();
+            if (transition == null || (options.Refresh && transition is not OutInTransition)) {
+                transition = new OutInTransition();
+            }
             _coroutineRunner.StartCoroutine(ExecuteTransition(info, previousPath, nextPath, setupAction, transition, options.Immediate, options.Refresh, finishRoute, ct));
             return handle;
         }
