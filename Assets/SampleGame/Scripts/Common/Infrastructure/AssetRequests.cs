@@ -34,7 +34,7 @@ namespace SampleGame.Infrastructure {
         /// コンストラクタ
         /// </summary>
         public TableDataRequest(string assetKey) {
-            Address = $"Assets/SampleGame/System/Table/dat_{assetKey}_table.asset";
+            Address = $"Assets/SampleGame/Gameplay/Table/dat_gameplay_{assetKey}_table.asset";
         }
     }
 }

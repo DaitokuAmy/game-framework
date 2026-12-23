@@ -1,7 +1,7 @@
 using GameFramework.UISystem;
 using GameFramework;
 using R3;
-using SampleGame.Application;
+using SampleGame.Introduction.Application;
 using SampleGame.Introduction.View;
 using VContainer;
 
@@ -11,7 +11,7 @@ namespace SampleGame.Introduction.Presentation {
     /// </summary>
     public class TitleOptionPresenter : UIScreenPresenter<TitleOptionUIScreen> {
         [Inject]
-        private IAppNavigator _appNavigator;
+        private TitleUseCase _titleUseCase;
 
         /// <inheritdoc/>
         public override string ScreenAssetId => "Assets/SampleGame/UI/Introduction/Prefabs/Screen/pfb_ui_introduction_title_option_screen.prefab";
@@ -21,7 +21,7 @@ namespace SampleGame.Introduction.Presentation {
             View.ClickedBackButtonSubject
                 .TakeUntil(scope)
                 .Subscribe(_ => {
-                    _appNavigator.Back();
+                    _titleUseCase.Back();
                 });
         }
     }

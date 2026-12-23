@@ -20,119 +20,181 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 4985ceaeef1ca9749996182597c668db
-    m_Address: Assets/SampleGameAssets/Actor/Camera/cam001/Prefabs/pfb_act_cam001.prefab
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 4b4e4e44113f54b4491fe54f22f59382
-    m_Address: Assets/SampleGameAssets/Actor/Character/ch003/Prefabs/pfb_act_ch003_01.prefab
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 5832e11797321bf4899da456166de77f
-    m_Address: Assets/SampleGameAssets/Actor/Character/ch003/Data/dat_act_ch003_00.asset
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 78fc67f9313ef4463abf3c4b748c0cb4
-    m_Address: Assets/SampleGameAssets/Environment/Field/fld002/scn_env_fld002.unity
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 84ecdb1dee48a21479545ef5e400775b
-    m_Address: Assets/SampleGameAssets/Environment/Field/fld000/scn_env_fld000.unity
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: e90cc77ab40acd7449c212852d734a25
-    m_Address: Assets/SampleGameAssets/Actor/Character/ch001/pfb_act_ch001_00.prefab
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: e9bfbb501ea981a4dbac54f6a62c8051
-    m_Address: Assets/SampleGameAssets/Actor/Character/ch003/Prefabs/pfb_act_ch003_00.prefab
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: eb9074b43dbef49d2b687af87df71b6c
-    m_Address: Assets/SampleGameAssets/Actor/Character/ch002/pfb_act_ch002_00.prefab
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: da313beddcd99174fa6a1aba66a1fc87
-    m_Address: Assets/SampleGame/UI/OutGame/Prefabs/Screen/pfb_ui_out_game_sortie_base_screen.prefab
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: a40c418c178a6274a892517f43100047
-    m_Address: Assets/SampleGame/UI/OutGame/Prefabs/Screen/pfb_ui_out_game_sortie_difficulty_select_screen.prefab
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: 240161d137c38c74d83bb7d6270b21a0
     m_Address: Assets/SampleGame/UI/OutGame/Prefabs/Screen/pfb_ui_out_game_sortie_mission_select_screen.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 3dd321b39e7219a45bd8d7a201510125
-    m_Address: Assets/SampleGame/UI/OutGame/Prefabs/Screen/pfb_ui_out_game_sortie_role_information_screen.prefab
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: eabc328819bef264682f7878101d60c3
-    m_Address: Assets/SampleGame/UI/OutGame/Prefabs/Screen/pfb_ui_out_game_sortie_role_select_screen.prefab
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 4f7fe62b2a6bb7549854b0b5ea8f947c
-    m_Address: Assets/SampleGame/UI/OutGame/Prefabs/Screen/pfb_ui_out_game_sortie_top_screen.prefab
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: e2cbc547de584bb4189cb25f8fec913a
-    m_Address: Assets/SampleGame/UI/Introduction/Prefabs/Screen/pfb_ui_introduction_title_option_screen.prefab
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 63130eba35f969945ac8327de27981b7
-    m_Address: Assets/SampleGame/UI/Introduction/Prefabs/Screen/pfb_ui_introduction_title_top_screen.prefab
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 79ca7be57c8ef5c4881adf87000a1d45
-    m_Address: Assets/SampleGame/UI/Resident/Prefabs/Dialog/pfb_ui_resident_message_dialog.prefab
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 7cf114ade055a0e4ab664eeb4e1b21d9
-    m_Address: Assets/SampleGame/UI/Resident/Prefabs/Dialog/pfb_ui_resident_selection_dialog.prefab
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: 2bf4e2f706f7434aaed88698338ef939
     m_Address: Assets/SampleGame/UI/Resident/Prefabs/Screen/pfb_ui_resident_backdrop_screen.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: 5cf2eb6aab72cb24380f918e37c2e9c6
-    m_Address: Assets/SampleGame/UI/Resident/Prefabs/Screen/pfb_ui_resident_fader_screen.prefab
+    m_FolderGuid: 
+  - m_GUID: 34b6c3a742e8aed41acda6d4e48d03a0
+    m_Address: Assets/SampleGameAssets/UI/Mission/0004/Textures/tex_ui_mis_0004_thumb.png
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-  - m_GUID: ab1b3e5f5cac9ae43a9b169e3cf23944
-    m_Address: Assets/SampleGame/UI/Resident/Prefabs/Screen/pfb_ui_resident_loading_screen.prefab
+    m_FolderGuid: 
+  - m_GUID: 3dd321b39e7219a45bd8d7a201510125
+    m_Address: Assets/SampleGame/UI/OutGame/Prefabs/Screen/pfb_ui_out_game_sortie_role_information_screen.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: 422e8e61560fee74d92d5a06f96cea1f
     m_Address: Assets/SampleGame/UI/Resident/Prefabs/Screen/pfb_ui_resident_notification_screen.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 4985ceaeef1ca9749996182597c668db
+    m_Address: Assets/SampleGameAssets/Actor/Camera/0001/Prefabs/pfb_act_cam_0001.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 4b4e4e44113f54b4491fe54f22f59382
+    m_Address: Assets/SampleGameAssets/Actor/Character/0003/Prefabs/pfb_act_chr_0003_01.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 4f7fe62b2a6bb7549854b0b5ea8f947c
+    m_Address: Assets/SampleGame/UI/OutGame/Prefabs/Screen/pfb_ui_out_game_sortie_top_screen.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 5832e11797321bf4899da456166de77f
+    m_Address: Assets/SampleGameAssets/Actor/Character/0003/Data/dat_act_chr_0003_00.asset
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 5cf2eb6aab72cb24380f918e37c2e9c6
+    m_Address: Assets/SampleGame/UI/Resident/Prefabs/Screen/pfb_ui_resident_fader_screen.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 63130eba35f969945ac8327de27981b7
+    m_Address: Assets/SampleGame/UI/Introduction/Prefabs/Screen/pfb_ui_introduction_title_top_screen.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 67d9b7712d6a74d4dbdec27ebe20feb9
+    m_Address: Assets/SampleGameAssets/UI/Mission/0003/Textures/tex_ui_mis_0003_thumb.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 78fc67f9313ef4463abf3c4b748c0cb4
+    m_Address: Assets/SampleGameAssets/Environment/Field/fld002/scn_env_fld002.unity
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 79ca7be57c8ef5c4881adf87000a1d45
+    m_Address: Assets/SampleGame/UI/Resident/Prefabs/Dialog/pfb_ui_resident_message_dialog.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 7cf114ade055a0e4ab664eeb4e1b21d9
+    m_Address: Assets/SampleGame/UI/Resident/Prefabs/Dialog/pfb_ui_resident_selection_dialog.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 84ecdb1dee48a21479545ef5e400775b
+    m_Address: Assets/SampleGameAssets/Environment/Field/fld000/scn_env_fld000.unity
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 93bb8c5a1dd12e94884e2dddbe383ef8
+    m_Address: Assets/SampleGame/UI/Introduction/Prefabs/Screen/pfb_ui_introduction_title_base_screen.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 983a17c7f3594c6449c27147233c7d55
+    m_Address: Assets/SampleGameAssets/UI/Mission/0001/Textures/tex_ui_mis_0001_thumb.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: a40c418c178a6274a892517f43100047
+    m_Address: Assets/SampleGame/UI/OutGame/Prefabs/Screen/pfb_ui_out_game_sortie_difficulty_select_screen.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: ab1b3e5f5cac9ae43a9b169e3cf23944
+    m_Address: Assets/SampleGame/UI/Resident/Prefabs/Screen/pfb_ui_resident_loading_screen.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: acb0786b950db5a4b8a805fc707b17e1
+    m_Address: Assets/SampleGame/Gameplay/Table/dat_gameplay_battle_mission_table.asset
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: c485c29131aef9b4983061b57c9bb1a1
+    m_Address: Assets/SampleGameAssets/UI/Mission/0002/Textures/tex_ui_mis_0002_thumb.png
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: da313beddcd99174fa6a1aba66a1fc87
+    m_Address: Assets/SampleGame/UI/OutGame/Prefabs/Screen/pfb_ui_out_game_sortie_base_screen.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: e2cbc547de584bb4189cb25f8fec913a
+    m_Address: Assets/SampleGame/UI/Introduction/Prefabs/Screen/pfb_ui_introduction_title_option_screen.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: e90cc77ab40acd7449c212852d734a25
+    m_Address: Assets/SampleGameAssets/Actor/Character/0001/Prefabs/pfb_act_chr_0001_00.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: e9bfbb501ea981a4dbac54f6a62c8051
+    m_Address: Assets/SampleGameAssets/Actor/Character/0003/Prefabs/pfb_act_chr_0003_00.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: eabc328819bef264682f7878101d60c3
+    m_Address: Assets/SampleGame/UI/OutGame/Prefabs/Screen/pfb_ui_out_game_sortie_role_select_screen.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: eb9074b43dbef49d2b687af87df71b6c
+    m_Address: Assets/SampleGameAssets/Actor/Character/0002/Prefabs/pfb_act_chr_0002_00.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: ccde74308c09be146ace406d5c88cfe8, type: 2}
   m_SchemaSet:
     m_Schemas:
     - {fileID: 11400000, guid: 9bf4259637fac0f4e89cce928f6cb657, type: 2}
     - {fileID: 11400000, guid: 2ecdcc2cc3ec1fa418885c05f4637cf5, type: 2}
+    m_SchemaDisplayOrder: []
+  m_IncludeInBuild: 1
+  m_IncludeInBuildMigrated: 1

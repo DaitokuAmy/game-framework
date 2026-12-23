@@ -1,5 +1,6 @@
 using SampleGame.Application;
 using SampleGame.Lifecycle;
+using SampleGame.Introduction.Application;
 using VContainer;
 
 namespace SampleGame.Introduction.Lifecycle {
@@ -11,6 +12,7 @@ namespace SampleGame.Introduction.Lifecycle {
         protected override void Configure(IContainerBuilder builder) {
             base.Configure(builder);
             builder.Register<IDialogNavigator, DialogNavigator>(Lifetime.Scoped);
+            builder.Register<TitleUseCase>(Lifetime.Scoped);
         }
 
         /// <inheritdoc/>

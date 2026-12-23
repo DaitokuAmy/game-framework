@@ -23,6 +23,7 @@ namespace SampleGame.Main.Lifecycle {
             public const int Introduction = 100;
             public const int TitleTop = 101;
             public const int TitleOption = 102;
+            public const int TitleBase = 103;
 
             public const int OutGame = 200;
             public const int Sortie = 201;

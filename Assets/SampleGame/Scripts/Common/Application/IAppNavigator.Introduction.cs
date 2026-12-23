@@ -9,11 +9,11 @@ namespace SampleGame.Application {
         /// <summary>
         /// タイトルトップへの遷移
         /// </summary>
-        UniTask TransitionToTitleTop();
+        UniTask TransitionToTitleTopAsync();
         
         /// <summary>
         /// タイトルオプションへの遷移
         /// </summary>
-        UniTask TransitionToTitleOption();
+        UniTask TransitionToTitleOptionAsync();
     }
 }

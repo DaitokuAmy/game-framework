@@ -18,7 +18,8 @@ namespace SampleGame.Main.Lifecycle {
     /// アプリ内遷移制御クラス
     /// </summary>
     public partial class AppNavigator : DisposableUpdatable, IAppNavigator {
-        private static ITransition OutInTransition => new OutInTransition();
+        private const float LoadingMinEffectHoldSeconds = 3.0f;
+
         private static ITransition CrossTransition => new CrossTransition();
         [Inject]
         private ILoadingScreenService _loadingScreen;
@@ -77,35 +78,30 @@ namespace SampleGame.Main.Lifecycle {
         }
 
         /// <summary>
-        /// 常駐 UI のロード完了後に使用する遷移効果を作成する
+        /// セッション間の遷移と、利用可能な場合はローディング演出を作成する
         /// </summary>
-        private ITransitionEffect[] CreateLoadingEffects() {
+        private (ITransition, ITransitionEffect[]) CreateSessionTransitionInfo() {
             if (!_loadingScreen.IsLoaded) {
-                return Array.Empty<ITransitionEffect>();
+                return (new OutInTransition(), Array.Empty<ITransitionEffect>());
             }
 
-            return new ITransitionEffect[] {
+            var transition = new OutInTransition(minEffectHoldSeconds: LoadingMinEffectHoldSeconds);
+            var effects = new ITransitionEffect[] {
                 new LoadingTransitionEffect(_loadingScreen),
             };
+            return (transition, effects);
         }
 
         /// <summary>
         /// デフォルトの遷移情報取得
         /// </summary>
         private (ITransition ITransition, ITransitionEffect[]) GetDefaultTransitionInfo(int nodeId) {
-            var transition = CrossTransition;
-            var effects = Array.Empty<ITransitionEffect>();
-
             // SessionNodeに差があるか
             var currentSessionNode = _engine.GetNodeInParent<SessionNode>();
             var nextSessionNode = _engine.GetNodeInParent<SessionNode>(nodeId);
-            if (currentSessionNode != nextSessionNode) {
-                // OutInTransition, LoadingEffectsにする
-                transition = OutInTransition;
-                effects = CreateLoadingEffects();
-            }
-
-            return (transition, effects);
+            return currentSessionNode != nextSessionNode
+                ? CreateSessionTransitionInfo()
+                : (CrossTransition, Array.Empty<ITransitionEffect>());
         }
 
         /// <summary>
@@ -113,37 +109,23 @@ namespace SampleGame.Main.Lifecycle {
         /// </summary>
         private (ITransition ITransition, ITransitionEffect[]) GetDefaultTransitionInfo<TSessionNodeType>()
             where TSessionNodeType : SceneSessionNode {
-            var transition = CrossTransition;
-            var effects = Array.Empty<ITransitionEffect>();
-
             // 行き先のSessionNodeを含んでいるか
             var sessionNode = _engine.GetNodeInParent<TSessionNodeType>();
-            if (sessionNode == null) {
-                // OutInTransition, LoadingEffectsにする
-                transition = OutInTransition;
-                effects = CreateLoadingEffects();
-            }
-
-            return (transition, effects);
+            return sessionNode == null
+                ? CreateSessionTransitionInfo()
+                : (CrossTransition, Array.Empty<ITransitionEffect>());
         }
 
         /// <summary>
         /// デフォルトの戻り遷移情報取得
         /// </summary>
         private (ITransition ITransition, ITransitionEffect[]) GetDefaultBackTransitionInfo() {
-            var transition = CrossTransition;
-            var effects = Array.Empty<ITransitionEffect>();
-
             // 現在のSessionNodeと戻り先のSessionNodeを比較
             var currentSessionNode = _engine.GetNodeInParent<SceneSessionNode>();
             var backSessionNode = _engine.GetBackNodeInParent<SceneSessionNode>();
-            if (currentSessionNode != backSessionNode) {
-                // OutInTransition, LoadingEffectsにする
-                transition = OutInTransition;
-                effects = CreateLoadingEffects();
-            }
-
-            return (transition, effects);
+            return currentSessionNode != backSessionNode
+                ? CreateSessionTransitionInfo()
+                : (CrossTransition, Array.Empty<ITransitionEffect>());
         }
     }
 }

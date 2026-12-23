@@ -9,13 +9,13 @@ namespace SampleGame.Main.Lifecycle {
     /// </summary>
     partial class AppNavigator {
         /// <inheritdoc/>
-        async UniTask IAppNavigator.TransitionToTitleTop() {
+        async UniTask IAppNavigator.TransitionToTitleTopAsync() {
             var (transition, effects) = GetDefaultTransitionInfo<IntroductionSessionNode>();
             await _engine.TransitionTo<TitleTopScreenNode>(Id.TitleTop, null, transition: transition, effects: effects);
         }
         
         /// <inheritdoc/>
-        async UniTask IAppNavigator.TransitionToTitleOption() {
+        async UniTask IAppNavigator.TransitionToTitleOptionAsync() {
             var (transition, effects) = GetDefaultTransitionInfo<IntroductionSessionNode>();
             await _engine.TransitionTo<TitleOptionScreenNode>(Id.TitleOption, null, transition: transition, effects: effects);
         }
@@ -24,8 +24,10 @@ namespace SampleGame.Main.Lifecycle {
         /// IntroductionのLifecycle構築
         /// </summary>
         private void SetupIntroductionLifecycle(SessionNodeBuilder introduction) {
-            introduction.AddScreen<TitleTopScreenNode>(Id.TitleTop)
-                .AddScreen<TitleOptionScreenNode>(Id.TitleOption);
+            introduction.AddScreen<TitleBaseScreenNode>(Id.TitleBase, title => {
+                title.AddScreen<TitleTopScreenNode>(Id.TitleTop)
+                    .AddScreen<TitleOptionScreenNode>(Id.TitleOption);
+            });
         }
 
         /// <summary>

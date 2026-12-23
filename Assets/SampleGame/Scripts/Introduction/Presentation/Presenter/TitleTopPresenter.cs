@@ -1,7 +1,8 @@
+using Cysharp.Threading.Tasks;
 using GameFramework.UISystem;
 using GameFramework;
 using R3;
-using SampleGame.Application;
+using SampleGame.Introduction.Application;
 using SampleGame.Introduction.View;
 using VContainer;
 
@@ -11,7 +12,7 @@ namespace SampleGame.Introduction.Presentation {
     /// </summary>
     public class TitleTopPresenter : UIScreenPresenter<TitleTopUIScreen> {
         [Inject]
-        private IAppNavigator _appNavigator;
+        private TitleUseCase _titleUseCase;
 
         /// <inheritdoc/>
         public override string ScreenAssetId => "Assets/SampleGame/UI/Introduction/Prefabs/Screen/pfb_ui_introduction_title_top_screen.prefab";
@@ -21,12 +22,12 @@ namespace SampleGame.Introduction.Presentation {
             View.ClickedStartButtonSubject
                 .TakeUntil(scope)
                 .Subscribe(_ => {
-                    _appNavigator.TransitionToSortieTop();
+                    _titleUseCase.StartGameAsync().Forget();
                 });
             View.ClickedOptionButtonSubject
                 .TakeUntil(scope)
                 .Subscribe(_ => {
-                    _appNavigator.TransitionToTitleOption();
+                    _titleUseCase.OpenOptionsAsync().Forget();
                 });
         }
     }

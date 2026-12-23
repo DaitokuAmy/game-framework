@@ -9,26 +9,26 @@ namespace SampleGame.Application {
         /// <summary>
         /// 出撃トップへの遷移
         /// </summary>
-        UniTask TransitionToSortieTop();
+        UniTask TransitionToSortieTopAsync();
         
         /// <summary>
         /// 出撃兵科選択への遷移
         /// </summary>
-        UniTask TransitionToSortieRoleSelect();
+        UniTask TransitionToSortieRoleSelectAsync();
         
         /// <summary>
         /// 出撃兵科情報への遷移
         /// </summary>
-        UniTask TransitionToSortieRoleInformation();
+        UniTask TransitionToSortieRoleInformationAsync();
         
         /// <summary>
         /// 出撃ミッション選択への遷移
         /// </summary>
-        UniTask TransitionToSortieMissionSelect();
+        UniTask TransitionToSortieMissionSelectAsync();
         
         /// <summary>
         /// 出撃難易度選択への遷移
         /// </summary>
-        UniTask TransitionToSortieDifficultySelect();
+        UniTask TransitionToSortieDifficultySelectAsync();
     }
 }

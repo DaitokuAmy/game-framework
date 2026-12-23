@@ -1,0 +1,38 @@
+using System;
+using GameFramework;
+using SampleGame.Core;
+using UnityEngine;
+
+namespace SampleGame.Infrastructure {
+    /// <summary>
+    /// 出撃準備で選択できるミッションの定義
+    /// </summary>
+    [CreateAssetMenu(fileName = "dat_gameplay_battle_mission_table", menuName = "SampleGame/Table/Battle Mission")]
+    public sealed class BattleMissionTableData : ScriptableTableData<string, BattleMissionTableData.Record> {
+        /// <summary>
+        /// ミッション選択に表示する情報
+        /// </summary>
+        [Serializable]
+        public sealed class Record : ITableRecord<string>, IBattleMissionMaster {
+            [SerializeField, Tooltip("ミッションの固定 ID")]
+            private string _id;
+            [SerializeField, Tooltip("ミッションの表示名")]
+            private string _name;
+            [SerializeField, TextArea, Tooltip("作戦の説明")]
+            private string _description;
+            [SerializeField, Tooltip("サムネイルのアセットキー")]
+            private string _thumbnailAssetKey;
+
+            /// <inheritdoc/>
+            string ITableRecord<string>.Id => _id;
+            /// <inheritdoc/>
+            string IBattleMissionMaster.Id => _id;
+            /// <inheritdoc/>
+            string IBattleMissionMaster.Name => _name;
+            /// <inheritdoc/>
+            string IBattleMissionMaster.Description => _description;
+            /// <inheritdoc/>
+            string IBattleMissionMaster.ThumbnailAssetKey => _thumbnailAssetKey;
+        }
+    }
+}

@@ -1,8 +1,15 @@
+using System.Collections;
+using Cysharp.Threading.Tasks;
+using GameFramework;
+using GameFramework.NavigationSystem;
 using SampleGame.Application;
 using SampleGame.DomainService;
 using SampleGame.Infrastructure;
 using SampleGame.Lifecycle;
+using SampleGame.OutGame.Application;
+using SampleGame.OutGame.Infrastructure;
 using VContainer;
+using SceneSessionNode = SampleGame.Lifecycle.SceneSessionNode;
 
 namespace SampleGame.OutGame.Lifecycle {
     /// <summary>
@@ -24,6 +31,12 @@ namespace SampleGame.OutGame.Lifecycle {
             SetupFactories(builder);
         }
 
+        /// <inheritdoc/>
+        protected override IEnumerator InitializeRoutine(TransitionHandle<INavNode> handle, IScope scope) {
+            yield return base.InitializeRoutine(handle, scope);
+            yield return Resolver.Resolve<IMasterRepository>().LoadAsync(scope.Token).ToCoroutine(exceptionHandler: exception => throw exception);
+        }
+
         /// <summary>
         /// Infrastructure初期化
         /// </summary>
@@ -31,6 +44,8 @@ namespace SampleGame.OutGame.Lifecycle {
             builder.Register<IModelRepository, ModelRepository>(Lifetime.Singleton);
             builder.Register<BodyPrefabRepository>(Lifetime.Singleton);
             builder.Register<EnvironmentSceneRepository>(Lifetime.Singleton);
+            builder.Register<IMasterRepository, MasterRepository>(Lifetime.Scoped);
+            builder.Register<IUIAssetRepository, UIAssetRepository>(Lifetime.Scoped);
         }
 
         /// <summary>
@@ -54,7 +69,7 @@ namespace SampleGame.OutGame.Lifecycle {
         /// Application初期化
         /// </summary>
         private void SetupApplications(IContainerBuilder builder) {
-            // builder.Register<OutGameAppService>(Lifetime.Singleton);
+            builder.Register<SortieUseCase>(Lifetime.Scoped);
         }
 
         /// <summary>

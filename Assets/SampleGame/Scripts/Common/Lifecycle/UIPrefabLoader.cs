@@ -16,9 +16,7 @@ namespace SampleGame.Lifecycle {
 
         /// <inheritdoc/>
         public UniTask<GameObject> LoadAsync(string assetId, CancellationToken cancellationToken) {
-            cancellationToken.ThrowIfCancellationRequested();
-            return _storage.LoadAsync<GameObject, UIPrefabAssetRequest>(new UIPrefabAssetRequest(assetId))
-                .ToUniTask<GameObject>();
+            return _storage.LoadAsync<GameObject, UIPrefabAssetRequest>(new UIPrefabAssetRequest(assetId), cancellationToken);
         }
 
         /// <inheritdoc/>

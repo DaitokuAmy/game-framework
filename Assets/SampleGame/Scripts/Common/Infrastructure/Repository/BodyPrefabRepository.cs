@@ -30,8 +30,7 @@ namespace SampleGame.Infrastructure {
         /// </summary>
         public UniTask<GameObject> LoadCharacterPrefabAsync(string assetKey, CancellationToken ct) {
             return _bodyPrefabAssetStorage
-                .LoadAsync<GameObject, CharacterPrefabAssetRequest>(new CharacterPrefabAssetRequest(assetKey))
-                .ToUniTask<GameObject>(cancellationToken: ct);
+                .LoadAsync<GameObject, CharacterPrefabAssetRequest>(new CharacterPrefabAssetRequest(assetKey), ct);
         }
 
         /// <summary>

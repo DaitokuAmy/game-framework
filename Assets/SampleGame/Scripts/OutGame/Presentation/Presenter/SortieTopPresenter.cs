@@ -1,7 +1,8 @@
+using Cysharp.Threading.Tasks;
 using GameFramework.UISystem;
 using GameFramework;
 using R3;
-using SampleGame.Application;
+using SampleGame.OutGame.Application;
 using SampleGame.OutGame.View;
 using VContainer;
 
@@ -11,7 +12,7 @@ namespace SampleGame.OutGame.Presentation {
     /// </summary>
     public class SortieTopPresenter : UIScreenPresenter<SortieTopUIScreen> {
         [Inject]
-        private IAppNavigator _appNavigator;
+        private SortieUseCase _sortieUseCase;
 
         /// <inheritdoc/>
         public override string ScreenAssetId => "Assets/SampleGame/UI/OutGame/Prefabs/Screen/pfb_ui_out_game_sortie_top_screen.prefab";
@@ -23,10 +24,10 @@ namespace SampleGame.OutGame.Presentation {
                 .Subscribe(idx => {
                     switch (idx) {
                         case 0:
-                            _appNavigator.TransitionToSortieMissionSelect();
+                            _sortieUseCase.OpenMissionSelectionAsync().Forget();
                             break;
                         case 1:
-                            _appNavigator.TransitionToSortieRoleSelect();
+                            _sortieUseCase.OpenRoleSelectionAsync().Forget();
                             break;
                     }
                 });

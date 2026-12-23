@@ -8,11 +8,11 @@ namespace SampleGame.Application {
         /// <summary>
         /// バトルへの遷移
         /// </summary>
-        UniTask TransitionToBattle();
+        UniTask TransitionToBattleAsync();
         
         /// <summary>
         /// バトル中ポーズへの遷移
         /// </summary>
-        UniTask TransitionToBattlePause();
+        UniTask TransitionToBattlePauseAsync();
     }
 }

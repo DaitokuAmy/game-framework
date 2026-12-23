@@ -47,7 +47,7 @@ namespace SampleGame.Infrastructure {
         /// </summary>
         private async UniTask<Scene> LoadSceneAsyncInternal(FieldSceneRequest request, CancellationToken ct) {
             var process = _environmentSceneStorage.LoadAsync(request);
-            await process.ToUniTask(cancellationToken: ct);
+            await process.WaitForLoadAsync(cancellationToken: ct);
 
             if (process.Exception != null) {
                 Debug.LogException(process.Exception);

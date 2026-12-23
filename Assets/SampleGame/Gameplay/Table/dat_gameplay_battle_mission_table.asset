@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4786a10838addc042b5f901890a36447, type: 3}
+  m_Name: dat_gameplay_battle_mission_table
+  m_EditorClassIdentifier: SampleGame.Infrastructure::SampleGame.Infrastructure.BattleMissionTableData
+  _records:
+  - _id: mission_001
+    _name: "\u5C71\u5CB3\u4E2D\u7D99\u5C40"
+    _description: "\u5C71\u5CB3\u9053\u8DEF\u3092\u9032\u307F\u3001\u4E2D\u7D99\u5C40\u5468\u8FBA\u3092\u8ABF\u67FB\u3059\u308B\u3002"
+    _thumbnailAssetKey: 0001
+  - _id: mission_002
+    _name: "\u6E13\u8C37\u306E\u88DC\u7D66\u8DEF"
+    _description: "\u6E13\u8C37\u3092\u629C\u3051\u3001\u88DC\u7D66\u8ECA\u4E21\u304C\u5229\u7528\u3067\u304D\u308B\u7D4C\u8DEF\u3092\u78BA\u8A8D\u3059\u308B\u3002"
+    _thumbnailAssetKey: 0002
+  - _id: mission_003
+    _name: "\u9727\u306E\u89B3\u6E2C\u6240"
+    _description: "\u8996\u754C\u306E\u60AA\u3044\u5C71\u8179\u3092\u9032\u307F\u3001\u89B3\u6E2C\u6240\u306E\u901A\u4FE1\u8A2D\u5099\u3092\u8ABF\u67FB\u3059\u308B\u3002"
+    _thumbnailAssetKey: 0003
+  - _id: mission_004
+    _name: "\u5317\u7A1C\u8ABF\u67FB"
+    _description: "\u5317\u5074\u306E\u7A1C\u7DDA\u3092\u305F\u3069\u308A\u3001\u6307\u5B9A\u533A\u57DF\u306E\u72B6\u6CC1\u3092\u78BA\u8A8D\u3059\u308B\u3002"
+    _thumbnailAssetKey: 0004
