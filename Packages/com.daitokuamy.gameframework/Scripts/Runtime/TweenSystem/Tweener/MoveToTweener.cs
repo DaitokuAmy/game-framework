@@ -13,6 +13,10 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// 初期化（fromはBegin時にキャプチャ）
         /// </summary>
+        /// <param name="target">補間対象のコンポーネント</param>
+        /// <param name="to">終了位置</param>
+        /// <param name="duration">1 サイクルの補間時間（秒）</param>
+        /// <param name="space">補間に使う座標空間</param>
         public MoveToTweener Setup(Transform target, Vector3 to, float duration, Space space = Space.World) {
             _target = target;
             _to = to;

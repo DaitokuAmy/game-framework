@@ -84,6 +84,7 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// 補間値を適用（eased: 0..1）
         /// </summary>
+        /// <param name="eased">イージング適用後の補間割合</param>
         protected abstract void Apply(float eased);
 
         /// <inheritdoc/>
@@ -103,6 +104,7 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// Easeを設定
         /// </summary>
+        /// <param name="ease">適用するイージングの種類</param>
         public Tweener SetEase(EaseType ease) {
             Ease = ease;
             _curve = null;
@@ -112,6 +114,7 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// 補間カーブを設定
         /// </summary>
+        /// <param name="curve">適用する補間曲線</param>
         public Tweener SetCurve(AnimationCurve curve) {
             _curve = curve == null ? null : new TweenCurve(curve);
             return this;
@@ -120,6 +123,7 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// イージングまたは補間カーブの設定を適用
         /// </summary>
+        /// <param name="curve">適用する補間曲線</param>
         public Tweener SetTweenCurve(TweenCurve curve) {
             _curve = curve;
             return this;
@@ -128,6 +132,7 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// 補間率を評価
         /// </summary>
+        /// <param name="t01">イージング適用前の補間割合</param>
         protected float EvaluateEased(float t01) {
             return _curve?.Evaluate(0.0f, 1.0f, t01) ?? Ease.Evaluate(t01);
         }
@@ -135,6 +140,7 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// durationを設定（Poolから借りた直後に呼び出し）
         /// </summary>
+        /// <param name="duration">1 サイクルの補間時間（秒）</param>
         protected void SetupDuration(float duration) {
             Length = Mathf.Max(0.0001f, duration);
         }

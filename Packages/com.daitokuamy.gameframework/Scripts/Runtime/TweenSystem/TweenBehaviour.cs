@@ -124,6 +124,7 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// Editor Previewで変更するプロパティを登録する
         /// </summary>
+        /// <param name="registry">プレビュー対象プロパティの登録先</param>
         public void RegisterEditorPreviewProperties(ITweenPreviewPropertyRegistry registry) {
             if (registry == null) {
                 throw new ArgumentNullException(nameof(registry));
@@ -161,6 +162,7 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// Editor Previewを更新する
         /// </summary>
+        /// <param name="deltaTime">今回進める時間（秒）</param>
         public void TickEditorPreview(float deltaTime) {
             var elapsedTime = Mathf.Max(0.0f, deltaTime);
             _editorPreviewTweenPlayer?.Tick(elapsedTime);
@@ -201,6 +203,7 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// Editor Previewで変更するプロパティを登録する
         /// </summary>
+        /// <param name="registry">プレビュー対象プロパティの登録先</param>
         protected virtual void RegisterPreviewProperties(ITweenPreviewPropertyRegistry registry) {
         }
 #endif
@@ -266,6 +269,7 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// 共有クロック上のサイクル位置を取得する
         /// </summary>
+        /// <param name="clockTime">同期に使用する共有時刻（秒）</param>
         private double GetCyclePhase(double clockTime) {
             var period = GetPeriod();
             var phase = (clockTime + _cycleOffset) % period;

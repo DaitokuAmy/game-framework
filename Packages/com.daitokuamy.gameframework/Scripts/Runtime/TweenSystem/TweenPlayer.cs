@@ -75,6 +75,7 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// Tweenerを生成
         /// </summary>
+        /// <typeparam name="TTweener">プールから取得する Tweener の型</typeparam>
         public TTweener CreateTweener<TTweener>()
             where TTweener : Tweener, new() {
             var t = _registry.Get<TTweener>();
@@ -84,6 +85,8 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// Tweenを再生
         /// </summary>
+        /// <param name="tween">再生する Tween</param>
+        /// <returns>再生中の Tween を操作するハンドル</returns>
         public TweenHandle Play(Tween tween) {
             if (_disposed) {
                 throw new ObjectDisposedException(nameof(TweenPlayer));
@@ -113,6 +116,7 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// 更新
         /// </summary>
+        /// <param name="deltaTime">今回進める時間（秒）</param>
         public void Tick(float deltaTime) {
             if (_disposed || _tickingTween != null) {
                 return;
@@ -155,6 +159,8 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// Handleの有効性を判定
         /// </summary>
+        /// <param name="id">再生エントリの ID</param>
+        /// <param name="version">再生エントリの世代</param>
         public bool IsHandleValid(int id, int version) {
             if ((uint)id >= (uint)_entries.Count) {
                 return false;
@@ -167,6 +173,8 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// 指定Handleが完了しているかを判定
         /// </summary>
+        /// <param name="id">再生エントリの ID</param>
+        /// <param name="version">再生エントリの世代</param>
         public bool IsCompleted(int id, int version) {
             if ((uint)id >= (uint)_entries.Count) {
                 return false;
@@ -183,6 +191,8 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// 指定HandleのTweenをキャンセル（Kill）
         /// </summary>
+        /// <param name="id">再生エントリの ID</param>
+        /// <param name="version">再生エントリの世代</param>
         internal void Cancel(int id, int version) {
             if (!IsHandleValid(id, version)) {
                 return;
@@ -196,6 +206,8 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// 指定HandleのTweenを強制完了
         /// </summary>
+        /// <param name="id">再生エントリの ID</param>
+        /// <param name="version">再生エントリの世代</param>
         internal void ForceComplete(int id, int version) {
             if (!IsHandleValid(id, version)) {
                 return;
@@ -251,6 +263,8 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// 指定HandleのTweenを一時停止
         /// </summary>
+        /// <param name="id">再生エントリの ID</param>
+        /// <param name="version">再生エントリの世代</param>
         public void Pause(int id, int version) {
             if (!IsHandleValid(id, version)) {
                 return;
@@ -262,6 +276,8 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// 指定HandleのTweenを再開
         /// </summary>
+        /// <param name="id">再生エントリの ID</param>
+        /// <param name="version">再生エントリの世代</param>
         public void Resume(int id, int version) {
             if (!IsHandleValid(id, version)) {
                 return;
@@ -273,6 +289,7 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// 再生エントリを確保
         /// </summary>
+        /// <param name="tween">対象の Tween</param>
         private int AllocateEntry(Tween tween) {
             int id;
 
@@ -294,6 +311,7 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// 再生中 ID 一覧から指定エントリを削除
         /// </summary>
+        /// <param name="id">再生エントリの ID</param>
         private void RemovePlayingId(int id) {
             for (var i = _playingIds.Count - 1; i >= 0; i--) {
                 if (_playingIds[i] == id) {
@@ -306,6 +324,7 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// 再生エントリを回収し、TweenをPoolに返却
         /// </summary>
+        /// <param name="id">再生エントリの ID</param>
         private void CleanupEntry(int id) {
             var entry = _entries[id];
             if (!entry.Alive || entry.Tween == null) {
@@ -335,6 +354,7 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// TweenをPoolに返却（子→親の順）
         /// </summary>
+        /// <param name="root">返却する Tween 階層のルート</param>
         private void ReturnTween(Tween root) {
             _returnStack.Push(root);
 

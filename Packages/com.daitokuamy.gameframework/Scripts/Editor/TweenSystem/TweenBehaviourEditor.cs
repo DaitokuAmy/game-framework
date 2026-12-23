@@ -56,6 +56,7 @@ namespace GameFramework.Editor.TweenSystem {
         /// <summary>
         /// Previewを開始する
         /// </summary>
+        /// <param name="tweenBehaviour">プレビューを開始する TweenBehaviour</param>
         private void StartPreview(TweenBehaviour tweenBehaviour) {
             AnimationMode.StartAnimationMode();
             _ownsAnimationMode = true;
@@ -95,6 +96,7 @@ namespace GameFramework.Editor.TweenSystem {
         /// <summary>
         /// Previewを停止する
         /// </summary>
+        /// <param name="delayAnimationModeStop">AnimationMode の終了を遅延させる場合は true</param>
         private void StopPreview(bool delayAnimationModeStop = false) {
             EditorApplication.update -= UpdatePreview;
             EditorApplication.focusChanged -= OnEditorFocusChanged;
@@ -153,6 +155,7 @@ namespace GameFramework.Editor.TweenSystem {
         /// <summary>
         /// Unity Editorのフォーカス変更時処理
         /// </summary>
+        /// <param name="hasFocus">Editor にフォーカスがある場合は true</param>
         private void OnEditorFocusChanged(bool hasFocus) {
             if (!hasFocus) {
                 StopPreview();
@@ -169,6 +172,7 @@ namespace GameFramework.Editor.TweenSystem {
         /// <summary>
         /// Play Mode状態変更時処理
         /// </summary>
+        /// <param name="state">変更後の Play Mode 状態</param>
         private void OnPlayModeStateChanged(PlayModeStateChange state) {
             if (state == PlayModeStateChange.ExitingEditMode) {
                 StopPreview();

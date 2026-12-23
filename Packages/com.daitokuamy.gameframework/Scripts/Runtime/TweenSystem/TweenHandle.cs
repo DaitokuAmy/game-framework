@@ -16,6 +16,9 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// コンストラクタ（Playerからのみ生成）
         /// </summary>
+        /// <param name="owner">Tween を管理するプレイヤー</param>
+        /// <param name="id">再生エントリの ID</param>
+        /// <param name="version">再生エントリの世代</param>
         public TweenHandle(TweenPlayer owner, int id, int version) {
             _owner = owner;
             _id = id;

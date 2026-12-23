@@ -82,6 +82,7 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// 進行処理
         /// </summary>
+        /// <param name="deltaTime">今回進める時間（秒）</param>
         protected abstract void OnTick(float deltaTime);
 
         /// <summary>
@@ -117,6 +118,7 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// 完了時に自動回収するかどうかを設定
         /// </summary>
+        /// <param name="autoKill">完了後に自動回収する場合は true</param>
         public Tween SetAutoKill(bool autoKill) {
             AutoKill = autoKill;
             return this;
@@ -125,6 +127,7 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// loop方式を指定して無限loopを設定
         /// </summary>
+        /// <param name="loopType">サイクル間の再生方式</param>
         public Tween SetLoops(LoopType loopType = LoopType.Restart) {
             return SetLoops(-1, loopType);
         }
@@ -132,6 +135,8 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// loop回数とloop方式を設定
         /// </summary>
+        /// <param name="loops">総サイクル数（無限に再生する場合は -1）</param>
+        /// <param name="loopType">サイクル間の再生方式</param>
         public Tween SetLoops(int loops, LoopType loopType = LoopType.Restart) {
             if (loops == 0 || loops < -1) {
                 throw new ArgumentOutOfRangeException(nameof(loops));
@@ -157,6 +162,7 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// loop完了後から次のloop開始までの待機時間を設定
         /// </summary>
+        /// <param name="seconds">サイクル間の待機時間（秒）</param>
         public Tween SetLoopInterval(float seconds) {
             if (seconds < 0.0f || float.IsNaN(seconds) || float.IsInfinity(seconds)) {
                 throw new ArgumentOutOfRangeException(nameof(seconds));
@@ -177,6 +183,7 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// 完了時コールバックを追加
         /// </summary>
+        /// <param name="callback">追加するコールバック</param>
         public Tween OnComplete(Action callback) {
             _complateAction += callback;
             return this;
@@ -185,6 +192,7 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// Cancel（Kill）時コールバックを追加
         /// </summary>
+        /// <param name="callback">追加するコールバック</param>
         public Tween OnCancel(Action callback) {
             _killAction += callback;
             return this;
@@ -193,6 +201,7 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// Kill時コールバックを追加
         /// </summary>
+        /// <param name="callback">追加するコールバック</param>
         public Tween OnKill(Action callback) {
             _killAction += callback;
             return this;
@@ -272,6 +281,7 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// Tick更新（Playerが呼び出し）
         /// </summary>
+        /// <param name="deltaTime">今回進める時間（秒）</param>
         public void TickInternal(float deltaTime) {
             if (_state != TweenState.Playing) {
                 return;
@@ -317,6 +327,7 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// 指定loop方式をサポートしているか
         /// </summary>
+        /// <param name="loopType">サイクル間の再生方式</param>
         protected virtual bool SupportsLoopType(LoopType loopType) {
             return loopType == LoopType.Restart || loopType == LoopType.Yoyo;
         }
@@ -324,6 +335,7 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// loop間の待機時間を消費し、補間へ渡す残り時間を返す
         /// </summary>
+        /// <param name="deltaTime">今回進める時間（秒）</param>
         protected float ConsumeLoopInterval(float deltaTime) {
             if (IsKilled || IsPaused || IsComplete) {
                 return 0.0f;
@@ -349,6 +361,7 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// Sequence 所有者を設定
         /// </summary>
+        /// <param name="owner">子 Tween を所有するシーケンス</param>
         internal void SetSequenceOwnerInternal(Sequence owner) {
             _sequenceOwner = owner;
         }
@@ -356,6 +369,7 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// 指定した Sequence が所有者の場合のみ関連付けを解除
         /// </summary>
+        /// <param name="owner">子 Tween を所有するシーケンス</param>
         internal void ClearSequenceOwnerInternal(Sequence owner) {
             if (_sequenceOwner == owner) {
                 _sequenceOwner = null;
@@ -430,6 +444,7 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// loop適用後の総再生時間を返す
         /// </summary>
+        /// <param name="cycleDuration">待機時間を含まない 1 サイクルの長さ（秒）</param>
         protected float GetDurationWithLoops(float cycleDuration) {
             if (_loops == -1) {
                 return float.PositiveInfinity;

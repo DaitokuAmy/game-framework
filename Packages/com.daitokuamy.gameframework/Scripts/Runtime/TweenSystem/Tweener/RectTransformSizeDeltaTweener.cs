@@ -12,6 +12,9 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// 初期化（fromはBegin時にキャプチャ）
         /// </summary>
+        /// <param name="target">補間対象のコンポーネント</param>
+        /// <param name="to">終了時の sizeDelta</param>
+        /// <param name="duration">1 サイクルの補間時間（秒）</param>
         public RectTransformSizeDeltaTweener Setup(RectTransform target, Vector2 to, float duration) {
             _target = target;
             _to = to;

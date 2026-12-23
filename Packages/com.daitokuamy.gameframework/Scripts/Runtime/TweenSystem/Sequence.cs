@@ -130,6 +130,7 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// PlayerがPoolから借りた直後の初期化
         /// </summary>
+        /// <param name="owner">Tween を管理するプレイヤー</param>
         public void Setup(TweenPlayer owner) {
             _owner = owner;
             _itemsCount = 0;
@@ -144,6 +145,7 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// 直列に追加（末尾に積む）
         /// </summary>
+        /// <param name="tween">シーケンスに追加する子 Tween</param>
         public Sequence Append(Tween tween) {
             ValidateCanModify(tween);
             EnsureCapacity(_itemsCount + 1);
@@ -166,6 +168,7 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// 直前のAppend開始時刻に並列追加
         /// </summary>
+        /// <param name="tween">シーケンスに追加する子 Tween</param>
         public Sequence Join(Tween tween) {
             ValidateCanModify(tween);
             EnsureCapacity(_itemsCount + 1);
@@ -187,6 +190,8 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// 指定時刻に挿入（任意時刻開始）
         /// </summary>
+        /// <param name="at">シーケンスの開始を 0 とした挿入時刻（秒）</param>
+        /// <param name="tween">シーケンスに追加する子 Tween</param>
         public Sequence Insert(float at, Tween tween) {
             ValidateCanModify(tween);
             EnsureCapacity(_itemsCount + 1);
@@ -205,6 +210,7 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// インターバル（Delay）をAppend
         /// </summary>
+        /// <param name="seconds">待機時間（秒）</param>
         public Sequence AppendInterval(float seconds) {
             ValidateCanModify();
             var delay = _owner.CreateTweener<DelayTweener>();
@@ -222,6 +228,7 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// 子Tweenを取得（Playerがツリー回収に使用）
         /// </summary>
+        /// <param name="index">子 Tween のインデックス</param>
         public Tween GetChild(int index) {
             if ((uint)index >= (uint)_itemsCount) {
                 throw new ArgumentOutOfRangeException(nameof(index));
@@ -233,6 +240,7 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// 内部配列容量を確保
         /// </summary>
+        /// <param name="required">確保する子 Tween の数</param>
         public void EnsureCapacity(int required) {
             if (_itemsCapacity >= required) {
                 return;
@@ -257,6 +265,7 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// 現在の時間範囲だけシーケンスを進める
         /// </summary>
+        /// <param name="deltaTime">今回進める時間（秒）</param>
         private void Advance(float deltaTime) {
             var prev = _time;
             _time += deltaTime;
@@ -319,6 +328,7 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// 追加対象の Tween が Sequence に組み込める状態かを検証
         /// </summary>
+        /// <param name="tween">シーケンスに追加する子 Tween</param>
         private void ValidateCanModify(Tween tween) {
             if (tween == null) {
                 throw new ArgumentNullException(nameof(tween));

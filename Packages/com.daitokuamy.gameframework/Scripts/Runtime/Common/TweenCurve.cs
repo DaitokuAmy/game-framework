@@ -17,6 +17,7 @@ namespace GameFramework {
         /// <summary>
         /// コンストラクタ
         /// </summary>
+        /// <param name="easeType">適用するイージングの種類</param>
         public TweenCurve(EaseType easeType) {
             _useAnimationCurve = false;
             _easeType = easeType;
@@ -25,6 +26,7 @@ namespace GameFramework {
         /// <summary>
         /// コンストラクタ
         /// </summary>
+        /// <param name="animationCurve">適用するアニメーションカーブ</param>
         public TweenCurve(AnimationCurve animationCurve) {
             _useAnimationCurve = true;
             _animationCurve = animationCurve;

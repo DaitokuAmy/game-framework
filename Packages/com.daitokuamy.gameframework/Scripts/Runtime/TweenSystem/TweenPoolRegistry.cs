@@ -21,6 +21,7 @@ namespace GameFramework.TweenSystem {
             /// <summary>
             /// 要素を返却
             /// </summary>
+            /// <param name="element">プールに返却する要素</param>
             void Release(object element);
         }
 
@@ -52,6 +53,7 @@ namespace GameFramework.TweenSystem {
             /// <summary>
             /// 型付きで要素を返却
             /// </summary>
+            /// <param name="element">プールに返却する要素</param>
             public void ReleaseTyped(T element) {
                 _pool.Release(element);
             }
@@ -72,6 +74,7 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// 型Tの要素を取得（未登録の場合は自動登録）
         /// </summary>
+        /// <typeparam name="T">取得する要素の型</typeparam>
         public T Get<T>() where T : class, new() {
             var type = typeof(T);
 
@@ -86,6 +89,7 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// 要素を返却（型はelement.GetType()で解決）
         /// </summary>
+        /// <param name="element">プールに返却する要素</param>
         public void Release(object element) {
             var type = element.GetType();
 
@@ -96,6 +100,11 @@ namespace GameFramework.TweenSystem {
             pool.Release(element);
         }
 
+        /// <summary>
+        /// 要素を実行時の型に対応するプールへ返却する
+        /// </summary>
+        /// <param name="element">返却する要素</param>
+        /// <returns>対応するプールがあり、要素を返却した場合は true</returns>
         public bool TryReturn(object element) {
             var type = element.GetType();
 

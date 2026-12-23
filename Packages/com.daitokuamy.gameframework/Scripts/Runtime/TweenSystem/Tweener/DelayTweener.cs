@@ -6,6 +6,7 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// 初期化
         /// </summary>
+        /// <param name="seconds">待機時間（秒）</param>
         public DelayTweener Setup(float seconds) {
             SetupDuration(seconds);
             return this;

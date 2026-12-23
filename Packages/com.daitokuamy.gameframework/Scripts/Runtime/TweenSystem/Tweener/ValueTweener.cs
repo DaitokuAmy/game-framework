@@ -14,6 +14,11 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// 開始値、終了値、反映処理を設定
         /// </summary>
+        /// <param name="from">補間の開始値</param>
+        /// <param name="to">補間の終了値</param>
+        /// <param name="duration">1 サイクルの補間時間（秒）</param>
+        /// <param name="onUpdate">補間値を受け取るコールバック</param>
+        /// <param name="getFrom">再生開始時に開始値を取得する関数</param>
         internal ValueTweener Setup(float from, float to, float duration, Action<float> onUpdate, Func<float> getFrom = null) {
             _from = from;
             _to = to;

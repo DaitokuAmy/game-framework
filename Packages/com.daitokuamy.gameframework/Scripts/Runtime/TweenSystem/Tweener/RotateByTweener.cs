@@ -14,6 +14,11 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// 初期化（fromはBegin時にキャプチャ）
         /// </summary>
+        /// <param name="target">補間対象のコンポーネント</param>
+        /// <param name="axis">回転軸</param>
+        /// <param name="angle">回転量（度）</param>
+        /// <param name="duration">1 サイクルの補間時間（秒）</param>
+        /// <param name="space">補間に使う座標空間</param>
         public RotateByTweener Setup(Transform target, Vector3 axis, float angle, float duration, Space space = Space.Self) {
             _target = target;
             _axis = axis.normalized;

@@ -12,6 +12,9 @@ namespace GameFramework.TweenSystem {
         /// <summary>
         /// 初期化（fromはBegin時にキャプチャ）
         /// </summary>
+        /// <param name="target">補間対象のコンポーネント</param>
+        /// <param name="to">終了時のローカルスケール</param>
+        /// <param name="duration">1 サイクルの補間時間（秒）</param>
         public ScaleToTweener Setup(Transform target, Vector3 to, float duration) {
             _target = target;
             _to = to;
