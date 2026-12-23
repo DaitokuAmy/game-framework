@@ -1,12 +1,96 @@
 using System;
 using GameFramework.TweenSystem;
 using NUnit.Framework;
+using UnityEngine;
 
 namespace GameFramework.Tests {
     /// <summary>
     /// TweenSystem の回帰テスト
     /// </summary>
     public class TweenSystemTests {
+        [Test]
+        public void ValueTo_ForceCompleteFromUpdate_ShouldCompleteOnce() {
+            using var player = new TweenPlayer();
+            var handle = default(TweenHandle);
+            var updateCount = 0;
+            var completeCount = 0;
+            var value = 0.0f;
+            var tween = player.ValueTo(0.0f, 1.0f, 1.0f, next => {
+                value = next;
+                updateCount++;
+                // Limit recursion so a regression fails the assertion instead of stopping the test runner.
+                if (updateCount <= 2) {
+                    handle.ForceComplete();
+                }
+            }).OnComplete(() => completeCount++);
+
+            handle = player.Play(tween);
+            player.Tick(0.5f);
+
+            Assert.That(updateCount, Is.EqualTo(2));
+            Assert.That(value, Is.EqualTo(1.0f));
+            Assert.That(completeCount, Is.EqualTo(1));
+            Assert.That(handle.IsCompleted, Is.True);
+        }
+
+        [Test]
+        public void Sequence_Restart_ShouldRestoreInReverseCaptureOrder() {
+            using var player = new TweenPlayer();
+            var value = 1.0f;
+            var sequence = player.CreateSequence()
+                .Insert(2.0f, player.ValueTo(() => value, 3.0f, 1.0f, next => value = next))
+                .Insert(1.0f, player.ValueTo(() => value, 2.0f, 1.0f, next => value = next))
+                .SetLoops(2);
+
+            player.Play(sequence);
+            player.Tick(1.5f);
+            player.Tick(0.5f);
+            player.Tick(1.0f);
+            Assert.That(value, Is.EqualTo(1.0f));
+
+            player.Tick(0.5f);
+            Assert.That(value, Is.EqualTo(1.0f));
+        }
+
+        [Test]
+        public void ValueTo_ShouldReadStartAtPlaybackAndApplyCurve() {
+            using var player = new TweenPlayer();
+            var from = 1.0f;
+            var value = 0.0f;
+            var curve = AnimationCurve.Linear(0.0f, 0.0f, 1.0f, 0.5f);
+            var tween = player.ValueTo(() => from, 10.0f, 1.0f, next => value = next)
+                .SetTweenCurve(new TweenCurve(curve));
+
+            from = 2.0f;
+            var handle = player.Play(tween);
+            player.Tick(0.5f);
+            Assert.That(value, Is.EqualTo(4.0f).Within(0.0001f));
+
+            handle.ForceComplete();
+            Assert.That(value, Is.EqualTo(6.0f).Within(0.0001f));
+            Assert.That(handle.IsCompleted, Is.True);
+        }
+
+        [Test]
+        public void ValueTo_ShouldAllowCancelAndStartTweenFromUpdate() {
+            using var player = new TweenPlayer();
+            var replacedValue = 0.0f;
+            var handle = default(TweenHandle);
+            handle = player.Play(player.ValueTo(0.0f, 1.0f, 1.0f, value => {
+                handle.Cancel();
+                Assert.That(handle.IsValid, Is.False);
+                player.Play(player.ValueTo(0.0f, 1.0f, 1.0f, next => replacedValue = next));
+            }).SetLoops());
+
+            player.Tick(1.25f);
+            Assert.That(handle.IsValid, Is.False);
+            Assert.That(handle.IsCompleted, Is.False);
+            Assert.That(replacedValue, Is.Zero);
+
+            player.Tick(0.5f);
+            Assert.That(replacedValue, Is.EqualTo(0.5f));
+        }
+
         /// <summary>
         /// 正常完了した Handle は回収後も完了扱いを維持することを検証
         /// </summary>

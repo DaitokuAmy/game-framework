@@ -1,5 +1,6 @@
 using System;
 using System.Buffers;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace GameFramework.TweenSystem {
@@ -16,6 +17,7 @@ namespace GameFramework.TweenSystem {
             public float End;
         }
 
+        private readonly List<int> _startOrder = new();
         private TweenPlayer _owner = null!;
 
         private Item[] _items = null!;
@@ -30,7 +32,10 @@ namespace GameFramework.TweenSystem {
         private float _groupEnd;
 
         /// <inheritdoc/>
-        public override float Duration => _duration;
+        public override float Duration => GetDurationWithLoops(_duration);
+
+        /// <inheritdoc/>
+        protected override float CycleDuration => _duration;
 
         /// <inheritdoc/>
         protected override void OnBegin() {
@@ -39,44 +44,37 @@ namespace GameFramework.TweenSystem {
 
         /// <inheritdoc/>
         protected override void OnTick(float deltaTime) {
-            var prev = _time;
-            _time += deltaTime;
+            var remaining = deltaTime;
 
-            for (var i = 0; i < _itemsCount; i++) {
-                ref var item = ref _items[i];
-
-                if (item.Tween.IsComplete || item.Tween.IsKilled) {
-                    continue;
+            while (remaining > 0.0f) {
+                remaining = ConsumeLoopInterval(remaining);
+                if (remaining <= 0.0f) {
+                    return;
                 }
 
-                if (_time < item.Start) {
-                    continue;
+                var cycleRemaining = Mathf.Max(0.0f, _duration - _time);
+                var step = _duration > 0.0f ? Mathf.Min(remaining, cycleRemaining) : remaining;
+                Advance(step);
+                remaining -= step;
+
+                if (_time < _duration) {
+                    return;
                 }
 
-                if (prev <= item.Start) {
-                    item.Tween.BeginInternal();
+                if (CompleteCycleInternal()) {
+                    return;
                 }
 
-                var tickStart = Mathf.Max(prev, item.Start);
-                var tickEnd = Mathf.Min(_time, item.End);
-                var dt = tickEnd - tickStart;
-
-                if (dt > 0.0f) {
-                    item.Tween.TickInternal(dt);
+                if (_duration <= 0.0f) {
+                    return;
                 }
-            }
-
-            if (_time >= _duration) {
-                CompleteInternal();
             }
         }
 
         /// <inheritdoc/>
         protected override void OnForceComplete() {
             var remaining = _duration - _time;
-            if (remaining > 0.0f) {
-                OnTick(remaining);
-            }
+            Advance(Mathf.Max(0.0f, remaining));
         }
 
         /// <inheritdoc/>
@@ -87,11 +85,31 @@ namespace GameFramework.TweenSystem {
         }
 
         /// <inheritdoc/>
+        protected override void OnPrepareForLoopRestart() {
+            _time = 0.0f;
+
+            for (var i = 0; i < _itemsCount; i++) {
+                _items[i].Tween.RestartFromBeginningInternal();
+            }
+        }
+
+        /// <inheritdoc/>
+        protected override void OnApplyLoopStartState() {
+            ApplyLoopStartStatesInReverseOrder();
+        }
+
+        /// <inheritdoc/>
+        protected override bool SupportsLoopType(LoopType loopType) {
+            return loopType == LoopType.Restart;
+        }
+
+        /// <inheritdoc/>
         protected override void OnReset() {
             for (var i = 0; i < _itemsCount; i++) {
                 _items[i].Tween?.ClearSequenceOwnerInternal(this);
             }
 
+            _startOrder.Clear();
             _owner = null!;
             _time = 0.0f;
             _duration = 0.0f;
@@ -237,11 +255,64 @@ namespace GameFramework.TweenSystem {
         }
 
         /// <summary>
+        /// 現在の時間範囲だけシーケンスを進める
+        /// </summary>
+        private void Advance(float deltaTime) {
+            var prev = _time;
+            _time += deltaTime;
+
+            for (var i = 0; i < _itemsCount; i++) {
+                ref var item = ref _items[i];
+
+                if (item.Tween.IsComplete || item.Tween.IsKilled) {
+                    continue;
+                }
+
+                if (_time < item.Start) {
+                    continue;
+                }
+
+                if (prev <= item.Start && item.Tween.IsIdleInternal) {
+                    if (!item.Tween.HasBegunInternal) {
+                        _startOrder.Add(i);
+                    }
+
+                    item.Tween.BeginInternal();
+                }
+
+                var tickStart = Mathf.Max(prev, item.Start);
+                var tickEnd = Mathf.Min(_time, item.End);
+                var dt = tickEnd - tickStart;
+
+                if (dt > 0.0f) {
+                    item.Tween.TickInternal(dt);
+                }
+
+                if (_time >= item.End && !item.Tween.IsComplete && !item.Tween.IsKilled) {
+                    item.Tween.ForceComplete();
+                }
+
+                if (IsKilled || IsPaused) {
+                    return;
+                }
+            }
+        }
+
+        /// <summary>
+        /// loop再開時の開始状態を逆順で反映
+        /// </summary>
+        private void ApplyLoopStartStatesInReverseOrder() {
+            for (var i = _startOrder.Count - 1; i >= 0; i--) {
+                _items[_startOrder[i]].Tween.ApplyLoopStartStateInternal();
+            }
+        }
+
+        /// <summary>
         /// 再生開始後に Sequence を変更しないことを検証
         /// </summary>
         private void ValidateCanModify() {
-            if (!IsIdleInternal) {
-                throw new InvalidOperationException("Cannot modify a sequence after playback has started.");
+            if (!IsIdleInternal || HasSequenceOwnerInternal) {
+                throw new InvalidOperationException("Cannot modify a sequence after it has been added to another sequence or playback has started.");
             }
         }
 
@@ -257,6 +328,10 @@ namespace GameFramework.TweenSystem {
 
             if (ReferenceEquals(tween, this)) {
                 throw new InvalidOperationException("A sequence cannot contain itself.");
+            }
+
+            if (tween.IsInfiniteLoopInternal || float.IsInfinity(tween.Duration)) {
+                throw new InvalidOperationException("Infinite loops are not supported inside a Sequence.");
             }
 
             if (!tween.IsIdleInternal) {

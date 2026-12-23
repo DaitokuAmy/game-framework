@@ -5,34 +5,80 @@ namespace GameFramework.TweenSystem {
     /// 1つの補間を行うTweenerの基底
     /// </summary>
     public abstract class Tweener : Tween {
-        /// <summary>Ease 種別</summary>
-        public EaseType Ease { get; private set; } = EaseType.Linear;
+        /// <inheritdoc/>
+        public sealed override float Duration => GetDurationWithLoops(Length);
+
+        /// <inheritdoc/>
+        protected sealed override float CycleDuration => Length;
+
         /// <summary>経過時間</summary>
         protected float Elapsed { get; private set; }
+
         /// <summary>補間時間</summary>
         protected float Length { get; private set; }
 
-        /// <inheritdoc/>
-        public sealed override float Duration => Length;
+        private TweenCurve _curve;
+
+        /// <summary>設定中のイージング</summary>
+        public EaseType Ease { get; private set; } = EaseType.Linear;
 
         /// <inheritdoc/>
         protected sealed override void OnTick(float deltaTime) {
-            Elapsed += deltaTime;
+            var remaining = deltaTime;
 
-            var t01 = Mathf.Clamp01(Elapsed / Length);
-            if (t01 >= 1.0f) {
-                Apply(1.0f);
-                CompleteInternal();
-                return;
+            while (remaining > 0.0f) {
+                remaining = ConsumeLoopInterval(remaining);
+                if (remaining <= 0.0f) {
+                    return;
+                }
+
+                if (!IsCurrentCycleReversed) {
+                    var cycleRemaining = Mathf.Max(0.0f, Length - Elapsed);
+
+                    if (remaining < cycleRemaining) {
+                        Elapsed += remaining;
+                        Apply(EvaluateEased(Mathf.Clamp01(Elapsed / Length)));
+                        return;
+                    }
+
+                    Elapsed = Length;
+                    Apply(EvaluateEased(1.0f));
+                    remaining -= cycleRemaining;
+                }
+                else {
+                    var cycleRemaining = Mathf.Max(0.0f, Elapsed);
+
+                    if (remaining < cycleRemaining) {
+                        Elapsed -= remaining;
+                        Apply(EvaluateEased(Mathf.Clamp01(Elapsed / Length)));
+                        return;
+                    }
+
+                    Elapsed = 0.0f;
+                    Apply(EvaluateEased(0.0f));
+                    remaining -= cycleRemaining;
+                }
+
+                if (CompleteCycleInternal()) {
+                    return;
+                }
             }
-
-            var eased = Ease.Evaluate(t01);
-            Apply(eased);
         }
 
         /// <inheritdoc/>
         protected sealed override void OnForceComplete() {
-            Apply(1.0f);
+            var endpoint = IsFinalCycleReversed ? 0.0f : 1.0f;
+            Apply(_curve?.Evaluate(0.0f, 1.0f, endpoint) ?? endpoint);
+        }
+
+        /// <inheritdoc/>
+        protected sealed override void OnPrepareForLoopRestart() {
+            Elapsed = IsCurrentCycleReversed ? Length : 0.0f;
+        }
+
+        /// <inheritdoc/>
+        protected sealed override void OnApplyLoopStartState() {
+            Apply(EvaluateEased(IsCurrentCycleReversed ? 1.0f : 0.0f));
         }
 
         /// <summary>
@@ -45,6 +91,7 @@ namespace GameFramework.TweenSystem {
             Elapsed = 0.0f;
             Length = 0.0f;
             Ease = EaseType.Linear;
+            _curve = null;
             OnResetTweener();
         }
 
@@ -58,7 +105,31 @@ namespace GameFramework.TweenSystem {
         /// </summary>
         public Tweener SetEase(EaseType ease) {
             Ease = ease;
+            _curve = null;
             return this;
+        }
+
+        /// <summary>
+        /// 補間カーブを設定
+        /// </summary>
+        public Tweener SetCurve(AnimationCurve curve) {
+            _curve = curve == null ? null : new TweenCurve(curve);
+            return this;
+        }
+
+        /// <summary>
+        /// イージングまたは補間カーブの設定を適用
+        /// </summary>
+        public Tweener SetTweenCurve(TweenCurve curve) {
+            _curve = curve;
+            return this;
+        }
+
+        /// <summary>
+        /// 補間率を評価
+        /// </summary>
+        protected float EvaluateEased(float t01) {
+            return _curve?.Evaluate(0.0f, 1.0f, t01) ?? Ease.Evaluate(t01);
         }
 
         /// <summary>
@@ -69,5 +140,3 @@ namespace GameFramework.TweenSystem {
         }
     }
 }
-
-

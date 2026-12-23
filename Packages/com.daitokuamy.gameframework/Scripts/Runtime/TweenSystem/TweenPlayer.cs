@@ -31,11 +31,14 @@ namespace GameFramework.TweenSystem {
         private readonly TweenPoolRegistry _registry = new();
 
         private readonly List<Entry> _entries = new();
+        private readonly List<(int Id, int Version)> _tickEntries = new();
         private readonly List<int> _playingIds = new();
         private readonly Stack<int> _freeIds = new();
         private readonly Stack<Tween> _returnStack = new();
         private readonly HashSet<Tween> _returned = new();
 
+        private Tween _tickingTween;
+        private bool _returnTickingTween;
         private bool _disposed;
 
         /// <inheritdoc/>
@@ -111,37 +114,41 @@ namespace GameFramework.TweenSystem {
         /// 更新
         /// </summary>
         public void Tick(float deltaTime) {
-            if (_disposed) {
+            if (_disposed || _tickingTween != null) {
                 return;
             }
 
-            for (var i = _playingIds.Count - 1; i >= 0; i--) {
-                var id = _playingIds[i];
-                var entry = _entries[id];
+            foreach (var id in _playingIds) {
+                _tickEntries.Add((id, _entries[id].Version));
+            }
 
-                if (!entry.Alive) {
-                    _playingIds.RemoveAt(i);
-                    continue;
-                }
+            try {
+                for (var i = _tickEntries.Count - 1; i >= 0; i--) {
+                    var (id, version) = _tickEntries[i];
+                    if (!IsHandleValid(id, version)) {
+                        continue;
+                    }
 
-                var tween = entry.Tween;
-
-                if (tween.IsKilled) {
-                    _playingIds.RemoveAt(i);
-                    CleanupEntry(id);
-                    continue;
-                }
-
-                if (!tween.IsComplete && !tween.IsPaused) {
-                    tween.TickInternal(deltaTime);
-                }
-
-                if (tween.IsComplete) {
-                    if (tween.AutoKill) {
-                        _playingIds.RemoveAt(i);
-                        CleanupEntry(id);
+                    var tween = _entries[id].Tween;
+                    _tickingTween = tween;
+                    try {
+                        tween.TickInternal(deltaTime);
+                    } finally {
+                        _tickingTween = null;
+                        if (_returnTickingTween) {
+                            _returnTickingTween = false;
+                            if (!_disposed) {
+                                ReturnTween(tween);
+                            }
+                        }
+                        else if (IsHandleValid(id, version) && (tween.IsKilled || (tween.IsComplete && tween.AutoKill))) {
+                            RemovePlayingId(id);
+                            CleanupEntry(id);
+                        }
                     }
                 }
+            } finally {
+                _tickEntries.Clear();
             }
         }
 
@@ -310,7 +317,13 @@ namespace GameFramework.TweenSystem {
             entry.LastTerminalState = tween.IsComplete ? TerminalState.Completed :
                 tween.IsKilled ? TerminalState.Killed : TerminalState.None;
 
-            ReturnTween(tween);
+            // コールバック経由のキャンセルでもハンドルは即座に無効にし、実行中のTweenの返却だけを遅らせる。
+            if (ReferenceEquals(tween, _tickingTween)) {
+                _returnTickingTween = true;
+            }
+            else {
+                ReturnTween(tween);
+            }
 
             entry.Alive = false;
             entry.Tween = null!;

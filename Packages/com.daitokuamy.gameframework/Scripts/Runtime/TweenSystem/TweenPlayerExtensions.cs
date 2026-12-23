@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -11,6 +12,32 @@ namespace GameFramework.TweenSystem {
         /// </summary>
         public static Tweener Delay(this TweenPlayer source, float seconds) {
             return source.CreateTweener<DelayTweener>().Setup(seconds);
+        }
+
+        /// <summary>
+        /// 指定した開始値から終了値まで補間し、補間値をコールバックに渡すTweenerを生成
+        /// </summary>
+        public static Tweener ValueTo(this TweenPlayer source, float from, float to, float duration, Action<float> onUpdate) {
+            if (onUpdate == null) {
+                throw new ArgumentNullException(nameof(onUpdate));
+            }
+
+            return source.CreateTweener<ValueTweener>().Setup(from, to, duration, onUpdate);
+        }
+
+        /// <summary>
+        /// 再生開始時に取得した値から終了値まで補間し、補間値をコールバックに渡すTweenerを生成
+        /// </summary>
+        public static Tweener ValueTo(this TweenPlayer source, Func<float> from, float to, float duration, Action<float> onUpdate) {
+            if (from == null) {
+                throw new ArgumentNullException(nameof(from));
+            }
+
+            if (onUpdate == null) {
+                throw new ArgumentNullException(nameof(onUpdate));
+            }
+
+            return source.CreateTweener<ValueTweener>().Setup(0.0f, to, duration, onUpdate, from);
         }
 
         /// <summary>
@@ -32,6 +59,13 @@ namespace GameFramework.TweenSystem {
         /// </summary>
         public static RotateToTweener RotateTo(this TweenPlayer source, Transform target, Vector3 toEuler, float duration, Space space = Space.World) {
             return source.CreateTweener<RotateToTweener>().Setup(target, toEuler, duration, space);
+        }
+
+        /// <summary>
+        /// 指定軸まわりの相対回転を生成
+        /// </summary>
+        public static RotateByTweener RotateBy(this TweenPlayer source, Transform target, Vector3 axis, float angle, float duration, Space space = Space.Self) {
+            return source.CreateTweener<RotateByTweener>().Setup(target, axis, angle, duration, space);
         }
 
         /// <summary>
