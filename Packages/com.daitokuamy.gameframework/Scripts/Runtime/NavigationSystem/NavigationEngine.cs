@@ -198,7 +198,7 @@ namespace GameFramework.NavigationSystem {
         /// </summary>
         public NavNodeWarmUpHandle WarmUp(int nodeId, NavNodeWarmUpLevel level, CancellationToken ct = default) {
             if (_disposed || IsTransitioning || ct.IsCancellationRequested || !Enum.IsDefined(typeof(NavNodeWarmUpLevel), level) ||
-                !_tree.TryGetNode(nodeId, out var node) || node is SceneSessionNode && !node.IsActive) {
+                !_tree.TryGetNode(nodeId, out var node)) {
                 return FailedWarmUp(nodeId, level, ct);
             }
 
@@ -214,6 +214,12 @@ namespace GameFramework.NavigationSystem {
                 }
 
                 owner = FindWarmUpOwner(path);
+            }
+
+            for (var current = node; current != null; current = current == node ? owner ?? node.Parent : current.Parent) {
+                if (current is SceneSessionNodeBase && !current.IsActive) {
+                    return FailedWarmUp(nodeId, level, ct);
+                }
             }
 
             return _tree.WarmUp(node, owner, level, ct);

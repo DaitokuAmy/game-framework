@@ -5,7 +5,7 @@ namespace GameFramework.NavigationSystem {
     /// <summary>
     /// シーン切り替えSessionNode基底
     /// </summary>
-    public abstract class SceneSessionNode : SessionNode {
+    public abstract class SceneSessionNode : SceneSessionNodeBase {
         /// <summary>読み込み前の空シーンPath</summary>
         protected virtual string EmptyScenePath => "empty";
         /// <summary>読み込むシーンPath</summary>
@@ -21,18 +21,19 @@ namespace GameFramework.NavigationSystem {
         }
 
         /// <inheritdoc/>
-        protected override IEnumerator LoadRoutine(TransitionHandle<INavNode> handle, IScope scope) {
-            if (!string.IsNullOrEmpty(EmptyScenePath)) {
+        protected override IEnumerator LoadSceneRoutine() {
+            var activeScene = SceneManager.GetActiveScene();
+            if (!string.IsNullOrEmpty(EmptyScenePath) && activeScene.path != EmptyScenePath && activeScene.name != EmptyScenePath) {
                 yield return Engine.TrackSceneOperation(SceneManager.LoadSceneAsync(EmptyScenePath, LoadSceneMode.Single));
             }
 
-            yield return Engine.TrackSceneOperation(SceneManager.LoadSceneAsync(ScenePath, LoadSceneMode.Single));
+            yield return LoadSceneRoutine(ScenePath, LoadSceneMode.Single);
         }
 
         /// <inheritdoc/>
-        protected override void Unload(TransitionHandle<INavNode> handle) {
+        protected override void UnloadScene(NavigationEngine engine, Scene scene) {
             if (!string.IsNullOrEmpty(EmptyScenePath)) {
-                SceneManager.LoadScene(EmptyScenePath, LoadSceneMode.Single);
+                engine.TrackSceneOperation(SceneManager.LoadSceneAsync(EmptyScenePath, LoadSceneMode.Single));
             }
         }
     }

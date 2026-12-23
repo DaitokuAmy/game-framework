@@ -5,7 +5,7 @@ namespace GameFramework.NavigationSystem {
     /// <summary>
     /// 加算Scene付きSessionNode基底
     /// </summary>
-    public abstract class AdditiveSceneSessionNode : SessionNode {
+    public abstract class AdditiveSceneSessionNode : SceneSessionNodeBase {
         /// <summary>読み込むシーンPath</summary>
         protected abstract string ScenePath { get; }
 
@@ -19,15 +19,9 @@ namespace GameFramework.NavigationSystem {
         }
 
         /// <inheritdoc/>
-        protected override IEnumerator LoadRoutine(TransitionHandle<INavNode> handle, IScope scope) {
-            yield return Engine.TrackSceneOperation(SceneManager.LoadSceneAsync(ScenePath, LoadSceneMode.Additive));
-        }
+        protected override IEnumerator LoadSceneRoutine() => LoadSceneRoutine(ScenePath, LoadSceneMode.Additive);
 
         /// <inheritdoc/>
-        protected override void Unload(TransitionHandle<INavNode> handle) {
-            if (SceneManager.GetSceneByPath(ScenePath).isLoaded || SceneManager.GetSceneByName(ScenePath).isLoaded) {
-                Engine.TrackSceneOperation(SceneManager.UnloadSceneAsync(ScenePath));
-            }
-        }
+        protected override void UnloadScene(NavigationEngine engine, Scene scene) => engine.TrackSceneOperation(SceneManager.UnloadSceneAsync(scene));
     }
 }

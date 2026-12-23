@@ -83,13 +83,14 @@ namespace GameFramework.NavigationSystem {
 
         /// <inheritdoc/>
         void INavNode.Standby(NavigationEngine engine) {
-            Engine = engine;
+            AttachEngine(engine);
             if (_standbyScope != null) {
                 return;
             }
 
             PrepareServices(engine);
             _standbyScope = new DisposableScope();
+            OnServicesReady();
             Standby(_standbyScope);
         }
 
@@ -108,12 +109,15 @@ namespace GameFramework.NavigationSystem {
         /// <inheritdoc/>
         void INavNode.Activate(TransitionHandle<INavNode> handle) {
             _activateScope = new DisposableScope();
+            SetPreparedObjectsActive(true);
             Activate(handle, _activateScope);
         }
 
         /// <inheritdoc/>
         void INavNode.UpdateAlways() {
-            UpdateAlways();
+            if (_standbyScope != null) {
+                UpdateAlways();
+            }
         }
 
         /// <inheritdoc/>
@@ -128,6 +132,7 @@ namespace GameFramework.NavigationSystem {
                 Deactivate(handle);
             }
             finally {
+                SetPreparedObjectsActive(false);
                 _activateScope = null;
                 scope?.Dispose();
             }
@@ -169,12 +174,21 @@ namespace GameFramework.NavigationSystem {
             finally {
                 var scope = _standbyScope;
                 _standbyScope = null;
-                Engine = null;
                 var owner = _ownedServices;
                 _ownedServices = null;
                 Resolver = null;
-                using (scope) {
-                    owner?.Dispose();
+                try {
+                    using (scope) {
+                        owner?.Dispose();
+                    }
+                }
+                finally {
+                    try {
+                        ReleasePreparation();
+                    }
+                    finally {
+                        Engine = null;
+                    }
                 }
             }
         }
@@ -222,49 +236,6 @@ namespace GameFramework.NavigationSystem {
         /// 選択されたサービスコンテナからサービスを取得する
         /// </summary>
         protected T Resolve<T>() where T : class => Resolver.Resolve<T>();
-
-#if USE_VCONTAINER
-        /// <summary>
-        /// このノードが所有する VContainer の子スコープを必要に応じて作成する
-        /// </summary>
-        internal virtual IObjectResolver CreateOwnedObjectResolver(IObjectResolver parentResolver) => null;
-#else
-        /// <summary>
-        /// このノードが所有するサービスの解決口と破棄対象を作成する
-        /// </summary>
-        internal virtual (IServiceResolver Resolver, IDisposable Owner) CreateOwnedServices(IServiceResolver parentResolver) => default;
-#endif
-
-        /// <summary>
-        /// 選択されたコンテナでサービスの解決口を準備する
-        /// </summary>
-        private void PrepareServices(NavigationEngine engine) {
-            var parentSession = FindParentSession();
-            var parentResolver = parentSession == null ? engine.ExternalResolver : parentSession.Resolver;
-#if USE_VCONTAINER
-            var scope = CreateOwnedObjectResolver(parentResolver);
-            _ownedServices = scope;
-            Resolver = scope ?? parentResolver;
-            Resolver?.Inject(this);
-#else
-            var (resolver, owner) = CreateOwnedServices(parentResolver);
-            _ownedServices = owner;
-            Resolver = resolver ?? parentResolver;
-#endif
-        }
-
-        /// <summary>
-        /// WarmUp の所有者または現在の親から最も近い Session を取得する
-        /// </summary>
-        private INavNode FindParentSession() {
-            for (var parent = WarmUpParent ?? _parent; parent != null; parent = parent.Parent) {
-                if (parent is ISessionNode) {
-                    return parent;
-                }
-            }
-
-            return null;
-        }
 
         /// <summary>
         /// 読み込み処理
@@ -328,5 +299,70 @@ namespace GameFramework.NavigationSystem {
         /// Release 状態になるまで安全に強制終了する
         /// </summary>
         protected virtual void Shutdown(TransitionHandle<INavNode> handle) { }
+
+        /// <summary>
+        /// シーンや Prefab の準備に使用するエンジンを割り当てる
+        /// </summary>
+        /// <param name="engine">遷移を管理するエンジン</param>
+        private protected void AttachEngine(NavigationEngine engine) => Engine = engine;
+
+        /// <summary>
+        /// サービスの解決が可能になった後、Standby の前に初期化を行う
+        /// </summary>
+        private protected virtual void OnServicesReady() { }
+
+        /// <summary>
+        /// 準備時に生成したオブジェクトの有効状態をノードに合わせる
+        /// </summary>
+        /// <param name="active">オブジェクトを有効にする場合は true</param>
+        private protected virtual void SetPreparedObjectsActive(bool active) { }
+
+        /// <summary>
+        /// サービスの解放後に準備済みのリソースを解放する
+        /// </summary>
+        private protected virtual void ReleasePreparation() { }
+
+#if USE_VCONTAINER
+        /// <summary>
+        /// このノードが所有する VContainer の子スコープを必要に応じて作成する
+        /// </summary>
+        private protected virtual IObjectResolver CreateOwnedObjectResolver(IObjectResolver parentResolver) => null;
+#else
+        /// <summary>
+        /// このノードが所有するサービスの解決口と破棄対象を作成する
+        /// </summary>
+        private protected virtual (IServiceResolver Resolver, IDisposable Owner) CreateOwnedServices(IServiceResolver parentResolver) => default;
+#endif
+
+        /// <summary>
+        /// 選択されたコンテナでサービスの解決口を準備する
+        /// </summary>
+        private void PrepareServices(NavigationEngine engine) {
+            var parentSession = FindParentSession();
+            var parentResolver = parentSession == null ? engine.ExternalResolver : parentSession.Resolver;
+#if USE_VCONTAINER
+            var scope = CreateOwnedObjectResolver(parentResolver);
+            _ownedServices = scope;
+            Resolver = scope ?? parentResolver;
+            Resolver?.Inject(this);
+#else
+            var (resolver, owner) = CreateOwnedServices(parentResolver);
+            _ownedServices = owner;
+            Resolver = resolver ?? parentResolver;
+#endif
+        }
+
+        /// <summary>
+        /// WarmUp の所有者または現在の親から最も近い Session を取得する
+        /// </summary>
+        private INavNode FindParentSession() {
+            for (var parent = WarmUpParent ?? _parent; parent != null; parent = parent.Parent) {
+                if (parent is ISessionNode) {
+                    return parent;
+                }
+            }
+
+            return null;
+        }
     }
 }

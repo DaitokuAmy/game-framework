@@ -203,16 +203,13 @@ namespace GameFramework.NavigationSystem {
             _transitionInfo.State = TransitionState.Initializing;
             yield return WaitForSceneOperations();
 
-            for (var i = 0; i < _transitionInfo.NextNodes.Count; i++) {
-                _transitionInfo.NextNodes[i].Standby(_engine);
-            }
-
             var handle = new TransitionHandle<INavNode>(_transitionInfo);
             var routines = new List<IEnumerator>();
             var pendingWarmUps = new List<WarmUpInfo>();
 
             for (var i = 0; i < _transitionInfo.NextNodes.Count; i++) {
                 var node = _transitionInfo.NextNodes[i];
+                yield return PrepareNodeRoutine(node);
                 // 先読み中または先読み済みのロードは共有する
                 if (_warmUps.TryGetValue(node, out var warmUp)) {
                     if (warmUp.Work != null) {
@@ -486,12 +483,12 @@ namespace GameFramework.NavigationSystem {
                 }
 
                 // 遷移中は遷移先を公開する。失敗時は直前の経路へ戻す。
+                InvalidateWarmUps(info.PrevNodes.OfType<SceneSessionNodeBase>());
                 SetRunningPath(nextPath);
                 if (refresh) {
                     InvalidateWarmUps(info.PrevNodes.Concat(info.NextNodes));
                 }
-                StandbyPath(info.Next);
-                foreach (var node in info.PrevNodes.Concat(info.NextNodes.OfType<SceneSessionNode>())) {
+                foreach (var node in info.PrevNodes.Concat(info.NextNodes.OfType<SceneSessionNodeBase>())) {
                     transition = node.OverrideTransition(info.Next, transition);
                 }
 
@@ -547,8 +544,8 @@ namespace GameFramework.NavigationSystem {
             }
 
             yield return WaitForSceneOperations();
-            StandbyPath(Current);
             foreach (var node in info.PrevNodes.Reverse()) {
+                yield return PrepareNodeRoutine(node);
                 yield return node.LoadRoutine(handle);
                 yield return node.InitializeRoutine(handle);
                 if (node is IScreenNode screen) {
@@ -761,8 +758,8 @@ namespace GameFramework.NavigationSystem {
         /// 対象ノードをロードし、要求に応じて初期化まで行う
         /// </summary>
         private IEnumerator WarmUpRoutine(WarmUpInfo info) {
-            StandbyPath(info.Owner ?? info.Node);
-            info.Node.Standby(_engine);
+            yield return PreparePathRoutine(info.Owner ?? info.Node);
+            yield return PrepareNodeRoutine(info.Node);
             var handle = TransitionHandle<INavNode>.Empty;
             if (!info.Loaded) {
                 info.Loading = true;
@@ -920,13 +917,10 @@ namespace GameFramework.NavigationSystem {
         }
 
         /// <summary>
-        /// 指定ノードまでのパスを standby 状態にする
+        /// WarmUp 対象までのシーンと Installer を親から順に準備し、各ノードを Standby にする
         /// </summary>
-        private void StandbyPath(INavNode node) {
-            if (node == null) {
-                return;
-            }
-
+        /// <param name="node">準備する経路の末端ノード</param>
+        private IEnumerator PreparePathRoutine(INavNode node) {
             var path = new List<INavNode>();
             var current = node;
             while (current != null) {
@@ -935,8 +929,20 @@ namespace GameFramework.NavigationSystem {
             }
 
             for (var i = path.Count - 1; i >= 0; i--) {
-                path[i].Standby(_engine);
+                yield return PrepareNodeRoutine(path[i]);
             }
+        }
+
+        /// <summary>
+        /// 登録に必要な実体を準備してから Resolver を構築する
+        /// </summary>
+        /// <param name="node">準備するノード</param>
+        private IEnumerator PrepareNodeRoutine(INavNode node) {
+            if (node is SessionNode session) {
+                yield return session.PrepareRoutine(_engine);
+            }
+
+            node.Standby(_engine);
         }
 
         /// <summary>
