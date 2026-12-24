@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 namespace GameFramework.UISystem {
     /// <summary>
@@ -13,6 +14,8 @@ namespace GameFramework.UISystem {
         private UpdateType _updateType = UpdateType.LateUpdate;
         [SerializeField, Tooltip("判定時にRaycast判定を貫通させるか")]
         private bool _passRaycast = false;
+        [SerializeField, Tooltip("指定したSelectableの操作可否に従う")]
+        private Selectable _interactableTarget;
 
         [Header("アニメーション")]
         [SerializeField, Tooltip("TouchDown時のアニメーション時間")]
@@ -50,11 +53,16 @@ namespace GameFramework.UISystem {
             get => _updateType;
             set => _updateType = value;
         }
-        
+
+        private bool CanAnimate => _interactableTarget == null ||
+            (_interactableTarget.isActiveAndEnabled && _interactableTarget.IsInteractable());
+
         /// <inheritdoc/>
         void IPointerDownHandler.OnPointerDown(PointerEventData eventData) {
-            _timer = _downDuration;
-            _isDown = true;
+            if (CanAnimate) {
+                _timer = _downDuration;
+                _isDown = true;
+            }
             if (_passRaycast) {
                 EventSystemUtils.PassEvent(eventData, ExecuteEvents.pointerDownHandler);
             }
@@ -62,8 +70,10 @@ namespace GameFramework.UISystem {
 
         /// <inheritdoc/>
         void IPointerUpHandler.OnPointerUp(PointerEventData eventData) {
-            _timer = _upDuration;
-            _isDown = false;
+            if (CanAnimate) {
+                _timer = _upDuration;
+                _isDown = false;
+            }
             if (_passRaycast) {
                 EventSystemUtils.PassEvent(eventData, ExecuteEvents.pointerUpHandler);
             }
@@ -116,10 +126,31 @@ namespace GameFramework.UISystem {
             }
         }
 
+        /// <summary>非アクティブ化時に押下演出を解除する</summary>
+        protected virtual void OnDisable() {
+            ResetAnimation();
+        }
+
+        /// <summary>再生中の演出を終了して解放時の見た目へ戻す</summary>
+        private void ResetAnimation() {
+            if (!_isDown && _timer < 0.0f) {
+                return;
+            }
+
+            _isDown = false;
+            _timer = -1.0f;
+            ApplyAnimation(false, 1.0f);
+        }
+
         /// <summary>
         /// 更新処理
         /// </summary>
         private void UpdateInternal(float deltaTime) {
+            if (!CanAnimate) {
+                ResetAnimation();
+                return;
+            }
+
             if (_timer >= 0.0f) {
                 var ratio = _timer > float.Epsilon ? deltaTime / _timer : 1.0f;
                 ratio = Mathf.Clamp01(ratio);

@@ -1,7 +1,8 @@
+using System;
 using GameFramework;
 using GameFramework.UISystem;
-using TMPro;
 using R3;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -15,6 +16,10 @@ namespace SampleGameEngine {
         private Button _button;
         [SerializeField, Tooltip("表示用テキスト")]
         private TextMeshProUGUI _text;
+        [SerializeField, Tooltip("操作可否をUnityのButtonにも反映する")]
+        private bool _applyInteractableToButton = true;
+        [SerializeField, Tooltip("操作不可時の表示や演出")]
+        private ButtonDisabledEffect[] _disabledEffects = Array.Empty<ButtonDisabledEffect>();
         
         [Header("アニメーション")]
         [SerializeField, Tooltip("タッチ時アニメーション")]
@@ -29,9 +34,11 @@ namespace SampleGameEngine {
         private GameObject[] _disableObjects;
 
         private bool _disableStatus;
+        private bool? _interactableOverride;
+        private bool? _effectsDisabled;
 
         /// <summary>ボタン押下通知</summary>
-        public Observable<Unit> ClickedSubject => _button.OnClickAsObservable();
+        public Observable<Unit> ClickedSubject => _button.OnClickAsObservable().Where(_ => CanClick);
         /// <summary>表示テキスト</summary>
         public string Text {
             get => _text != null ? _text.text : "";
@@ -43,11 +50,18 @@ namespace SampleGameEngine {
         }
         /// <summary>操作可能か</summary>
         public bool Interactable {
-            get => _button != null ? _button.interactable : false;
+            get => _interactableOverride ?? (_button != null && _button.interactable);
             set {
-                if (_button != null) {
-                    _button.interactable = value;
+                if (_applyInteractableToButton) {
+                    if (_button != null) {
+                        _button.interactable = value;
+                    }
                 }
+                else {
+                    _interactableOverride = value;
+                }
+
+                RefreshDisabledEffects();
             }
         }
         /// <summary>無効状態</summary>
@@ -62,23 +76,72 @@ namespace SampleGameEngine {
             }
         }
 
-        /// <summary>
-        /// 初期化処理
-        /// </summary>
+        /// <summary>操作可能なボタンのクリック通知</summary>
+        public event Action ClickedEvent;
+
+        /// <summary>現在クリックを受け付けるか</summary>
+        private bool CanClick => _button != null && _button.isActiveAndEnabled && _button.IsInteractable() && Interactable;
+
+        /// <inheritdoc/>
         protected override void InitializeInternal(IScope scope) {
             if (_touchAnimation != null) {
                 _touchAnimation.UpdateType = UpdateType.Manual;
             }
 
             SetDisableStatus(_disableStatus);
+            if (_button != null) {
+                _button.onClick.AddListener(OnClicked);
+            }
+
+            RefreshDisabledEffects();
         }
 
         /// <summary>
         /// 後更新処理
         /// </summary>
         protected override void LateUpdateInternal(float deltaTime) {
+            RefreshDisabledEffects();
             if (_touchAnimation != null) {
                 _touchAnimation.ManualUpdate(deltaTime);
+            }
+        }
+
+        /// <inheritdoc/>
+        protected override void DisposeInternal() {
+            if (_button != null) {
+                _button.onClick.RemoveListener(OnClicked);
+            }
+
+            if (_effectsDisabled == true) {
+                SetDisabledEffects(false);
+            }
+        }
+
+        /// <summary>操作可否の変化を登録済みの演出に反映する</summary>
+        private void RefreshDisabledEffects() {
+            var disabled = !CanClick;
+            if (_effectsDisabled != disabled) {
+                SetDisabledEffects(disabled);
+            }
+        }
+
+        /// <summary>登録済みの演出を適用または解除する</summary>
+        /// <param name="disabled">操作不可時の演出を適用するか</param>
+        private void SetDisabledEffects(bool disabled) {
+            _effectsDisabled = disabled;
+            for (var i = 0; i < _disabledEffects.Length; i++) {
+                var index = disabled ? i : _disabledEffects.Length - 1 - i;
+                var effect = _disabledEffects[index];
+                if (effect != null) {
+                    effect.SetDisabled(disabled);
+                }
+            }
+        }
+
+        /// <summary>操作可能なときにクリックを通知する</summary>
+        private void OnClicked() {
+            if (CanClick) {
+                ClickedEvent?.Invoke();
             }
         }
 

@@ -25,9 +25,9 @@ namespace GameFramework.UISystem {
         /// <inheritdoc/>
         protected override void ApplyAnimation(bool isDown, float ratio) {
             var targetScale = isDown ? _downScale : _upScale;
-            var currentScale = Target.localScale.x;
-            var nextScale = Mathf.Lerp(currentScale, targetScale, ratio);
-            Target.localScale = new Vector3(nextScale, nextScale, 1.0f);
+            var currentScale = Target.localScale;
+            var nextScale = Mathf.Lerp(currentScale.x, targetScale, ratio);
+            Target.localScale = new Vector3(nextScale, nextScale, currentScale.z);
         }
     }
 }
