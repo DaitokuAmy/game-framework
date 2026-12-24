@@ -26,8 +26,7 @@ namespace SampleGame.OutGame.Presentation {
 
         /// <inheritdoc/>
         protected override void Activate(IScope scope) {
-            View.CloseEvent.Subscribe(() => _sortieUseCase.Back()).RegisterTo(scope);
-            View.SetDefaultCloseFocus();
+            View.CloseEvent.Subscribe(_sortieUseCase.Back).RegisterTo(scope);
         }
     }
 }

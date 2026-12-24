@@ -2,6 +2,8 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using SampleGame.Application;
 using SampleGame.Core;
+using SampleGame.OutGame.DomainService;
+using SampleGameEngine;
 using VContainer;
 
 namespace SampleGame.OutGame.Application {
@@ -13,86 +15,101 @@ namespace SampleGame.OutGame.Application {
         private IAppNavigator _appNavigator;
         [Inject]
         private IDialogNavigator _dialogNavigator;
+        [Inject]
+        private IUIAssetRepository _uiAssetRepository;
+        [Inject]
+        private SortieDomainService _domainService;
+        [Inject]
+        private ISortieViewModelPort _viewModelPort;
 
         private CancellationTokenSource _confirmation;
-
-        /// <summary>決定したミッションの ID</summary>
-        public string SelectedMissionId { get; private set; }
+        private IBattleMissionMaster _previewMissionMaster;
+        private int _previewVersion;
 
         /// <summary>情報を表示する兵科</summary>
         public SortieRole SelectedRole { get; private set; }
 
         /// <summary>
-        /// ミッション選択を開く
+        /// ミッション一覧で候補を選択する
         /// </summary>
-        public UniTask OpenMissionSelectionAsync() {
-            if (_appNavigator.IsTransitioning) {
-                return UniTask.CompletedTask;
+        /// <param name="index">ミッション一覧でのインデックス</param>
+        public void SelectMission(int index) {
+            var master = _domainService.GetMissionMasterAt(index);
+            if (_previewMissionMaster == master) {
+                return;
             }
 
-            SelectedMissionId = null;
-            return _appNavigator.TransitionToSortieMissionSelectAsync();
+            _previewMissionMaster = master;
+            var version = ++_previewVersion;
+            _viewModelPort.SetMissionPreview(master.Name, master.Description, null, isLoading: true);
+            LoadMissionThumbnailAsync(master, version).Forget();
+        }
+
+        /// <summary>
+        /// ミッション選択を開く
+        /// </summary>
+        public void OpenMissionSelection() {
+            if (_appNavigator.IsTransitioning) {
+                return;
+            }
+
+            _domainService.ClearMissionSelection();
+            _viewModelPort.SetSelectedMissionIndex(-1);
+            if (_domainService.GetMissionMasters().Count > 0) {
+                SelectMission(0);
+            }
+
+            _appNavigator.TransitionToSortieMissionSelectAsync().Forget();
         }
 
         /// <summary>
         /// 兵科選択を開く
         /// </summary>
-        public UniTask OpenRoleSelectionAsync() => _appNavigator.IsTransitioning
-            ? UniTask.CompletedTask
-            : _appNavigator.TransitionToSortieRoleSelectAsync();
-
-        /// <summary>
-        /// 選択した兵科の情報を開く
-        /// </summary>
-        /// <param name="role">決定した兵科</param>
-        public UniTask OpenRoleInformationAsync(SortieRole role) {
+        public void OpenRoleSelection() {
             if (_appNavigator.IsTransitioning) {
-                return UniTask.CompletedTask;
+                return;
             }
 
-            SelectedRole = role;
-            return _appNavigator.TransitionToSortieRoleInformationAsync();
+            _appNavigator.TransitionToSortieRoleSelectAsync().Forget();
         }
 
         /// <summary>
-        /// ミッション選択から難易度選択を開く
+        /// 選択した兵科を確定する
         /// </summary>
-        /// <param name="missionId">決定したミッションの ID</param>
-        public UniTask OpenDifficultySelectionAsync(string missionId) {
+        /// <param name="role">決定した兵科</param>
+        public void ConfirmRole(SortieRole role) {
             if (_appNavigator.IsTransitioning) {
-                return UniTask.CompletedTask;
+                return;
             }
 
-            SelectedMissionId = missionId;
-            return _appNavigator.TransitionToSortieDifficultySelectAsync();
+            SelectedRole = role;
+            _appNavigator.TransitionToSortieRoleInformationAsync().Forget();
+        }
+
+        /// <summary>
+        /// 選択したミッションを確定する
+        /// </summary>
+        /// <param name="index">決定したミッションの一覧でのインデックス</param>
+        public void ConfirmMission(int index) {
+            if (_appNavigator.IsTransitioning) {
+                return;
+            }
+
+            _domainService.SelectMission(_domainService.GetMissionMasterAt(index).Id);
+            SelectMission(index);
+            _viewModelPort.SetSelectedMissionIndex(index);
+            _appNavigator.TransitionToSortieDifficultySelectAsync().Forget();
         }
 
         /// <summary>
         /// 出撃の確認を表示し、承認された場合に Battle への遷移を依頼する
         /// </summary>
-        /// <param name="cancellationToken">難易度選択画面が閉じたときに確認を中止するトークン</param>
-        public async UniTask ConfirmDepartureAsync(CancellationToken cancellationToken) {
-            if (_appNavigator.IsTransitioning || _confirmation != null || cancellationToken.IsCancellationRequested) {
+        public void ConfirmDeparture() {
+            if (_appNavigator.IsTransitioning || _confirmation != null) {
                 return;
             }
 
-            using var confirmation = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-            _confirmation = confirmation;
-            bool confirmed;
-            try {
-                confirmed = await _dialogNavigator.ShowMessageDialogAsync("出撃確認", "選択した難易度で出撃しますか？",
-                    decideText: "出撃", cancellationToken: confirmation.Token);
-            }
-            catch (System.OperationCanceledException) when (confirmation.IsCancellationRequested) {
-                return;
-            }
-            finally {
-                _confirmation = null;
-            }
-
-            if (confirmed && !confirmation.IsCancellationRequested) {
-                await _appNavigator.TransitionToBattleAsync();
-            }
+            ConfirmDepartureAsync().Forget();
         }
 
         /// <summary>
@@ -106,6 +123,40 @@ namespace SampleGame.OutGame.Application {
 
             if (!_appNavigator.IsTransitioning) {
                 _appNavigator.Back();
+            }
+        }
+
+        /// <summary>
+        /// 出撃確認の結果を待ち、承認された場合に出撃する
+        /// </summary>
+        private async UniTaskVoid ConfirmDepartureAsync() {
+            using var confirmation = new CancellationTokenSource();
+            _confirmation = confirmation;
+            bool isCanceled;
+            bool confirmed;
+            try {
+                (isCanceled, confirmed) = await _dialogNavigator.ShowMessageDialogAsync("出撃確認", "選択した難易度で出撃しますか？",
+                    decideText: "出撃", cancellationToken: confirmation.Token).SuppressCancellationThrow();
+            }
+            finally {
+                _confirmation = null;
+            }
+
+            if (!isCanceled && confirmed && !confirmation.IsCancellationRequested) {
+                await _appNavigator.TransitionToBattleAsync();
+            }
+        }
+
+        /// <summary>
+        /// 選択中のミッションのサムネイルを表示状態に反映する
+        /// </summary>
+        /// <param name="master">サムネイルを取得するミッション</param>
+        /// <param name="version">読み込み開始時の選択バージョン</param>
+        private async UniTaskVoid LoadMissionThumbnailAsync(IBattleMissionMaster master, int version) {
+            var request = new MissionThumbnailAssetRequest(master.ThumbnailAssetKey);
+            var (isCanceled, thumbnail) = await _uiAssetRepository.LoadThumbnailAsync(request, default).SuppressCancellationThrow();
+            if (!isCanceled && version == _previewVersion) {
+                _viewModelPort.SetMissionPreview(master.Name, master.Description, thumbnail);
             }
         }
     }

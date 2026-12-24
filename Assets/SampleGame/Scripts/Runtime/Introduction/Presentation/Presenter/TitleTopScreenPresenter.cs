@@ -1,4 +1,3 @@
-using Cysharp.Threading.Tasks;
 using GameFramework.UISystem;
 using GameFramework;
 using SampleGame.Introduction.Application;
@@ -18,8 +17,8 @@ namespace SampleGame.Introduction.Presentation {
 
         /// <inheritdoc/>
         protected override void Activate(IScope scope) {
-            View.ClickedStartButtonEvent.Subscribe(() => _titleUseCase.StartGameAsync().Forget()).RegisterTo(scope);
-            View.ClickedOptionButtonEvent.Subscribe(() => _titleUseCase.OpenOptionsAsync().Forget()).RegisterTo(scope);
+            View.ClickedStartButtonEvent.Subscribe(_titleUseCase.StartGame).RegisterTo(scope);
+            View.ClickedOptionButtonEvent.Subscribe(_titleUseCase.OpenOptions).RegisterTo(scope);
         }
     }
 }

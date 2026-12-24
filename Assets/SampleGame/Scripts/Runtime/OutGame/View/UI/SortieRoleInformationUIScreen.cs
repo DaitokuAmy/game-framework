@@ -60,13 +60,6 @@ namespace SampleGame.OutGame.View {
         public int SortingOrder => GetComponent<Canvas>().sortingOrder;
 
         /// <summary>
-        /// 閉じるボタンを初期選択先にする
-        /// </summary>
-        public void SetDefaultCloseFocus() {
-            DefaultFocus = _closeButton;
-        }
-
-        /// <summary>
         /// 指定された兵科のプロフィールを更新する
         /// </summary>
         /// <param name="role">表示する兵科</param>

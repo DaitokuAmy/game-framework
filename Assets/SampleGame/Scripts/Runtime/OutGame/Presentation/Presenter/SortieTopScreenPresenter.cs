@@ -1,6 +1,5 @@
-using Cysharp.Threading.Tasks;
-using GameFramework.UISystem;
 using GameFramework;
+using GameFramework.UISystem;
 using SampleGame.OutGame.Application;
 using SampleGame.OutGame.View;
 using VContainer;
@@ -19,13 +18,16 @@ namespace SampleGame.OutGame.Presentation {
         /// <inheritdoc/>
         protected override void Activate(IScope scope) {
             View.SetDefaultItemFocus();
-            View.SelectedIndexEvent.Subscribe(idx => {
-                switch (idx) {
+            View.SelectedIndexEvent.Subscribe(index => {
+                switch (index) {
                     case 0:
-                        _sortieUseCase.OpenMissionSelectionAsync().Forget();
+                        _sortieUseCase.OpenMissionSelection();
                         break;
                     case 1:
-                        _sortieUseCase.OpenRoleSelectionAsync().Forget();
+                        _sortieUseCase.OpenRoleSelection();
+                        break;
+                    case 4:
+                        _sortieUseCase.Back();
                         break;
                 }
             }).RegisterTo(scope);

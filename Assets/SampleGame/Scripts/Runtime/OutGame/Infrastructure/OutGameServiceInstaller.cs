@@ -1,4 +1,5 @@
 using GameFramework.NavigationSystem;
+using SampleGame.OutGame.Application;
 using UnityEngine;
 using VContainer;
 

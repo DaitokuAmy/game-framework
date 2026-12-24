@@ -1,4 +1,3 @@
-using Cysharp.Threading.Tasks;
 using GameFramework.UISystem;
 using GameFramework;
 using SampleGame.OutGame.Application;
@@ -27,7 +26,7 @@ namespace SampleGame.OutGame.Presentation {
         /// <inheritdoc/>
         protected override void Activate(IScope scope) {
             View.SetDefaultItemFocus();
-            View.SelectedIndexEvent.Subscribe(_ => _sortieUseCase.ConfirmDepartureAsync(scope.Token).Forget()).RegisterTo(scope);
+            View.SelectedIndexEvent.Subscribe(_ => _sortieUseCase.ConfirmDeparture()).RegisterTo(scope);
 
             View.ClickedCloseButtonEvent.Subscribe(() => _sortieUseCase.Back()).RegisterTo(scope);
         }

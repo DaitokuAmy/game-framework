@@ -13,12 +13,12 @@ namespace SampleGame.Introduction.Application {
         /// <summary>
         /// ゲームを開始し、出撃画面を開く
         /// </summary>
-        public UniTask StartGameAsync() => _appNavigator.TransitionToSortieTopAsync();
+        public void StartGame() => _appNavigator.TransitionToSortieTopAsync().Forget();
 
         /// <summary>
         /// タイトルのオプションを開く
         /// </summary>
-        public UniTask OpenOptionsAsync() => _appNavigator.TransitionToTitleOptionAsync();
+        public void OpenOptions() => _appNavigator.TransitionToTitleOptionAsync().Forget();
 
         /// <summary>
         /// 一つ前の画面に戻る

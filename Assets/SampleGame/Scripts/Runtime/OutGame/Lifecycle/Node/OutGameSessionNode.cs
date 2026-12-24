@@ -3,10 +3,12 @@ using Cysharp.Threading.Tasks;
 using GameFramework;
 using GameFramework.NavigationSystem;
 using SampleGame.Application;
-using SampleGame.DomainService;
 using SampleGame.Infrastructure;
 using SampleGame.OutGame.Application;
+using SampleGame.OutGame.DomainService;
 using SampleGame.OutGame.Infrastructure;
+using SampleGame.OutGame.Presentation;
+using SampleGame.OutGame.View;
 using VContainer;
 using SceneSessionNode = SampleGame.Lifecycle.SceneSessionNode;
 
@@ -15,70 +17,51 @@ namespace SampleGame.OutGame.Lifecycle {
     /// OutGame用のSessionNode
     /// </summary>
     public class OutGameSessionNode : SceneSessionNode {
+        [Inject]
+        private SessionUseCase _sessionUseCase;
+
         /// <inheritdoc/>
         protected override string ScenePath => "Assets/SampleGame/Scenes/out_game.unity";
 
         /// <inheritdoc/>
         protected override void Configure(IContainerBuilder builder) {
             base.Configure(builder);
-            builder.Register<UserInputGateway>(Lifetime.Singleton);
+            builder.Register<IMasterRepository, MasterRepository>(Lifetime.Singleton);
+            builder.Register<IUIAssetRepository, UIAssetRepository>(Lifetime.Singleton);
 
-            SetupInfrastructures(builder);
-            SetupManagers(builder);
-            SetupDomains(builder);
-            SetupApplications(builder);
-            SetupFactories(builder);
+            builder.Register<ModelStore>(Lifetime.Singleton);
+            builder.Register<SortieDomainService>(Lifetime.Singleton);
+
+            builder.Register<SessionUseCase>(Lifetime.Singleton);
+            builder.Register<SortieUseCase>(Lifetime.Singleton);
+
+            builder.Register<SortieViewModel>(Lifetime.Singleton)
+                .As<ISortieViewModelPort>()
+                .As<ISortieMissionSelectViewModel>();
+        }
+
+        /// <inheritdoc/>
+        protected override IEnumerator LoadRoutine(TransitionHandle<INavNode> handle, IScope scope) {
+            yield return base.LoadRoutine(handle, scope);
+            yield return _sessionUseCase.LoadAsync(scope.Token).ToCoroutine(exceptionHandler: exception => throw exception);
         }
 
         /// <inheritdoc/>
         protected override IEnumerator InitializeRoutine(TransitionHandle<INavNode> handle, IScope scope) {
             yield return base.InitializeRoutine(handle, scope);
-            yield return Resolver.Resolve<IMasterRepository>().LoadAsync(scope.Token).ToCoroutine(exceptionHandler: exception => throw exception);
+            _sessionUseCase.Initialize();
         }
 
         /// <inheritdoc/>
         protected override void Activate(TransitionHandle<INavNode> handle, IScope scope) {
             base.Activate(handle, scope);
-            Resolver.Resolve<UserInputGateway>().Activate(scope);
+            _sessionUseCase.Activate();
         }
 
-        /// <summary>
-        /// Infrastructure初期化
-        /// </summary>
-        private void SetupInfrastructures(IContainerBuilder builder) {
-            builder.Register<IModelRepository, ModelRepository>(Lifetime.Singleton);
-            builder.Register<IMasterRepository, MasterRepository>(Lifetime.Singleton);
-            builder.Register<IUIAssetRepository, UIAssetRepository>(Lifetime.Singleton);
-        }
-
-        /// <summary>
-        /// Manager初期化
-        /// </summary>
-        private void SetupManagers(IContainerBuilder builder) {
-            //builder.Register<ActorEntityManager>(Lifetime.Singleton);
-        }
-
-        /// <summary>
-        /// Domain初期化
-        /// </summary>
-        private void SetupDomains(IContainerBuilder builder) {
-            // builder.Register<OutGameDomainService>(Lifetime.Singleton);
-            // builder.Register<CharacterDomainService>(Lifetime.Singleton);
-        }
-
-        /// <summary>
-        /// Application初期化
-        /// </summary>
-        private void SetupApplications(IContainerBuilder builder) {
-            builder.Register<SortieUseCase>(Lifetime.Singleton);
-        }
-
-        /// <summary>
-        /// Factory初期化
-        /// </summary>
-        private void SetupFactories(IContainerBuilder builder) {
-            // builder.Register<ICharacterActorFactory, CharacterActorFactory>(Lifetime.Singleton);
-            // builder.Register<IFieldActorFactory, FieldActorFactory>(Lifetime.Singleton);
+        /// <inheritdoc/>
+        protected override void Deactivate(TransitionHandle<INavNode> handle) {
+            _sessionUseCase.Deactivate();
+            base.Deactivate(handle);
         }
     }
 }

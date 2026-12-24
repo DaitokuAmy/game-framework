@@ -1,6 +1,6 @@
 using System;
 
-namespace SampleGame.OutGame.Infrastructure {
+namespace SampleGame.OutGame.Application {
     /// <summary>
     /// OutGame のユーザー入力を通知する
     /// </summary>

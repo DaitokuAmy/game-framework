@@ -1,4 +1,5 @@
 using System;
+using SampleGame.OutGame.Application;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Serialization;

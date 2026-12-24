@@ -1,4 +1,3 @@
-using Cysharp.Threading.Tasks;
 using GameFramework;
 using GameFramework.UISystem;
 using SampleGame.OutGame.Application;
@@ -19,7 +18,7 @@ namespace SampleGame.OutGame.Presentation {
         /// <inheritdoc/>
         protected override void Activate(IScope scope) {
             View.SetDefaultItemFocus();
-            View.SelectedRoleEvent.Subscribe(role => _sortieUseCase.OpenRoleInformationAsync(role).Forget()).RegisterTo(scope);
+            View.SelectedRoleEvent.Subscribe(_sortieUseCase.ConfirmRole).RegisterTo(scope);
         }
     }
 }

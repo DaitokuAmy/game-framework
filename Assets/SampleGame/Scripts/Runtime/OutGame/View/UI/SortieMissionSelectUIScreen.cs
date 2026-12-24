@@ -27,6 +27,7 @@ namespace SampleGame.OutGame.View {
         private readonly List<ButtonUIView> _rows = new();
         private readonly ObservableEvent<int> _focusedIndexEvent = new();
         private readonly ObservableEvent<int> _selectedIndexEvent = new();
+        private DisposableScope _missionRowScope;
         private Texture _fallbackThumbnail;
 
         /// <summary>項目にフォーカスしたときの通知</summary>
@@ -35,11 +36,41 @@ namespace SampleGame.OutGame.View {
         public IReadOnlyObservableEvent<int> SelectedIndexEvent => _selectedIndexEvent;
 
         /// <summary>
+        /// ミッション選択の表示状態を画面にバインドする
+        /// </summary>
+        /// <param name="viewModel">画面が購読する表示状態</param>
+        /// <param name="scope">購読を維持するスコープ</param>
+        public void Bind(ISortieMissionSelectViewModel viewModel, IScope scope) {
+            viewModel.MissionList.Subscribe(list => SetMissions(list.Names, list.InitialIndex)).RegisterTo(scope);
+            viewModel.SelectedMissionIndex.Subscribe(index => {
+                if (index >= 0) {
+                    var button = _rows[index].GetComponentInChildren<Button>();
+                    DefaultFocus = button;
+                    button.Select();
+                }
+            }).RegisterTo(scope);
+            viewModel.MissionPreview.Subscribe(preview => SetPreview(preview.Heading, preview.Description, preview.Thumbnail, preview.IsLoading)).RegisterTo(scope);
+        }
+
+        /// <inheritdoc/>
+        protected override void InitializeInternal(IScope scope) {
+            base.InitializeInternal(scope);
+            _fallbackThumbnail = _thumbnail.texture;
+        }
+
+        /// <inheritdoc/>
+        protected override void DisposeInternal() {
+            ReleaseMissionRowSubscriptions();
+            base.DisposeInternal();
+        }
+
+        /// <summary>
         /// 表示するミッション名と行のイベントを設定する
         /// </summary>
         /// <param name="names">テーブル順のミッション名</param>
-        /// <param name="scope">行の購読を維持するスコープ</param>
-        public void SetMissions(IReadOnlyList<string> names, IScope scope) {
+        /// <param name="initialIndex">初期フォーカスのインデックス。項目がなければ負数</param>
+        private void SetMissions(IReadOnlyList<string> names, int initialIndex) {
+            ReleaseMissionRowSubscriptions();
             foreach (var row in _rows) {
                 row.gameObject.SetActive(false);
                 ((System.IDisposable)row).Dispose();
@@ -47,6 +78,7 @@ namespace SampleGame.OutGame.View {
             }
 
             _rows.Clear();
+            var rowScope = _missionRowScope = new DisposableScope();
             _scroll.verticalNormalizedPosition = 1f;
             for (var i = 0; i < names.Count; i++) {
                 var index = i;
@@ -57,56 +89,41 @@ namespace SampleGame.OutGame.View {
                 _rows.Add(row);
 
                 var button = row.GetComponentInChildren<Button>();
-                row.ClickedSubject.TakeUntil(scope).Subscribe(_ => _selectedIndexEvent.Invoke(index));
-                button.OnPointerEnterAsObservable().TakeUntil(scope).Subscribe(_ => _focusedIndexEvent.Invoke(index));
-                button.OnSelectAsObservable().TakeUntil(scope).Subscribe(_ => {
+                row.ClickedSubject.Subscribe(_ => _selectedIndexEvent.Invoke(index)).RegisterTo(rowScope);
+                button.OnSelectAsObservable().Subscribe(_ => {
                     KeepRowVisible((RectTransform)row.transform);
                     _focusedIndexEvent.Invoke(index);
-                });
+                }).RegisterTo(rowScope);
             }
+            DefaultFocus = initialIndex >= 0 ? _rows[initialIndex].GetComponentInChildren<Button>(true) : null;
         }
 
         /// <summary>
-        /// 指定した行へ入力フォーカスを移す
+        /// 現在のミッション行の入力購読を解除する
         /// </summary>
-        /// <param name="index">行インデックス</param>
-        public void FocusMission(int index) {
-            _rows[index].GetComponentInChildren<Button>().Select();
+        private void ReleaseMissionRowSubscriptions() {
+            _missionRowScope?.Dispose();
+            _missionRowScope = null;
         }
 
         /// <summary>
-        /// 指定した行を初期選択先にする
-        /// </summary>
-        /// <param name="index">行インデックス</param>
-        public void SetDefaultMissionFocus(int index) {
-            DefaultFocus = _rows[index].GetComponentInChildren<Button>(true);
-        }
-
-        /// <summary>
-        /// ミッションの表示名と説明を反映する
+        /// ミッションの詳細とサムネイルを反映する
         /// </summary>
         /// <param name="heading">表示名</param>
         /// <param name="description">作戦説明</param>
-        public void SetDetails(string heading, string description) {
-            _heading.text = heading;
-            _description.text = description;
-            SetThumbnail(null);
-        }
-
-        /// <summary>
-        /// サムネイルを差し替える
-        /// </summary>
         /// <param name="texture">表示する画像。null の場合は共通プレビュー</param>
-        public void SetThumbnail(Texture2D texture) {
+        /// <param name="isLoading">画像を読み込み中かどうか</param>
+        private void SetPreview(string heading, string description, Texture2D texture, bool isLoading) {
+            _heading.text = heading;
+            _description.text = isLoading ? $"{description}\n\nサムネイルを読み込み中…" : description;
+            _thumbnail.enabled = !isLoading;
             _thumbnail.texture = texture != null ? texture : _fallbackThumbnail;
         }
 
-        /// <inheritdoc/>
-        protected override void InitializeInternal(IScope scope) {
-            base.InitializeInternal(scope);
-            _fallbackThumbnail = _thumbnail.texture;
-        }
-
+        /// <summary>
+        /// フォーカスした行が表示領域へ収まるようスクロールする
+        /// </summary>
+        /// <param name="row">フォーカスした行</param>
         private void KeepRowVisible(RectTransform row) {
             Canvas.ForceUpdateCanvases();
             var bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(_scroll.viewport, row);
