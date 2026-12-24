@@ -53,14 +53,14 @@ namespace GameFramework.AssetSystem {
         }
 
         /// <inheritdoc/>
-        public bool CanLoad<TAsset>(IAssetRequest<TAsset> request)
+        public bool CanLoad<TAsset>(string address)
             where TAsset : Object {
-            if (!request.IsValid) {
+            if (string.IsNullOrEmpty(address)) {
                 return false;
             }
 
 #if UNITY_EDITOR
-            var path = ResolveAssetPath<TAsset>(request.Address);
+            var path = ResolveAssetPath<TAsset>(address);
             if (string.IsNullOrEmpty(path)) {
                 return false;
             }
@@ -72,21 +72,21 @@ namespace GameFramework.AssetSystem {
         }
 
         /// <inheritdoc/>
-        public IAssetLoadHandle<TAsset> LoadAsync<TAsset>(IAssetRequest<TAsset> request)
+        public IAssetLoadHandle<TAsset> LoadAsync<TAsset>(string address)
             where TAsset : Object {
-            if (!request.IsValid) {
-                return new AssetLoadHandle<TAsset>(null, new ArgumentException("Request is not valid.", nameof(request)));
+            if (string.IsNullOrEmpty(address)) {
+                return new AssetLoadHandle<TAsset>(null, new ArgumentException("Asset address is empty.", nameof(address)));
             }
 
 #if UNITY_EDITOR
-            var path = ResolveAssetPath<TAsset>(request.Address);
+            var path = ResolveAssetPath<TAsset>(address);
             if (string.IsNullOrEmpty(path)) {
-                return new AssetLoadHandle<TAsset>(null, new FileNotFoundException($"Not found asset. [{request.Address}]"));
+                return new AssetLoadHandle<TAsset>(null, new FileNotFoundException($"Not found asset. [{address}]"));
             }
 
             var asset = AssetDatabase.LoadAssetAtPath<TAsset>(path);
             return new AssetLoadHandle<TAsset>(asset, asset == null
-                ? new FileNotFoundException($"Not found asset. [{request.Address}]")
+                ? new FileNotFoundException($"Not found asset. [{address}]")
                 : null);
 #else
             return new AssetLoadHandle<TAsset>(null, new NotSupportedException("AssetDatabase is not supported outside editor."));

@@ -44,7 +44,7 @@ namespace SampleGame.OutGame.Infrastructure {
             where TTable : ScriptableObject {
             cancellationToken.ThrowIfCancellationRequested();
             var request = new TableDataRequest<TTable>(assetKey);
-            var table = await _storage.LoadAsync<TTable, TableDataRequest<TTable>>(request, cancellationToken);
+            var table = await _storage.LoadAsync<TTable>(request.Address, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
             if (table == null) {
                 throw new InvalidOperationException($"マスターテーブルを読み込めませんでした: {request.Address}");

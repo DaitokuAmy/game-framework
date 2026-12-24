@@ -1,7 +1,6 @@
 using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
-using GameFramework;
 using GameFramework.AssetSystem;
 using SampleGame.Infrastructure;
 using SampleGame.OutGame.Application;
@@ -13,7 +12,10 @@ namespace SampleGame.OutGame.Infrastructure {
     /// 出撃準備セッションで使う UI アセットを保持する
     /// </summary>
     public sealed class UIAssetRepository : IUIAssetRepository, IDisposable {
-        private readonly SimpleAssetStorage _storage = new(AssetUtility.CreateAssetLoaders());
+        /// <summary>保持するミッションサムネイルの最大数</summary>
+        private const int ThumbnailCacheCapacity = 8;
+
+        private readonly LruAssetStorage _storage = new(ThumbnailCacheCapacity, AssetUtility.CreateAssetLoaders());
 
         /// <inheritdoc/>
         void IDisposable.Dispose() {
@@ -21,12 +23,16 @@ namespace SampleGame.OutGame.Infrastructure {
         }
 
         /// <inheritdoc/>
-        UniTask<Texture2D> IUIAssetRepository.LoadThumbnailAsync(string assetKey, CancellationToken cancellationToken) {
-            cancellationToken.ThrowIfCancellationRequested();
-            var request = new MissionThumbnailAssetRequest(assetKey);
-            return request.IsValid
-                ? _storage.LoadAsync<Texture2D, MissionThumbnailAssetRequest>(request, cancellationToken)
-                : UniTask.FromResult<Texture2D>(null);
+        UniTask<Texture2D> IUIAssetRepository.LoadThumbnailAsync(MissionThumbnailAssetRequest request, CancellationToken cancellationToken) {
+            if (cancellationToken.IsCancellationRequested) {
+                return UniTask.FromCanceled<Texture2D>(cancellationToken);
+            }
+
+            if (!request.IsValid) {
+                return UniTask.FromResult<Texture2D>(null);
+            }
+
+            return _storage.LoadAsync<Texture2D>(request.Address, cancellationToken);
         }
     }
 }

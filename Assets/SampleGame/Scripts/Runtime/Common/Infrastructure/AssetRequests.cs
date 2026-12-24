@@ -1,25 +1,7 @@
 using GameFramework.AssetSystem;
 using Object = UnityEngine.Object;
-using UnityEngine;
 
 namespace SampleGame.Infrastructure {
-    /// <summary>
-    /// UIプレファブの読み込み要求
-    /// </summary>
-    public readonly struct UIPrefabAssetRequest : IAssetRequest<GameObject> {
-        /// <inheritdoc/>
-        public string Address { get; }
-        /// <inheritdoc/>
-        public bool IsValid => !string.IsNullOrEmpty(Address);
-
-        /// <summary>
-        /// コンストラクタ
-        /// </summary>
-        public UIPrefabAssetRequest(string address) {
-            Address = address;
-        }
-    }
-
     /// <summary>
     /// テーブルデータの読み込み要求
     /// </summary>

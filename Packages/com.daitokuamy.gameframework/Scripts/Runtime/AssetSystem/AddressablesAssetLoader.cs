@@ -55,18 +55,18 @@ namespace GameFramework.AssetSystem {
         }
 
         /// <inheritdoc/>
-        public bool CanLoad<TAsset>(IAssetRequest<TAsset> request)
+        public bool CanLoad<TAsset>(string address)
             where TAsset : Object {
-            if (!request.IsValid) {
+            if (string.IsNullOrEmpty(address)) {
                 return false;
             }
 
             foreach (var locator in Addressables.ResourceLocators) {
-                if (locator.Locate(request.Address, typeof(TAsset), out _)) {
+                if (locator.Locate(address, typeof(TAsset), out _)) {
                     return true;
                 }
 
-                if (locator.Locate(request.Address, typeof(object), out _)) {
+                if (locator.Locate(address, typeof(object), out _)) {
                     return true;
                 }
             }
@@ -75,9 +75,9 @@ namespace GameFramework.AssetSystem {
         }
 
         /// <inheritdoc/>
-        public IAssetLoadHandle<TAsset> LoadAsync<TAsset>(IAssetRequest<TAsset> request)
+        public IAssetLoadHandle<TAsset> LoadAsync<TAsset>(string address)
             where TAsset : Object {
-            var operationHandle = Addressables.LoadAssetAsync<TAsset>(request.Address);
+            var operationHandle = Addressables.LoadAssetAsync<TAsset>(address);
             return new AssetLoadHandle<TAsset>(operationHandle);
         }
     }

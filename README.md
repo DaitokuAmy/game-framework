@@ -83,8 +83,8 @@ UniTask（`com.cysharp.unitask`）は必須依存です。GameFramework のパ�
   - `NavigationEngineBuilder`, `NavigationEngine`
   - `SessionNode` / `ScreenNode` ベースの画面遷移
 - [`AssetSystem`](docs/overview/asset-system.md)
-  - `AssetManager`, `AssetRequest<T>`, `SceneAssetRequest`
-  - `Resources`, `Addressables`, `AssetDatabase` 向けの Provider
+  - `AssetStorage`, `SceneStorage`, `IAssetRequest<TAsset>`, `SceneRequest`
+  - `Resources`, `Addressables`, `AssetDatabase` 向けの Loader
 - [`UISystem`](docs/overview/ui-system.md)
   - `UIScreenEngine`, `UIDialogEngine`, `UIScreen`, `AnimatableUIScreen`, `UIAnimationPlayer`
   - プレハブやシーンから UI をロードして管理

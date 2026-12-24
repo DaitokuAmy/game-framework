@@ -38,23 +38,15 @@ namespace GameFramework.Tests {
         }
 
         /// <summary>
-        /// カスタムRequest経由でも読み込みできることを検証
+        /// 空のアドレスを Loader に渡す前に拒否することを検証
         /// </summary>
         [Test]
-        public void SimpleAssetStorage_LoadAsync_WithCustomRequest_LoadsAsset() {
-            var asset = ScriptableObject.CreateInstance<TestAsset>();
-            try {
-                var loader = new FakeAssetLoader();
-                loader.Register("custom", asset);
+        public void SimpleAssetStorage_LoadAsync_WithEmptyAddress_ThrowsArgumentException() {
+            var loader = new FakeAssetLoader();
+            using var storage = new SimpleAssetStorage(loader);
 
-                using var storage = new SimpleAssetStorage(loader);
-                var process = storage.LoadAsync<TestAsset, TestAssetRequest>(new TestAssetRequest("custom"));
-
-                Assert.That(process.GetAwaiter().GetResult(), Is.SameAs(asset));
-            }
-            finally {
-                Object.DestroyImmediate(asset);
-            }
+            Assert.Throws<ArgumentException>(() => storage.LoadAsync<TestAsset>(string.Empty));
+            Assert.That(loader.LoadCount, Is.Zero);
         }
 
         /// <summary>
@@ -220,23 +212,6 @@ namespace GameFramework.Tests {
         }
 
         /// <summary>
-        /// テスト用AssetRequest
-        /// </summary>
-        private readonly struct TestAssetRequest : IAssetRequest<TestAsset> {
-            /// <summary>読み込み対象アドレス</summary>
-            public string Address { get; }
-            /// <summary>有効な要求か</summary>
-            public bool IsValid => !string.IsNullOrEmpty(Address);
-
-            /// <summary>
-            /// コンストラクタ
-            /// </summary>
-            public TestAssetRequest(string address) {
-                Address = address;
-            }
-        }
-
-        /// <summary>
         /// テスト用AssetLoader
         /// </summary>
         private sealed class FakeAssetLoader : IAssetLoader {
@@ -256,18 +231,18 @@ namespace GameFramework.Tests {
                 return _handles.TryGetValue(address, out var handle) ? handle.ReleaseCount : 0;
             }
 
-            public bool CanLoad<TAsset>(IAssetRequest<TAsset> request)
+            public bool CanLoad<TAsset>(string address)
                 where TAsset : Object {
-                return typeof(TAsset) == typeof(TestAsset) && request.IsValid && _assets.ContainsKey(request.Address);
+                return typeof(TAsset) == typeof(TestAsset) && _assets.ContainsKey(address);
             }
 
-            public IAssetLoadHandle<TAsset> LoadAsync<TAsset>(IAssetRequest<TAsset> request)
+            public IAssetLoadHandle<TAsset> LoadAsync<TAsset>(string address)
                 where TAsset : Object {
                 LoadCount++;
 
-                var handle = new FakeAssetLoadHandle<TAsset>(_assets[request.Address] as TAsset, NextFailure, IsPending);
+                var handle = new FakeAssetLoadHandle<TAsset>(_assets[address] as TAsset, NextFailure, IsPending);
                 NextFailure = null;
-                _handles[request.Address] = (FakeAssetLoadHandle<TestAsset>)(object)handle;
+                _handles[address] = (FakeAssetLoadHandle<TestAsset>)(object)handle;
                 return handle;
             }
         }

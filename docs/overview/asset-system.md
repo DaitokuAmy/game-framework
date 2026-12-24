@@ -209,29 +209,13 @@ storage を破棄すると、内部で保持していたハンドルもまとめ
 まずは「owner が 1 つの storage を持つ」と考えるのが分かりやすい。
 
 ## Request について
-最初は文字列 request だけで十分である。
+AssetStorage には文字列のアドレスを渡す。
 
 ```csharp
 var icon = await storage.LoadAsync<Texture2D>("Icons/icn_sword");
 ```
 
-ただし、アドレスの組み立てを毎回書きたくない場合は、独自 request struct を作ることもできる。
-
-```csharp
-using GameFramework.AssetSystem;
-using UnityEngine;
-
-public readonly struct IconRequest : IAssetRequest<Sprite> {
-    public string Address { get; }
-    public bool IsValid => !string.IsNullOrEmpty(Address);
-
-    public IconRequest(string iconName) {
-        Address = $"Icons/{iconName}";
-    }
-}
-```
-
-これを使うと、呼び出し側は「どういう命名規則で保存されているか」を知らずに済む。
+利用側がアセット ID などを扱う場合は、用途に合った Request を Repository に渡す。Request がアドレスの命名規則を持ち、Repository がそのアドレスで Storage に読み込みを依頼する。
 
 ## 実装上の注意点
 

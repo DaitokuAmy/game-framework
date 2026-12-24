@@ -7,6 +7,7 @@ using GameFramework.UISystem;
 using SampleGame.Core;
 using SampleGame.OutGame.Application;
 using SampleGame.OutGame.View;
+using SampleGameEngine;
 using UnityEngine;
 using VContainer;
 
@@ -63,7 +64,7 @@ namespace SampleGame.OutGame.Presentation {
             var version = ++_previewVersion;
             View.SetDetails(record.Name, record.Description);
             try {
-                var thumbnail = await _uiAssetRepository.LoadThumbnailAsync(record.ThumbnailAssetKey, cancellationToken);
+                var thumbnail = await _uiAssetRepository.LoadThumbnailAsync(new MissionThumbnailAssetRequest(record.ThumbnailAssetKey), cancellationToken);
                 if (version == _previewVersion && !cancellationToken.IsCancellationRequested) {
                     View.SetThumbnail(thumbnail);
                 }

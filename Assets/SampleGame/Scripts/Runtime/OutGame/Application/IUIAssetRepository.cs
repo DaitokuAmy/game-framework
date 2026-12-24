@@ -1,5 +1,6 @@
 using System.Threading;
 using Cysharp.Threading.Tasks;
+using SampleGameEngine;
 using UnityEngine;
 
 namespace SampleGame.OutGame.Application {
@@ -10,8 +11,8 @@ namespace SampleGame.OutGame.Application {
         /// <summary>
         /// ミッションのサムネイルを取得する
         /// </summary>
-        /// <param name="assetKey">サムネイルのアセットキー</param>
+        /// <param name="request">取得するサムネイルの要求</param>
         /// <param name="cancellationToken">読み取りを中止するトークン</param>
-        UniTask<Texture2D> LoadThumbnailAsync(string assetKey, CancellationToken cancellationToken);
+        UniTask<Texture2D> LoadThumbnailAsync(MissionThumbnailAssetRequest request, CancellationToken cancellationToken);
     }
 }

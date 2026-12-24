@@ -47,8 +47,6 @@ namespace SampleGame.OutGame.Lifecycle {
         /// </summary>
         private void SetupInfrastructures(IContainerBuilder builder) {
             builder.Register<IModelRepository, ModelRepository>(Lifetime.Singleton);
-            builder.Register<BodyPrefabRepository>(Lifetime.Singleton);
-            builder.Register<EnvironmentSceneRepository>(Lifetime.Singleton);
             builder.Register<IMasterRepository, MasterRepository>(Lifetime.Singleton);
             builder.Register<IUIAssetRepository, UIAssetRepository>(Lifetime.Singleton);
         }

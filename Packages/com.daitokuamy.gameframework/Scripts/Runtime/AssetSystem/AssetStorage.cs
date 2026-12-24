@@ -121,28 +121,21 @@ namespace GameFramework.AssetSystem {
             Clear();
         }
 
-        /// <summary>アセットを読み込む</summary>
-        public UniTask<TAsset> LoadAsync<TAsset>(AssetRequest<TAsset> request, CancellationToken cancellationToken = default)
-            where TAsset : Object {
-            return LoadAsync<TAsset, AssetRequest<TAsset>>(request, cancellationToken);
-        }
-
         /// <summary>アセットを読み込む。キャンセルは呼び出し元の待機にのみ適用する</summary>
-        public virtual UniTask<TAsset> LoadAsync<TAsset, TRequest>(TRequest request, CancellationToken cancellationToken = default)
-            where TAsset : Object
-            where TRequest : struct, IAssetRequest<TAsset> {
+        public virtual UniTask<TAsset> LoadAsync<TAsset>(string address, CancellationToken cancellationToken = default)
+            where TAsset : Object {
             ThrowIfDisposed();
             if (cancellationToken.IsCancellationRequested) {
                 return UniTask.FromCanceled<TAsset>(cancellationToken);
             }
 
-            var key = new CacheKey(typeof(TAsset), request.Address);
+            var key = new CacheKey(typeof(TAsset), address);
             if (_entries.TryGetValue(key, out var cachedEntry)) {
                 OnAccess(key);
                 return ((CacheEntry<TAsset>)cachedEntry).Task.AttachExternalCancellation(cancellationToken);
             }
 
-            var handle = LoadAssetAsyncInternal<TAsset, TRequest>(request);
+            var handle = LoadAssetAsyncInternal<TAsset>(address);
             var entry = new CacheEntry<TAsset>(handle);
             var isCacheable = handle.IsValid;
             if (isCacheable) {
@@ -158,17 +151,10 @@ namespace GameFramework.AssetSystem {
         }
 
         /// <summary>アセットをアンロードする</summary>
-        public void Unload<TAsset>(AssetRequest<TAsset> request)
+        public virtual void Unload<TAsset>(string address)
             where TAsset : Object {
-            Unload<TAsset, AssetRequest<TAsset>>(request);
-        }
-
-        /// <summary>アセットをアンロードする</summary>
-        public virtual void Unload<TAsset, TRequest>(TRequest request)
-            where TAsset : Object
-            where TRequest : struct, IAssetRequest<TAsset> {
             ThrowIfDisposed();
-            Release(new CacheKey(typeof(TAsset), request.Address));
+            Release(new CacheKey(typeof(TAsset), address));
         }
 
         /// <summary>すべてのアセットをアンロードする</summary>
@@ -183,17 +169,10 @@ namespace GameFramework.AssetSystem {
         }
 
         /// <summary>読み込み済みのアセット取得を試みる</summary>
-        public bool TryGet<TAsset>(AssetRequest<TAsset> request, out TAsset asset)
+        public bool TryGet<TAsset>(string address, out TAsset asset)
             where TAsset : Object {
-            return TryGet<TAsset, AssetRequest<TAsset>>(request, out asset);
-        }
-
-        /// <summary>読み込み済みのアセット取得を試みる</summary>
-        public bool TryGet<TAsset, TRequest>(TRequest request, out TAsset asset)
-            where TAsset : Object
-            where TRequest : struct, IAssetRequest<TAsset> {
             ThrowIfDisposed();
-            var key = new CacheKey(typeof(TAsset), request.Address);
+            var key = new CacheKey(typeof(TAsset), address);
             if (_entries.TryGetValue(key, out var entry)) {
                 OnAccess(key);
                 asset = ((CacheEntry<TAsset>)entry).Asset;
@@ -205,23 +184,15 @@ namespace GameFramework.AssetSystem {
         }
 
         /// <summary>読み込み済みのアセットを取得する</summary>
-        public TAsset GetAsset<TAsset>(AssetRequest<TAsset> request)
+        public TAsset GetAsset<TAsset>(string address)
             where TAsset : Object {
-            return GetAsset<TAsset, AssetRequest<TAsset>>(request);
-        }
-
-        /// <summary>読み込み済みのアセットを取得する</summary>
-        public TAsset GetAsset<TAsset, TRequest>(TRequest request)
-            where TAsset : Object
-            where TRequest : struct, IAssetRequest<TAsset> {
-            return TryGet<TAsset, TRequest>(request, out var asset) ? asset : null;
+            return TryGet<TAsset>(address, out var asset) ? asset : null;
         }
 
         /// <summary>解決したローダーで読み込みを開始する</summary>
-        protected IAssetLoadHandle<TAsset> LoadAssetAsyncInternal<TAsset, TRequest>(TRequest request)
-            where TAsset : Object
-            where TRequest : struct, IAssetRequest<TAsset> {
-            return ResolveLoader<TAsset, TRequest>(request).LoadAsync(request);
+        protected IAssetLoadHandle<TAsset> LoadAssetAsyncInternal<TAsset>(string address)
+            where TAsset : Object {
+            return ResolveLoader<TAsset>(address).LoadAsync<TAsset>(address);
         }
 
         /// <summary>エントリを追加または参照したときに呼ばれる</summary>
@@ -252,21 +223,20 @@ namespace GameFramework.AssetSystem {
         }
 
         /// <summary>読み込み可能なローダーを解決する</summary>
-        private IAssetLoader ResolveLoader<TAsset, TRequest>(TRequest request)
-            where TAsset : Object
-            where TRequest : struct, IAssetRequest<TAsset> {
-            if (!request.IsValid) {
-                throw new ArgumentException("Request is not valid.", nameof(request));
+        private IAssetLoader ResolveLoader<TAsset>(string address)
+            where TAsset : Object {
+            if (string.IsNullOrEmpty(address)) {
+                throw new ArgumentException("Asset address is empty.", nameof(address));
             }
 
             for (var i = 0; i < _loaders.Length; i++) {
                 var loader = _loaders[i];
-                if (loader != null && loader.CanLoad(request)) {
+                if (loader != null && loader.CanLoad<TAsset>(address)) {
                     return loader;
                 }
             }
 
-            throw new InvalidOperationException($"No asset loader can load '{request.Address}'.");
+            throw new InvalidOperationException($"No asset loader can load '{address}'.");
         }
     }
 }

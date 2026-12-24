@@ -16,7 +16,7 @@ namespace SampleGame.Infrastructure {
 
         /// <inheritdoc/>
         public async UniTask<GameObject> LoadAsync(string assetId, CancellationToken cancellationToken) {
-            var prefab = await _storage.LoadAsync<GameObject, UIPrefabAssetRequest>(new UIPrefabAssetRequest(assetId), cancellationToken);
+            var prefab = await _storage.LoadAsync<GameObject>(assetId, cancellationToken);
             if (prefab != null) {
                 _referenceCounts.TryGetValue(assetId, out var count);
                 _referenceCounts[assetId] = count + 1;
@@ -37,7 +37,7 @@ namespace SampleGame.Infrastructure {
             }
 
             _referenceCounts.Remove(assetId);
-            _storage.Unload<GameObject, UIPrefabAssetRequest>(new UIPrefabAssetRequest(assetId));
+            _storage.Unload<GameObject>(assetId);
         }
 
         /// <inheritdoc/>

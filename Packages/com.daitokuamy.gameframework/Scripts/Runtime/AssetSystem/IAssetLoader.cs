@@ -8,13 +8,17 @@ namespace GameFramework.AssetSystem {
         /// <summary>
         /// 読み込み可能か
         /// </summary>
-        bool CanLoad<TAsset>(IAssetRequest<TAsset> request)
+        /// <typeparam name="TAsset">読み込むアセットの型</typeparam>
+        /// <param name="address">読み込むアセットのアドレス</param>
+        bool CanLoad<TAsset>(string address)
             where TAsset : Object;
 
         /// <summary>
         /// アセットの読み込み
         /// </summary>
-        IAssetLoadHandle<TAsset> LoadAsync<TAsset>(IAssetRequest<TAsset> request)
+        /// <typeparam name="TAsset">読み込むアセットの型</typeparam>
+        /// <param name="address">読み込むアセットのアドレス</param>
+        IAssetLoadHandle<TAsset> LoadAsync<TAsset>(string address)
             where TAsset : Object;
     }
 }

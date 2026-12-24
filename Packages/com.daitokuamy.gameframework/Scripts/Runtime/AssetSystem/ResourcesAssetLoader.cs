@@ -58,25 +58,25 @@ namespace GameFramework.AssetSystem {
         }
 
         /// <inheritdoc/>
-        public bool CanLoad<TAsset>(IAssetRequest<TAsset> request)
+        public bool CanLoad<TAsset>(string address)
             where TAsset : Object {
-            if (!request.IsValid) {
+            if (string.IsNullOrEmpty(address)) {
                 return false;
             }
 
-            return Resources.Load(GetResourcesPath(request.Address), typeof(TAsset)) != null;
+            return Resources.Load(GetResourcesPath(address), typeof(TAsset)) != null;
         }
 
         /// <inheritdoc/>
-        public IAssetLoadHandle<TAsset> LoadAsync<TAsset>(IAssetRequest<TAsset> request)
+        public IAssetLoadHandle<TAsset> LoadAsync<TAsset>(string address)
             where TAsset : Object {
-            if (!request.IsValid) {
-                return new AssetLoadHandle<TAsset>(new ArgumentException("Request is not valid.", nameof(request)));
+            if (string.IsNullOrEmpty(address)) {
+                return new AssetLoadHandle<TAsset>(new ArgumentException("Asset address is empty.", nameof(address)));
             }
 
-            var resourcesPath = GetResourcesPath(request.Address);
+            var resourcesPath = GetResourcesPath(address);
             var resourceRequest = Resources.LoadAsync<TAsset>(resourcesPath);
-            return new AssetLoadHandle<TAsset>(request.Address, resourceRequest);
+            return new AssetLoadHandle<TAsset>(address, resourceRequest);
         }
 
         /// <summary>
