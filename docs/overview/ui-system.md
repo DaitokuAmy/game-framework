@@ -57,6 +57,12 @@ public sealed class TitleScreenNode : UIEngineScreenNode<TitlePresenter> {
 SampleGame では、`MainSessionNode` が `UI/Resident/Prefabs/Screen` のローディング、暗幕、フェーダー、通知をロードし、メッセージと選択ダイアログの Prefab を先読みします。表示を要求した Session の Resolver で Presenter を生成し、アプリ共通の `UIDialogManager` に表示を依頼します。
 
 
+## フォーカスの表示
+
+`FocusEffect` は、Unity の EventSystem が選択している項目に見た目を反映するための基底コンポーネントです。選択イベントを受け取る GameObject に付けます。有効化時に現在の選択状態を反映し、選択・選択解除・無効化に応じて `ApplyFocus(bool focused)` を呼びます。
+
+`FocusIndicator` は、選択中だけ Inspector で指定した GameObject を表示します。SampleGame のメッセージ画面では、ボタンの下端のラインを割り当てています。色やマテリアルの切り替え、カーソルの移動などを追加する場合は、`FocusEffect` を継承して `ApplyFocus` を実装します。途中で無効化される演出は、`OnDisable` で終了処理を行い、基底の処理も呼び出します。
+
 ## `UIView` はいつ使うか
 
 `UIView` は `UIScreen` ほど大きくない UI 部品を作るときに使います。  
