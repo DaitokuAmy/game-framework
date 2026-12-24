@@ -17,10 +17,10 @@ namespace GameFramework.UISystem {
         }
 
         [SerializeField, Tooltip("変更対象から除外するGraphic")]
-        private Graphic[] _ignoreTargets;
+        private Graphic[] _ignoreTargets = Array.Empty<Graphic>();
 
         private TargetInfo[] _targetInfos;
-        private Color _color;
+        private Color _color = Color.white;
 
         /// <summary>設定する色</summary>
         public Color Color {
