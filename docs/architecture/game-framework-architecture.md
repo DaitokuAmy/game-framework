@@ -105,6 +105,22 @@ UI、VFX、Tween、Asset などの各システムは独立した責務を持つ�
 
 この依存方針により、各 System は独立性を保ちやすくなり、機能追加や差し替え、保守時の影響範囲も限定しやすくなる。
 
+## ActorSystem の更新と寿命
+
+- セッションや Coordinator は、通常更新で `TickPresenter`、`TickBody`、`TickView`、後更新で `LateTickPresenter`、`LateTickView`、`LateTickBody` を ActorManager に委ねる。Presenter に経過時間を渡し、引数なしの Body と View の各更新は ActorBody の LayeredTime を使う。Manager を破棄する前に登録を解除する。
+- Actor は Presenter、View、ViewModel を保持する。ViewModel は View の生成前にも `SetViewModel` と `GetViewModel<T>` で扱える。ViewModel の差し替え、Actor の削除、Manager の破棄で Actor が ViewModel を解放する。
+- ゲーム固有の状態はドメインが管理し、入力やヒット検知は対象 ID を添えてユースケースに伝える。
+
+### ActorBody の更新と構成
+
+Actor に `SetBody` で ActorBody を関連付けてから `SetView` を呼ぶ。View の着脱は Actor が管理し、ActorBody の破棄は所有元が担当する。ActorBody は一度に一つの Actor に関連付けられる。ActorBody を変更する場合は先に View を取り外す。
+
+ActorManager は、Actor と GameObject が有効な間、View の有無にかかわらず ActorBody を更新する。通常更新は Body から View の順に呼び、後更新は Attachment などが View の処理後の姿勢を参照できるように View から Body の順に呼ぶ。
+
+Mesh と、階層に応じた 3D Collider や Rig を使う場合は、`new ActorBody(gameObject, new ActorBody3DBuilder())` で構築する。個別の構成には `IActorBodyBuilder` を実装する。Prefab に含まれる ActorBodyComponent は生成時に読み込まれる。
+
+ActorBody 配下のオブジェクトや Parts を直接変更した処理は、変更完了後に `NotifyCompositionChanged()` を呼ぶ。MeshComponent によるパーツの追加・削除は処理内で通知する。購読側は `ChangedCompositionEvent.Subscribe(...)` が返すハンドルを保持し、購読の寿命が終わったら破棄する。
+
 ## このパッケージにおける NoEngine の位置づけ
 `GameFramework.NoEngine` は単なる補助アセンブリではなく、パッケージ全体の設計方針を支える基盤である。
 

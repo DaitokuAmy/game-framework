@@ -21,7 +21,7 @@ namespace SampleGameEngine {
         /// <summary>
         /// コンストラクタ
         /// </summary>
-        protected ActorView(Body body) : base(body) {
+        protected ActorView() {
             SequenceControllerInternal = new SequencePlayer();
             _coroutineRunner = new CoroutineRunner();
         }
@@ -46,13 +46,13 @@ namespace SampleGameEngine {
         }
 
         /// <inheritdoc/>
-        protected override void UpdateInternal(float deltaTime) {
-            base.UpdateInternal(deltaTime);
+        protected override void TickInternal(float deltaTime) {
+            base.TickInternal(deltaTime);
             
             // コルーチンの更新
             _coroutineRunner.Update();
             // アクションの更新
-            UpdateActionInternal(deltaTime);
+            TickActionInternal(deltaTime);
             // シーケンスの再生
             SequenceControllerInternal.Update(deltaTime);
         }
@@ -60,7 +60,7 @@ namespace SampleGameEngine {
         /// <summary>
         /// アクションの更新タイミング
         /// </summary>
-        protected virtual void UpdateActionInternal(float deltaTime) {}
+        protected virtual void TickActionInternal(float deltaTime) {}
 
         /// <summary>
         /// シーケンスクリップの再生

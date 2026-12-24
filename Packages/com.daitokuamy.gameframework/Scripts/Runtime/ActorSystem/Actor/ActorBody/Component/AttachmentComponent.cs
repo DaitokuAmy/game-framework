@@ -1,0 +1,69 @@
+using System.Collections.Generic;
+using System.Linq;
+using GameFramework.AttachmentSystem;
+
+namespace GameFramework.ActorSystem {
+    /// <summary>
+    /// Attachment制御クラス
+    /// </summary>
+    public sealed class AttachmentComponent : ActorBodyComponent {
+        // Attachmentリスト
+        private List<IAttachment> _attachments = new List<IAttachment>();
+        // 外部から追加されたAttachmentリスト
+        private readonly List<IAttachment> _customAttachments = new List<IAttachment>();
+
+        /// <summary>実行優先度</summary>
+        public override int ExecutionOrder => 16;
+
+        /// <summary>
+        /// Attachment追加
+        /// </summary>
+        public void RegisterConstraint(IAttachment attachment) {
+            _customAttachments.Add(attachment);
+        }
+
+        /// <summary>
+        /// Attachmentの解除
+        /// </summary>
+        public void UnregisterAttachment(IAttachment attachment) {
+            _customAttachments.Remove(attachment);
+        }
+
+        /// <inheritdoc/>
+        protected override void InitializeInternal(IScope scope) {
+            Body.ChangedCompositionEvent.Subscribe(RefreshAttachments).RegisterTo(scope);
+
+            RefreshAttachments();
+        }
+
+        /// <inheritdoc/>
+        protected override void LateTickInternal(float deltaTime) {
+            // 各種Transform更新
+            foreach (var attachment in _attachments) {
+                attachment.ManualUpdate();
+            }
+
+            foreach (var attachment in _customAttachments) {
+                attachment.ManualUpdate();
+            }
+        }
+
+        /// <summary>
+        /// Attachmentリストのリフレッシュ
+        /// </summary>
+        private void RefreshAttachments() {
+            // 階層に含まれているAttachmentを探す
+            var bodyTransform = Body.Transform;
+            _attachments = bodyTransform.GetComponentsInChildren<IAttachment>(true)
+                .Where(x => x != null)
+                .ToList();
+
+            // ターゲット情報の更新
+            foreach (var attachment in _attachments) {
+                if (attachment is Attachment a) {
+                    a.UpdateMode = Attachment.Mode.Manual;
+                }
+            }
+        }
+    }
+}

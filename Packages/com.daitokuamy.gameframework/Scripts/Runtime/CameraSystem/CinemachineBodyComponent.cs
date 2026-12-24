@@ -8,7 +8,7 @@ namespace GameFramework.CameraSystem {
     /// <summary>
     /// Bodyに属するカメラの切り替えとCinemachineBrainの更新を行う
     /// </summary>
-    public sealed class CinemachineBodyComponent : SerializedBodyComponent {
+    public sealed class CinemachineBodyComponent : SerializedActorBodyComponent {
         /// <summary>
         /// Prefab上で指定するカメラの登録情報
         /// </summary>
@@ -147,7 +147,7 @@ namespace GameFramework.CameraSystem {
         }
 
         /// <inheritdoc/>
-        protected override void LateUpdateInternal(float deltaTime) {
+        protected override void LateTickInternal(float deltaTime) {
             var blend = _requestedBlend;
             _requestedBlend = null;
             if (_requestedCamera != _selectedCamera) {

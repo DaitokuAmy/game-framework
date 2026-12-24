@@ -45,7 +45,7 @@ namespace SampleGameEngine {
         /// <summary>
         /// 更新処理
         /// </summary>
-        protected override void UpdateInternal(float deltaTime) {
+        protected override void TickInternal(float deltaTime) {
             if (_layeredTime == null) {
                 return;
             }

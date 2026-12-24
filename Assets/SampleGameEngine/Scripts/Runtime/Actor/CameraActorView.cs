@@ -7,18 +7,21 @@ namespace Sample.Presentation {
     /// カメラ制御用アクタービュー
     /// </summary>
     public class CameraActorView : ActorView {
-        private readonly Transform _targetPoint;
+        private Transform _targetPoint;
 
         /// <summary>このViewが使用するCinemachineのBodyコンポーネント</summary>
         public CinemachineBodyComponent CameraBody => Body.GetBodyComponent<CinemachineBodyComponent>();
 
-        /// <summary>
-        /// コンストラクタ
-        /// </summary>
-        /// <param name="body">制御するカメラのBody</param>
-        public CameraActorView(Body body)
-            : base(body) {
+        /// <inheritdoc/>
+        protected override void AttachInternal() {
+            base.AttachInternal();
             _targetPoint = Body.Locators["TargetPoint"];
+        }
+
+        /// <inheritdoc/>
+        protected override void DetachInternal() {
+            _targetPoint = null;
+            base.DetachInternal();
         }
 
         /// <summary>

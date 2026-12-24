@@ -14,7 +14,7 @@ namespace SampleGameEngine {
         /// <param name="source">イベントをバインドするシーケンスプレイヤー</param>
         /// <param name="body">カメラの基準姿勢と再生時間を提供するBody</param>
         /// <param name="cameraBody">カメラの取得と切り替えを行うBodyコンポーネント</param>
-        public static void BindBodyCameraEvent(this IReadOnlySequencePlayer source, Body body, CinemachineBodyComponent cameraBody) {
+        public static void BindBodyCameraEvent(this IReadOnlySequencePlayer source, ActorBody body, CinemachineBodyComponent cameraBody) {
             source.BindRangeEventHandler<CameraRangeEvent, CameraRangeEventHandler>(handler => { handler.Setup(cameraBody); });
             source.BindRangeEventHandler<MotionCameraRangeEvent, MotionCameraRangeEventHandler>(
                 handler => { handler.Setup(cameraBody, body.Transform, body.LayeredTime); });
@@ -26,7 +26,7 @@ namespace SampleGameEngine {
         /// <summary>
         /// Body用エフェクトイベントのバインド
         /// </summary>
-        public static void BindBodyEffectEvent(this IReadOnlySequencePlayer self, Body body, VfxManager vfxManager) {
+        public static void BindBodyEffectEvent(this IReadOnlySequencePlayer self, ActorBody body, VfxManager vfxManager) {
             self.BindRangeEventHandler<BodyEffectRangeEvent, BodyEffectRangeEventHandler>(handler => handler.Setup(vfxManager, body));
             self.BindSignalEventHandler<BodyEffectSignalEvent, BodyEffectSignalEventHandler>(handler => handler.Setup(vfxManager, body));
         }
@@ -34,7 +34,7 @@ namespace SampleGameEngine {
         /// <summary>
         /// Body用ギミックイベントのバインド
         /// </summary>
-        public static void BindBodyGimmickEvent(this IReadOnlySequencePlayer self, Body body) {
+        public static void BindBodyGimmickEvent(this IReadOnlySequencePlayer self, ActorBody body) {
             var gimmickComponent = body.GetBodyComponent<GimmickComponent>();
             if (gimmickComponent == null) {
                 return;

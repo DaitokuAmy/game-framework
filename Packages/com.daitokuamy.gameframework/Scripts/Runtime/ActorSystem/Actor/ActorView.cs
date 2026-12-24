@@ -9,16 +9,16 @@ namespace GameFramework.ActorSystem {
     public abstract class ActorView : IActorView {
         private readonly Dictionary<Type, ActorViewComponent> _actorComponentDict = new(32);
         private readonly List<ActorViewComponent> _orderedActorComponents = new(32);
-        private readonly GizmoDispatcher _gizmoDispatcher;
 
+        private IDisposable _drawGizmosSubscription;
+        private IDisposable _drawGizmosSelectedSubscription;
         private bool _disposed;
         private DisposableScope _activeScope;
 
         /// <summary>アクティブ状態</summary>
         public virtual bool IsActive => _activeScope != null;
-
         /// <summary>制御するBody</summary>
-        public Body Body { get; }
+        public ActorBody Body { get; private set; }
         /// <summary>Transform情報</summary>
         public Transform Transform => Body.Transform;
         /// <summary>グローバル位置</summary>
@@ -33,16 +33,32 @@ namespace GameFramework.ActorSystem {
         }
 
         /// <summary>
-        /// コンストラクタ
+        /// Componentの取得
         /// </summary>
-        protected ActorView(Body body) {
-            Body = body;
-            _gizmoDispatcher = body.GetComponent<GizmoDispatcher>();
-
-            if (_gizmoDispatcher != null) {
-                _gizmoDispatcher.DrawGizmosEvent += OnDrawGizmos;
-                _gizmoDispatcher.DrawGizmosSelectedEvent += OnDrawGizmosSelected;
+        public TComponent GetComponent<TComponent>()
+            where TComponent : ActorViewComponent {
+            if (!_actorComponentDict.TryGetValue(typeof(TComponent), out var component)) {
+                return null;
             }
+
+            return (TComponent)component;
+        }
+
+        /// <summary>
+        /// Componentの追加
+        /// </summary>
+        /// <param name="component">追加するコンポーネント</param>
+        public TComponent AddComponent<TComponent>(TComponent component)
+            where TComponent : ActorViewComponent {
+            var type = typeof(TComponent);
+            if (!_actorComponentDict.TryAdd(type, component)) {
+                throw new InvalidOperationException($"Actor component {type} has already been added.");
+            }
+
+            component.Initialize();
+            _orderedActorComponents.Add(component);
+            _orderedActorComponents.Sort((a, b) => a.ExecutionOrder.CompareTo(b.ExecutionOrder));
+            return component;
         }
 
         /// <inheritdoc/>
@@ -52,32 +68,74 @@ namespace GameFramework.ActorSystem {
             }
 
             _disposed = true;
-            
+            ((IActorView)this).Detach();
             DisposeInternal();
             DisposeComponents();
-
-            if (_gizmoDispatcher != null) {
-                _gizmoDispatcher.DrawGizmosEvent -= OnDrawGizmos;
-                _gizmoDispatcher.DrawGizmosSelectedEvent -= OnDrawGizmosSelected;
-            }
         }
 
         /// <inheritdoc/>
-        void IActorInterface.Update(float deltaTime) {
-            if (_activeScope != null) {
-                var bodyDeltaTime = Body.LayeredTime.DeltaTime;
-                for (var i = 0; i < _orderedActorComponents.Count; i++) {
-                    var component = _orderedActorComponents[i];
-                    component.Update(bodyDeltaTime);
-                }
-
-                UpdateInternal(bodyDeltaTime);
+        void IActorView.Attach(ActorBody body) {
+            if (_disposed) {
+                throw new ObjectDisposedException(GetType().Name);
             }
+
+            if (Body != null) {
+                throw new InvalidOperationException("The view is already attached to an actor body.");
+            }
+
+            Body = body ?? throw new ArgumentNullException(nameof(body));
+            var gizmoDispatcher = body.GetComponent<GizmoDispatcher>();
+            _drawGizmosSubscription = gizmoDispatcher?.DrawGizmosEvent.Subscribe(OnDrawGizmos);
+            _drawGizmosSelectedSubscription = gizmoDispatcher?.DrawGizmosSelectedEvent.Subscribe(OnDrawGizmosSelected);
+            AttachInternal();
         }
 
         /// <inheritdoc/>
-        void IActorInterface.Activate() {
-            if (_disposed || _activeScope != null) {
+        void IActorView.Detach() {
+            if (Body == null) {
+                return;
+            }
+
+            ((IActorLifecycle)this).Deactivate();
+            DetachInternal();
+            _drawGizmosSubscription?.Dispose();
+            _drawGizmosSelectedSubscription?.Dispose();
+            _drawGizmosSubscription = null;
+            _drawGizmosSelectedSubscription = null;
+            Body = null;
+        }
+
+        /// <inheritdoc/>
+        void IActorView.Tick() {
+            if (_disposed || _activeScope == null || !Body.IsActive) {
+                return;
+            }
+
+            var deltaTime = Body.LayeredTime.DeltaTime;
+            for (var i = 0; i < _orderedActorComponents.Count; i++) {
+                _orderedActorComponents[i].Tick(deltaTime);
+            }
+
+            TickInternal(deltaTime);
+        }
+
+        /// <inheritdoc/>
+        void IActorView.LateTick() {
+            if (_disposed || _activeScope == null || !Body.IsActive) {
+                return;
+            }
+
+            var deltaTime = Body.LayeredTime.DeltaTime;
+            for (var i = 0; i < _orderedActorComponents.Count; i++) {
+                _orderedActorComponents[i].LateTick(deltaTime);
+            }
+
+            LateTickInternal(deltaTime);
+        }
+
+        /// <inheritdoc/>
+        void IActorLifecycle.Activate() {
+            if (_disposed || Body == null || _activeScope != null) {
                 return;
             }
 
@@ -86,7 +144,7 @@ namespace GameFramework.ActorSystem {
         }
 
         /// <inheritdoc/>
-        void IActorInterface.Deactivate() {
+        void IActorLifecycle.Deactivate() {
             if (_activeScope == null) {
                 return;
             }
@@ -94,6 +152,18 @@ namespace GameFramework.ActorSystem {
             DeactivateInternal();
             _activeScope.Dispose();
             _activeScope = null;
+        }
+
+        /// <summary>
+        /// ActorBodyを関連付けた際の処理
+        /// </summary>
+        protected virtual void AttachInternal() {
+        }
+
+        /// <summary>
+        /// ActorBodyへの関連付けを解除する直前の処理
+        /// </summary>
+        protected virtual void DetachInternal() {
         }
 
         /// <summary>
@@ -105,12 +175,21 @@ namespace GameFramework.ActorSystem {
         /// <summary>
         /// 更新処理
         /// </summary>
-        protected virtual void UpdateInternal(float deltaTime) {
+        /// <param name="deltaTime">Bodyの時間スケールを適用した経過時間</param>
+        protected virtual void TickInternal(float deltaTime) {
+        }
+
+        /// <summary>
+        /// 後更新処理
+        /// </summary>
+        /// <param name="deltaTime">Bodyの時間スケールを適用した経過時間</param>
+        protected virtual void LateTickInternal(float deltaTime) {
         }
 
         /// <summary>
         /// アクティブ時処理
         /// </summary>
+        /// <param name="scope">アクティブ期間のスコープ</param>
         protected virtual void ActivateInternal(IScope scope) {
         }
 
@@ -130,34 +209,6 @@ namespace GameFramework.ActorSystem {
         /// ギズモ描画
         /// </summary>
         protected virtual void DrawGizmosInternal() {
-        }
-
-        /// <summary>
-        /// Componentの取得
-        /// </summary>
-        public TComponent GetComponent<TComponent>()
-            where TComponent : ActorViewComponent {
-            if (!_actorComponentDict.TryGetValue(typeof(TComponent), out var component)) {
-                return null;
-            }
-
-            return (TComponent)component;
-        }
-
-        /// <summary>
-        /// Componentの追加
-        /// </summary>
-        public TComponent AddComponent<TComponent>(TComponent component)
-            where TComponent : ActorViewComponent {
-            var type = typeof(TComponent);
-            if (!_actorComponentDict.TryAdd(type, component)) {
-                throw new InvalidOperationException($"Actor component {type} has already been added.");
-            }
-
-            component.Initialize();
-            _orderedActorComponents.Add(component);
-            _orderedActorComponents.Sort((a, b) => a.ExecutionOrder.CompareTo(b.ExecutionOrder));
-            return component;
         }
 
         /// <summary>

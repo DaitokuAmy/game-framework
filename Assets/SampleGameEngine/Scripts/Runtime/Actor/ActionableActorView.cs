@@ -15,10 +15,21 @@ namespace SampleGameEngine {
         /// <summary>
         /// コンストラクタ
         /// </summary>
-        protected ActionableActorView(Body body) : base(body) {
-            MotionComponent = body.GetComponent<MotionComponent>();
+        protected ActionableActorView() {
             ActionPlayer = new ActorActionPlayer();
             ActionPlayer.FinishedEvent += FinishedActorAction;
+        }
+
+        /// <inheritdoc/>
+        protected override void AttachInternal() {
+            base.AttachInternal();
+            MotionComponent = Body.GetComponent<MotionComponent>();
+        }
+
+        /// <inheritdoc/>
+        protected override void DetachInternal() {
+            MotionComponent = null;
+            base.DetachInternal();
         }
 
         /// <inheritdoc/>
@@ -46,7 +57,7 @@ namespace SampleGameEngine {
 
         /// <inheritdoc/>
 
-        protected override void UpdateActionInternal(float deltaTime) {
+        protected override void TickActionInternal(float deltaTime) {
             // アクションの更新
             ActionPlayer.Update(deltaTime);
         }

@@ -56,8 +56,6 @@ namespace SampleGameEngine {
         }
 
         private readonly CharacterActorData _data;
-        private readonly CharacterController _characterController;
-        private readonly RootMotionHandler _rootMotionHandler;
         
         private AnimatorControllerPlayable _locomotionControllerPlayable;
         private Vector2 _movementValue;
@@ -73,11 +71,9 @@ namespace SampleGameEngine {
         /// <summary>
         /// コンストラクタ
         /// </summary>
-        public CharacterActorView(Body body, CharacterActorData data)
-            : base(body) {
+        /// <param name="data">キャラクターの表示設定</param>
+        public CharacterActorView(CharacterActorData data) {
             _data = data;
-            _characterController = Body.GetComponent<CharacterController>();
-            _rootMotionHandler = Body.GetComponent<RootMotionHandler>();
         }
 
         /// <inheritdoc/>
@@ -88,8 +84,8 @@ namespace SampleGameEngine {
         }
 
         /// <inheritdoc/>
-        protected override void UpdateInternal(float deltaTime) {
-            base.UpdateInternal(deltaTime);
+        protected override void TickInternal(float deltaTime) {
+            base.TickInternal(deltaTime);
             
             // AnimatorProperty更新
             UpdateAnimatorProperties(deltaTime);

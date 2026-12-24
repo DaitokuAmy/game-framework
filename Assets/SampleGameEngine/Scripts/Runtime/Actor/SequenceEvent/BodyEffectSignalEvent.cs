@@ -23,12 +23,12 @@ namespace SampleGameEngine {
     /// </summary>
     public sealed class BodyEffectSignalEventHandler : SignalSequenceEventHandler<BodyEffectSignalEvent> {
         private VfxManager _vfxManager;
-        private Body _owner;
+        private ActorBody _owner;
 
         /// <summary>
         /// 初期化処理
         /// </summary>
-        public void Setup(VfxManager vfxManager, Body owner) {
+        public void Setup(VfxManager vfxManager, ActorBody owner) {
             _vfxManager = vfxManager;
             _owner = owner;
         }

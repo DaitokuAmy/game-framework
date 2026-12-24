@@ -19,7 +19,7 @@ namespace SampleGameEngine {
         /// <summary>
         /// コンストラクタ
         /// </summary>
-        protected MovableActorView(Body body) : base(body) {
+        protected MovableActorView() {
             _moveComponent = new MoveActorComponent();
             AddComponent(_moveComponent);
         }

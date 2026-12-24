@@ -32,7 +32,7 @@ namespace SampleGameEngine {
         }
 
         /// <inheritdoc/>
-        protected override void UpdateInternal(float deltaTime) {
+        protected override void TickInternal(float deltaTime) {
             _mover.Tick(deltaTime);
         }
     }

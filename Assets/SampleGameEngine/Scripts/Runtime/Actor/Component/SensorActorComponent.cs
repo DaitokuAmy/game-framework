@@ -40,7 +40,7 @@ namespace SampleGameEngine {
         }
 
         /// <inheritdoc/>
-        protected override void UpdateInternal(float deltaTime) {
+        protected override void TickInternal(float deltaTime) {
             // 地面をスフィアで検出
             var groundSensorPosition = _movable.Position + Vector3.up * _settings.GroundSensorOffsetY;
             var count = Physics.OverlapSphereNonAlloc(groundSensorPosition, _settings.GroundSensorRadius, _workColliders, _groundLayerMask);
