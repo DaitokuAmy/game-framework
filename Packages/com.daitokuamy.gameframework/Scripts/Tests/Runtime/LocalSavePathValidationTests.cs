@@ -1,7 +1,11 @@
 using System;
+using System.Collections;
 using System.IO;
+using System.Threading;
+using Cysharp.Threading.Tasks;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.TestTools;
 
 namespace GameFramework.Tests {
     /// <summary>
@@ -49,6 +53,33 @@ namespace GameFramework.Tests {
         }
 
         /// <summary>
+        /// 既存のセーブを置き換えて一時ファイルを残さないことを検証
+        /// </summary>
+        [Test]
+        public void Save_WithExistingFile_ReplacesContents() {
+            using var localSave = new LocalSave(DefaultEncryptionKey, null, _relativeSaveDirectory);
+            localSave.Save(new SavePayload { Value = 1 }, "profile");
+            localSave.Save(new SavePayload { Value = 2 }, "profile");
+
+            Assert.That(localSave.Load<SavePayload>("profile").Value, Is.EqualTo(2));
+            Assert.That(Directory.GetFiles(_fullSaveDirectory, "*.tmp"), Is.Empty);
+        }
+
+        /// <summary>
+        /// 保存先への移動に失敗したときに一時ファイルを削除することを検証
+        /// </summary>
+        [Test]
+        public void Save_WhenDestinationIsDirectory_RemovesTemporaryFile() {
+            using var localSave = new LocalSave(DefaultEncryptionKey, null, _relativeSaveDirectory);
+            var destination = Path.Combine(_fullSaveDirectory, "profile.sav");
+            Directory.CreateDirectory(destination);
+
+            Assert.That(() => localSave.Save(new byte[] { 1 }, "profile"), Throws.InstanceOf<IOException>());
+            Assert.That(Directory.Exists(destination), Is.True);
+            Assert.That(Directory.GetFiles(_fullSaveDirectory, "*.tmp"), Is.Empty);
+        }
+
+        /// <summary>
         /// 保存先から逸脱する folderPath を拒否することを検証
         /// </summary>
         [Test]
@@ -69,6 +100,67 @@ namespace GameFramework.Tests {
             using var localSave = new LocalSave(DefaultEncryptionKey, null, _relativeSaveDirectory);
 
             Assert.Throws<ArgumentException>(() => localSave.Save(new SavePayload { Value = 1 }, fileName));
+        }
+
+        /// <summary>
+        /// コピー元の有無と既存のコピー先の上書き指定を検証
+        /// </summary>
+        [UnityTest]
+        public IEnumerator TryCopyAsync_RespectsOverwriteAndMissingSource() {
+            return UniTask.ToCoroutine(async () => {
+                using var localSave = new LocalSave(DefaultEncryptionKey, null, _relativeSaveDirectory);
+                localSave.Save(new byte[] { 1 }, "profile");
+
+                Assert.That(await localSave.TryCopyAsync("missing", "backup"), Is.False);
+                Assert.That(localSave.Exists("backup"), Is.False);
+                Assert.That(await localSave.TryCopyAsync("profile", "backup"), Is.True);
+
+                localSave.Save(new byte[] { 2 }, "profile");
+                Assert.That(await localSave.TryCopyAsync("profile", "backup"), Is.False);
+                Assert.That(localSave.LoadForBytes("backup"), Is.EqualTo(new byte[] { 1 }));
+                Assert.That(await localSave.TryCopyAsync("profile", "backup", overwrite: true), Is.True);
+                Assert.That(localSave.LoadForBytes("backup"), Is.EqualTo(new byte[] { 2 }));
+                Assert.That(Directory.GetFiles(_fullSaveDirectory, "*.tmp"), Is.Empty);
+            });
+        }
+
+        /// <summary>
+        /// キャンセル済みのコピーで既存のコピー先を変更しないことを検証
+        /// </summary>
+        [UnityTest]
+        public IEnumerator TryCopyAsync_WhenCanceled_PreservesExistingDestination() {
+            return UniTask.ToCoroutine(async () => {
+                using var localSave = new LocalSave(DefaultEncryptionKey, null, _relativeSaveDirectory);
+                localSave.Save(new byte[] { 1 }, "profile");
+                localSave.Save(new byte[] { 2 }, "backup");
+
+                var result = await localSave.TryCopyAsync("profile", "backup", overwrite: true, ct: new CancellationToken(true))
+                    .SuppressCancellationThrow();
+
+                Assert.That(result.IsCanceled, Is.True);
+                Assert.That(localSave.LoadForBytes("backup"), Is.EqualTo(new byte[] { 2 }));
+                Assert.That(Directory.GetFiles(_fullSaveDirectory, "*.tmp"), Is.Empty);
+            });
+        }
+
+        /// <summary>
+        /// 読み込み成功と失敗の種別を結果から判別できることを検証
+        /// </summary>
+        [UnityTest]
+        public IEnumerator LoadWithResultAsync_ReportsStatusAndData() {
+            return UniTask.ToCoroutine(async () => {
+                using var localSave = new LocalSave(DefaultEncryptionKey, null, _relativeSaveDirectory);
+                localSave.Save(new SavePayload { Value = 42 }, "valid");
+                localSave.Save(Array.Empty<byte>(), "empty");
+                File.WriteAllBytes(Path.Combine(_fullSaveDirectory, "corrupt.sav"), new byte[] { 1 });
+
+                var valid = await localSave.LoadWithResultAsync<SavePayload>("valid");
+                Assert.That(valid.Status, Is.EqualTo(LocalSaveLoadStatus.Success));
+                Assert.That(valid.Data.Value, Is.EqualTo(42));
+                Assert.That((await localSave.LoadWithResultAsync<SavePayload>("missing")).Status, Is.EqualTo(LocalSaveLoadStatus.NotFound));
+                Assert.That((await localSave.LoadWithResultAsync<SavePayload>("corrupt")).Status, Is.EqualTo(LocalSaveLoadStatus.DecryptFailed));
+                Assert.That((await localSave.LoadWithResultAsync<SavePayload>("empty")).Status, Is.EqualTo(LocalSaveLoadStatus.DeserializeFailed));
+            });
         }
 
         /// <summary>

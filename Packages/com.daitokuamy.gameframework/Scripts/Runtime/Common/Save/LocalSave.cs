@@ -81,7 +81,7 @@ namespace GameFramework {
         }
 
         /// <summary>
-        /// セーブ
+        /// 一時ファイルへ書き込んでから保存ファイルを置き換える
         /// </summary>
         public void Save<T>(T data, string fileName) {
             WaitSemaphore();
@@ -89,7 +89,7 @@ namespace GameFramework {
                 Directory.CreateDirectory(_saveDirectoryPath);
                 var bytes = _serializer.Serialize(data);
                 var encrypted = Encrypt(bytes);
-                File.WriteAllBytes(GetSaveFilePath(fileName), encrypted);
+                WriteSaveFile(GetSaveFilePath(fileName), encrypted);
             }
             finally {
                 _fileOperationSemaphore.Release();
@@ -97,7 +97,7 @@ namespace GameFramework {
         }
 
         /// <summary>
-        /// セーブ
+        /// 一時ファイルへ非同期で書き込んでから保存ファイルを置き換える
         /// </summary>
         public async UniTask SaveAsync<T>(T data, string fileName, CancellationToken ct = default) {
             try {
@@ -110,7 +110,7 @@ namespace GameFramework {
                     await UniTask.RunOnThreadPool(() => {
                         ct.ThrowIfCancellationRequested();
                         var encrypted = Encrypt(bytes);
-                        File.WriteAllBytes(path, encrypted);
+                        WriteSaveFile(path, encrypted, ct);
                     }, configureAwait: false, cancellationToken: ct);
                 }
                 finally {
@@ -123,14 +123,14 @@ namespace GameFramework {
         }
 
         /// <summary>
-        /// セーブ
+        /// バイト列を一時ファイルへ書き込んでから保存ファイルを置き換える
         /// </summary>
         public void Save(byte[] bytes, string fileName) {
             WaitSemaphore();
             try {
                 Directory.CreateDirectory(_saveDirectoryPath);
                 var encrypted = Encrypt(bytes);
-                File.WriteAllBytes(GetSaveFilePath(fileName), encrypted);
+                WriteSaveFile(GetSaveFilePath(fileName), encrypted);
             }
             finally {
                 _fileOperationSemaphore.Release();
@@ -138,7 +138,7 @@ namespace GameFramework {
         }
 
         /// <summary>
-        /// セーブ
+        /// バイト列を一時ファイルへ非同期で書き込んでから保存ファイルを置き換える
         /// </summary>
         public async UniTask SaveAsync(byte[] bytes, string fileName, CancellationToken ct = default) {
             try {
@@ -150,7 +150,7 @@ namespace GameFramework {
                     await UniTask.RunOnThreadPool(() => {
                         ct.ThrowIfCancellationRequested();
                         var encrypted = Encrypt(bytes);
-                        File.WriteAllBytes(path, encrypted);
+                        WriteSaveFile(path, encrypted, ct);
                     }, configureAwait: false, cancellationToken: ct);
                 }
                 finally {
@@ -204,6 +204,39 @@ namespace GameFramework {
 
                     ct.ThrowIfCancellationRequested();
                     return _serializer.Deserialize<T>(bytes);
+                }
+                finally {
+                    _fileOperationSemaphore.Release();
+                }
+            }
+            finally {
+                await UniTask.SwitchToMainThread();
+            }
+        }
+
+        /// <summary>保存データと読み込み結果を取得する</summary>
+        /// <typeparam name="T">読み込むデータの型</typeparam>
+        /// <param name="fileName">ファイル名</param>
+        /// <param name="ct">キャンセル通知</param>
+        /// <returns>読み込み結果と、成功時に読み込んだデータ</returns>
+        public async UniTask<LocalSaveLoadResult<T>> LoadWithResultAsync<T>(string fileName, CancellationToken ct = default) {
+            try {
+                await WaitSemaphoreAsync(ct);
+                try {
+                    ct.ThrowIfCancellationRequested();
+                    var path = GetSaveFilePath(fileName);
+                    var result = await UniTask.RunOnThreadPool(() => ReadSaveFileWithResult(path), configureAwait: false, cancellationToken: ct);
+                    ct.ThrowIfCancellationRequested();
+                    if (result.Status != LocalSaveLoadStatus.Success) {
+                        return new LocalSaveLoadResult<T>(result.Status, default);
+                    }
+
+                    try {
+                        return new LocalSaveLoadResult<T>(LocalSaveLoadStatus.Success, _serializer.Deserialize<T>(result.Data));
+                    }
+                    catch (Exception ex) when (ex is not OperationCanceledException && ex is not OutOfMemoryException && ex is not AccessViolationException) {
+                        return new LocalSaveLoadResult<T>(LocalSaveLoadStatus.DeserializeFailed, default);
+                    }
                 }
                 finally {
                     _fileOperationSemaphore.Release();
@@ -287,6 +320,106 @@ namespace GameFramework {
             }
             finally {
                 _fileOperationSemaphore.Release();
+            }
+        }
+
+        /// <summary>保存ファイルを一時ファイル経由で複製する</summary>
+        /// <param name="sourceFileName">コピー元のファイル名</param>
+        /// <param name="destinationFileName">コピー先のファイル名</param>
+        /// <param name="overwrite">既存のコピー先を上書きするか</param>
+        /// <param name="ct">置き換え前に確認するキャンセルトークン</param>
+        /// <returns>コピーを確定できた場合は true。コピー元がない場合、同じファイル名の場合、上書き不可の場合は false</returns>
+        public async UniTask<bool> TryCopyAsync(string sourceFileName, string destinationFileName, bool overwrite = false, CancellationToken ct = default) {
+            try {
+                await WaitSemaphoreAsync(ct);
+                try {
+                    ct.ThrowIfCancellationRequested();
+                    var sourcePath = GetSaveFilePath(sourceFileName);
+                    var destinationPath = GetSaveFilePath(destinationFileName);
+                    // 確定後のキャンセルでコピー成功が見えなくならないよう、処理内で確認する
+                    return await UniTask.RunOnThreadPool(() => {
+                        ct.ThrowIfCancellationRequested();
+                        if (sourcePath == destinationPath || (!overwrite && File.Exists(destinationPath))) {
+                            return false;
+                        }
+
+                        try {
+                            return CommitSaveFile(destinationPath, temporaryPath => File.Copy(sourcePath, temporaryPath), overwrite, ct);
+                        }
+                        catch (FileNotFoundException) when (!File.Exists(sourcePath)) {
+                            return false;
+                        }
+                        catch (DirectoryNotFoundException) when (!Directory.Exists(_saveDirectoryPath)) {
+                            return false;
+                        }
+                    }, configureAwait: false);
+                }
+                finally {
+                    _fileOperationSemaphore.Release();
+                }
+            }
+            finally {
+                await UniTask.SwitchToMainThread();
+            }
+        }
+
+        /// <summary>保存ファイルを読み込み、復号結果を返す</summary>
+        /// <param name="path">保存ファイルのパス</param>
+        /// <returns>結果と、成功時に復号したデータ</returns>
+        private LocalSaveLoadResult<byte[]> ReadSaveFileWithResult(string path) {
+            try {
+                var encrypted = File.ReadAllBytes(path);
+                return new LocalSaveLoadResult<byte[]>(LocalSaveLoadStatus.Success, Decrypt(encrypted));
+            }
+            catch (FileNotFoundException) {
+                return new LocalSaveLoadResult<byte[]>(LocalSaveLoadStatus.NotFound, default);
+            }
+            catch (DirectoryNotFoundException) {
+                return new LocalSaveLoadResult<byte[]>(LocalSaveLoadStatus.NotFound, default);
+            }
+            catch (CryptographicException) {
+                return new LocalSaveLoadResult<byte[]>(LocalSaveLoadStatus.DecryptFailed, default);
+            }
+        }
+
+        /// <summary>保存データを書き込んだ一時ファイルを保存先へ移す</summary>
+        /// <param name="path">保存先のパス</param>
+        /// <param name="bytes">書き込む保存データ</param>
+        /// <param name="ct">置き換え前に確認するキャンセルトークン</param>
+        private void WriteSaveFile(string path, byte[] bytes, CancellationToken ct = default) {
+            CommitSaveFile(path, temporaryPath => File.WriteAllBytes(temporaryPath, bytes), true, ct);
+        }
+
+        /// <summary>一時ファイルを作成し、保存先へ移動または置換する</summary>
+        /// <param name="path">保存先のパス</param>
+        /// <param name="writeTemporaryFile">一時ファイルの作成処理</param>
+        /// <param name="overwrite">既存の保存先を上書きするか</param>
+        /// <param name="ct">確定前に確認するキャンセルトークン</param>
+        /// <returns>保存先への反映が完了した場合は true</returns>
+        private bool CommitSaveFile(string path, Action<string> writeTemporaryFile, bool overwrite, CancellationToken ct) {
+            var temporaryPath = Path.Combine(_saveDirectoryPath, $"{Guid.NewGuid():N}.tmp");
+            try {
+                writeTemporaryFile(temporaryPath);
+                ct.ThrowIfCancellationRequested();
+
+                if (overwrite && File.Exists(path)) {
+                    File.Replace(temporaryPath, path, null);
+                }
+                else {
+                    try {
+                        File.Move(temporaryPath, path);
+                    }
+                    catch (IOException) when (!overwrite && File.Exists(path)) {
+                        return false;
+                    }
+                }
+
+                return true;
+            }
+            finally {
+                if (File.Exists(temporaryPath)) {
+                    File.Delete(temporaryPath);
+                }
             }
         }
 
