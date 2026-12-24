@@ -133,7 +133,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4278190080
-  m_fontColor: {r: 0.93333334, g: 0.95686275, b: 0.98039216, a: 1}
+  m_fontColor: {r: 0.92941177, g: 0.9490196, b: 0.972549, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -272,7 +272,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4278190080
-  m_fontColor: {r: 0.93333334, g: 0.95686275, b: 0.98039216, a: 1}
+  m_fontColor: {r: 0.92941177, g: 0.9490196, b: 0.972549, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -425,7 +425,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Navigation:
-    m_Mode: 3
+    m_Mode: 0
     m_WrapAround: 0
     m_SelectOnUp: {fileID: 0}
     m_SelectOnDown: {fileID: 0}
@@ -433,11 +433,11 @@ MonoBehaviour:
     m_SelectOnRight: {fileID: 0}
   m_Transition: 1
   m_Colors:
-    m_NormalColor: {r: 0.14901961, g: 0.21568628, b: 0.2901961, a: 1}
-    m_HighlightedColor: {r: 0.208, g: 0.306, b: 0.384, a: 1}
-    m_PressedColor: {r: 0.188, g: 0.275, b: 0.353, a: 1}
-    m_SelectedColor: {r: 0.271, g: 0.404, b: 0.506, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_NormalColor: {r: 0.1882353, g: 0.25490198, b: 0.33333334, a: 1}
+    m_HighlightedColor: {r: 0.20784314, g: 0.30588236, b: 0.38431373, a: 1}
+    m_PressedColor: {r: 0.14509805, g: 0.22352941, b: 0.2901961, a: 1}
+    m_SelectedColor: {r: 0.27058825, g: 0.40392157, b: 0.5058824, a: 1}
+    m_DisabledColor: {r: 0.16078432, g: 0.22352941, b: 0.2901961, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -631,7 +631,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4278190080
-  m_fontColor: {r: 0.93333334, g: 0.95686275, b: 0.98039216, a: 1}
+  m_fontColor: {r: 0.92941177, g: 0.9490196, b: 0.972549, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -770,7 +770,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.9490196, g: 0.9607843, b: 0.9764706, a: 1}
+  m_fontColor: {r: 0.92941177, g: 0.9490196, b: 0.972549, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -933,11 +933,11 @@ MonoBehaviour:
     m_SelectOnRight: {fileID: 0}
   m_Transition: 1
   m_Colors:
-    m_NormalColor: {r: 0.17254902, g: 0.23137255, b: 0.3019608, a: 1}
-    m_HighlightedColor: {r: 0.208, g: 0.306, b: 0.384, a: 1}
-    m_PressedColor: {r: 0.188, g: 0.275, b: 0.353, a: 1}
-    m_SelectedColor: {r: 0.271, g: 0.404, b: 0.506, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_NormalColor: {r: 0.2, g: 0.27058825, b: 0.34901962, a: 1}
+    m_HighlightedColor: {r: 0.20784314, g: 0.30588236, b: 0.38431373, a: 1}
+    m_PressedColor: {r: 0.14509805, g: 0.22352941, b: 0.2901961, a: 1}
+    m_SelectedColor: {r: 0.27058825, g: 0.40392157, b: 0.5058824, a: 1}
+    m_DisabledColor: {r: 0.16078432, g: 0.22352941, b: 0.2901961, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -1186,11 +1186,11 @@ MonoBehaviour:
     m_SelectOnRight: {fileID: 0}
   m_Transition: 1
   m_Colors:
-    m_NormalColor: {r: 0.17254902, g: 0.23137255, b: 0.3019608, a: 1}
-    m_HighlightedColor: {r: 0.208, g: 0.306, b: 0.384, a: 1}
-    m_PressedColor: {r: 0.188, g: 0.275, b: 0.353, a: 1}
-    m_SelectedColor: {r: 0.271, g: 0.404, b: 0.506, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_NormalColor: {r: 0.2, g: 0.27058825, b: 0.34901962, a: 1}
+    m_HighlightedColor: {r: 0.20784314, g: 0.30588236, b: 0.38431373, a: 1}
+    m_PressedColor: {r: 0.14509805, g: 0.22352941, b: 0.2901961, a: 1}
+    m_SelectedColor: {r: 0.27058825, g: 0.40392157, b: 0.5058824, a: 1}
+    m_DisabledColor: {r: 0.16078432, g: 0.22352941, b: 0.2901961, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -1520,7 +1520,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.78039217, g: 0.827451, b: 0.8784314, a: 1}
+  m_fontColor: {r: 0.7019608, g: 0.7529412, b: 0.80784315, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -1766,7 +1766,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4278190080
-  m_fontColor: {r: 0.93333334, g: 0.95686275, b: 0.98039216, a: 1}
+  m_fontColor: {r: 0.92941177, g: 0.9490196, b: 0.972549, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -1905,7 +1905,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontColor: {r: 0.9490196, g: 0.9607843, b: 0.9764706, a: 1}
+  m_fontColor: {r: 0.92941177, g: 0.9490196, b: 0.972549, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -2112,7 +2112,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4278190080
-  m_fontColor: {r: 0.93333334, g: 0.95686275, b: 0.98039216, a: 1}
+  m_fontColor: {r: 0.92941177, g: 0.9490196, b: 0.972549, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -2275,11 +2275,11 @@ MonoBehaviour:
     m_SelectOnRight: {fileID: 0}
   m_Transition: 1
   m_Colors:
-    m_NormalColor: {r: 0.17254902, g: 0.23137255, b: 0.3019608, a: 1}
-    m_HighlightedColor: {r: 0.208, g: 0.306, b: 0.384, a: 1}
-    m_PressedColor: {r: 0.188, g: 0.275, b: 0.353, a: 1}
-    m_SelectedColor: {r: 0.271, g: 0.404, b: 0.506, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_NormalColor: {r: 0.2, g: 0.27058825, b: 0.34901962, a: 1}
+    m_HighlightedColor: {r: 0.20784314, g: 0.30588236, b: 0.38431373, a: 1}
+    m_PressedColor: {r: 0.14509805, g: 0.22352941, b: 0.2901961, a: 1}
+    m_SelectedColor: {r: 0.27058825, g: 0.40392157, b: 0.5058824, a: 1}
+    m_DisabledColor: {r: 0.16078432, g: 0.22352941, b: 0.2901961, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -2358,7 +2358,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.11372549, g: 0.16470589, b: 0.22352941, a: 1}
+  m_Color: {r: 0.12156863, g: 0.1764706, b: 0.23921569, a: 1}
   m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -2554,11 +2554,11 @@ MonoBehaviour:
     m_SelectOnRight: {fileID: 0}
   m_Transition: 1
   m_Colors:
-    m_NormalColor: {r: 0.17254902, g: 0.23137255, b: 0.3019608, a: 1}
-    m_HighlightedColor: {r: 0.208, g: 0.306, b: 0.384, a: 1}
-    m_PressedColor: {r: 0.188, g: 0.275, b: 0.353, a: 1}
-    m_SelectedColor: {r: 0.271, g: 0.404, b: 0.506, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_NormalColor: {r: 0.2, g: 0.27058825, b: 0.34901962, a: 1}
+    m_HighlightedColor: {r: 0.20784314, g: 0.30588236, b: 0.38431373, a: 1}
+    m_PressedColor: {r: 0.14509805, g: 0.22352941, b: 0.2901961, a: 1}
+    m_SelectedColor: {r: 0.27058825, g: 0.40392157, b: 0.5058824, a: 1}
+    m_DisabledColor: {r: 0.16078432, g: 0.22352941, b: 0.2901961, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -2816,11 +2816,11 @@ MonoBehaviour:
     m_SelectOnRight: {fileID: 0}
   m_Transition: 1
   m_Colors:
-    m_NormalColor: {r: 0.17254902, g: 0.23137255, b: 0.3019608, a: 1}
-    m_HighlightedColor: {r: 0.208, g: 0.306, b: 0.384, a: 1}
-    m_PressedColor: {r: 0.188, g: 0.275, b: 0.353, a: 1}
-    m_SelectedColor: {r: 0.271, g: 0.404, b: 0.506, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_NormalColor: {r: 0.2, g: 0.27058825, b: 0.34901962, a: 1}
+    m_HighlightedColor: {r: 0.20784314, g: 0.30588236, b: 0.38431373, a: 1}
+    m_PressedColor: {r: 0.14509805, g: 0.22352941, b: 0.2901961, a: 1}
+    m_SelectedColor: {r: 0.27058825, g: 0.40392157, b: 0.5058824, a: 1}
+    m_DisabledColor: {r: 0.16078432, g: 0.22352941, b: 0.2901961, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:

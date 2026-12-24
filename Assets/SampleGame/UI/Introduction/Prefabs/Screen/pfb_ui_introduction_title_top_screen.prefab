@@ -76,7 +76,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294965232
-  m_fontColor: {r: 0.94, g: 0.97, b: 1, a: 1}
+  m_fontColor: {r: 0.92941177, g: 0.9490196, b: 0.972549, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -152,7 +152,6 @@ GameObject:
   - component: {fileID: 4142292216916657482}
   - component: {fileID: 1934857503035608002}
   - component: {fileID: 1571562775009608546}
-  - component: {fileID: 2834232306080008631}
   - component: {fileID: 8848000000000000000}
   m_Layer: 5
   m_Name: Button
@@ -242,11 +241,11 @@ MonoBehaviour:
     m_SelectOnRight: {fileID: 0}
   m_Transition: 1
   m_Colors:
-    m_NormalColor: {r: 0.19, g: 0.26, b: 0.31, a: 1}
-    m_HighlightedColor: {r: 0.208, g: 0.306, b: 0.384, a: 1}
-    m_PressedColor: {r: 0.188, g: 0.275, b: 0.353, a: 1}
-    m_SelectedColor: {r: 0.271, g: 0.404, b: 0.506, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_NormalColor: {r: 0.2, g: 0.27058825, b: 0.34901962, a: 1}
+    m_HighlightedColor: {r: 0.20784314, g: 0.30588236, b: 0.38431373, a: 1}
+    m_PressedColor: {r: 0.14509805, g: 0.22352941, b: 0.2901961, a: 1}
+    m_SelectedColor: {r: 0.27058825, g: 0.40392157, b: 0.5058824, a: 1}
+    m_DisabledColor: {r: 0.16078432, g: 0.22352941, b: 0.2901961, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -283,25 +282,6 @@ MonoBehaviour:
   _colorGroup: {fileID: 0}
   _disableColor: {r: 0, g: 0, b: 0, a: 0}
   _disableObjects: []
---- !u!114 &2834232306080008631
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1322694525297271478}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dfc97ebcf9b644536ad3359db7d0622f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _target: {fileID: 2513526723593218158}
-  _updateType: 1
-  _passRaycast: 0
-  _downDuration: 0.1
-  _upDuration: 0.1
-  _downScale: 0.9
-  _upScale: 1
 --- !u!1 &1565413312324935644
 GameObject:
   m_ObjectHideFlags: 0
@@ -315,7 +295,6 @@ GameObject:
   - component: {fileID: 8763838810022957963}
   - component: {fileID: 6561235766769864673}
   - component: {fileID: 4593056420102697741}
-  - component: {fileID: 802064556887822133}
   - component: {fileID: 8848000000000000005}
   m_Layer: 5
   m_Name: Button
@@ -405,11 +384,11 @@ MonoBehaviour:
     m_SelectOnRight: {fileID: 0}
   m_Transition: 1
   m_Colors:
-    m_NormalColor: {r: 0.08, g: 0.14, b: 0.2, a: 1}
-    m_HighlightedColor: {r: 0.208, g: 0.306, b: 0.384, a: 1}
-    m_PressedColor: {r: 0.188, g: 0.275, b: 0.353, a: 1}
-    m_SelectedColor: {r: 0.271, g: 0.404, b: 0.506, a: 1}
-    m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
+    m_NormalColor: {r: 0.2, g: 0.27058825, b: 0.34901962, a: 1}
+    m_HighlightedColor: {r: 0.20784314, g: 0.30588236, b: 0.38431373, a: 1}
+    m_PressedColor: {r: 0.14509805, g: 0.22352941, b: 0.2901961, a: 1}
+    m_SelectedColor: {r: 0.27058825, g: 0.40392157, b: 0.5058824, a: 1}
+    m_DisabledColor: {r: 0.16078432, g: 0.22352941, b: 0.2901961, a: 1}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
   m_SpriteState:
@@ -446,25 +425,6 @@ MonoBehaviour:
   _colorGroup: {fileID: 0}
   _disableColor: {r: 0, g: 0, b: 0, a: 0}
   _disableObjects: []
---- !u!114 &802064556887822133
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1565413312324935644}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: dfc97ebcf9b644536ad3359db7d0622f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  _target: {fileID: 819634488831948202}
-  _updateType: 1
-  _passRaycast: 0
-  _downDuration: 0.1
-  _upDuration: 0.1
-  _downScale: 0.9
-  _upScale: 1
 --- !u!1 &1781548828815155540
 GameObject:
   m_ObjectHideFlags: 0
@@ -767,7 +727,7 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   _button: {fileID: 6561235766769864673}
   _text: {fileID: 6616175950266826661}
-  _touchAnimation: {fileID: 802064556887822133}
+  _touchAnimation: {fileID: 0}
   _colorGroup: {fileID: 0}
   _disableColor: {r: 0, g: 0, b: 0, a: 0}
   _disableObjects: []
@@ -847,7 +807,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294965232
-  m_fontColor: {r: 0.94, g: 0.97, b: 1, a: 1}
+  m_fontColor: {r: 0.92941177, g: 0.9490196, b: 0.972549, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:
@@ -1177,7 +1137,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   _button: {fileID: 1934857503035608002}
   _text: {fileID: 890469601284262465}
-  _touchAnimation: {fileID: 2834232306080008631}
+  _touchAnimation: {fileID: 0}
   _colorGroup: {fileID: 0}
   _disableColor: {r: 0, g: 0, b: 0, a: 0}
   _disableObjects: []
@@ -1257,7 +1217,7 @@ MonoBehaviour:
   m_fontColor32:
     serializedVersion: 2
     rgba: 4294965232
-  m_fontColor: {r: 0.94, g: 0.97, b: 1, a: 1}
+  m_fontColor: {r: 0.92941177, g: 0.9490196, b: 0.972549, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
   m_fontColorGradient:

@@ -2,6 +2,7 @@ using System;
 using GameFramework;
 using GameFramework.UISystem;
 using R3;
+using R3.Triggers;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -91,6 +92,10 @@ namespace SampleGameEngine {
             SetDisableStatus(_disableStatus);
             if (_button != null) {
                 _button.onClick.AddListener(OnClicked);
+                _button.OnPointerEnterAsObservable()
+                    .Where(_ => CanClick && _button.navigation.mode != Navigation.Mode.None)
+                    .Subscribe(_ => _button.Select())
+                    .RegisterTo(scope);
             }
 
             RefreshDisabledEffects();
