@@ -110,4 +110,128 @@ namespace GameFramework {
             }
         }
     }
+
+    /// <summary>
+    /// 2 個の値を購読者へ通知するイベント
+    /// </summary>
+    /// <remarks>通知中に発火したイベントは、現在の配信が終わってから発火順に配信する</remarks>
+    /// <typeparam name="T1">1 番目の通知値の型</typeparam>
+    /// <typeparam name="T2">2 番目の通知値の型</typeparam>
+    public sealed class ObservableEvent<T1, T2> : IReadOnlyObservableEvent<T1, T2> {
+        private readonly ObservableEvent<(T1, T2)> _event = new();
+
+        /// <inheritdoc/>
+        public IDisposable Subscribe(Action<T1, T2> listener) {
+            if (listener == null) {
+                throw new ArgumentNullException(nameof(listener));
+            }
+
+            return _event.Subscribe(values => listener(values.Item1, values.Item2));
+        }
+
+        /// <summary>
+        /// イベントを発火する
+        /// </summary>
+        /// <param name="value1">1 番目の通知値</param>
+        /// <param name="value2">2 番目の通知値</param>
+        public void Invoke(T1 value1, T2 value2) {
+            _event.Invoke((value1, value2));
+        }
+    }
+
+    /// <summary>
+    /// 3 個の値を購読者へ通知するイベント
+    /// </summary>
+    /// <remarks>通知中に発火したイベントは、現在の配信が終わってから発火順に配信する</remarks>
+    /// <typeparam name="T1">1 番目の通知値の型</typeparam>
+    /// <typeparam name="T2">2 番目の通知値の型</typeparam>
+    /// <typeparam name="T3">3 番目の通知値の型</typeparam>
+    public sealed class ObservableEvent<T1, T2, T3> : IReadOnlyObservableEvent<T1, T2, T3> {
+        private readonly ObservableEvent<(T1, T2, T3)> _event = new();
+
+        /// <inheritdoc/>
+        public IDisposable Subscribe(Action<T1, T2, T3> listener) {
+            if (listener == null) {
+                throw new ArgumentNullException(nameof(listener));
+            }
+
+            return _event.Subscribe(values => listener(values.Item1, values.Item2, values.Item3));
+        }
+
+        /// <summary>
+        /// イベントを発火する
+        /// </summary>
+        /// <param name="value1">1 番目の通知値</param>
+        /// <param name="value2">2 番目の通知値</param>
+        /// <param name="value3">3 番目の通知値</param>
+        public void Invoke(T1 value1, T2 value2, T3 value3) {
+            _event.Invoke((value1, value2, value3));
+        }
+    }
+
+    /// <summary>
+    /// 4 個の値を購読者へ通知するイベント
+    /// </summary>
+    /// <remarks>通知中に発火したイベントは、現在の配信が終わってから発火順に配信する</remarks>
+    /// <typeparam name="T1">1 番目の通知値の型</typeparam>
+    /// <typeparam name="T2">2 番目の通知値の型</typeparam>
+    /// <typeparam name="T3">3 番目の通知値の型</typeparam>
+    /// <typeparam name="T4">4 番目の通知値の型</typeparam>
+    public sealed class ObservableEvent<T1, T2, T3, T4> : IReadOnlyObservableEvent<T1, T2, T3, T4> {
+        private readonly ObservableEvent<(T1, T2, T3, T4)> _event = new();
+
+        /// <inheritdoc/>
+        public IDisposable Subscribe(Action<T1, T2, T3, T4> listener) {
+            if (listener == null) {
+                throw new ArgumentNullException(nameof(listener));
+            }
+
+            return _event.Subscribe(values => listener(values.Item1, values.Item2, values.Item3, values.Item4));
+        }
+
+        /// <summary>
+        /// イベントを発火する
+        /// </summary>
+        /// <param name="value1">1 番目の通知値</param>
+        /// <param name="value2">2 番目の通知値</param>
+        /// <param name="value3">3 番目の通知値</param>
+        /// <param name="value4">4 番目の通知値</param>
+        public void Invoke(T1 value1, T2 value2, T3 value3, T4 value4) {
+            _event.Invoke((value1, value2, value3, value4));
+        }
+    }
+
+    /// <summary>
+    /// 5 個の値を購読者へ通知するイベント
+    /// </summary>
+    /// <remarks>通知中に発火したイベントは、現在の配信が終わってから発火順に配信する</remarks>
+    /// <typeparam name="T1">1 番目の通知値の型</typeparam>
+    /// <typeparam name="T2">2 番目の通知値の型</typeparam>
+    /// <typeparam name="T3">3 番目の通知値の型</typeparam>
+    /// <typeparam name="T4">4 番目の通知値の型</typeparam>
+    /// <typeparam name="T5">5 番目の通知値の型</typeparam>
+    public sealed class ObservableEvent<T1, T2, T3, T4, T5> : IReadOnlyObservableEvent<T1, T2, T3, T4, T5> {
+        private readonly ObservableEvent<(T1, T2, T3, T4, T5)> _event = new();
+
+        /// <inheritdoc/>
+        public IDisposable Subscribe(Action<T1, T2, T3, T4, T5> listener) {
+            if (listener == null) {
+                throw new ArgumentNullException(nameof(listener));
+            }
+
+            return _event.Subscribe(values => listener(values.Item1, values.Item2, values.Item3, values.Item4, values.Item5));
+        }
+
+        /// <summary>
+        /// イベントを発火する
+        /// </summary>
+        /// <param name="value1">1 番目の通知値</param>
+        /// <param name="value2">2 番目の通知値</param>
+        /// <param name="value3">3 番目の通知値</param>
+        /// <param name="value4">4 番目の通知値</param>
+        /// <param name="value5">5 番目の通知値</param>
+        public void Invoke(T1 value1, T2 value2, T3 value3, T4 value4, T5 value5) {
+            _event.Invoke((value1, value2, value3, value4, value5));
+        }
+    }
 }

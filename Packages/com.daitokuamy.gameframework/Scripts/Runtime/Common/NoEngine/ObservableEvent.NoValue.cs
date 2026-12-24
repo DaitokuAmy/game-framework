@@ -25,7 +25,7 @@ namespace GameFramework {
 
         /// <summary>イベントを発火する</summary>
         public void Invoke() {
-            _event.Invoke(default);
+            _event.Invoke(false);
         }
     }
 }
