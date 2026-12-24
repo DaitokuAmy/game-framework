@@ -6,6 +6,7 @@ using R3.Triggers;
 using SampleGameEngine;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 namespace SampleGame.OutGame.View {
@@ -21,8 +22,14 @@ namespace SampleGame.OutGame.View {
         private TextMeshProUGUI _heading;
         [SerializeField, Tooltip("詳細欄の説明")]
         private TextMeshProUGUI _description;
+        [SerializeField, Tooltip("作戦説明のスクロール領域")]
+        private ScrollRect _descriptionScroll;
         [SerializeField, Tooltip("詳細欄のサムネイル")]
         private RawImage _thumbnail;
+        [SerializeField, Tooltip("サムネイルのアスペクト比を維持する設定")]
+        private AspectRatioFitter _thumbnailAspect;
+        [SerializeField, Tooltip("サムネイルの読み込み状態")]
+        private TextMeshProUGUI _thumbnailStatus;
 
         private readonly List<ButtonUIView> _rows = new();
         private readonly ObservableEvent<int> _focusedIndexEvent = new();
@@ -62,6 +69,33 @@ namespace SampleGame.OutGame.View {
         protected override void DisposeInternal() {
             ReleaseMissionRowSubscriptions();
             base.DisposeInternal();
+        }
+
+        /// <inheritdoc/>
+        protected override void UpdateInternal(float deltaTime) {
+            base.UpdateInternal(deltaTime);
+            if (!IsActivated) {
+                return;
+            }
+
+            var keyboard = Keyboard.current;
+            var gamepad = Gamepad.current;
+            var pageUp = keyboard?.pageUpKey.wasPressedThisFrame == true || gamepad?.leftShoulder.wasPressedThisFrame == true;
+            var pageDown = keyboard?.pageDownKey.wasPressedThisFrame == true || gamepad?.rightShoulder.wasPressedThisFrame == true;
+            if (pageUp == pageDown) {
+                return;
+            }
+
+            var viewportHeight = _descriptionScroll.viewport.rect.height;
+            var scrollableHeight = _descriptionScroll.content.rect.height - viewportHeight;
+            if (scrollableHeight <= 0f) {
+                return;
+            }
+
+            var distance = pageUp ? viewportHeight : -viewportHeight;
+            _descriptionScroll.StopMovement();
+            _descriptionScroll.verticalNormalizedPosition =
+                Mathf.Clamp01(_descriptionScroll.verticalNormalizedPosition + distance / scrollableHeight);
         }
 
         /// <summary>
@@ -114,10 +148,22 @@ namespace SampleGame.OutGame.View {
         /// <param name="texture">表示する画像。null の場合は共通プレビュー</param>
         /// <param name="isLoading">画像を読み込み中かどうか</param>
         private void SetPreview(string heading, string description, Texture2D texture, bool isLoading) {
+            var resetDescription = isLoading || _heading.text != heading || _description.text != description;
             _heading.text = heading;
-            _description.text = isLoading ? $"{description}\n\nサムネイルを読み込み中…" : description;
+            if (resetDescription) {
+                _description.text = description;
+                LayoutRebuilder.ForceRebuildLayoutImmediate(_descriptionScroll.content);
+                _descriptionScroll.StopMovement();
+                _descriptionScroll.verticalNormalizedPosition = 1f;
+            }
+
             _thumbnail.enabled = !isLoading;
-            _thumbnail.texture = texture != null ? texture : _fallbackThumbnail;
+            _thumbnailStatus.gameObject.SetActive(isLoading);
+            var preview = texture != null ? texture : _fallbackThumbnail;
+            _thumbnail.texture = preview;
+            if (preview != null) {
+                _thumbnailAspect.aspectRatio = (float)preview.width / preview.height;
+            }
         }
 
         /// <summary>

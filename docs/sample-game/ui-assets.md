@@ -11,12 +11,15 @@ SampleGame の UI 素材の置き場所と Prefab からの参照をまとめる
 | [tex_ui_sortie_command_header.png](../../Assets/SampleGame/UI/OutGame/Textures/tex_ui_sortie_command_header.png) | 青灰色の金属と等高線のヘッダー | 出撃ベース、難易度選択 |
 | [tex_ui_sortie_expedition_hangar.png](../../Assets/SampleGame/UI/OutGame/Textures/tex_ui_sortie_expedition_hangar.png) | 山岳拠点の格納庫 | 出撃トップ |
 | [tex_ui_sortie_equipment_bay.png](../../Assets/SampleGame/UI/OutGame/Textures/tex_ui_sortie_equipment_bay.png) | 青灰色の装備室と琥珀色の照明 | 兵科選択 |
+| [tex_ui_sortie_ranger_preview.png](../../Assets/SampleGame/UI/OutGame/Textures/tex_ui_sortie_ranger_preview.png) | レンジャーの全身プレビュー用透過画像 | 出撃ベースの `CharacterPreview`。出撃トップ、兵科選択、ミッション選択で共有 |
 | [tex_ui_mis_0001_thumb.png](../../Assets/SampleGameAssets/UI/Mission/0001/Textures/tex_ui_mis_0001_thumb.png) | 山岳中継局のイラスト | `BattleMission` の `ThumbnailAssetKey` が `0001` のサムネイル |
 | [tex_ui_mis_0002_thumb.png](../../Assets/SampleGameAssets/UI/Mission/0002/Textures/tex_ui_mis_0002_thumb.png) | 渓谷の補給路のイラスト | `BattleMission` の `ThumbnailAssetKey` が `0002` のサムネイル |
 | [tex_ui_mis_0003_thumb.png](../../Assets/SampleGameAssets/UI/Mission/0003/Textures/tex_ui_mis_0003_thumb.png) | 霧の観測所のイラスト | `BattleMission` の `ThumbnailAssetKey` が `0003` のサムネイル |
 | [tex_ui_mis_0004_thumb.png](../../Assets/SampleGameAssets/UI/Mission/0004/Textures/tex_ui_mis_0004_thumb.png) | 北稜調査のイラスト | `BattleMission` の `ThumbnailAssetKey` が `0004` のサムネイル |
 
 ヘッダー、共通プレビュー、装備室イラストは `Texture2D` として取り込み、[画面 Prefab](../../Assets/SampleGame/UI/OutGame/Prefabs/Screen) の `RawImage` から直接参照する。ミッション固有の画像は `ThumbnailAssetKey` を使って `MissionThumbnailAssetRequest` からロードし、同じ `RawImage` に表示する。切り抜き範囲は各 `RawImage` の UV Rect で設定する。ヘッダー素材は、出撃ベースと難易度選択で同じ PNG を使い、表示領域に合わせて別々に切り抜いている。
+
+ミッション説明には [NotoSansJP-Briefing Dynamic SDF](../../Assets/SampleGameAssets/Fonts/SDF/NotoSansJP-Briefing%20Dynamic%20SDF.asset) を使う。説明文に含まれる文字を実行時に登録できるようにしている。
 
 出撃用の画面 Prefab は [Addressables の Default Local Group](../../Assets/AddressableAssetsData/AssetGroups/Default%20Local%20Group.asset) に登録されている。ミッションテーブルと、単体でロードするミッションサムネイルも同グループに登録している。
 
