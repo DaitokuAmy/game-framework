@@ -18,6 +18,7 @@
 - 型名、メソッド名、プロパティ名、イベント名は PascalCase を使用する。
 - ローカル変数、引数、private インスタンスフィールドは camelCase を使用する。
 - private インスタンスフィールドは `_fieldName` 形式を使用する。
+- 単体のオブジェクトは単数形、配列やリストなど複数の値を表すコレクションは複数形で命名する。Storage や Manager のインスタンスを一つ持つフィールドは単数形にする（例: `_missionModelStorage`）。
 - interface は `I` 接頭辞付きの PascalCase を使用する。
 
 ### フィールド
