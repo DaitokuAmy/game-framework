@@ -83,7 +83,6 @@ namespace SampleGame.Main.Lifecycle {
             UnityEngine.Application.targetFrameRate = 60;
         }
 
-
         /// <summary>
         /// Screen をロードし、Main Session のロードスコープの終了時に解放する
         /// </summary>
