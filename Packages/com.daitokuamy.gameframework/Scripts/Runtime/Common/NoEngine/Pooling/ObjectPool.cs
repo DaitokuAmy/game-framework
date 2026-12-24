@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Runtime.CompilerServices;
 
 namespace GameFramework.Pooling {
     /// <summary>
@@ -51,11 +53,20 @@ namespace GameFramework.Pooling {
     /// </summary>
     public class ObjectPool<T, TContext> : IDisposable
         where T : class {
+        private sealed class InstanceComparer : IEqualityComparer<T> {
+            /// <inheritdoc/>
+            public bool Equals(T x, T y) => ReferenceEquals(x, y);
+
+            /// <inheritdoc/>
+            public int GetHashCode(T obj) => RuntimeHelpers.GetHashCode(obj);
+        }
+
         private readonly TContext _context;
         private readonly Func<TContext, T> _createFunc;
         private readonly Action<TContext, T> _actionOnGet;
         private readonly Action<TContext, T> _actionOnRelease;
         private readonly Action<TContext, T> _actionOnDestroy;
+        private readonly HashSet<T> _activeItems = new(new InstanceComparer());
 
         private readonly bool _collectionCheck;
         private readonly int _maxSize;
@@ -65,7 +76,9 @@ namespace GameFramework.Pooling {
         private int _inactiveCount;
         private bool _poolingEnabled = true;
 
-        /// <summary>プールに含まれる要素数</summary>
+        /// <summary>貸し出し中の要素数</summary>
+        public int ActiveCount => _activeItems.Count;
+        /// <summary>返却済みの要素数</summary>
         public int InactiveCount => _inactiveCount;
         /// <summary>プーリングが有効か</summary>
         public bool PoolingEnabled => _poolingEnabled;
@@ -120,43 +133,39 @@ namespace GameFramework.Pooling {
             }
 
             _disposed = true;
-            Clear();
+            Clear(clearActive: true);
         }
 
         /// <summary>
-        /// プールから要素を取得します。
+        /// プールから要素を取得する
         /// </summary>
         public T Get() {
             if (_disposed) {
                 throw new ObjectDisposedException(nameof(ObjectPool<T>));
             }
             
-            // Poolを通さないケース
-            if (!_poolingEnabled) {
-                var c = _createFunc(_context);
-                _actionOnGet?.Invoke(_context, c);
-                return c;
-            }
-            
-            // 通常時
-            if (_inactiveCount > 0) {
+            T element;
+            if (_poolingEnabled && _inactiveCount > 0) {
                 _inactiveCount--;
-                var item = _items[_inactiveCount];
+                element = _items[_inactiveCount];
                 _items[_inactiveCount] = null;
-
-                var result = item ?? _createFunc(_context);
-                _actionOnGet?.Invoke(_context, result);
-                return result;
+            }
+            else {
+                element = _createFunc(_context);
             }
 
-            var created = _createFunc(_context);
-            _actionOnGet?.Invoke(_context, created);
-            return created;
+            if (element == null || !_activeItems.Add(element)) {
+                throw new InvalidOperationException("The pool factory must return an available element.");
+            }
+
+            _actionOnGet?.Invoke(_context, element);
+            return element;
         }
 
         /// <summary>
         /// 要素をプールに返却
         /// </summary>
+        /// <param name="element">返却する要素</param>
         public void Release(T element) {
             if (_disposed) {
                 throw new ObjectDisposedException(nameof(ObjectPool<T>));
@@ -166,20 +175,18 @@ namespace GameFramework.Pooling {
                 throw new ArgumentNullException(nameof(element));
             }
             
-            // プールを通さない時
+            if (!_activeItems.Remove(element)) {
+                if (_collectionCheck && ContainsInactive(element)) {
+                    throw new InvalidOperationException("Trying to release an object that is already in the pool.");
+                }
+
+                return;
+            }
+
             if (!_poolingEnabled) {
                 _actionOnRelease?.Invoke(_context, element);
                 _actionOnDestroy?.Invoke(_context, element);
                 return;
-            }
-
-            // 通常時
-            if (_collectionCheck) {
-                for (var i = 0; i < _inactiveCount; i++) {
-                    if (ReferenceEquals(_items[i], element)) {
-                        throw new InvalidOperationException("Trying to release an object that is already in the pool.");
-                    }
-                }
             }
 
             if (element is IPoolable poolable) {
@@ -213,29 +220,46 @@ namespace GameFramework.Pooling {
                 return;
             }
 
-            EnsureCapacity(_inactiveCount + count);
+            var toCreate = Math.Min(count, _maxSize - _inactiveCount);
+            EnsureCapacity(_inactiveCount + toCreate);
 
-            for (var i = 0; i < count; i++) {
+            for (var i = 0; i < toCreate; i++) {
                 _items[_inactiveCount++] = _createFunc(_context);
             }
         }
 
         /// <summary>
-        /// プール内の要素を全て破棄
+        /// 返却済みの要素をすべて破棄する
         /// </summary>
-        public void Clear() {
-            if (_actionOnDestroy is not null) {
-                for (var i = 0; i < _inactiveCount; i++) {
-                    var item = _items[i];
-                    if (item is not null) {
-                        _actionOnDestroy(_context, item);
-                    }
-                }
+        public void Clear() => Clear(clearActive: false);
+
+        /// <summary>
+        /// 管理対象の要素を破棄する
+        /// </summary>
+        /// <param name="clearActive">貸し出し中の要素も破棄するか</param>
+        public void Clear(bool clearActive) {
+            while (_inactiveCount > 0) {
+                var item = _items[--_inactiveCount];
+                _items[_inactiveCount] = null;
+                _actionOnDestroy?.Invoke(_context, item);
             }
 
-            Array.Clear(_items, 0, _inactiveCount);
-            _inactiveCount = 0;
+            if (!clearActive) {
+                return;
+            }
+
+            var activeItems = new List<T>(_activeItems);
+            _activeItems.Clear();
+            foreach (var item in activeItems) {
+                _actionOnDestroy?.Invoke(_context, item);
+            }
         }
+
+        /// <summary>
+        /// 要素が貸し出し中または返却済みかを調べる
+        /// </summary>
+        /// <param name="element">調べる要素</param>
+        public bool Contains(T element) => element != null && (_activeItems.Contains(element) || ContainsInactive(element));
 
         /// <summary>
         /// プーリングの有効/無効を切り替え
@@ -250,6 +274,20 @@ namespace GameFramework.Pooling {
             if (!enabled && clearInactive) {
                 Clear();
             }
+        }
+
+        /// <summary>
+        /// 要素が返却済みかを調べる
+        /// </summary>
+        /// <param name="element">調べる要素</param>
+        private bool ContainsInactive(T element) {
+            for (var i = 0; i < _inactiveCount; i++) {
+                if (ReferenceEquals(_items[i], element)) {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>

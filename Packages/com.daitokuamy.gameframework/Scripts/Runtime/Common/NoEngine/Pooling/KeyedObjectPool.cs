@@ -6,12 +6,14 @@ namespace GameFramework.Pooling {
     /// <summary>
     /// Key管理機能付きObjectPool
     /// </summary>
-    public sealed class KeyedObjectPool<TKey, T>
+    public sealed class KeyedObjectPool<TKey, T> : IDisposable
         where TKey : notnull
         where T : class {
 
         private readonly Dictionary<TKey, ObjectPool<T, TKey>> _pools;
         private readonly PoolFactory _factory;
+
+        private bool _disposed;
 
         /// <summary>ObjectPool返却用の関数定義</summary>
         public delegate ObjectPool<T, TKey> PoolFactory(TKey key);
@@ -41,6 +43,7 @@ namespace GameFramework.Pooling {
         /// ObjectPoolの取得
         /// </summary>
         public ObjectPool<T, TKey> GetPool(TKey key) {
+            ThrowIfDisposed();
             if (_pools.TryGetValue(key, out var pool)) {
                 return pool;
             }
@@ -48,6 +51,22 @@ namespace GameFramework.Pooling {
             var created = _factory(key);
             _pools.Add(key, created);
             return created;
+        }
+
+        /// <summary>
+        /// 要素を管理しているプールを取得する
+        /// </summary>
+        /// <param name="element">所属先を調べる要素</param>
+        /// <returns>所属するプール。管理対象外の場合は null</returns>
+        public ObjectPool<T, TKey> FindPool(T element) {
+            ThrowIfDisposed();
+            foreach (var pool in _pools.Values) {
+                if (pool.Contains(element)) {
+                    return pool;
+                }
+            }
+
+            return null;
         }
 
         /// <summary>
@@ -61,7 +80,23 @@ namespace GameFramework.Pooling {
         /// ObjectPoolに要素を返却
         /// </summary>
         public void Release(TKey key, T element) {
-            GetPool(key).Release(element);
+            ThrowIfDisposed();
+            if (_pools.TryGetValue(key, out var pool)) {
+                pool.Release(element);
+            }
+        }
+
+        /// <summary>
+        /// 要素を所属するプールに返却する
+        /// </summary>
+        /// <param name="element">返却する要素</param>
+        public void Release(T element) {
+            var pool = FindPool(element);
+            if (pool == null) {
+                throw new InvalidOperationException("Element is not tracked by any pool.");
+            }
+
+            pool.Release(element);
         }
 
         /// <summary>
@@ -74,18 +109,33 @@ namespace GameFramework.Pooling {
         /// <summary>
         /// ObjectPoolの中身をクリア
         /// </summary>
-        public void Clear(TKey key) {
+        public void Clear(TKey key) => Clear(key, clearActive: false);
+
+        /// <summary>
+        /// 指定したプールの要素を破棄する
+        /// </summary>
+        /// <param name="key">対象のプールのキー</param>
+        /// <param name="clearActive">貸し出し中の要素も破棄するか</param>
+        public void Clear(TKey key, bool clearActive) {
+            ThrowIfDisposed();
             if (_pools.TryGetValue(key, out var pool)) {
-                pool.Clear();
+                pool.Clear(clearActive);
             }
         }
 
         /// <summary>
         /// 全ObjectPoolの中身をクリア
         /// </summary>
-        public void ClearAll() {
+        public void ClearAll() => ClearAll(clearActive: false);
+
+        /// <summary>
+        /// すべてのプールの要素を破棄する
+        /// </summary>
+        /// <param name="clearActive">貸し出し中の要素も破棄するか</param>
+        public void ClearAll(bool clearActive) {
+            ThrowIfDisposed();
             foreach (var pool in _pools.Values) {
-                pool.Clear();
+                pool.Clear(clearActive);
             }
         }
 
@@ -93,8 +143,32 @@ namespace GameFramework.Pooling {
         /// 全ObjectPoolのPoolingの有効無効切り替え
         /// </summary>
         public void SetPoolingEnabled(bool enabled, bool clearInactive = false) {
+            ThrowIfDisposed();
             foreach (var pool in _pools.Values) {
                 pool.SetPoolingEnabled(enabled, clearInactive);
+            }
+        }
+
+        /// <inheritdoc/>
+        public void Dispose() {
+            if (_disposed) {
+                return;
+            }
+
+            _disposed = true;
+            foreach (var pool in _pools.Values) {
+                pool.Dispose();
+            }
+
+            _pools.Clear();
+        }
+
+        /// <summary>
+        /// 破棄済みのプールへの操作を拒否する
+        /// </summary>
+        private void ThrowIfDisposed() {
+            if (_disposed) {
+                throw new ObjectDisposedException(nameof(KeyedObjectPool<TKey, T>));
             }
         }
     }
