@@ -1,7 +1,9 @@
+using GameFramework;
 using GameFramework.UISystem;
 using R3;
 using SampleGameEngine;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace SampleGame.Introduction.View {
     /// <summary>
@@ -17,5 +19,11 @@ namespace SampleGame.Introduction.View {
         public Observable<Unit> ClickedStartButtonSubject => _startButtonView.ClickedSubject;
         /// <summary>オプションボタン押下通知</summary>
         public Observable<Unit> ClickedOptionButtonSubject => _optionButtonView.ClickedSubject;
+
+        /// <inheritdoc/>
+        protected override void InitializeInternal(IScope scope) {
+            base.InitializeInternal(scope);
+            DefaultFocus = _startButtonView.GetComponentInChildren<Button>(true);
+        }
     }
 }

@@ -5,6 +5,7 @@ using R3;
 using SampleGameEngine;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace SampleGame.View {
     /// <summary>
@@ -51,6 +52,7 @@ namespace SampleGame.View {
             SetText(_titleText, title);
             SetText(_closeButtonView, closeText);
             UseBackgroundButton = useBackgroundCancel;
+            DefaultFocus = _closeButtonView.gameObject.activeSelf ? _closeButtonView.GetComponentInChildren<Button>(true) : null;
 
             // 項目の初期化
             _viewPool.Clear();
@@ -62,6 +64,9 @@ namespace SampleGame.View {
                         .Subscribe(_ => { SelectIndex(idx); });
                 });
                 SetText(view, label);
+                if (i == 0 && view.gameObject.activeSelf) {
+                    DefaultFocus = view.GetComponentInChildren<Button>(true);
+                }
             }
         }
 

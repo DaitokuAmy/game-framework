@@ -6,7 +6,6 @@ using SampleGame.Core;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-using UnityEngine.EventSystems;
 
 namespace SampleGame.OutGame.View {
     /// <summary>
@@ -59,22 +58,10 @@ namespace SampleGame.OutGame.View {
         public int SortingOrder => GetComponent<Canvas>().sortingOrder;
 
         /// <summary>
-        /// 閉じるボタンへフォーカスし、画面を閉じると元の選択へ戻す
+        /// 閉じるボタンを初期選択先にする
         /// </summary>
-        /// <param name="scope">詳細表示の有効期間</param>
-        public void FocusCloseButton(IScope scope) {
-            var eventSystem = EventSystem.current;
-            if (eventSystem == null) {
-                return;
-            }
-
-            var previous = eventSystem.currentSelectedGameObject;
-            _closeButton.Select();
-            scope.ExpiredEvent += () => {
-                if (eventSystem != null && eventSystem.currentSelectedGameObject == _closeButton.gameObject) {
-                    eventSystem.SetSelectedGameObject(previous != null && previous.activeInHierarchy ? previous : null);
-                }
-            };
+        public void SetDefaultCloseFocus() {
+            DefaultFocus = _closeButton;
         }
 
         /// <summary>

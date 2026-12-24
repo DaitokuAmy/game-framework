@@ -35,8 +35,8 @@ namespace SampleGame.OutGame.View {
             .Merge();
 
         /// <summary>
-        /// 最初の兵科へキーボードフォーカスを移す
+        /// 最初の兵科を初期選択先にする
         /// </summary>
-        public void FocusFirstItem() => _options[0].Button.GetComponentInChildren<Button>().Select();
+        public void SetDefaultItemFocus() => DefaultFocus = _options[0].Button.GetComponentInChildren<Button>(true);
     }
 }

@@ -57,7 +57,7 @@ namespace SampleGame.OutGame.Presentation {
 
             var index = Mathf.Max(0, Array.FindIndex(missions, record => record.Id == _sortieUseCase.SelectedMissionId));
             ShowPreview(index);
-            View.FocusMission(index);
+            View.SetDefaultMissionFocus(index);
         }
 
         private async UniTask ShowPreviewAsync(IBattleMissionMaster record, CancellationToken cancellationToken) {

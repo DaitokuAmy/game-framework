@@ -1,6 +1,6 @@
 # SampleGame の UI アセット構成
 
-SampleGame の UI 素材の置き場所と Prefab からの参照をまとめる。画面遷移とレイアウトは [画面構造・遷移仕様](../../.ai/docs/samplegame-ui.md) と [出撃準備ワイヤーフレーム](../../.ai/docs/samplegame-sortie-wireframes.md) を参照。
+SampleGame の UI 素材の置き場所と Prefab からの参照をまとめる。配色とフォーカス表示は [UI デザインガイドライン](ui-design-guidelines.md) に従う。画面遷移とレイアウトは [画面構造・遷移仕様](../../.ai/docs/samplegame-ui.md) と [出撃準備ワイヤーフレーム](../../.ai/docs/samplegame-sortie-wireframes.md) を参照。
 
 ## 出撃 UI の画像素材
 

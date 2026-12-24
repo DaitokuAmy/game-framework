@@ -19,7 +19,7 @@ namespace SampleGame.OutGame.Presentation {
 
         /// <inheritdoc/>
         protected override void Activate(IScope scope) {
-            View.FocusFirstItem();
+            View.SetDefaultItemFocus();
             View.SelectedIndexSubject
                 .TakeUntil(scope)
                 .Subscribe(idx => {

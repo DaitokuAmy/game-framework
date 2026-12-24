@@ -19,7 +19,7 @@ namespace SampleGame.OutGame.Presentation {
 
         /// <inheritdoc/>
         protected override void Activate(IScope scope) {
-            View.FocusFirstItem();
+            View.SetDefaultItemFocus();
             View.SelectedRoleSubject.TakeUntil(scope)
                 .Subscribe(role => _sortieUseCase.OpenRoleInformationAsync(role).Forget());
         }

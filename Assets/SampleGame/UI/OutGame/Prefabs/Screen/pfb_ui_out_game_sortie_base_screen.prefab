@@ -1510,6 +1510,7 @@ GameObject:
   - component: {fileID: 7351414895197380179}
   - component: {fileID: 8139257007726298466}
   - component: {fileID: 3795699902563281907}
+  - component: {fileID: 8849000000000000000}
   m_Layer: 5
   m_Name: pfb_ui_out_game_sortie_base_screen
   m_TagString: Untagged
@@ -2870,9 +2871,9 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 0.14901961, g: 0.21568628, b: 0.2901961, a: 1}
-    m_HighlightedColor: {r: 0.4, g: 0.31764707, b: 0.18431373, a: 1}
-    m_PressedColor: {r: 0.3019608, g: 0.22352941, b: 0.13725491, a: 1}
-    m_SelectedColor: {r: 0.4, g: 0.31764707, b: 0.18431373, a: 1}
+    m_HighlightedColor: {r: 0.208, g: 0.306, b: 0.384, a: 1}
+    m_PressedColor: {r: 0.188, g: 0.275, b: 0.353, a: 1}
+    m_SelectedColor: {r: 0.271, g: 0.404, b: 0.506, a: 1}
     m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
@@ -4287,3 +4288,17 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &8849000000000000000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3459348313782978500}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5e49ada89fe14918a17840be4e007971, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  _wrapHorizontal: 0
+  _wrapVertical: 0

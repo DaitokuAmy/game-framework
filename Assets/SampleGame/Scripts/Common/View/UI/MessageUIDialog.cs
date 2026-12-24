@@ -4,7 +4,6 @@ using R3;
 using SampleGameEngine;
 using TMPro;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace SampleGame.View {
@@ -51,6 +50,8 @@ namespace SampleGame.View {
             SetText(_decideButtonView, decideText);
             SetText(_cancelButtonView, cancelText);
             UseBackgroundButton = useBackgroundCancel;
+            var focusView = _cancelButtonView.gameObject.activeSelf ? _cancelButtonView : _decideButtonView;
+            DefaultFocus = focusView.GetComponentInChildren<Button>(true);
         }
 
         /// <summary>
@@ -68,32 +69,6 @@ namespace SampleGame.View {
                 .TakeUntil(scope)
                 .Subscribe(_ => SelectIndex((int)Result.Cancel));
 
-            FocusDefaultButton(scope);
-        }
-
-        /// <summary>
-        /// 確認ダイアログにフォーカスを移し、閉じると元の項目へ戻す
-        /// </summary>
-        /// <param name="scope">ダイアログがアクティブな期間のスコープ</param>
-        private void FocusDefaultButton(IScope scope) {
-            var eventSystem = EventSystem.current;
-            if (eventSystem == null) {
-                return;
-            }
-
-            var view = _cancelButtonView.gameObject.activeInHierarchy ? _cancelButtonView : _decideButtonView;
-            var button = view.GetComponentInChildren<Button>();
-            if (button == null) {
-                return;
-            }
-
-            var previous = eventSystem.currentSelectedGameObject;
-            button.Select();
-            scope.ExpiredEvent += () => {
-                if (eventSystem != null && previous != null && previous.activeInHierarchy) {
-                    eventSystem.SetSelectedGameObject(previous);
-                }
-            };
         }
 
         /// <summary>

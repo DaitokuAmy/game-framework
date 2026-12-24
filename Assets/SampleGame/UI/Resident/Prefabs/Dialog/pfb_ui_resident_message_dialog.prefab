@@ -318,9 +318,9 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 0.90588236, g: 0.6784314, b: 0.34117648, a: 1}
-    m_HighlightedColor: {r: 1, g: 0.7921569, b: 0.47058824, a: 1}
-    m_PressedColor: {r: 0.7882353, g: 0.5647059, b: 0.2509804, a: 1}
-    m_SelectedColor: {r: 1, g: 0.7921569, b: 0.47058824, a: 1}
+    m_HighlightedColor: {r: 0.843, g: 0.906, b: 0.941, a: 1}
+    m_PressedColor: {r: 0.478, g: 0.667, b: 0.796, a: 1}
+    m_SelectedColor: {r: 0.608, g: 0.78, b: 0.886, a: 1}
     m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
@@ -565,6 +565,7 @@ GameObject:
   - component: {fileID: 1560589192434962829}
   - component: {fileID: 366987680717086358}
   - component: {fileID: 4464673398840778951}
+  - component: {fileID: 8849000000000000000}
   m_Layer: 5
   m_Name: pfb_ui_resident_message_dialog
   m_TagString: Untagged
@@ -1804,9 +1805,9 @@ MonoBehaviour:
   m_Transition: 1
   m_Colors:
     m_NormalColor: {r: 0.1882353, g: 0.25490198, b: 0.33333334, a: 1}
-    m_HighlightedColor: {r: 0.28235295, g: 0.3529412, b: 0.4392157, a: 1}
-    m_PressedColor: {r: 0.14901961, g: 0.21568628, b: 0.2901961, a: 1}
-    m_SelectedColor: {r: 0.28235295, g: 0.3529412, b: 0.4392157, a: 1}
+    m_HighlightedColor: {r: 0.208, g: 0.306, b: 0.384, a: 1}
+    m_PressedColor: {r: 0.188, g: 0.275, b: 0.353, a: 1}
+    m_SelectedColor: {r: 0.271, g: 0.404, b: 0.506, a: 1}
     m_DisabledColor: {r: 0.78431374, g: 0.78431374, b: 0.78431374, a: 0.5019608}
     m_ColorMultiplier: 1
     m_FadeDuration: 0.1
@@ -1845,3 +1846,17 @@ MonoBehaviour:
   _upDuration: 0.1
   _downScale: 0.9
   _upScale: 1
+--- !u!114 &8849000000000000000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2050776563887349394}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5e49ada89fe14918a17840be4e007971, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+  _wrapHorizontal: 0
+  _wrapVertical: 0

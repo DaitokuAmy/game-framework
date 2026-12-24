@@ -4,7 +4,6 @@ using GameFramework.UISystem;
 using R3;
 using SampleGameEngine;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace SampleGame.OutGame.View {
@@ -31,22 +30,10 @@ namespace SampleGame.OutGame.View {
         public Observable<Unit> ClickedCloseButtonSubject => _closeButtonView.ClickedSubject;
 
         /// <summary>
-        /// 難易度へフォーカスし、閉じると選択元へ戻す
+        /// 最初の難易度を初期選択先にする
         /// </summary>
-        /// <param name="scope">難易度選択画面がアクティブな期間のスコープ</param>
-        public void FocusFirstItem(IScope scope) {
-            var eventSystem = EventSystem.current;
-            if (eventSystem == null) {
-                return;
-            }
-
-            var previous = eventSystem.currentSelectedGameObject;
-            _buttonViews[0].GetComponentInChildren<Button>().Select();
-            scope.ExpiredEvent += () => {
-                if (eventSystem != null && previous != null && previous.activeInHierarchy) {
-                    eventSystem.SetSelectedGameObject(previous);
-                }
-            };
+        public void SetDefaultItemFocus() {
+            DefaultFocus = _buttonViews[0].GetComponentInChildren<Button>(true);
         }
     }
 }

@@ -75,6 +75,14 @@ namespace SampleGame.OutGame.View {
         }
 
         /// <summary>
+        /// 指定した行を初期選択先にする
+        /// </summary>
+        /// <param name="index">行インデックス</param>
+        public void SetDefaultMissionFocus(int index) {
+            DefaultFocus = _rows[index].GetComponentInChildren<Button>(true);
+        }
+
+        /// <summary>
         /// ミッションの表示名と説明を反映する
         /// </summary>
         /// <param name="heading">表示名</param>

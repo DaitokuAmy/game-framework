@@ -2,6 +2,7 @@ using System.Collections;
 using System;
 using GameFramework.BootSystem;
 using GameFramework.NavigationSystem;
+using GameFramework.UISystem;
 using GameFramework;
 using SampleGame.Application;
 using SampleGame.Lifecycle;
@@ -50,7 +51,8 @@ namespace SampleGame.Main.Lifecycle {
             _updateScheduler = new UpdateScheduler().RegisterTo(_globalScope);
             builder.RegisterInstance(_updateScheduler);
 
-            var screens = new UIScreenManager(_screenRoot.Canvas).RegisterTo(_globalScope);
+            var focus = new UIScreenFocus();
+            var screens = new UIScreenManager(_screenRoot.Canvas, focus).RegisterTo(_globalScope);
             builder.RegisterInstance(screens);
             _updateScheduler.RegisterUpdate(UpdateOrder.UI, screens.Tick).RegisterTo(_globalScope);
             _updateScheduler.RegisterLateUpdate(LateUpdateOrder.UI, screens.LateTick).RegisterTo(_globalScope);
@@ -58,7 +60,7 @@ namespace SampleGame.Main.Lifecycle {
             builder.Register<IBackdropService, BackdropService>(Lifetime.Singleton);
             builder.Register<ILoadingScreenService, LoadingScreenService>(Lifetime.Singleton);
 
-            var dialogs = new UIDialogManager(_screenRoot.Canvas).RegisterTo(_globalScope);
+            var dialogs = new UIDialogManager(_screenRoot.Canvas, focus).RegisterTo(_globalScope);
             builder.RegisterInstance(dialogs);
             builder.Register<IDialogNavigator, DialogNavigator>(Lifetime.Singleton);
             _updateScheduler.RegisterUpdate(UpdateOrder.UI, dialogs.Tick).RegisterTo(_globalScope);

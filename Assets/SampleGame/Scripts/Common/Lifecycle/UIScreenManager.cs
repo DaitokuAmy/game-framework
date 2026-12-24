@@ -17,12 +17,13 @@ namespace SampleGame.Lifecycle {
         /// シーンに用意された Canvas を親にして画面用 Engine を生成する
         /// </summary>
         /// <param name="canvas">画面の配置先</param>
-        internal UIScreenManager(Canvas canvas) {
+        /// <param name="focus">画面とダイアログで共有するフォーカス管理</param>
+        internal UIScreenManager(Canvas canvas, UIScreenFocus focus) {
             if (canvas == null) {
                 throw new ArgumentNullException(nameof(canvas));
             }
 
-            _engine = new UIScreenEngine(_loader, canvas.transform);
+            _engine = new UIScreenEngine(_loader, canvas.transform, focus);
         }
 
         /// <summary>

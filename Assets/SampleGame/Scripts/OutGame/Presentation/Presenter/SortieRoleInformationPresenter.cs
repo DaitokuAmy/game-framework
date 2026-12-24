@@ -28,7 +28,7 @@ namespace SampleGame.OutGame.Presentation {
         /// <inheritdoc/>
         protected override void Activate(IScope scope) {
             View.CloseSubject.TakeUntil(scope).Subscribe(_ => _sortieUseCase.Back());
-            View.FocusCloseButton(scope);
+            View.SetDefaultCloseFocus();
         }
     }
 }

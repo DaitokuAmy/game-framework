@@ -20,12 +20,13 @@ namespace SampleGame.Lifecycle {
         /// シーンに用意された Canvas を親にして Dialog 用 Engine を生成する
         /// </summary>
         /// <param name="canvas">Dialog の配置先</param>
-        internal UIDialogManager(Canvas canvas) {
+        /// <param name="focus">画面とダイアログで共有するフォーカス管理</param>
+        internal UIDialogManager(Canvas canvas, UIScreenFocus focus) {
             if (canvas == null) {
                 throw new ArgumentNullException(nameof(canvas));
             }
 
-            _engine = new UIDialogEngine(_loader, canvas.transform, DialogSortingOrder);
+            _engine = new UIDialogEngine(_loader, canvas.transform, DialogSortingOrder, focus);
         }
 
         /// <summary>
