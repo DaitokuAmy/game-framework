@@ -1,6 +1,17 @@
 # AGENTS.md
 
-このリポジトリでコーディングを行う際は、必ず `docs/overview/coding-guidelines.md` を参照してください。
+このリポジトリでコーディングを行う際は、必ず [コーディングガイドライン](docs/overview/coding-guidelines.md) と [コーディング例](docs/overview/coding-examples.md) を参照してください。変更した型全体を見直し、次の点を確認してください。
+
+- 型内の定義順、アクセス範囲ごとのメソッド配置、ブロック間の空行をガイドラインと例に揃える。同じブロック内の宣言は空行を挟まず、プロパティはメソッドより前に置く。
+- メソッドの `<summary>` は原則として三行にし、プロパティと enum メンバーは一行にする。引数を追加・変更したら `<param>` の名前と説明を実際のシグネチャに揃える。継承コメントはガイドラインに従って `<inheritdoc/>` を使う。
+- 同じ責務を持つコードは、処理の粒度と順序、登録と解除の位置、コメントの形式、メンバーの定義順、プロパティの命名を揃える。片方を読めば、もう片方の処理を追える形にする。同じ概念や役割には同じ用語を使う。
+
+## フレームワークの設計方針
+
+実装前とレビュー時は [実装と API 設計の方針](docs/overview/design-guidelines.md) を参照し、生成・ロード・登録と、その解放の責務が対応しているか確認する。
+
+- 共通の処理順をフレームワークが提供する。利用者が標準の手順に沿って実装できるよう、ゲーム固有の処理を書く場所と、その処理が呼ばれる段階を明確にする。
+- API やフックは、利用者が何を渡し、どこに何を書くかを名前と型から判断できる形にする。共通の必須入力は用途が明確な名前と型を持つ引数にし、利用側だけが解釈する追加情報と区別する。
 
 **Rule:** In each command, **define -> use**. Do **not** escape `$`. Use generic `'path/to/file.ext'`.
 **Encoding:** Always create and update text files as UTF-8 without BOM. Prefer ASCII in instructions and examples unless non-ASCII is required.
