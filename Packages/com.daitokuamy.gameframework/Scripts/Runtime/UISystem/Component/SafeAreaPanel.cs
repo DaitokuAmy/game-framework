@@ -31,10 +31,9 @@ namespace GameFramework.UISystem {
         private CanvasScaler _canvasScaler;
         // 制御対象のRectTransform
         private RectTransform _rectTransform;
-        // 最後に適用したSafeArea
-        private Rect _lastSafeArea;
-        // 最後に適用した解像度
-        private Vector2Int _lastResolution;
+        private Canvas _canvas;
+        private Vector2 _lastAnchorMin;
+        private Vector2 _lastAnchorMax;
         // 更新フラグ
         private bool _dirty;
 
@@ -90,6 +89,12 @@ namespace GameFramework.UISystem {
         /// </summary>
         private void OnTransformParentChanged() {
             _canvasScaler = null;
+            _canvas = null;
+            _dirty = true;
+        }
+
+        /// <summary>レイアウトによる矩形の変化を次回の更新に反映する</summary>
+        private void OnRectTransformDimensionsChange() {
             _dirty = true;
         }
 
@@ -131,21 +136,14 @@ namespace GameFramework.UISystem {
 
             GetAllowedSafeArea(out var leftDown, out var rightUp);
             
-            safeArea.min = Vector2.Max(safeArea.min, leftDown);
-            safeArea.max = Vector2.Min(safeArea.max, resolution - rightUp);
-
-            if (!force) {
-                if (_lastSafeArea == safeArea && _lastResolution == resolution) {
-                    return;
-                }
+            var screenMin = Vector2.Max(safeArea.min, leftDown);
+            var screenMax = Vector2.Min(safeArea.max, resolution - rightUp);
+            var screenCenter = (screenMin + screenMax) * 0.5f;
+            screenMin = Vector2.Min(screenMin, screenCenter);
+            screenMax = Vector2.Max(screenMax, screenCenter);
+            if (!TryGetSafeAnchors(screenMin, screenMax, resolution, out var anchorMin, out var anchorMax)) {
+                return;
             }
-
-            _lastSafeArea = safeArea;
-            _lastResolution = resolution;
-
-            var trans = RectTransform;
-            var anchorMin = new Vector2(safeArea.xMin / resolution.x, safeArea.yMin / resolution.y);
-            var anchorMax = new Vector2(safeArea.xMax / resolution.x, safeArea.yMax / resolution.y);
 
             if ((_edges & Edges.Left) == 0) {
                 anchorMin.x = 0.0f;
@@ -163,10 +161,52 @@ namespace GameFramework.UISystem {
                 anchorMax.y = 1.0f;
             }
 
+            if (!force && _lastAnchorMin == anchorMin && _lastAnchorMax == anchorMax) {
+                return;
+            }
+
+            var trans = RectTransform;
             trans.anchoredPosition = Vector2.zero;
             trans.sizeDelta = Vector2.zero;
             trans.anchorMin = anchorMin;
             trans.anchorMax = anchorMax;
+            _lastAnchorMin = anchorMin;
+            _lastAnchorMax = anchorMax;
+            _dirty = false;
+        }
+
+        /// <summary>画面座標の安全領域を親の矩形内のアンカーへ変換する</summary>
+        /// <param name="screenMin">安全領域の画面座標の左下</param>
+        /// <param name="screenMax">安全領域の画面座標の右上</param>
+        /// <param name="resolution">画面の解像度</param>
+        /// <param name="anchorMin">親の矩形内の最小アンカー</param>
+        /// <param name="anchorMax">親の矩形内の最大アンカー</param>
+        /// <returns>安全領域を変換できた場合は true</returns>
+        private bool TryGetSafeAnchors(Vector2 screenMin, Vector2 screenMax, Vector2Int resolution, out Vector2 anchorMin, out Vector2 anchorMax) {
+            if (RectTransform.parent is not RectTransform parent) {
+                anchorMin = Vector2.Scale(screenMin, new Vector2(1.0f / resolution.x, 1.0f / resolution.y));
+                anchorMax = Vector2.Scale(screenMax, new Vector2(1.0f / resolution.x, 1.0f / resolution.y));
+                return true;
+            }
+
+            if (_canvas == null) {
+                _canvas = GetComponentInParent<Canvas>();
+            }
+
+            var canvas = _canvas != null ? _canvas.rootCanvas : null;
+            var camera = canvas != null && canvas.renderMode != RenderMode.ScreenSpaceOverlay ? canvas.worldCamera : null;
+            var rect = parent.rect;
+            anchorMin = Vector2.zero;
+            anchorMax = Vector2.one;
+            if (rect.width <= 0.0f || rect.height <= 0.0f ||
+                !RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, screenMin, camera, out var localMin) ||
+                !RectTransformUtility.ScreenPointToLocalPointInRectangle(parent, screenMax, camera, out var localMax)) {
+                return false;
+            }
+
+            anchorMin = Rect.PointToNormalized(rect, Vector2.Min(localMin, localMax));
+            anchorMax = Rect.PointToNormalized(rect, Vector2.Max(localMin, localMax));
+            return true;
         }
     }
 }
