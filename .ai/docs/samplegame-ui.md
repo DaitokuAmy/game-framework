@@ -57,7 +57,7 @@ flowchart TD
 
 ## 実装参照
 
-- 画面登録と遷移ツリー [Introduction](../../Assets/SampleGame/Scripts/Main/Lifecycle/AppNavigator.Introduction.cs)・[OutGame](../../Assets/SampleGame/Scripts/Main/Lifecycle/AppNavigator.OutGame.cs)・[Battle](../../Assets/SampleGame/Scripts/Main/Lifecycle/AppNavigator.Battle.cs)
-- 画面操作 [タイトル](../../Assets/SampleGame/Scripts/Introduction/Application/TitleUseCase.cs)・[出撃準備](../../Assets/SampleGame/Scripts/OutGame/Application/SortieUseCase.cs)・[出撃準備の Presenter](../../Assets/SampleGame/Scripts/OutGame/Presentation/Presenter)
+- 画面登録と遷移ツリー [Introduction](../../Assets/SampleGame/Scripts/Runtime/Main/Lifecycle/AppNavigator.Introduction.cs)・[OutGame](../../Assets/SampleGame/Scripts/Runtime/Main/Lifecycle/AppNavigator.OutGame.cs)・[Battle](../../Assets/SampleGame/Scripts/Runtime/Main/Lifecycle/AppNavigator.Battle.cs)
+- 画面操作 [タイトル](../../Assets/SampleGame/Scripts/Runtime/Introduction/Application/TitleUseCase.cs)・[出撃準備](../../Assets/SampleGame/Scripts/Runtime/OutGame/Application/SortieUseCase.cs)・[出撃準備の Presenter](../../Assets/SampleGame/Scripts/Runtime/OutGame/Presentation/Presenter)
 - 画面 Prefab [Introduction](../../Assets/SampleGame/UI/Introduction/Prefabs/Screen)・[OutGame](../../Assets/SampleGame/UI/OutGame/Prefabs/Screen)・[Resident](../../Assets/SampleGame/UI/Resident/Prefabs)
-- 常駐 UI の読み込み [MainSessionNode](../../Assets/SampleGame/Scripts/Main/Lifecycle/Node/MainSessionNode.cs)
+- 常駐 UI の読み込み [MainSessionNode](../../Assets/SampleGame/Scripts/Runtime/Main/Lifecycle/Node/MainSessionNode.cs)

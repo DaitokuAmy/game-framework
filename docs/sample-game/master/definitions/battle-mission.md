@@ -54,4 +54,4 @@ Battle に接続する段階で `BattleMission` に `BattleStageId`（`string`�
 
 初期案は、1ミッションが全難易度で同じステージを参照する。難易度によってステージ構成そのものを切り替える要件が出た場合は、ミッションと難易度の組み合わせからステージを解決する定義を検討する。
 
-現状は [Battle 遷移](../../../../Assets/SampleGame/Scripts/Main/Lifecycle/AppNavigator.Battle.cs) が未実装のため、出撃準備向けの初期スキーマに `BattleStageId` は含めない。
+現状は [Battle 遷移](../../../../Assets/SampleGame/Scripts/Runtime/Main/Lifecycle/AppNavigator.Battle.cs) が未実装のため、出撃準備向けの初期スキーマに `BattleStageId` は含めない。
