@@ -1,6 +1,8 @@
 using System;
 using System.Collections;
+using GameFramework.NavigationSystem;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace GameFramework.BootSystem {
     /// <summary>
@@ -26,8 +28,9 @@ namespace GameFramework.BootSystem {
 
         private static BootManager s_instance;
 
-        [SerializeField, Tooltip("実行処理を記述するメインシステム")]
-        private MainSystemBase _mainSystem;
+        [SerializeField, Tooltip("起動とリブートを実行するブートストラップ")]
+        [FormerlySerializedAs("_mainSystem")]
+        private BootstrapBase _bootstrap;
 
         private State _currentState = State.Invalid;
 
@@ -37,41 +40,49 @@ namespace GameFramework.BootSystem {
         public static bool IsActive => (s_instance?._currentState ?? State.Invalid) == State.Active;
 
         /// <summary>
-        /// リブート処理
+        /// 開始ノードを指定してリブートする
         /// </summary>
-        /// <param name="args">リブート時に渡す引数</param>
-        public static void Reboot(params object[] args) {
+        /// <param name="nodeId">リブート後の開始ノード ID</param>
+        /// <param name="setupAction">開始ノードのセットアップ処理</param>
+        /// <param name="customArguments">ゲーム固有の準備処理に渡す引数</param>
+        public static void Reboot(int nodeId, Action<ScreenNode> setupAction = null, params object[] customArguments) {
             if (s_instance == null) {
                 throw new InvalidOperationException("boot manager is not found.");
             }
 
-            s_instance.RebootInternal(args);
+            s_instance.RebootInternal(nodeId, setupAction, customArguments ?? Array.Empty<object>());
         }
 
         /// <summary>
         /// リブート処理(内部用)
         /// </summary>
-        private void RebootInternal(params object[] args) {
+        /// <param name="nodeId">開始ノードの ID</param>
+        /// <param name="setupAction">開始ノードのセットアップ処理</param>
+        /// <param name="customArguments">ゲーム固有の準備処理に渡す引数</param>
+        private void RebootInternal(int nodeId, Action<ScreenNode> setupAction, object[] customArguments) {
             if (_currentState != State.Active) {
                 throw new InvalidOperationException($"Invalid boot manager state. {_currentState}");
             }
 
             // リブート状態にしてコルーチン実行
-            StartCoroutine(RebootRoutine(args));
+            StartCoroutine(RebootRoutine(nodeId, setupAction, customArguments));
         }
 
         /// <summary>
         /// 初期化処理コルーチン
         /// </summary>
-        private IEnumerator StartRoutine(object[] args) {
+        /// <param name="nodeId">開始ノードの ID</param>
+        /// <param name="setupAction">開始ノードのセットアップ処理</param>
+        /// <param name="customArguments">ゲーム固有の準備処理に渡す引数</param>
+        private IEnumerator StartRoutine(int nodeId, Action<ScreenNode> setupAction, object[] customArguments) {
             _currentState = State.Starting;
 
             try {
-                if (_mainSystem != null) {
-                    yield return _mainSystem.StartRoutine(args);
+                if (_bootstrap != null) {
+                    yield return _bootstrap.StartRoutine(nodeId, setupAction, customArguments);
                 }
                 else {
-                    Debug.LogWarning("MainSystem is null.");
+                    Debug.LogWarning("Bootstrap is null.");
                 }
             }
             finally {
@@ -84,16 +95,18 @@ namespace GameFramework.BootSystem {
         /// <summary>
         /// リブート処理コルーチン
         /// </summary>
-        /// <param name="args">リブート時に渡された引数</param>
-        private IEnumerator RebootRoutine(object[] args) {
+        /// <param name="nodeId">開始ノードの ID</param>
+        /// <param name="setupAction">開始ノードのセットアップ処理</param>
+        /// <param name="customArguments">ゲーム固有の準備処理に渡す引数</param>
+        private IEnumerator RebootRoutine(int nodeId, Action<ScreenNode> setupAction, object[] customArguments) {
             _currentState = State.Rebooting;
 
             try {
-                if (_mainSystem != null) {
-                    yield return _mainSystem.RebootRoutine(args);
+                if (_bootstrap != null) {
+                    yield return _bootstrap.RebootRoutine(nodeId, setupAction, customArguments);
                 }
                 else {
-                    Debug.LogWarning("MainSystem is null.");
+                    Debug.LogWarning("Bootstrap is null.");
                 }
             }
             finally {
@@ -137,12 +150,12 @@ namespace GameFramework.BootSystem {
                 yield break;
             }
 
-            // Starterから引数を取得
-            var starter = MainSystemStarter.Current;
-            var arguments = starter != null ? starter.GetArguments() ?? Array.Empty<object>() : Array.Empty<object>();
+            var starter = BootstrapStarter.Current;
+            var nodeId = starter != null ? starter.NodeId : _bootstrap?.DefaultNodeId ?? NavigationEngine.InvalidNodeId;
+            Action<ScreenNode> setupAction = starter != null ? starter.OnNodeSetup : null;
+            var customArguments = starter?.GetCustomArguments() ?? Array.Empty<object>();
 
-            // 開始処理
-            yield return StartRoutine(arguments);
+            yield return StartRoutine(nodeId, setupAction, customArguments);
 
             // Starterを削除
             if (starter != null) {

@@ -109,7 +109,6 @@ namespace GameFramework.NavigationSystem {
         /// <inheritdoc/>
         void INavNode.Activate(TransitionHandle<INavNode> handle) {
             _activateScope = new DisposableScope();
-            SetPreparedObjectsActive(true);
             Activate(handle, _activateScope);
         }
 
@@ -132,7 +131,6 @@ namespace GameFramework.NavigationSystem {
                 Deactivate(handle);
             }
             finally {
-                SetPreparedObjectsActive(false);
                 _activateScope = null;
                 scope?.Dispose();
             }
@@ -310,12 +308,6 @@ namespace GameFramework.NavigationSystem {
         /// サービスの解決が可能になった後、Standby の前に初期化を行う
         /// </summary>
         private protected virtual void OnServicesReady() { }
-
-        /// <summary>
-        /// 準備時に生成したオブジェクトの有効状態をノードに合わせる
-        /// </summary>
-        /// <param name="active">オブジェクトを有効にする場合は true</param>
-        private protected virtual void SetPreparedObjectsActive(bool active) { }
 
         /// <summary>
         /// サービスの解放後に準備済みのリソースを解放する

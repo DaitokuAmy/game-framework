@@ -62,10 +62,13 @@ namespace GameFramework.Tests {
         public sealed class DestinationScreen : ScreenNode {
             /// <summary>ロード時に解決した Installer</summary>
             internal SceneSessionTestInstaller Installer { get; private set; }
+            /// <summary>ロード時に Installer が有効だったか</summary>
+            internal bool InstallerActiveDuringLoad { get; private set; }
 
             /// <inheritdoc/>
             protected override IEnumerator LoadRoutine(TransitionHandle<INavNode> handle, IScope scope) {
                 Installer = Resolve<SceneSessionTestInstaller>();
+                InstallerActiveDuringLoad = Installer.gameObject.activeInHierarchy;
                 yield break;
             }
         }
@@ -116,7 +119,9 @@ namespace GameFramework.Tests {
                 var handle = engine.TransitionTo(3);
                 yield return Complete(engine, handle);
                 Assert.That(handle.Exception, Is.Null);
-                var instance = ((DestinationScreen)engine.GetCurrentNode()).Installer;
+                var screen = (DestinationScreen)engine.GetCurrentNode();
+                var instance = screen.Installer;
+                Assert.That(screen.InstallerActiveDuringLoad, Is.True);
                 Assert.That(instance.gameObject, Is.Not.SameAs(template));
                 Assert.That(instance.Notified, Is.True);
                 Assert.That(instance.gameObject.scene.path, Is.EqualTo(ScenePath));

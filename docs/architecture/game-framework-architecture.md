@@ -48,7 +48,7 @@ GameFramework は、Unity 上で動作する機能群をそのまま 1 つのレ
 ## 主要な設計方針
 
 ### 1. 起動責務を BootSystem に集約する
-起動処理は `BootManager`、`MainSystemBase`、`MainSystemStarter` を中心に扱う。これにより、アプリケーション開始処理とリブート処理の入口を一箇所に寄せている。
+起動処理は `BootManager`、`BootstrapBase`、`BootstrapStarter` を中心に扱う。これにより、アプリケーション開始処理とリブート処理の入口を一箇所に寄せている。
 
 ### 2. Unity 非依存の概念を NoEngine に寄せる
 状態、寿命、時間、逐次処理のような概念は、可能な限り `GameFramework.NoEngine` に分離する。

@@ -14,6 +14,9 @@ namespace GameFramework.UISystem {
     /// 準備キューは要求順に Prefab を取得し、表示キューは準備済みの要求の開閉と入力順を確定する
     /// </remarks>
     public sealed class UIDialogEngine : IDisposable {
+        private const int DefaultSortingOrder = 5000;
+        private const int SortingOrderStep = 10;
+
         private abstract class Request {
             internal UIScreenEntry Entry { get; set; }
             internal CancellationToken Token { get; }
@@ -63,7 +66,8 @@ namespace GameFramework.UISystem {
         private readonly UIEngineViewHost _host;
         private readonly UIEngineOperations _preparations = new();
         private readonly UIEngineOperations _operations = new();
-        private readonly Dictionary<Type, UIScreenEntry> _preloaded = new();
+        private readonly Dictionary<Type, UIScreenEntry> _loadedEntries = new();
+        private readonly Dictionary<Type, Func<UIScreenPresenter>> _presenterFactories = new();
         private readonly HashSet<UIScreenEntry> _reserved = new();
         private readonly HashSet<UIScreenEntry> _owned = new();
         private readonly List<Request> _stack = new();
@@ -77,8 +81,18 @@ namespace GameFramework.UISystem {
         /// <param name="loader">ダイアログの Prefab を読み込むローダー</param>
         /// <param name="parent">ダイアログの生成先</param>
         /// <param name="sortingOrder">最背面のダイアログの描画順</param>
-        public UIDialogEngine(IUIScreenPrefabLoader loader, Transform parent, int sortingOrder = 0)
+        public UIDialogEngine(IUIScreenPrefabLoader loader, Transform parent, int sortingOrder = DefaultSortingOrder)
             : this(loader, parent, sortingOrder, null) {
+        }
+
+        /// <summary>
+        /// 既定の描画順と共有フォーカスを使うエンジンを構築
+        /// </summary>
+        /// <param name="loader">ダイアログの Prefab を読み込むローダー</param>
+        /// <param name="parent">ダイアログの生成先</param>
+        /// <param name="focus">画面の選択履歴を管理するインスタンス</param>
+        public UIDialogEngine(IUIScreenPrefabLoader loader, Transform parent, UIScreenFocus focus)
+            : this(loader, parent, DefaultSortingOrder, focus) {
         }
 
         /// <summary>
@@ -96,36 +110,68 @@ namespace GameFramework.UISystem {
         }
 
         /// <summary>
-        /// 次の表示要求で使用する Dialog をロードして保持する
+        /// Dialog を先読みし、以降の表示に使う Presenter の生成処理を登録する
         /// </summary>
         /// <typeparam name="TScreen">対応する View 型</typeparam>
         /// <typeparam name="TPresenter">対象の Presenter 型</typeparam>
         /// <param name="createPresenter">先読みする Presenter を生成する処理</param>
         /// <param name="cancellationToken">操作を中止するトークン</param>
-        public UniTask PreloadAsync<TScreen, TPresenter>(Func<TPresenter> createPresenter, CancellationToken cancellationToken = default)
+        public UniTask LoadAsync<TScreen, TPresenter>(Func<TPresenter> createPresenter, CancellationToken cancellationToken = default)
             where TScreen : UIScreen
             where TPresenter : UIScreenPresenter<TScreen> {
             UIScreenEntry entry = null;
             return _preparations.Enqueue(Load, cancellationToken, _ => Release(entry));
 
             IEnumerator Load() {
-                if (_preloaded.ContainsKey(typeof(TPresenter))) {
+                if (_loadedEntries.ContainsKey(typeof(TPresenter))) {
                     yield break;
                 }
 
                 entry = CreateEntry(createPresenter());
                 yield return entry.Load<TScreen>(cancellationToken, initializePresenter: false);
-                _preloaded.Add(typeof(TPresenter), entry);
+                _loadedEntries.Add(typeof(TPresenter), entry);
+                _presenterFactories[typeof(TPresenter)] = createPresenter;
             }
         }
 
         /// <summary>
-        /// Dialog を表示し、閉じた後に結果を返す
+        /// 先読み時に登録した Presenter で Dialog を表示し、閉じた後に結果を返す
         /// </summary>
-        public async UniTask<TResult> ShowAsync<TScreen, TPresenter, TParameter, TResult>(Func<TPresenter> createPresenter,
-            TParameter parameter, CancellationToken cancellationToken = default)
+        /// <typeparam name="TScreen">対応する View 型</typeparam>
+        /// <typeparam name="TPresenter">対象の Presenter 型</typeparam>
+        /// <typeparam name="TParameters">表示パラメーターの型</typeparam>
+        /// <typeparam name="TResult">表示結果の型</typeparam>
+        /// <param name="parameter">Presenter に渡す表示パラメーター</param>
+        /// <param name="cancellationToken">操作を中止するトークン</param>
+        public UniTask<TResult> ShowAsync<TScreen, TPresenter, TParameters, TResult>(
+            TParameters parameter, CancellationToken cancellationToken = default)
             where TScreen : UIScreen
-            where TPresenter : UIDialogPresenter<TScreen, TParameter, TResult> {
+            where TPresenter : UIDialogPresenter<TScreen, TParameters, TResult> {
+            return ShowAsync<TScreen, TPresenter, TParameters, TResult>(CreatePresenter, parameter, cancellationToken);
+
+            TPresenter CreatePresenter() {
+                if (!_presenterFactories.TryGetValue(typeof(TPresenter), out var factory)) {
+                    throw new InvalidOperationException($"Dialog '{typeof(TPresenter).Name}' must be loaded before showing it.");
+                }
+
+                return (TPresenter)factory();
+            }
+        }
+
+        /// <summary>
+        /// Presenter の生成処理を指定して Dialog を表示し、閉じた後に結果を返す
+        /// </summary>
+        /// <typeparam name="TScreen">対応する View 型</typeparam>
+        /// <typeparam name="TPresenter">対象の Presenter 型</typeparam>
+        /// <typeparam name="TParameters">表示パラメーターの型</typeparam>
+        /// <typeparam name="TResult">表示結果の型</typeparam>
+        /// <param name="createPresenter">Presenter を生成する処理</param>
+        /// <param name="parameter">Presenter に渡す表示パラメーター</param>
+        /// <param name="cancellationToken">操作を中止するトークン</param>
+        public async UniTask<TResult> ShowAsync<TScreen, TPresenter, TParameters, TResult>(Func<TPresenter> createPresenter,
+            TParameters parameter, CancellationToken cancellationToken = default)
+            where TScreen : UIScreen
+            where TPresenter : UIDialogPresenter<TScreen, TParameters, TResult> {
             var request = new Request<TResult>(cancellationToken);
             await _preparations.Enqueue(Prepare, cancellationToken, _ => Release(request.Entry));
             // 表示前にキャンセルされた場合も、表示キューで予約を解除する
@@ -140,7 +186,7 @@ namespace GameFramework.UISystem {
             return await request.Completion.Task;
 
             IEnumerator Prepare() {
-                if (_preloaded.TryGetValue(typeof(TPresenter), out var cached) && _reserved.Add(cached)) {
+                if (_loadedEntries.TryGetValue(typeof(TPresenter), out var cached) && _reserved.Add(cached)) {
                     request.Entry = cached;
                     request.Reuse = true;
                 }
@@ -174,16 +220,29 @@ namespace GameFramework.UISystem {
             return _preparations.Enqueue(Unload, cancellationToken);
 
             IEnumerator Unload() {
-                if (_preloaded.TryGetValue(typeof(TPresenter), out var entry)) {
+                if (_loadedEntries.TryGetValue(typeof(TPresenter), out var entry)) {
                     if (_reserved.Contains(entry)) {
-                        throw new InvalidOperationException("The preloaded dialog is reserved by a show request.");
+                        throw new InvalidOperationException("The loaded dialog is reserved by a show request.");
                     }
 
-                    _preloaded.Remove(typeof(TPresenter));
+                    _loadedEntries.Remove(typeof(TPresenter));
                     Release(entry);
                 }
 
+                _presenterFactories.Remove(typeof(TPresenter));
                 yield break;
+            }
+        }
+
+        /// <summary>
+        /// 更新を停止する際に、Dialog のロード登録と未使用のリソースを即座に解放する
+        /// </summary>
+        /// <typeparam name="TPresenter">解放する Dialog の Presenter 型</typeparam>
+        public void Unload<TPresenter>() where TPresenter : UIScreenPresenter {
+            var presenterType = typeof(TPresenter);
+            _presenterFactories.Remove(presenterType);
+            if (_loadedEntries.Remove(presenterType, out var entry) && !_reserved.Contains(entry)) {
+                Release(entry);
             }
         }
 
@@ -191,8 +250,8 @@ namespace GameFramework.UISystem {
         /// 指定した Presenter の先読み済みインスタンスを保持しているかを判定する
         /// </summary>
         /// <typeparam name="TPresenter">対象の Presenter 型</typeparam>
-        public bool IsPreloaded<TPresenter>() where TPresenter : UIScreenPresenter {
-            return _preloaded.ContainsKey(typeof(TPresenter));
+        public bool IsLoaded<TPresenter>() where TPresenter : UIScreenPresenter {
+            return _loadedEntries.ContainsKey(typeof(TPresenter));
         }
 
         /// <summary>
@@ -252,7 +311,8 @@ namespace GameFramework.UISystem {
                 cleanup.Run(() => Release(entry));
             }
 
-            _preloaded.Clear();
+            _loadedEntries.Clear();
+            _presenterFactories.Clear();
             _reserved.Clear();
             var active = _stack.ToArray();
             _stack.Clear();
@@ -264,7 +324,10 @@ namespace GameFramework.UISystem {
             }
 
             cleanup.Run(_host.Dispose);
-            cleanup.Run(() => UnityEngine.Object.Destroy(_host.gameObject));
+            if (_host != null) {
+                cleanup.Run(() => UnityEngine.Object.Destroy(_host.gameObject));
+            }
+
             cleanup.ThrowIfFailed();
         }
 
@@ -290,7 +353,13 @@ namespace GameFramework.UISystem {
                     _focus.Hide(request.Entry.Screen);
                     request.DetachResult?.Invoke();
                     if (request.Reuse) {
-                        request.Entry.ReleasePresenter();
+                        if (_loadedEntries.TryGetValue(request.Entry.Presenter.GetType(), out var loaded) && loaded == request.Entry) {
+                            request.Entry.ReleasePresenter();
+                        }
+                        else {
+                            Release(request.Entry);
+                        }
+
                         _reserved.Remove(request.Entry);
                     }
                     else {
@@ -318,7 +387,7 @@ namespace GameFramework.UISystem {
             if (request.DetachResult != null) {
                 cleanup.Run(request.DetachResult);
                 if (request.Reuse) {
-                    _preloaded.Remove(request.Entry.Presenter.GetType());
+                    _loadedEntries.Remove(request.Entry.Presenter.GetType());
                 }
             }
 
@@ -373,10 +442,12 @@ namespace GameFramework.UISystem {
                     frontScreen = entry.Screen;
                 }
                 entry.Screen.transform.SetAsLastSibling();
+                var sortingOrder = _sortingOrder + i * SortingOrderStep;
                 if (entry.Screen.TryGetComponent<Canvas>(out var canvas)) {
                     canvas.overrideSorting = true;
-                    canvas.sortingOrder = _sortingOrder + i;
+                    canvas.sortingOrder = sortingOrder;
                 }
+                ((IUIDialogSortingOrderReceiver)entry.Presenter).SetSortingOrder(sortingOrder);
             }
 
             _focus.SetModalActive(this, _stack.Count > 0, frontScreen);

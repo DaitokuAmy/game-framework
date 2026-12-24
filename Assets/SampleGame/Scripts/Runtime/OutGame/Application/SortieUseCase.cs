@@ -81,7 +81,7 @@ namespace SampleGame.OutGame.Application {
             bool confirmed;
             try {
                 confirmed = await _dialogNavigator.ShowMessageDialogAsync("出撃確認", "選択した難易度で出撃しますか？",
-                    decideText: "出撃", useBackgroundCancel: true, cancellationToken: confirmation.Token);
+                    decideText: "出撃", cancellationToken: confirmation.Token);
             }
             catch (System.OperationCanceledException) when (confirmation.IsCancellationRequested) {
                 return;

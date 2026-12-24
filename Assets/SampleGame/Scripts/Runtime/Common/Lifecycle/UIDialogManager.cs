@@ -2,31 +2,44 @@ using System.Threading;
 using System;
 using Cysharp.Threading.Tasks;
 using GameFramework.UISystem;
-using GameFramework;
+using SampleGame.Infrastructure;
 using UnityEngine;
+using VContainer;
 
 namespace SampleGame.Lifecycle {
     /// <summary>
     /// SampleGame の Dialog の準備、表示、更新、解放を管理する
     /// </summary>
     public sealed class UIDialogManager : IDisposable {
-        /// <summary>Dialog の描画順の基準値</summary>
-        internal const int DialogSortingOrder = 5000;
-
-        private readonly UIPrefabLoader _loader = new();
+        private readonly UIScreenPrefabLoader _loader = new();
         private UIDialogEngine _engine;
 
         /// <summary>
-        /// シーンに用意された Canvas を親にして Dialog 用 Engine を生成する
+        /// Dialog を先読みし、表示に使う Presenter の生成処理を登録する
         /// </summary>
-        /// <param name="canvas">Dialog の配置先</param>
-        /// <param name="focus">画面とダイアログで共有するフォーカス管理</param>
-        internal UIDialogManager(Canvas canvas, UIScreenFocus focus) {
-            if (canvas == null) {
-                throw new ArgumentNullException(nameof(canvas));
-            }
+        /// <typeparam name="TScreen">対応する View 型</typeparam>
+        /// <typeparam name="TPresenter">対象の Presenter 型</typeparam>
+        /// <param name="resolver">Presenter に依存を注入する Resolver</param>
+        /// <param name="cancellationToken">操作を中止するトークン</param>
+        public UniTask LoadAsync<TScreen, TPresenter>(IObjectResolver resolver, CancellationToken cancellationToken = default)
+            where TScreen : UIScreen
+            where TPresenter : UIScreenPresenter<TScreen>, new() {
+            return _engine.LoadAsync<TScreen, TPresenter>(CreatePresenter, cancellationToken);
 
-            _engine = new UIDialogEngine(_loader, canvas.transform, DialogSortingOrder, focus);
+            TPresenter CreatePresenter() {
+                var presenter = new TPresenter();
+                resolver.Inject(presenter);
+                return presenter;
+            }
+        }
+
+        /// <summary>
+        /// 未使用の先読み済み Dialog を解放し、Presenter の生成処理の登録を解除する
+        /// </summary>
+        /// <typeparam name="TPresenter">先読みを解除する Dialog の Presenter 型</typeparam>
+        /// <param name="cancellationToken">操作を中止するトークン</param>
+        public UniTask UnloadAsync<TPresenter>(CancellationToken cancellationToken = default) where TPresenter : UIScreenPresenter {
+            return _engine.UnloadAsync<TPresenter>(cancellationToken);
         }
 
         /// <summary>
@@ -34,28 +47,28 @@ namespace SampleGame.Lifecycle {
         /// </summary>
         /// <typeparam name="TScreen">対応する View 型</typeparam>
         /// <typeparam name="TPresenter">対象の Presenter 型</typeparam>
-        /// <typeparam name="TParameter">表示時に渡すパラメーターの型</typeparam>
+        /// <typeparam name="TParameters">表示時に渡すパラメーターの型</typeparam>
         /// <typeparam name="TResult">Dialog の結果型</typeparam>
-        /// <param name="createPresenter">Dialog の Presenter を生成する処理</param>
         /// <param name="parameter">Dialog の表示時に渡すパラメーター</param>
         /// <param name="cancellationToken">操作を中止するトークン</param>
-        public UniTask<TResult> ShowAsync<TScreen, TPresenter, TParameter, TResult>(Func<TPresenter> createPresenter,
-            TParameter parameter, CancellationToken cancellationToken = default)
+        public UniTask<TResult> ShowAsync<TScreen, TPresenter, TParameters, TResult>(TParameters parameter, CancellationToken cancellationToken = default)
             where TScreen : UIScreen
-            where TPresenter : UIDialogPresenter<TScreen, TParameter, TResult> {
-            return _engine.ShowAsync<TScreen, TPresenter, TParameter, TResult>(createPresenter, parameter, cancellationToken);
+            where TPresenter : UIDialogPresenter<TScreen, TParameters, TResult> {
+            return _engine.ShowAsync<TScreen, TPresenter, TParameters, TResult>(parameter, cancellationToken);
         }
 
         /// <inheritdoc/>
         public void Dispose() {
-            try {
-                _engine?.Dispose();
-            }
-            finally {
-                _engine = null;
-                _loader.Dispose();
-            }
+            _engine?.Dispose();
+            _engine = null;
+            _loader.Dispose();
         }
+
+        /// <summary>
+        /// 更新停止時にロード登録と未使用の Dialog を即座に解放する
+        /// </summary>
+        /// <typeparam name="TPresenter">解放する Dialog の Presenter 型</typeparam>
+        internal void Unload<TPresenter>() where TPresenter : UIScreenPresenter => _engine.Unload<TPresenter>();
 
         /// <summary>
         /// Engine の通常更新を進める
@@ -66,5 +79,20 @@ namespace SampleGame.Lifecycle {
         /// Engine の後更新を進める
         /// </summary>
         internal void LateTick() => _engine?.LateTick(Time.deltaTime);
+
+        /// <summary>
+        /// UI ルートの Canvas を親にして Dialog 用 Engine を生成
+        /// </summary>
+        /// <param name="screenRoot">Canvas の配置先を持つ UI ルート</param>
+        /// <param name="focus">画面とダイアログで共有するフォーカス管理</param>
+        [Inject]
+        private void Initialize(UIScreenRoot screenRoot, UIScreenFocus focus) {
+            var canvas = screenRoot.Canvas;
+            if (canvas == null) {
+                throw new InvalidOperationException("The UI screen root must reference a Canvas.");
+            }
+
+            _engine = new UIDialogEngine(_loader, canvas.transform, focus);
+        }
     }
 }

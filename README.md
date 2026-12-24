@@ -1,7 +1,7 @@
 # game-framework
 
 `com.daitokuamy.gameframework` は、Unity 6 向けのゲーム用フレームワークです。  
-現在の実装は `MainSystem` を起点に、更新順制御、画面遷移、UI、演出、飛翔体、Tween、Playable、保存処理などを組み合わせてアプリ全体を組み立てる構成になっています。
+現在の実装は `SampleGameBootstrap` を起点に、更新順制御、画面遷移、UI、演出、飛翔体、Tween、Playable、保存処理などを組み合わせてアプリ全体を組み立てる構成になっています。
 
 このリポジトリの実体は Unity プロジェクトですが、配布対象のパッケージ本体は [Packages/com.daitokuamy.gameframework](Packages/com.daitokuamy.gameframework) にあります。
 
@@ -71,7 +71,7 @@ UniTask（`com.cysharp.unitask`）は必須依存です。GameFramework のパ�
 現在の `com.daitokuamy.gameframework` には、主に次のランタイム機能が含まれています。
 
 - `BootSystem`
-  - `MainSystemBase`, `MainSystemStarter`, `BootManager`
+  - `BootstrapBase`, `BootstrapStarter`, `BootManager`
   - アプリ起動とリブートの入口をまとめるための仕組み
 - `Common`
   - `UpdateScheduler`, `CoroutineRunner`, `DisposableScope`, `LayeredTime`
@@ -86,7 +86,7 @@ UniTask（`com.cysharp.unitask`）は必須依存です。GameFramework のパ�
   - `AssetManager`, `AssetRequest<T>`, `SceneAssetRequest`
   - `Resources`, `Addressables`, `AssetDatabase` 向けの Provider
 - [`UISystem`](docs/overview/ui-system.md)
-  - `UIScreenEngine`, `UIDialogEngine`, `UIScreen`, `UIDialog`, `UIAnimationPlayer`
+  - `UIScreenEngine`, `UIDialogEngine`, `UIScreen`, `AnimatableUIScreen`, `UIAnimationPlayer`
   - プレハブやシーンから UI をロードして管理
 - `TweenSystem`
   - `TweenPlayer`, `Tween`, `Sequence`, `TweenHandle`
@@ -109,21 +109,22 @@ UniTask（`com.cysharp.unitask`）は必須依存です。GameFramework のパ�
 
 現在のコードベースで最初に押さえるべき入口は `BootSystem` です。
 
-1. 起動用シーンに `MainSystemStarter` 派生コンポーネントを置く
-2. Boot 用シーンに `BootManager` と `MainSystemBase` 派生コンポーネントを置く
-3. `MainSystemStarter` が Boot シーンを読み込み、`BootManager` が `MainSystemBase` の起動処理を実行する
+1. 起動用シーンに `BootstrapStarter` 派生コンポーネントを置く
+2. Boot 用シーンに `BootManager` と `BootstrapBase` 派生コンポーネントを置く
+3. `BootstrapStarter` が Boot シーンを読み込み、`BootManager` が `BootstrapBase` の起動処理を実行する
 
-### `MainSystemBase` の例
+### `BootstrapBase` の例
 
 ```csharp
 using System;
 using System.Collections;
 using GameFramework;
 using GameFramework.BootSystem;
+using GameFramework.NavigationSystem;
 using UnityEngine;
 
 [DefaultExecutionOrder(-1)]
-public sealed class ExampleMainSystem : MainSystemBase {
+public sealed class ExampleBootstrap : BootstrapBase {
     private UpdateScheduler _updateScheduler;
 
     protected override void PreStartInternal(object[] args) {
@@ -131,11 +132,11 @@ public sealed class ExampleMainSystem : MainSystemBase {
         _updateScheduler = new UpdateScheduler();
     }
 
-    protected override IEnumerator StartRoutineInternal(object[] args) {
+    protected override IEnumerator StartRoutineInternal(int nodeId, Action<ScreenNode> setupAction, object[] customArguments) {
         yield break;
     }
 
-    protected override IEnumerator RebootRoutineInternal(object[] args) {
+    protected override IEnumerator RebootRoutineInternal(int nodeId, Action<ScreenNode> setupAction, object[] customArguments) {
         yield break;
     }
 
@@ -163,25 +164,23 @@ public sealed class ExampleMainSystem : MainSystemBase {
 - `Update` / `LateUpdate` / `FixedUpdate`: `UpdateScheduler` に更新を流す
 - `OnDestroy`: 終了時に生成済みリソースを破棄する
 
-### `MainSystemStarter` の例
+### `BootstrapStarter` の例
 
 ```csharp
 using System;
 using GameFramework.BootSystem;
 
-public sealed class ExampleMainSystemStarter : MainSystemStarter {
-    public override object[] GetArguments() {
-        return Array.Empty<object>();
-    }
+public sealed class ExampleBootstrapStarter : BootstrapStarter {
+    protected override int NodeId => 1;
 }
 ```
 
-- `GetArguments`: `MainSystemBase` の起動時に渡す引数を組み立てる
+- `NodeId` で開始ノードを指定し、必要なら `OnNodeSetup` と `GetCustomArguments` を実装する
 
-`MainSystemStarter` 側では Inspector から Boot シーン名を指定します。  
-`BootManager` 側では Inspector から `MainSystemBase` 派生コンポーネントを参照させます。
+`BootstrapStarter` 側では Inspector から Boot シーン名を指定します。
+`BootManager` 側では Inspector から `BootstrapBase` 派生コンポーネントを参照させます。
 
-![MainSystemStarter と BootManager の設定例](docs/img/boot_manager_entry_scene.png)
+![BootstrapStarter と BootManager の設定例](docs/img/boot_manager_entry_scene.png)
 
 ## 画面遷移
 
@@ -224,8 +223,8 @@ public sealed class TitleScreenNode : ScreenNode {
 
 ### `NavigationEngine` の構築例
 
-`NavigationEngineBuilder` を使った構築処理は、ノード定義とは別に `MainSystem` や専用の初期化クラスで行います。
-このリポジトリのサンプルでは [Assets/SampleGame/Scripts/Main/Lifecycle/MainSystem.cs](Assets/SampleGame/Scripts/Main/Lifecycle/MainSystem.cs) と [Assets/SampleGame/Scripts/Main/Lifecycle/AppNavigator.cs](Assets/SampleGame/Scripts/Main/Lifecycle/AppNavigator.cs) に分けて実装しています。
+`NavigationEngineBuilder` を使った構築処理は、ノード定義とは別に `SampleGameBootstrap` や専用の初期化クラスで行います。
+このリポジトリのサンプルでは [Assets/SampleGame/Scripts/Runtime/Main/Lifecycle/SampleGameBootstrap.cs](Assets/SampleGame/Scripts/Runtime/Main/Lifecycle/SampleGameBootstrap.cs) と [Assets/SampleGame/Scripts/Runtime/Main/Lifecycle/AppNavigator.cs](Assets/SampleGame/Scripts/Runtime/Main/Lifecycle/AppNavigator.cs) に分けて実装しています。
 
 ここでの `Lifecycle` と `Router` は役割が異なります。
 
@@ -391,7 +390,7 @@ public sealed class AppNavigator {
 
 ### 遷移実行の例
 
-構築した `NavigationEngine` は、`MainSystem` やナビゲーション専用クラスから呼び出します。
+構築した `NavigationEngine` は、`SampleGameBootstrap` やナビゲーション専用クラスから呼び出します。
 
 ```csharp
 _engine.TransitionTo(AppNodeId.Title, transition: new CrossTransition());
@@ -411,8 +410,8 @@ _engine.Back();
 
 サンプル実装は以下が参考になります。
 
-- [Assets/SampleGame/Scripts/Main/Lifecycle/MainSystem.cs](Assets/SampleGame/Scripts/Main/Lifecycle/MainSystem.cs)
-- [Assets/SampleGame/Scripts/Main/Lifecycle/AppNavigator.cs](Assets/SampleGame/Scripts/Main/Lifecycle/AppNavigator.cs)
+- [Assets/SampleGame/Scripts/Runtime/Main/Lifecycle/SampleGameBootstrap.cs](Assets/SampleGame/Scripts/Runtime/Main/Lifecycle/SampleGameBootstrap.cs)
+- [Assets/SampleGame/Scripts/Runtime/Main/Lifecycle/AppNavigator.cs](Assets/SampleGame/Scripts/Runtime/Main/Lifecycle/AppNavigator.cs)
 
 ## ドキュメント方針
 
@@ -430,5 +429,5 @@ README では導入手順と全体像を中心に扱います。
 現時点で具体的な実装を追う場合は、次のファイルが入口になります。
 
 - [Packages/com.daitokuamy.gameframework](Packages/com.daitokuamy.gameframework)
-- [Assets/SampleGame/Scripts/Main/Lifecycle/MainSystem.cs](Assets/SampleGame/Scripts/Main/Lifecycle/MainSystem.cs)
-- [Assets/SampleGame/Scripts/Main/Lifecycle/AppNavigator.cs](Assets/SampleGame/Scripts/Main/Lifecycle/AppNavigator.cs)
+- [Assets/SampleGame/Scripts/Runtime/Main/Lifecycle/SampleGameBootstrap.cs](Assets/SampleGame/Scripts/Runtime/Main/Lifecycle/SampleGameBootstrap.cs)
+- [Assets/SampleGame/Scripts/Runtime/Main/Lifecycle/AppNavigator.cs](Assets/SampleGame/Scripts/Runtime/Main/Lifecycle/AppNavigator.cs)

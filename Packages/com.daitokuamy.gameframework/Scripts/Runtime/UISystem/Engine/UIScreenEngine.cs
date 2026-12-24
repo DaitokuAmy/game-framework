@@ -77,10 +77,10 @@ namespace GameFramework.UISystem {
         /// <summary>
         /// 表示パラメーターを設定して Screen を表示する
         /// </summary>
-        public UniTask ShowAsync<TScreen, TPresenter, TParameter>(TParameter parameter, bool immediate = false,
+        public UniTask ShowAsync<TScreen, TPresenter, TParameters>(TParameters parameter, bool immediate = false,
             CancellationToken cancellationToken = default)
             where TScreen : UIScreen
-            where TPresenter : UIScreenPresenter<TScreen, TParameter> {
+            where TPresenter : UIScreenPresenter<TScreen, TParameters> {
             return Show<TPresenter>(presenter => presenter.Configure(parameter), immediate, cancellationToken);
         }
 
@@ -113,6 +113,16 @@ namespace GameFramework.UISystem {
                     Release(entry);
                     entry = null;
                 }
+            }
+        }
+
+        /// <summary>
+        /// 更新を停止する際に、ロード済み Screen を即座に解放する
+        /// </summary>
+        /// <typeparam name="TPresenter">解放する Screen の Presenter 型</typeparam>
+        public void Unload<TPresenter>() where TPresenter : UIScreenPresenter {
+            if (_entries.Remove(typeof(TPresenter), out var entry)) {
+                Release(entry);
             }
         }
 
@@ -168,7 +178,10 @@ namespace GameFramework.UISystem {
             cleanup.Run(() => _focus.UnregisterScreenHost(_hostCanvasGroup));
             cleanup.Run(_operations.Dispose);
             cleanup.Run(_host.Dispose);
-            cleanup.Run(() => UnityEngine.Object.Destroy(_host.gameObject));
+            if (_host != null) {
+                cleanup.Run(() => UnityEngine.Object.Destroy(_host.gameObject));
+            }
+
             cleanup.ThrowIfFailed();
         }
 

@@ -1,4 +1,3 @@
-using SampleGame.Application;
 using SampleGame.Lifecycle;
 using SampleGame.Introduction.Application;
 using VContainer;
@@ -11,8 +10,7 @@ namespace SampleGame.Introduction.Lifecycle {
         /// <inheritdoc/>
         protected override void Configure(IContainerBuilder builder) {
             base.Configure(builder);
-            builder.Register<IDialogNavigator, DialogNavigator>(Lifetime.Scoped);
-            builder.Register<TitleUseCase>(Lifetime.Scoped);
+            builder.Register<TitleUseCase>(Lifetime.Singleton);
         }
 
         /// <inheritdoc/>

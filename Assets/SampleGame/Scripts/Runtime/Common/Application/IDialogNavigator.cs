@@ -15,10 +15,9 @@ namespace SampleGame.Application {
         /// <param name="subTitle">補足タイトル</param>
         /// <param name="decideText">決定ボタンの文言</param>
         /// <param name="cancelText">キャンセルボタンの文言</param>
-        /// <param name="useBackgroundCancel">背面タップでキャンセルするか</param>
         /// <param name="cancellationToken">表示要求を中止するトークン</param>
         UniTask<bool> ShowMessageDialogAsync(string title, string message, string subTitle = "", string decideText = "決定",
-            string cancelText = "キャンセル", bool useBackgroundCancel = false, CancellationToken cancellationToken = default);
+            string cancelText = "キャンセル", CancellationToken cancellationToken = default);
 
         /// <summary>
         /// 選択肢を表示し、選択した項目のインデックスを返す
@@ -26,9 +25,8 @@ namespace SampleGame.Application {
         /// <param name="title">タイトル</param>
         /// <param name="itemLabels">選択肢の文言</param>
         /// <param name="closeText">閉じるボタンの文言</param>
-        /// <param name="useBackgroundCancel">背面タップでキャンセルするか</param>
         /// <param name="cancellationToken">表示要求を中止するトークン</param>
         UniTask<int> ShowSelectionDialogAsync(string title, IReadOnlyList<string> itemLabels, string closeText = "閉じる",
-            bool useBackgroundCancel = false, CancellationToken cancellationToken = default);
+            CancellationToken cancellationToken = default);
     }
 }

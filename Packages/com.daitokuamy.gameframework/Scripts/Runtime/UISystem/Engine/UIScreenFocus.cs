@@ -160,7 +160,7 @@ namespace GameFramework.UISystem {
             }
 
             foreach (var host in _screenHosts) {
-                if (screen.transform.IsChildOf(host.transform)) {
+                if (host != null && screen.transform.IsChildOf(host.transform)) {
                     return true;
                 }
             }
@@ -180,7 +180,9 @@ namespace GameFramework.UISystem {
         /// <param name="host">入力を制御するホスト</param>
         /// <param name="enabled">入力を受け付けるか</param>
         private void SetScreenHostInput(CanvasGroup host, bool enabled) {
-            host.blocksRaycasts = enabled;
+            if (host != null) {
+                host.blocksRaycasts = enabled;
+            }
         }
     }
 }

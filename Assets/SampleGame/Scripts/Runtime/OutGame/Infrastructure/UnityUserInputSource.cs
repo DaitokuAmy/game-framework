@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Serialization;
 
 namespace SampleGame.OutGame.Infrastructure {
     /// <summary>
@@ -8,7 +9,8 @@ namespace SampleGame.OutGame.Infrastructure {
     /// </summary>
     public sealed class UnityUserInputSource : MonoBehaviour, IUserInputSource {
         [SerializeField, Tooltip("OutGame の入力アクション")]
-        private InputActionAsset _actions;
+        [FormerlySerializedAs("_actions")]
+        private InputActionAsset _inputActionAsset;
         private InputAction _back;
 
         /// <inheritdoc/>
@@ -27,7 +29,7 @@ namespace SampleGame.OutGame.Infrastructure {
         /// <inheritdoc/>
         public void Enable() {
             if (_back == null) {
-                _back = _actions.FindAction("OutGame/Back", throwIfNotFound: true).Clone();
+                _back = _inputActionAsset.FindAction("OutGame/Back", throwIfNotFound: true).Clone();
                 _back.performed += OnBack;
             }
 

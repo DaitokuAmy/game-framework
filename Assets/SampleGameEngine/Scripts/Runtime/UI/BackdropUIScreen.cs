@@ -13,19 +13,20 @@ namespace SampleGameEngine {
         /// 暗幕の表示要求を保持するハンドル
         /// </summary>
         private sealed class Handle : IDisposable {
+            private readonly Func<int> _getSortingOrder;
             private BackdropUIScreen _owner;
 
             /// <summary>要求された暗幕の描画順</summary>
-            public int SortingOrder { get; }
+            public int SortingOrder => _getSortingOrder();
 
             /// <summary>
             /// 暗幕の描画順と管理元を設定する
             /// </summary>
             /// <param name="owner">暗幕を管理する Screen</param>
-            /// <param name="sortingOrder">暗幕の描画順</param>
-            public Handle(BackdropUIScreen owner, int sortingOrder) {
+            /// <param name="getSortingOrder">暗幕の現在の描画順を取得する処理</param>
+            public Handle(BackdropUIScreen owner, Func<int> getSortingOrder) {
                 _owner = owner;
-                SortingOrder = sortingOrder;
+                _getSortingOrder = getSortingOrder;
             }
 
             /// <inheritdoc/>
@@ -55,8 +56,14 @@ namespace SampleGameEngine {
         /// </summary>
         /// <param name="sortingOrder">暗幕の描画順</param>
         /// <returns>破棄すると表示要求を解除するハンドル</returns>
-        public IDisposable Show(int sortingOrder) {
-            var handle = new Handle(this, sortingOrder);
+        public IDisposable Show(int sortingOrder) => Show(() => sortingOrder);
+        /// <summary>
+        /// 描画順に追従する暗幕の表示を要求
+        /// </summary>
+        /// <param name="getSortingOrder">暗幕の現在の描画順を取得する処理</param>
+        /// <returns>破棄すると表示要求を解除するハンドル</returns>
+        public IDisposable Show(Func<int> getSortingOrder) {
+            var handle = new Handle(this, getSortingOrder);
             _handles.Add(handle);
             RefreshSortingOrder();
             return handle;
@@ -73,6 +80,10 @@ namespace SampleGameEngine {
         protected override void LateUpdateInternal(float deltaTime) {
             base.LateUpdateInternal(deltaTime);
             var showing = _handles.Count > 0;
+            if (showing) {
+                RefreshSortingOrder();
+            }
+
             var target = showing ? 1.0f : 0.0f;
             var duration = showing ? _showDuration : _hideDuration;
             CanvasGroup.alpha = duration > 0
@@ -109,7 +120,9 @@ namespace SampleGameEngine {
                 sortingOrder = Mathf.Max(sortingOrder, handle.SortingOrder);
             }
 
-            _canvas.sortingOrder = sortingOrder;
+            if (_canvas.sortingOrder != sortingOrder) {
+                _canvas.sortingOrder = sortingOrder;
+            }
         }
     }
 }

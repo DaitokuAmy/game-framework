@@ -43,11 +43,11 @@ namespace GameFramework.Tests {
         /// 開始処理失敗でも IsWarming が解除されることを検証
         /// </summary>
         [Test]
-        public void MainSystemBase_StartRoutine_WhenStartThrows_ClearsWarming() {
+        public void BootstrapBase_StartRoutine_WhenStartThrows_ClearsWarming() {
             var mainSystem = CreateMainSystem();
             mainSystem.ThrowOnStart = true;
 
-            Assert.Throws<InvalidOperationException>(() => RunEnumerator(InvokeRoutine(mainSystem, "StartRoutine", Array.Empty<object>())));
+            Assert.Throws<InvalidOperationException>(() => RunEnumerator(InvokeRoutine(mainSystem, "StartRoutine", 1, null, Array.Empty<object>())));
             Assert.That(mainSystem.IsWarmingForTest, Is.False);
         }
 
@@ -55,11 +55,11 @@ namespace GameFramework.Tests {
         /// リブート処理失敗でも IsWarming が解除されることを検証
         /// </summary>
         [Test]
-        public void MainSystemBase_RebootRoutine_WhenRebootThrows_ClearsWarming() {
+        public void BootstrapBase_RebootRoutine_WhenRebootThrows_ClearsWarming() {
             var mainSystem = CreateMainSystem();
             mainSystem.ThrowOnReboot = true;
 
-            Assert.Throws<InvalidOperationException>(() => RunEnumerator(InvokeRoutine(mainSystem, "RebootRoutine", Array.Empty<object>())));
+            Assert.Throws<InvalidOperationException>(() => RunEnumerator(InvokeRoutine(mainSystem, "RebootRoutine", 1, null, Array.Empty<object>())));
             Assert.That(mainSystem.IsWarmingForTest, Is.False);
         }
 
@@ -71,7 +71,7 @@ namespace GameFramework.Tests {
             var bootManager = CreateBootManager(out var mainSystem);
             mainSystem.ThrowOnStart = true;
 
-            Assert.Throws<InvalidOperationException>(() => RunEnumerator(InvokeRoutine(bootManager, "StartRoutine", Array.Empty<object>())));
+            Assert.Throws<InvalidOperationException>(() => RunEnumerator(InvokeRoutine(bootManager, "StartRoutine", 1, null, Array.Empty<object>())));
             Assert.That(GetBootManagerState(bootManager), Is.EqualTo("Active"));
         }
 
@@ -95,7 +95,7 @@ namespace GameFramework.Tests {
         /// BootScene 未設定時はエラーログを出して StartInternal を呼ばないことを検証
         /// </summary>
         [Test]
-        public void MainSystemStarter_Start_WithEmptyBootScene_LogsErrorWithoutCallingStartInternal() {
+        public void BootstrapStarter_Start_WithEmptyBootScene_LogsErrorWithoutCallingStartInternal() {
             var starter = CreateStarter();
             SetStarterCurrent(starter);
             string errorMessage = null;
@@ -135,7 +135,7 @@ namespace GameFramework.Tests {
             Assert.That(bootManager, Is.Not.Null);
             Assert.That(mainSystem, Is.Not.Null);
 
-            SetPrivateField(bootManager, "_mainSystem", mainSystem);
+            SetPrivateField(bootManager, "_bootstrap", mainSystem);
             SetBootManagerInstance(bootManager);
             return bootManager;
         }
@@ -153,9 +153,9 @@ namespace GameFramework.Tests {
         /// <summary>
         /// テスト用 Starter を生成
         /// </summary>
-        private TestBootMainSystemStarter CreateStarter() {
+        private TestBootBootstrapStarter CreateStarter() {
             _starterObject = new GameObject("BootSystemTests.Starter");
-            var starter = _starterObject.AddComponent<TestBootMainSystemStarter>();
+            var starter = _starterObject.AddComponent<TestBootBootstrapStarter>();
             Assert.That(starter, Is.Not.Null);
             return starter;
         }
@@ -247,10 +247,10 @@ namespace GameFramework.Tests {
         }
 
         /// <summary>
-        /// MainSystemStarter.Current を設定
+        /// BootstrapStarter.Current を設定
         /// </summary>
-        private static void SetStarterCurrent(MainSystemStarter starter) {
-            var field = typeof(MainSystemStarter).GetField("<Current>k__BackingField", BindingFlags.Static | BindingFlags.NonPublic);
+        private static void SetStarterCurrent(BootstrapStarter starter) {
+            var field = typeof(BootstrapStarter).GetField("<Current>k__BackingField", BindingFlags.Static | BindingFlags.NonPublic);
             Assert.That(field, Is.Not.Null);
             field.SetValue(null, starter);
         }

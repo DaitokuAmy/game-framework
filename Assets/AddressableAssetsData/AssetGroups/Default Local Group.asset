@@ -100,13 +100,13 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
   - m_GUID: 79ca7be57c8ef5c4881adf87000a1d45
-    m_Address: Assets/SampleGame/UI/Resident/Prefabs/Dialog/pfb_ui_resident_message_dialog.prefab
+    m_Address: Assets/SampleGame/UI/Resident/Prefabs/Screen/pfb_ui_resident_message_screen.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
   - m_GUID: 7cf114ade055a0e4ab664eeb4e1b21d9
-    m_Address: Assets/SampleGame/UI/Resident/Prefabs/Dialog/pfb_ui_resident_selection_dialog.prefab
+    m_Address: Assets/SampleGame/UI/Resident/Prefabs/Screen/pfb_ui_resident_selection_screen.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -153,6 +153,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: ccd1eeb59c51490fb76f73e34a2360cf
+    m_Address: Assets/SampleGame/Gameplay/Installer/Main/pfb_main_installer.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid:
   - m_GUID: da313beddcd99174fa6a1aba66a1fc87
     m_Address: Assets/SampleGame/UI/OutGame/Prefabs/Screen/pfb_ui_out_game_sortie_base_screen.prefab
     m_ReadOnly: 0

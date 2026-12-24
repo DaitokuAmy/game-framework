@@ -25,14 +25,14 @@ namespace SampleGame.OutGame.View {
         private RawImage _thumbnail;
 
         private readonly List<ButtonUIView> _rows = new();
-        private readonly Subject<int> _focusedIndexSubject = new();
-        private readonly Subject<int> _selectedIndexSubject = new();
+        private readonly ObservableEvent<int> _focusedIndexEvent = new();
+        private readonly ObservableEvent<int> _selectedIndexEvent = new();
         private Texture _fallbackThumbnail;
 
         /// <summary>項目にフォーカスしたときの通知</summary>
-        public Observable<int> FocusedIndexSubject => _focusedIndexSubject;
+        public IReadOnlyObservableEvent<int> FocusedIndexEvent => _focusedIndexEvent;
         /// <summary>項目を決定したときの通知</summary>
-        public Observable<int> SelectedIndexSubject => _selectedIndexSubject;
+        public IReadOnlyObservableEvent<int> SelectedIndexEvent => _selectedIndexEvent;
 
         /// <summary>
         /// 表示するミッション名と行のイベントを設定する
@@ -57,11 +57,11 @@ namespace SampleGame.OutGame.View {
                 _rows.Add(row);
 
                 var button = row.GetComponentInChildren<Button>();
-                row.ClickedSubject.TakeUntil(scope).Subscribe(_ => _selectedIndexSubject.OnNext(index));
-                button.OnPointerEnterAsObservable().TakeUntil(scope).Subscribe(_ => _focusedIndexSubject.OnNext(index));
+                row.ClickedSubject.TakeUntil(scope).Subscribe(_ => _selectedIndexEvent.Invoke(index));
+                button.OnPointerEnterAsObservable().TakeUntil(scope).Subscribe(_ => _focusedIndexEvent.Invoke(index));
                 button.OnSelectAsObservable().TakeUntil(scope).Subscribe(_ => {
                     KeepRowVisible((RectTransform)row.transform);
-                    _focusedIndexSubject.OnNext(index);
+                    _focusedIndexEvent.Invoke(index);
                 });
             }
         }
@@ -105,8 +105,6 @@ namespace SampleGame.OutGame.View {
         protected override void InitializeInternal(IScope scope) {
             base.InitializeInternal(scope);
             _fallbackThumbnail = _thumbnail.texture;
-            _focusedIndexSubject.RegisterTo(scope);
-            _selectedIndexSubject.RegisterTo(scope);
         }
 
         private void KeepRowVisible(RectTransform row) {

@@ -2,40 +2,36 @@ using System.Threading;
 using System;
 using Cysharp.Threading.Tasks;
 using GameFramework.UISystem;
+using SampleGame.Infrastructure;
 using GameFramework;
 using UnityEngine;
+using VContainer;
 
 namespace SampleGame.Lifecycle {
     /// <summary>
     /// SampleGame の画面の生成、表示、更新、解放を管理する
     /// </summary>
     public sealed class UIScreenManager : IDisposable {
-        private readonly UIPrefabLoader _loader = new();
+        private readonly UIScreenPrefabLoader _loader = new();
         private UIScreenEngine _engine;
-
-        /// <summary>
-        /// シーンに用意された Canvas を親にして画面用 Engine を生成する
-        /// </summary>
-        /// <param name="canvas">画面の配置先</param>
-        /// <param name="focus">画面とダイアログで共有するフォーカス管理</param>
-        internal UIScreenManager(Canvas canvas, UIScreenFocus focus) {
-            if (canvas == null) {
-                throw new ArgumentNullException(nameof(canvas));
-            }
-
-            _engine = new UIScreenEngine(_loader, canvas.transform, focus);
-        }
 
         /// <summary>
         /// Presenter に対応する画面をロードする
         /// </summary>
         /// <typeparam name="TScreen">画面の View 型</typeparam>
         /// <typeparam name="TPresenter">ロードを識別する Presenter 型</typeparam>
-        /// <param name="createPresenter">画面用の Presenter を生成する処理</param>
+        /// <param name="resolver">Presenter に依存を注入する Resolver</param>
         /// <param name="cancellationToken">ロードを中止するトークン</param>
-        public UniTask LoadAsync<TScreen, TPresenter>(Func<TPresenter> createPresenter, CancellationToken cancellationToken = default)
-            where TScreen : UIScreen where TPresenter : UIScreenPresenter<TScreen> {
-            return _engine.LoadAsync<TScreen, TPresenter>(createPresenter, cancellationToken);
+        public UniTask LoadAsync<TScreen, TPresenter>(IObjectResolver resolver, CancellationToken cancellationToken = default)
+            where TScreen : UIScreen
+            where TPresenter : UIScreenPresenter<TScreen>, new() {
+            return _engine.LoadAsync<TScreen, TPresenter>(CreatePresenter, cancellationToken);
+
+            TPresenter CreatePresenter() {
+                var presenter = new TPresenter();
+                resolver.Inject(presenter);
+                return presenter;
+            }
         }
 
         /// <summary>
@@ -45,8 +41,7 @@ namespace SampleGame.Lifecycle {
         /// <param name="immediate">開閉アニメーションを省略するか</param>
         /// <param name="cancellationToken">操作を中止するトークン</param>
         /// <param name="direction">開閉アニメーションに渡す遷移方向</param>
-        public UniTask ShowAsync<TPresenter>(bool immediate = false, CancellationToken cancellationToken = default,
-            TransitionDirection direction = TransitionDirection.Forward)
+        public UniTask ShowAsync<TPresenter>(bool immediate = false, CancellationToken cancellationToken = default, TransitionDirection direction = TransitionDirection.Forward)
             where TPresenter : UIScreenPresenter => _engine.ShowAsync<TPresenter>(immediate, cancellationToken, direction);
 
         /// <summary>
@@ -56,8 +51,7 @@ namespace SampleGame.Lifecycle {
         /// <param name="immediate">開閉アニメーションを省略するか</param>
         /// <param name="cancellationToken">操作を中止するトークン</param>
         /// <param name="direction">開閉アニメーションに渡す遷移方向</param>
-        public UniTask HideAsync<TPresenter>(bool immediate = false, CancellationToken cancellationToken = default,
-            TransitionDirection direction = TransitionDirection.Forward)
+        public UniTask HideAsync<TPresenter>(bool immediate = false, CancellationToken cancellationToken = default, TransitionDirection direction = TransitionDirection.Forward)
             where TPresenter : UIScreenPresenter => _engine.HideAsync<TPresenter>(immediate, cancellationToken, direction);
 
         /// <summary>
@@ -81,14 +75,16 @@ namespace SampleGame.Lifecycle {
 
         /// <inheritdoc/>
         public void Dispose() {
-            try {
-                _engine?.Dispose();
-            }
-            finally {
-                _engine = null;
-                _loader.Dispose();
-            }
+            _engine?.Dispose();
+            _engine = null;
+            _loader.Dispose();
         }
+
+        /// <summary>
+        /// 更新停止時にロード済み画面を即座に解放する
+        /// </summary>
+        /// <typeparam name="TPresenter">解放する画面の Presenter 型</typeparam>
+        internal void Unload<TPresenter>() where TPresenter : UIScreenPresenter => _engine.Unload<TPresenter>();
 
         /// <summary>
         /// Engine の通常更新を進める
@@ -99,5 +95,20 @@ namespace SampleGame.Lifecycle {
         /// Engine の後更新を進める
         /// </summary>
         internal void LateTick() => _engine?.LateTick(Time.deltaTime);
+
+        /// <summary>
+        /// UI ルートの Canvas を親にして画面用 Engine を生成
+        /// </summary>
+        /// <param name="screenRoot">Canvas の配置先を持つ UI ルート</param>
+        /// <param name="focus">画面とダイアログで共有するフォーカス管理</param>
+        [Inject]
+        private void Initialize(UIScreenRoot screenRoot, UIScreenFocus focus) {
+            var canvas = screenRoot.Canvas;
+            if (canvas == null) {
+                throw new InvalidOperationException("The UI screen root must reference a Canvas.");
+            }
+
+            _engine = new UIScreenEngine(_loader, canvas.transform, focus);
+        }
     }
 }

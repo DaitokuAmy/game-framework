@@ -7,6 +7,6 @@ namespace SampleGame.OutGame.Lifecycle {
     /// <summary>
     /// 出撃画面用の兵科情報画面のScreenNode
     /// </summary>
-    public class SortieRoleInformationScreenNode : ScreenNode<SortieRoleInformationUIScreen, SortieRoleInformationPresenter> {
+    public class SortieRoleInformationScreenNode : ScreenNode<SortieRoleInformationUIScreen, SortieRoleInformationScreenPresenter> {
     }
 }

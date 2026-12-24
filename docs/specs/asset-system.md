@@ -111,7 +111,7 @@ Storage の public API には次の 2 系統を持たせる。
 呼び出し元のキャンセルはその呼び出しの待機にだけ適用する。解放されたロードの待機はキャンセルされる。ロードが失敗するとハンドルを解放し、以降の要求で再試行できる。
 `Clear()` で全件を解放するとストレージを再利用できる。`Dispose()` はストレージの利用を終了する。
 
-SampleGame 側では `MainSystem` が Loader や Storage を共有しない。
+SampleGame 側では `SampleGameBootstrap` が Loader や Storage を共有しない。
 Repository や Loader などの consumer が `AssetUtility` 経由で必要な Loader 群を生成し、自身の Storage を所有する。
 これにより `Unload` と `Dispose` の責務を consumer 単位で閉じる。
 

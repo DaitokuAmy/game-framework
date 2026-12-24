@@ -51,8 +51,10 @@ namespace SampleGame.OutGame.View {
         [SerializeField, Tooltip("兵科情報を閉じるボタン")]
         private Button _closeButton;
 
+        private readonly ObservableEvent _closeEvent = new();
+
         /// <summary>兵科情報を閉じる操作の通知</summary>
-        public Observable<Unit> CloseSubject => _closeButton.OnClickAsObservable();
+        public IReadOnlyObservableEvent CloseEvent => _closeEvent;
 
         /// <summary>兵科情報を表示する Canvas の描画順</summary>
         public int SortingOrder => GetComponent<Canvas>().sortingOrder;
@@ -75,6 +77,12 @@ namespace SampleGame.OutGame.View {
             _roleIcon.enabled = _roleIcon.sprite != null;
             _tagline.text = profile?.Tagline ?? string.Empty;
             _description.text = profile?.Description ?? string.Empty;
+        }
+
+        /// <inheritdoc/>
+        protected override void ActivateInternal(IScope scope) {
+            base.ActivateInternal(scope);
+            _closeButton.OnClickAsObservable().TakeUntil(scope).Subscribe(_ => _closeEvent.Invoke());
         }
     }
 }

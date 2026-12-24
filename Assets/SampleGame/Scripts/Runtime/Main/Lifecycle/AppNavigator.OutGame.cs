@@ -37,36 +37,5 @@ namespace SampleGame.Main.Lifecycle {
             var (transition, effects) = GetDefaultTransitionInfo<OutGameSessionNode>();
             await _engine.TransitionTo<SortieDifficultySelectScreenNode>(Id.SortieDifficultySelect, null, transition: transition, effects: effects);
         }
-
-        /// <summary>
-        /// OutGameのLifecycle構築
-        /// </summary>
-        private void SetupOutGameLifecycle(SessionNodeBuilder outGame) {
-            outGame.AddScreen<SortieScreenNode>(Id.Sortie, sortie => {
-                sortie.AddScreen<SortieTopScreenNode>(Id.SortieTop)
-                    .AddScreen<SortieRoleSelectScreenNode>(Id.SortieRoleSelectTop, sortieRoleSelect => {
-                        sortieRoleSelect.AddScreen<SortieRoleInformationScreenNode>(Id.SortieRoleInformation);
-                    })
-                    .AddScreen<SortieMissionSelectScreenNode>(Id.SortieMissionSelect, sortieMissionSelect => {
-                        sortieMissionSelect.AddScreen<SortieDifficultySelectScreenNode>(Id.SortieDifficultySelect);
-                    });
-            });
-        }
-
-        /// <summary>
-        /// OutGameの出撃Top画面以降の遷移ツリー
-        /// </summary>
-        /// <param name="sortieTop"></param>
-        private void ConnectOutGameSortieTopTreeNode(NavNodeTreeRouterNodeBuilder sortieTop) {
-            sortieTop.Connect(Id.SortieRoleSelectTop, sortieRoleSelect => {
-                    sortieRoleSelect.Connect(Id.SortieRoleInformation);
-                })
-                .Connect(Id.SortieMissionSelect, sortieMissionSelect => {
-                    sortieMissionSelect.Connect(Id.SortieDifficultySelect, sortieDifficultySelect => {
-                        //sortieDifficultySelect.Connect(Id.BattleHud);
-                    });
-                })
-                .SetGlobalShortcut();
-        }
     }
 }

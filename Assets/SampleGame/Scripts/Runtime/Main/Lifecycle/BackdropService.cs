@@ -3,7 +3,6 @@ using GameFramework;
 using SampleGame.Lifecycle;
 using SampleGame.Main.Presentation;
 using SampleGame.Presentation;
-using SampleGameEngine;
 using VContainer;
 
 namespace SampleGame.Main.Lifecycle {
@@ -15,9 +14,11 @@ namespace SampleGame.Main.Lifecycle {
         private UIScreenManager _screenManager;
 
         /// <inheritdoc/>
-        public IDisposable ShowBehind(int sortingOrder) {
-            return _screenManager.TryGetPresenter<ResidentPresenter<BackdropUIScreen>>(out var presenter)
-                ? presenter.ScreenView.Show(sortingOrder - 1)
+        public IDisposable ShowBehind(int sortingOrder) => ShowBehind(() => sortingOrder);
+        /// <inheritdoc/>
+        public IDisposable ShowBehind(Func<int> getSortingOrder) {
+            return _screenManager.TryGetPresenter<BackdropScreenPresenter>(out var presenter)
+                ? presenter.Show(() => getSortingOrder() - 1)
                 : DisposableHandle.Empty;
         }
     }

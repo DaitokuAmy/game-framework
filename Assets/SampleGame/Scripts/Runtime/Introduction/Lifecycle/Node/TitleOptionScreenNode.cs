@@ -7,6 +7,6 @@ namespace SampleGame.Introduction.Lifecycle {
     /// <summary>
     /// TitleOption用のScreenNode
     /// </summary>
-    public class TitleOptionScreenNode : ScreenNode<TitleOptionUIScreen, TitleOptionPresenter> {
+    public class TitleOptionScreenNode : ScreenNode<TitleOptionUIScreen, TitleOptionScreenPresenter> {
     }
 }

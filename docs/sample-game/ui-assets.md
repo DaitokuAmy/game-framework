@@ -32,7 +32,7 @@ SampleGame の UI 素材の置き場所と Prefab からの参照をまとめる
 | `Assets/SampleGame/UI/_Common/` | Canvas、共通スプライト、共通 Timeline など |
 | `Assets/SampleGameAssets/` | Actor、Environment、Fonts、Motion、Vfx など。UI から参照するフォントもここにある |
 
-出撃確認は [Resident の共通メッセージダイアログ](../../Assets/SampleGame/UI/Resident/Prefabs/Dialog/pfb_ui_resident_message_dialog.prefab) を使う。背景色やボタンのスタイルを変更すると、この Prefab を使う他の画面にも反映される。
+出撃確認は [Resident の共通メッセージダイアログ](../../Assets/SampleGame/UI/Resident/Prefabs/Screen/pfb_ui_resident_message_screen.prefab) を使う。背景色やボタンのスタイルを変更すると、この Prefab を使う他の画面にも反映される。
 
 ## 今後の配置案
 

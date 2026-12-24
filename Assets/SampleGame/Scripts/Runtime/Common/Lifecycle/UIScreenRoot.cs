@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace SampleGame.Lifecycle {
     /// <summary>
-    /// entry Scene に配置した画面用の Canvas を保持する
+    /// 画面とダイアログの配置先となる Canvas を保持
     /// </summary>
     public sealed class UIScreenRoot : MonoBehaviour {
         [SerializeField]
@@ -10,5 +10,6 @@ namespace SampleGame.Lifecycle {
 
         /// <summary>画面の配置先となる Canvas</summary>
         internal Canvas Canvas => _canvas;
+
     }
 }

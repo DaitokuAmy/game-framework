@@ -10,16 +10,14 @@ using VContainer;
 
 namespace SampleGame.Lifecycle {
     /// <summary>
-    /// 所属スコープで Presenter を生成し、共通の Dialog Manager に表示を依頼する
+    /// 所属スコープの寿命で、共通の Dialog Manager に表示を依頼する
     /// </summary>
     internal sealed class DialogNavigator : IDialogNavigator, IDisposable {
         private readonly CancellationTokenSource _lifetime = new();
         private readonly CancellationToken _lifetimeToken;
 
         [Inject]
-        private IObjectResolver _resolver;
-        [Inject]
-        private UIDialogManager _dialogs;
+        private UIDialogManager _dialogManager;
 
         /// <summary>
         /// 所属スコープの終了を追跡するトークンを保持する
@@ -29,20 +27,18 @@ namespace SampleGame.Lifecycle {
         }
 
         /// <inheritdoc/>
-        public async UniTask<bool> ShowMessageDialogAsync(string title, string message, string subTitle, string decideText,
-            string cancelText, bool useBackgroundCancel, CancellationToken cancellationToken) {
-            var result = await ShowAsync<MessageUIDialog, MessagePresenter, MessageUIDialog.Result>(
-                () => new MessagePresenter(UIDialogManager.DialogSortingOrder),
-                view => view.Setup(title, subTitle, message, decideText, cancelText, useBackgroundCancel), cancellationToken);
-            return result == MessageUIDialog.Result.Decide;
+        public async UniTask<bool> ShowMessageDialogAsync(string title, string message, string subTitle, string decideText, string cancelText, CancellationToken cancellationToken) {
+            var parameter = new MessageDialogPresenter.Parameters(title, subTitle, message, decideText, cancelText);
+            var result = await ShowAsync<MessageUIScreen, MessageDialogPresenter, MessageDialogPresenter.Parameters, MessageDialogPresenter.Result>(
+                parameter, cancellationToken);
+            return result == MessageDialogPresenter.Result.Decided;
         }
 
         /// <inheritdoc/>
         public UniTask<int> ShowSelectionDialogAsync(string title, IReadOnlyList<string> itemLabels, string closeText,
-            bool useBackgroundCancel, CancellationToken cancellationToken) {
-            return ShowAsync<SelectionUIDialog, SelectionPresenter, int>(
-                () => new SelectionPresenter(UIDialogManager.DialogSortingOrder),
-                view => view.Setup(title, itemLabels, closeText, useBackgroundCancel), cancellationToken);
+            CancellationToken cancellationToken) {
+            var parameter = new SelectionDialogPresenter.Parameters(title, itemLabels, closeText);
+            return ShowAsync<SelectionUIScreen, SelectionDialogPresenter, SelectionDialogPresenter.Parameters, int>(parameter, cancellationToken);
         }
 
         /// <inheritdoc/>
@@ -53,24 +49,22 @@ namespace SampleGame.Lifecycle {
         }
 
         /// <summary>
-        /// Presenter に依存を注入し、所有スコープと呼び出し元の有効期間で表示する
+        /// 所有スコープと呼び出し元の有効期間で表示する
         /// </summary>
-        private async UniTask<TResult> ShowAsync<TScreen, TPresenter, TResult>(Func<TPresenter> createPresenter,
-            Action<TScreen> configure, CancellationToken cancellationToken)
+        /// <typeparam name="TScreen">表示する View の型</typeparam>
+        /// <typeparam name="TPresenter">表示を管理する Presenter の型</typeparam>
+        /// <typeparam name="TParameters">表示パラメーターの型</typeparam>
+        /// <typeparam name="TResult">表示結果の型</typeparam>
+        /// <param name="parameter">Presenter に渡す表示パラメーター</param>
+        /// <param name="cancellationToken">表示要求を中止するトークン</param>
+        private async UniTask<TResult> ShowAsync<TScreen, TPresenter, TParameters, TResult>(TParameters parameter, CancellationToken cancellationToken)
             where TScreen : UIScreen
-            where TPresenter : UIDialogPresenter<TScreen, Action<TScreen>, TResult> {
+            where TPresenter : UIDialogPresenter<TScreen, TParameters, TResult> {
             _lifetimeToken.ThrowIfCancellationRequested();
             using var linked = cancellationToken.CanBeCanceled
                 ? CancellationTokenSource.CreateLinkedTokenSource(_lifetimeToken, cancellationToken)
                 : null;
-            return await _dialogs.ShowAsync<TScreen, TPresenter, Action<TScreen>, TResult>(CreatePresenter, configure,
-                linked?.Token ?? _lifetimeToken);
-
-            TPresenter CreatePresenter() {
-                var presenter = createPresenter();
-                _resolver.Inject(presenter);
-                return presenter;
-            }
+            return await _dialogManager.ShowAsync<TScreen, TPresenter, TParameters, TResult>(parameter, linked?.Token ?? _lifetimeToken);
         }
     }
 }

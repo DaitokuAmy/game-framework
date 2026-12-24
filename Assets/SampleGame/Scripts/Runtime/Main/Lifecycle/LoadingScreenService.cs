@@ -1,5 +1,4 @@
 using Cysharp.Threading.Tasks;
-using GameFramework.UISystem;
 using SampleGame.Lifecycle;
 using SampleGame.Main.Presentation;
 using VContainer;
@@ -13,12 +12,12 @@ namespace SampleGame.Main.Lifecycle {
         private UIScreenManager _screenManager;
 
         /// <inheritdoc/>
-        public bool IsLoaded => _screenManager.TryGetPresenter<ResidentPresenter<UIScreen>>(out _);
+        public bool IsLoaded => _screenManager.TryGetPresenter<LoadingScreenPresenter>(out _);
 
         /// <inheritdoc/>
-        public UniTask ShowAsync() => _screenManager.ShowAsync<ResidentPresenter<UIScreen>>();
+        public UniTask ShowAsync() => _screenManager.ShowAsync<LoadingScreenPresenter>();
 
         /// <inheritdoc/>
-        public UniTask HideAsync(bool immediate = false) => _screenManager.HideAsync<ResidentPresenter<UIScreen>>(immediate);
+        public UniTask HideAsync(bool immediate = false) => _screenManager.HideAsync<LoadingScreenPresenter>(immediate);
     }
 }

@@ -1,4 +1,3 @@
-using System.Linq;
 using GameFramework;
 using GameFramework.UISystem;
 using R3;
@@ -22,10 +21,10 @@ namespace SampleGame.OutGame.View {
         [SerializeField, Tooltip("ボタンと同じ順番で設定する項目の説明")]
         private string[] _itemDescriptions;
 
+        private readonly ObservableEvent<int> _selectedIndexEvent = new();
+
         /// <summary>選択通知</summary>
-        public Observable<int> SelectedIndexSubject => _buttonViews
-            .Select((x, i) => x.ClickedSubject.Select(_ => i))
-            .Merge();
+        public IReadOnlyObservableEvent<int> SelectedIndexEvent => _selectedIndexEvent;
 
         /// <summary>
         /// 最初の操作項目を初期選択先にする
@@ -39,6 +38,7 @@ namespace SampleGame.OutGame.View {
 
             for (var i = 0; i < _buttonViews.Length; i++) {
                 var index = i;
+                _buttonViews[i].ClickedSubject.TakeUntil(scope).Subscribe(_ => _selectedIndexEvent.Invoke(index));
                 var button = _buttonViews[i].GetComponentInChildren<Button>(true);
                 button.OnSelectAsObservable()
                     .TakeUntil(scope)

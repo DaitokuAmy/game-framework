@@ -7,6 +7,6 @@ namespace SampleGame.OutGame.Lifecycle {
     /// <summary>
     /// 出撃画面用のトップ画面のScreenNode
     /// </summary>
-    public class SortieTopScreenNode : ScreenNode<SortieTopUIScreen, SortieTopPresenter> {
+    public class SortieTopScreenNode : ScreenNode<SortieTopUIScreen, SortieTopScreenPresenter> {
     }
 }

@@ -2,13 +2,8 @@ using System;
 using GameFramework.NavigationSystem;
 using GameFramework;
 using SampleGame.Application;
-using SampleGame.Game.Lifecycle;
-using SampleGame.Introduction.Lifecycle;
 using SampleGame.Lifecycle;
-using SampleGame.OutGame.Lifecycle;
 using SampleGame.Main.Presentation;
-using SampleGameEngine;
-using UnityEngine;
 using VContainer;
 
 using SceneSessionNode = SampleGame.Lifecycle.SceneSessionNode;
@@ -17,14 +12,10 @@ namespace SampleGame.Main.Lifecycle {
     /// <summary>
     /// アプリ内遷移制御クラス
     /// </summary>
-    public partial class AppNavigator : DisposableUpdatable, IAppNavigator {
+    public partial class AppNavigator : IAppNavigator {
         private const float LoadingMinEffectHoldSeconds = 3.0f;
 
         private static ITransition CrossTransition => new CrossTransition();
-        [Inject]
-        private ILoadingScreenService _loadingScreen;
-
-        private DisposableScope _scope;
         private NavigationEngine _engine;
 
         /// <inheritdoc/>
@@ -38,59 +29,35 @@ namespace SampleGame.Main.Lifecycle {
 
         /// <inheritdoc/>
         TransitionHandle<INavNode> IAppNavigator.TransitionTo(int nodeId, bool refresh, Action<ScreenNode> setupAction) {
-            var (transition, effects) = GetDefaultTransitionInfo(nodeId);
+            var (transition, effects) = refresh
+                ? (new OutInTransition(), Array.Empty<ITransitionEffect>())
+                : GetDefaultTransitionInfo(nodeId);
             return _engine.TransitionTo(nodeId, setupAction, new NavigationTransitionOptions(refresh), transition, effects);
         }
 
-        /// <inheritdoc/>
-        protected override void DisposeInternal() {
-            _scope?.Dispose();
-        }
-
-        /// <inheritdoc/>
-        protected override void UpdateInternal() {
-            _engine?.Tick();
-        }
-
         /// <summary>
-        /// 初期化処理
+        /// 構築済みのナビゲーションエンジンを設定し、デバッグ機能を初期化
         /// </summary>
-        public void Initialize(IObjectResolver globalResolver) {
-            if (_scope?.Disposed ?? false) {
-                Debug.LogError("SituationService is disposed");
-                return;
-            }
-
-            _scope = new DisposableScope();
-            _engine = NavigationEngineBuilder.Create()
-                .SetRoot<MainSessionNode>(Id.Root, root => {
-                    root
-                        .AddSession<IntroductionSessionNode>(Id.Introduction, SetupIntroductionLifecycle)
-                        .AddSession<GameSessionNode>(Id.Game, game => {
-                            game.AddSession<OutGameSessionNode>(Id.OutGame, SetupOutGameLifecycle);
-                            //.AddSession<BattleSessionNode>(Id.Battle, SetupBattleLifecycle);
-                        });
-                })
-                .SetRouter(NavNodeTreeRouterBuilder.Create()
-                    .AddRoot(Id.TitleTop, ConnectIntroductionTitleTopTreeNode)
-                    .Build())
-                .Build(globalResolver)
-                .RegisterTo(_scope);
-
-            SetupDebug(_scope);
+        /// <param name="engine">画面遷移に使用するナビゲーションエンジン</param>
+        /// <param name="scope">デバッグ機能の寿命を管理するスコープ</param>
+        public void Initialize(NavigationEngine engine, IScope scope) {
+            _engine = engine;
+            SetupDebug(scope);
         }
 
         /// <summary>
         /// セッション間の遷移と、利用可能な場合はローディング演出を作成する
         /// </summary>
         private (ITransition, ITransitionEffect[]) CreateSessionTransitionInfo() {
-            if (!_loadingScreen.IsLoaded) {
+            var resolver = _engine.GetNodeInParent<MainSessionNode>()?.Resolver;
+            var loadingScreen = resolver?.Resolve<ILoadingScreenService>();
+            if (loadingScreen == null || !loadingScreen.IsLoaded) {
                 return (new OutInTransition(), Array.Empty<ITransitionEffect>());
             }
 
             var transition = new OutInTransition(minEffectHoldSeconds: LoadingMinEffectHoldSeconds);
             var effects = new ITransitionEffect[] {
-                new LoadingTransitionEffect(_loadingScreen),
+                new LoadingTransitionEffect(loadingScreen),
             };
             return (transition, effects);
         }

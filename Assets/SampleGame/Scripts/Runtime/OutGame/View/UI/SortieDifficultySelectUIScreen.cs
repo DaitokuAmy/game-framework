@@ -1,4 +1,3 @@
-using System.Linq;
 using GameFramework;
 using GameFramework.UISystem;
 using R3;
@@ -18,22 +17,34 @@ namespace SampleGame.OutGame.View {
         [SerializeField, Tooltip("項目のButtonViewリスト")]
         private ButtonUIView[] _buttonViews;
 
+        private readonly ObservableEvent<int> _selectedIndexEvent = new();
+        private readonly ObservableEvent _clickedCloseButtonEvent = new();
+
         /// <summary>選択通知</summary>
-        public Observable<int> SelectedIndexSubject => _buttonViews
-            .Select((x, i) => x.ClickedSubject.Select(_ => i))
-            .Merge();
+        public IReadOnlyObservableEvent<int> SelectedIndexEvent => _selectedIndexEvent;
         
         /// <summary>難易度選択 Canvas の描画順</summary>
         public int SortingOrder => GetComponent<Canvas>().sortingOrder;
 
         /// <summary>閉じる通知</summary>
-        public Observable<Unit> ClickedCloseButtonSubject => _closeButtonView.ClickedSubject;
+        public IReadOnlyObservableEvent ClickedCloseButtonEvent => _clickedCloseButtonEvent;
 
         /// <summary>
         /// 最初の難易度を初期選択先にする
         /// </summary>
         public void SetDefaultItemFocus() {
             DefaultFocus = _buttonViews[0].GetComponentInChildren<Button>(true);
+        }
+
+        /// <inheritdoc/>
+        protected override void ActivateInternal(IScope scope) {
+            base.ActivateInternal(scope);
+            for (var i = 0; i < _buttonViews.Length; i++) {
+                var index = i;
+                _buttonViews[i].ClickedSubject.TakeUntil(scope).Subscribe(_ => _selectedIndexEvent.Invoke(index));
+            }
+
+            _closeButtonView.ClickedSubject.TakeUntil(scope).Subscribe(_ => _clickedCloseButtonEvent.Invoke());
         }
     }
 }

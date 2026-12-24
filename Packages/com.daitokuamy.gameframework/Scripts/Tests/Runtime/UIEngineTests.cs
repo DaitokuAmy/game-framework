@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using GameFramework.NavigationSystem;
@@ -84,7 +85,9 @@ namespace GameFramework.Tests {
             finally {
                 Object.Destroy(prefab);
                 Object.Destroy(eventSystemObject);
-                EventSystem.current = previousEventSystem;
+                if (previousEventSystem != null) {
+                    EventSystem.current = previousEventSystem;
+                }
             }
 
             Button AddButton(string name) {
@@ -188,14 +191,15 @@ namespace GameFramework.Tests {
                 var loader = new PrefabLoader(prefab);
                 var presenter = new TestDialog();
                 using var engine = new UIDialogEngine(loader, null);
-                Drain(engine.PreloadAsync<UIScreen, TestDialog>(() => presenter), engine.Tick);
+                Drain(engine.LoadAsync<UIScreen, TestDialog>(() => presenter), engine.Tick);
 
-                var show = engine.ShowAsync<UIScreen, TestDialog, int, int>(() => new TestDialog(), 42);
+                var show = engine.ShowAsync<UIScreen, TestDialog, int, int>(42);
                 for (var i = 0; i < 20 && !presenter.IsActive; i++) {
                     engine.Tick(0.016f);
                 }
 
                 Assert.That(presenter.IsActive, Is.True);
+                Assert.That(presenter.SortingOrderAtPreShow, Is.EqualTo(5000));
                 presenter.Accept();
                 Assert.That(show.Status, Is.EqualTo(UniTaskStatus.Pending));
                 for (var i = 0; i < 20 && show.Status == UniTaskStatus.Pending; i++) {
@@ -225,7 +229,10 @@ namespace GameFramework.Tests {
                 var loader = new PrefabLoader(prefab);
                 using var engine = new UIDialogEngine(loader, null);
                 var firstPresenter = new TestDialog();
-                var first = engine.ShowAsync<UIScreen, TestDialog, int, int>(() => firstPresenter, 1);
+                var secondPresenter = new TestDialog();
+                var presenters = new Queue<TestDialog>(new[] { firstPresenter, secondPresenter });
+                Drain(engine.LoadAsync<UIScreen, TestDialog>(presenters.Dequeue), engine.Tick);
+                var first = engine.ShowAsync<UIScreen, TestDialog, int, int>(1);
                 for (var i = 0; i < 20 && !firstPresenter.IsActive; i++) {
                     engine.Tick(0.016f);
                 }
@@ -233,8 +240,7 @@ namespace GameFramework.Tests {
                 Assert.That(firstPresenter.IsActive, Is.True);
                 var pending = new UniTaskCompletionSource<GameObject>();
                 loader.PendingLoad = pending;
-                var secondPresenter = new TestDialog();
-                var second = engine.ShowAsync<UIScreen, TestDialog, int, int>(() => secondPresenter, 2);
+                var second = engine.ShowAsync<UIScreen, TestDialog, int, int>(2);
                 engine.Tick(0.016f);
                 Assert.That(loader.LoadCount, Is.EqualTo(2));
 
@@ -262,6 +268,8 @@ namespace GameFramework.Tests {
 
                 Assert.That(second.Status, Is.EqualTo(UniTaskStatus.Succeeded));
                 Assert.That(second.GetAwaiter().GetResult(), Is.EqualTo(2));
+                Assert.That(loader.UnloadCount, Is.EqualTo(1));
+                Drain(engine.UnloadAsync<TestDialog>(), engine.Tick);
                 Assert.That(loader.UnloadCount, Is.EqualTo(2));
             }
             finally {
@@ -279,7 +287,7 @@ namespace GameFramework.Tests {
                 var loader = new PrefabLoader(prefab);
                 using var engine = new UIDialogEngine(loader, null);
                 var presenter = new TestDialog();
-                Drain(engine.PreloadAsync<UIScreen, TestDialog>(() => presenter), engine.Tick);
+                Drain(engine.LoadAsync<UIScreen, TestDialog>(() => presenter), engine.Tick);
 
                 using var cancellation = new CancellationTokenSource();
                 var canceled = engine.ShowAsync<UIScreen, TestDialog, int, int>(() => new TestDialog(), 1, cancellation.Token);
@@ -287,7 +295,7 @@ namespace GameFramework.Tests {
                 cancellation.Cancel();
                 engine.Tick(0.016f);
                 Assert.Throws<OperationCanceledException>(() => canceled.GetAwaiter().GetResult());
-                Assert.That(engine.IsPreloaded<TestDialog>(), Is.True);
+                Assert.That(engine.IsLoaded<TestDialog>(), Is.True);
                 Assert.That(loader.UnloadCount, Is.Zero);
 
                 var retry = engine.ShowAsync<UIScreen, TestDialog, int, int>(() => new TestDialog(), 2);
@@ -615,8 +623,13 @@ namespace GameFramework.Tests {
         private sealed class TestDialog : UIDialogPresenter<UIScreen, int, int> {
             public override string ScreenAssetId => "test";
             public bool ThrowOnTerminate { get; set; }
+            /// <summary>表示直前に Presenter に設定された描画順</summary>
+            public int SortingOrderAtPreShow { get; private set; }
 
             public void Accept() => Complete(Parameter);
+
+            /// <inheritdoc/>
+            protected override void PreShow(IScope scope) => SortingOrderAtPreShow = SortingOrder;
 
             protected override void Terminate() {
                 if (ThrowOnTerminate) {

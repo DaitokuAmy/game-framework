@@ -82,8 +82,7 @@ namespace GameFramework.NavigationSystem {
             }
 
             if (prefabs.Prefabs.Count != 0) {
-                _installerRoot = new GameObject("Service Installers");
-                _installerRoot.SetActive(false);
+                _installerRoot = new GameObject($"Service Installers ({GetType().Name})");
                 if (scene.IsValid()) {
                     SceneManager.MoveGameObjectToScene(_installerRoot, scene);
                 }
@@ -120,18 +119,10 @@ namespace GameFramework.NavigationSystem {
         }
 
         /// <inheritdoc/>
-        private protected override void SetPreparedObjectsActive(bool active) {
-            if (_installerRoot != null) {
-                _installerRoot.SetActive(active);
-            }
-        }
-
-        /// <inheritdoc/>
         private protected override void ReleasePreparation() {
             _prepared = false;
             _installers.Clear();
             if (_installerRoot != null) {
-                _installerRoot.SetActive(false);
                 UnityEngine.Object.Destroy(_installerRoot);
                 _installerRoot = null;
             }

@@ -5,7 +5,6 @@ using GameFramework.NavigationSystem;
 using SampleGame.Application;
 using SampleGame.DomainService;
 using SampleGame.Infrastructure;
-using SampleGame.Lifecycle;
 using SampleGame.OutGame.Application;
 using SampleGame.OutGame.Infrastructure;
 using VContainer;
@@ -22,8 +21,7 @@ namespace SampleGame.OutGame.Lifecycle {
         /// <inheritdoc/>
         protected override void Configure(IContainerBuilder builder) {
             base.Configure(builder);
-            builder.Register<IDialogNavigator, DialogNavigator>(Lifetime.Scoped);
-            builder.Register<UserInputGateway>(Lifetime.Scoped);
+            builder.Register<UserInputGateway>(Lifetime.Singleton);
 
             SetupInfrastructures(builder);
             SetupManagers(builder);
@@ -51,8 +49,8 @@ namespace SampleGame.OutGame.Lifecycle {
             builder.Register<IModelRepository, ModelRepository>(Lifetime.Singleton);
             builder.Register<BodyPrefabRepository>(Lifetime.Singleton);
             builder.Register<EnvironmentSceneRepository>(Lifetime.Singleton);
-            builder.Register<IMasterRepository, MasterRepository>(Lifetime.Scoped);
-            builder.Register<IUIAssetRepository, UIAssetRepository>(Lifetime.Scoped);
+            builder.Register<IMasterRepository, MasterRepository>(Lifetime.Singleton);
+            builder.Register<IUIAssetRepository, UIAssetRepository>(Lifetime.Singleton);
         }
 
         /// <summary>
@@ -74,7 +72,7 @@ namespace SampleGame.OutGame.Lifecycle {
         /// Application初期化
         /// </summary>
         private void SetupApplications(IContainerBuilder builder) {
-            builder.Register<SortieUseCase>(Lifetime.Scoped);
+            builder.Register<SortieUseCase>(Lifetime.Singleton);
         }
 
         /// <summary>

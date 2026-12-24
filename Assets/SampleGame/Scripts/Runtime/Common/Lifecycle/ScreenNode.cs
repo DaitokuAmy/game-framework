@@ -14,34 +14,25 @@ namespace SampleGame.Lifecycle {
     public abstract class ScreenNode<TScreen, TPresenter> : GameFramework.NavigationSystem.ScreenNode
         where TScreen : UIScreen where TPresenter : UIScreenPresenter<TScreen>, new() {
         [Inject]
-        private UIScreenManager _screens;
+        private UIScreenManager _screenManager;
 
         /// <inheritdoc/>
         protected override IEnumerator LoadRoutine(TransitionHandle<INavNode> handle, IScope scope) {
-            yield return Wait(_screens.LoadAsync<TScreen, TPresenter>(CreatePresenter, scope.Token));
+            yield return Wait(_screenManager.LoadAsync<TScreen, TPresenter>(Resolver, scope.Token));
         }
 
         /// <inheritdoc/>
         protected override IEnumerator OpenRoutine(TransitionHandle<INavNode> handle, IScope scope, bool immediate) {
-            yield return Wait(_screens.ShowAsync<TPresenter>(immediate, scope.Token, handle.Direction));
+            yield return Wait(_screenManager.ShowAsync<TPresenter>(immediate, scope.Token, handle.Direction));
         }
 
         /// <inheritdoc/>
         protected override IEnumerator CloseRoutine(TransitionHandle<INavNode> handle, IScope scope, bool immediate) {
-            yield return Wait(_screens.HideAsync<TPresenter>(immediate, scope.Token, handle.Direction));
+            yield return Wait(_screenManager.HideAsync<TPresenter>(immediate, scope.Token, handle.Direction));
         }
 
         /// <inheritdoc/>
-        protected override void Unload(TransitionHandle<INavNode> handle) => _screens.UnloadAsync<TPresenter>().Forget();
-
-        /// <summary>
-        /// 画面の Presenter を生成し、ノードの Resolver から依存を注入する
-        /// </summary>
-        private TPresenter CreatePresenter() {
-            var presenter = new TPresenter();
-            Resolver.Inject(presenter);
-            return presenter;
-        }
+        protected override void Unload(TransitionHandle<INavNode> handle) => _screenManager.UnloadAsync<TPresenter>().Forget();
 
         /// <summary>
         /// Navigation の更新で画面操作の完了を待つ

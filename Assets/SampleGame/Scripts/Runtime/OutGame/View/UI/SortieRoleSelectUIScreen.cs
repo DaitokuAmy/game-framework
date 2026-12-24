@@ -1,5 +1,5 @@
 using System;
-using System.Linq;
+using GameFramework;
 using GameFramework.UISystem;
 using R3;
 using SampleGame.Core;
@@ -29,14 +29,22 @@ namespace SampleGame.OutGame.View {
         [SerializeField, Tooltip("表示する兵科とボタン")]
         private RoleOption[] _options;
 
+        private readonly ObservableEvent<SortieRole> _selectedRoleEvent = new();
+
         /// <summary>決定した兵科の通知</summary>
-        public Observable<SortieRole> SelectedRoleSubject => _options
-            .Select(option => option.Button.ClickedSubject.Select(_ => option.Role))
-            .Merge();
+        public IReadOnlyObservableEvent<SortieRole> SelectedRoleEvent => _selectedRoleEvent;
 
         /// <summary>
         /// 最初の兵科を初期選択先にする
         /// </summary>
         public void SetDefaultItemFocus() => DefaultFocus = _options[0].Button.GetComponentInChildren<Button>(true);
+
+        /// <inheritdoc/>
+        protected override void ActivateInternal(IScope scope) {
+            base.ActivateInternal(scope);
+            foreach (var option in _options) {
+                option.Button.ClickedSubject.TakeUntil(scope).Subscribe(_ => _selectedRoleEvent.Invoke(option.Role));
+            }
+        }
     }
 }
