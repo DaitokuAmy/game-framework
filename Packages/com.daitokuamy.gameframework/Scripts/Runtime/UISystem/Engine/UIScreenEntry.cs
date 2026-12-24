@@ -119,6 +119,9 @@ namespace GameFramework.UISystem {
             }
 
             cancellationToken.ThrowIfCancellationRequested();
+            foreach (var group in Screen.GetComponentsInChildren<SelectableNavigationGroup>(false)) {
+                group.Refresh();
+            }
         }
 
         /// <summary>

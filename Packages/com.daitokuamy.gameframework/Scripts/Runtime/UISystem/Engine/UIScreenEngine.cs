@@ -12,6 +12,8 @@ namespace GameFramework.UISystem {
     public sealed class UIScreenEngine : IDisposable {
         private readonly IUIScreenPrefabLoader _loader;
         private readonly UIEngineViewHost _host;
+        private readonly CanvasGroup _hostCanvasGroup;
+        private readonly UIScreenFocus _focus;
         private readonly UIEngineOperations _operations = new();
         private readonly Dictionary<Type, UIScreenEntry> _entries = new();
         private bool _disposed;
@@ -19,9 +21,23 @@ namespace GameFramework.UISystem {
         /// <summary>
         /// Prefab ローダーと生成先を指定して Engine を生成する
         /// </summary>
-        public UIScreenEngine(IUIScreenPrefabLoader loader, Transform parent) {
+        /// <param name="loader">画面の Prefab を読み込むローダー</param>
+        /// <param name="parent">画面の生成先</param>
+        public UIScreenEngine(IUIScreenPrefabLoader loader, Transform parent) : this(loader, parent, null) {
+        }
+
+        /// <summary>
+        /// 共有フォーカス管理を指定して Engine を生成する
+        /// </summary>
+        /// <param name="loader">画面の Prefab を読み込むローダー</param>
+        /// <param name="parent">画面の生成先</param>
+        /// <param name="focus">画面の選択履歴を管理するインスタンス</param>
+        public UIScreenEngine(IUIScreenPrefabLoader loader, Transform parent, UIScreenFocus focus) {
             _loader = loader ?? throw new ArgumentNullException(nameof(loader));
             _host = CreateHost(parent, nameof(UIScreenEngine));
+            _focus = focus ?? new UIScreenFocus();
+            _hostCanvasGroup = _host.GetComponent<CanvasGroup>();
+            _focus.RegisterScreenHost(_hostCanvasGroup);
         }
 
         /// <summary>
@@ -75,11 +91,12 @@ namespace GameFramework.UISystem {
             TransitionDirection direction = TransitionDirection.Forward)
             where TPresenter : UIScreenPresenter {
             UIScreenEntry entry = null;
-            return _operations.Enqueue(Hide, cancellationToken, _ => entry?.CloseImmediately(), typeof(TPresenter));
+            return _operations.Enqueue(Hide, cancellationToken, _ => CloseImmediately(entry), typeof(TPresenter));
 
             IEnumerator Hide() {
                 entry = Find<TPresenter>();
                 yield return entry.Hide(immediate, cancellationToken, direction);
+                _focus.Hide(entry.Screen);
             }
         }
 
@@ -88,12 +105,12 @@ namespace GameFramework.UISystem {
         /// </summary>
         public UniTask UnloadAsync<TPresenter>(CancellationToken cancellationToken = default) where TPresenter : UIScreenPresenter {
             UIScreenEntry entry = null;
-            return _operations.Enqueue(Unload, cancellationToken, _ => entry?.Dispose(), typeof(TPresenter));
+            return _operations.Enqueue(Unload, cancellationToken, _ => Release(entry), typeof(TPresenter));
 
             IEnumerator Unload() {
                 if (_entries.Remove(typeof(TPresenter), out entry)) {
                     yield return entry.Hide(true, default);
-                    entry.Dispose();
+                    Release(entry);
                     entry = null;
                 }
             }
@@ -144,10 +161,11 @@ namespace GameFramework.UISystem {
             _disposed = true;
             var cleanup = new UIEngineCleanup();
             foreach (var entry in _entries.Values) {
-                cleanup.Run(entry.Dispose);
+                cleanup.Run(() => Release(entry));
             }
 
             _entries.Clear();
+            cleanup.Run(() => _focus.UnregisterScreenHost(_hostCanvasGroup));
             cleanup.Run(_operations.Dispose);
             cleanup.Run(_host.Dispose);
             cleanup.Run(() => UnityEngine.Object.Destroy(_host.gameObject));
@@ -175,12 +193,36 @@ namespace GameFramework.UISystem {
             TransitionDirection direction = TransitionDirection.Forward)
             where TPresenter : UIScreenPresenter {
             UIScreenEntry entry = null;
-            return _operations.Enqueue(ShowRoutine, cancellationToken, _ => entry?.CloseImmediately(), typeof(TPresenter));
+            return _operations.Enqueue(ShowRoutine, cancellationToken, _ => CloseImmediately(entry), typeof(TPresenter));
 
             IEnumerator ShowRoutine() {
                 entry = Find<TPresenter>();
+                _focus.CaptureCurrent();
                 configure?.Invoke((TPresenter)entry.Presenter);
                 yield return entry.Show(immediate, cancellationToken, direction);
+                _focus.Show(entry.Screen);
+            }
+        }
+
+        /// <summary>
+        /// 実行途中の画面を閉じ、フォーカス管理から外す
+        /// </summary>
+        /// <param name="entry">閉じる画面のエントリ</param>
+        private void CloseImmediately(UIScreenEntry entry) {
+            if (entry != null) {
+                _focus.Hide(entry.Screen);
+                entry.CloseImmediately();
+            }
+        }
+
+        /// <summary>
+        /// 画面をフォーカス管理から外し、リソースを解放する
+        /// </summary>
+        /// <param name="entry">解放する画面のエントリ</param>
+        private void Release(UIScreenEntry entry) {
+            if (entry != null) {
+                _focus.Hide(entry.Screen);
+                entry.Dispose();
             }
         }
 

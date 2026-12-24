@@ -1,7 +1,9 @@
-using UnityEngine;
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 namespace GameFramework.UISystem {
     /// <summary>
@@ -22,6 +24,8 @@ namespace GameFramework.UISystem {
 
         [SerializeField, Tooltip("開始時に開いた状態にするか")]
         private bool _openOnStart = true;
+        [SerializeField, Tooltip("初期フォーカスを受け取る項目")]
+        private Selectable _defaultFocus;
 
         private readonly List<IUIScreenHandler> _handlers = new();
 
@@ -46,6 +50,20 @@ namespace GameFramework.UISystem {
         public OpenStatus CurrentOpenStatus { get; private set; } = OpenStatus.Invalid;
         /// <summary>キャンバスグループ</summary>
         public CanvasGroup CanvasGroup { get; private set; }
+        /// <summary>画面の初期フォーカス先</summary>
+        public Selectable DefaultFocus {
+            get => _defaultFocus;
+            set => _defaultFocus = value;
+        }
+
+        /// <summary>
+        /// 選択中の項目がない場合に既定の項目を選択する
+        /// </summary>
+        /// <returns>既定の項目を選択した場合は true</returns>
+        public bool TryFocusDefault() {
+            var eventSystem = EventSystem.current;
+            return eventSystem != null && eventSystem.currentSelectedGameObject == null && TryFocus(eventSystem, GetDefaultFocus());
+        }
 
         /// <summary>
         /// 開く処理
@@ -373,6 +391,38 @@ namespace GameFramework.UISystem {
             }
 
             handler.OnUnregistered();
+        }
+
+        /// <summary>
+        /// 既定の選択先を取得する
+        /// </summary>
+        /// <returns>既定の選択先。未設定の場合は null</returns>
+        internal GameObject GetDefaultFocus() => _defaultFocus != null ? _defaultFocus.gameObject : null;
+
+        /// <summary>
+        /// 選択先がこの画面に属するかを判定する
+        /// </summary>
+        /// <param name="target">所属を確認する選択先</param>
+        /// <returns>選択先がこの画面に属する場合は true</returns>
+        internal bool ContainsFocus(GameObject target) => target != null && target.GetComponentInParent<UIScreen>(true) == this;
+
+        /// <summary>
+        /// この画面内の有効な項目を選択する
+        /// </summary>
+        /// <param name="eventSystem">選択状態を管理する EventSystem</param>
+        /// <param name="target">選択する項目</param>
+        /// <returns>指定した項目を選択した場合は true</returns>
+        internal bool TryFocus(EventSystem eventSystem, GameObject target) {
+            if (eventSystem.alreadySelecting || !ContainsFocus(target) || !target.activeInHierarchy) {
+                return false;
+            }
+
+            if (target.TryGetComponent<Selectable>(out var selectable) && (!selectable.isActiveAndEnabled || !selectable.IsInteractable())) {
+                return false;
+            }
+
+            eventSystem.SetSelectedGameObject(target);
+            return eventSystem.currentSelectedGameObject == target;
         }
 
         /// <summary>

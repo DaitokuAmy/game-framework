@@ -6,6 +6,8 @@ using GameFramework.NavigationSystem;
 using GameFramework.UISystem;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
 #if USE_VCONTAINER
@@ -17,6 +19,82 @@ namespace GameFramework.Tests {
     /// UI Engine の Tick、Presenter の寿命と Navigation 連携を検証する
     /// </summary>
     public sealed class UIEngineTests {
+        /// <summary>
+        /// 重ねた画面の移動先を画面内に限定し、閉じたときに背面の選択を復元することを検証する
+        /// </summary>
+        [Test]
+        public void SharedFocus_RestoresPreviousScreenSelectionWhenDialogCloses() {
+            var previousEventSystem = EventSystem.current;
+            var eventSystemObject = new GameObject("EventSystem", typeof(EventSystem));
+            var eventSystem = eventSystemObject.GetComponent<EventSystem>();
+            EventSystem.current = eventSystem;
+            var prefab = CreatePrefab();
+            try {
+                var screen = prefab.GetComponent<UIScreen>();
+                prefab.AddComponent<SelectableNavigationGroup>();
+                screen.DefaultFocus = AddButton("Default");
+                AddButton("Second");
+                var focus = new UIScreenFocus();
+                var loader = new PrefabLoader(prefab);
+                using var screens = new UIScreenEngine(loader, null, focus);
+                using var dialogs = new UIDialogEngine(loader, null, 0, focus);
+                var screenPresenter = new TestPresenter();
+                Drain(screens.LoadAsync<UIScreen, TestPresenter>(() => screenPresenter), screens.Tick);
+                Drain(screens.ShowAsync<TestPresenter>(immediate: true), screens.Tick);
+                var first = eventSystem.currentSelectedGameObject;
+                Assert.That(first, Is.Not.Null);
+                var second = first.transform.parent.Find("Second").gameObject;
+                eventSystem.SetSelectedGameObject(second);
+
+                Drain(screens.LoadAsync<UIScreen, OverlayPresenter>(() => new OverlayPresenter()), screens.Tick);
+                Drain(screens.ShowAsync<OverlayPresenter>(immediate: true), screens.Tick);
+                var overlaySelection = eventSystem.currentSelectedGameObject;
+                Assert.That(overlaySelection, Is.Not.Null);
+                Assert.That(overlaySelection, Is.Not.SameAs(first));
+                Assert.That(overlaySelection.GetComponent<Button>().FindSelectableOnRight().transform.parent, Is.SameAs(overlaySelection.transform.parent));
+                Assert.That(second.GetComponent<Button>().IsInteractable(), Is.True);
+                Drain(screens.HideAsync<OverlayPresenter>(immediate: true), screens.Tick);
+                Assert.That(eventSystem.currentSelectedGameObject, Is.SameAs(second));
+
+                var dialogPresenter = new TestDialog();
+                var dialog = dialogs.ShowAsync<UIScreen, TestDialog, int, int>(() => dialogPresenter, 1);
+                for (var i = 0; i < 20 && (eventSystem.currentSelectedGameObject == second || !dialogPresenter.IsActive); i++) {
+                    dialogs.Tick(0.016f);
+                }
+
+                Assert.That(eventSystem.currentSelectedGameObject, Is.Not.Null);
+                Assert.That(eventSystem.currentSelectedGameObject.name, Is.EqualTo("Default"));
+                Assert.That(eventSystem.currentSelectedGameObject, Is.Not.SameAs(first));
+                var dialogButton = eventSystem.currentSelectedGameObject.GetComponent<Button>();
+                Assert.That(dialogButton.FindSelectableOnRight().transform.parent, Is.SameAs(dialogButton.transform.parent));
+                Assert.That(second.GetComponent<Button>().IsInteractable(), Is.True);
+                Assert.That(second.GetComponentInParent<UIScreen>().transform.parent.GetComponent<CanvasGroup>().blocksRaycasts, Is.False);
+                dialogPresenter.Accept();
+                for (var i = 0; i < 20 && dialog.Status == UniTaskStatus.Pending; i++) {
+                    dialogs.Tick(0.016f);
+                }
+
+                Assert.That(dialog.GetAwaiter().GetResult(), Is.EqualTo(1));
+                Assert.That(second.GetComponent<Button>().IsInteractable(), Is.True);
+                Assert.That(eventSystem.currentSelectedGameObject, Is.SameAs(second));
+                eventSystem.SetSelectedGameObject(null);
+                Assert.That(focus.TryFocusDefault(), Is.True);
+                Assert.That(eventSystem.currentSelectedGameObject, Is.SameAs(first));
+            }
+            finally {
+                Object.Destroy(prefab);
+                Object.Destroy(eventSystemObject);
+                EventSystem.current = previousEventSystem;
+            }
+
+            Button AddButton(string name) {
+                var button = new GameObject(name, typeof(RectTransform), typeof(Button));
+                button.transform.SetParent(prefab.transform, false);
+                ((RectTransform)button.transform).anchoredPosition = name == "Second" ? new Vector2(150.0f, 0.0f) : Vector2.zero;
+                return button.GetComponent<Button>();
+            }
+        }
+
         [Test]
         public void Screen_ChangesStateOnlyOnTickAndKeepsPanelSelection() {
             var prefab = CreatePrefab();
@@ -524,6 +602,14 @@ namespace GameFramework.Tests {
         }
 
         public sealed class TestPanelPresenter : UIPanelPresenter<UIPanel> {
+        }
+
+        /// <summary>
+        /// 重ね表示する通常画面用の Presenter
+        /// </summary>
+        private sealed class OverlayPresenter : UIScreenPresenter<UIScreen> {
+            /// <inheritdoc/>
+            public override string ScreenAssetId => "test";
         }
 
         private sealed class TestDialog : UIDialogPresenter<UIScreen, int, int> {

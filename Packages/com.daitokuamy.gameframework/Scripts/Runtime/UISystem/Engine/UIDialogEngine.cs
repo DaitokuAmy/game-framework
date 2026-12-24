@@ -68,15 +68,31 @@ namespace GameFramework.UISystem {
         private readonly HashSet<UIScreenEntry> _owned = new();
         private readonly List<Request> _stack = new();
         private readonly int _sortingOrder;
+        private readonly UIScreenFocus _focus;
         private bool _disposed;
 
         /// <summary>
         /// Prefab ローダー、生成先、最背面の描画順を指定して Engine を生成する
         /// </summary>
-        public UIDialogEngine(IUIScreenPrefabLoader loader, Transform parent, int sortingOrder = 0) {
+        /// <param name="loader">ダイアログの Prefab を読み込むローダー</param>
+        /// <param name="parent">ダイアログの生成先</param>
+        /// <param name="sortingOrder">最背面のダイアログの描画順</param>
+        public UIDialogEngine(IUIScreenPrefabLoader loader, Transform parent, int sortingOrder = 0)
+            : this(loader, parent, sortingOrder, null) {
+        }
+
+        /// <summary>
+        /// 共有フォーカス管理を指定して Engine を生成する
+        /// </summary>
+        /// <param name="loader">ダイアログの Prefab を読み込むローダー</param>
+        /// <param name="parent">ダイアログの生成先</param>
+        /// <param name="sortingOrder">最背面のダイアログの描画順</param>
+        /// <param name="focus">画面の選択履歴を管理するインスタンス</param>
+        public UIDialogEngine(IUIScreenPrefabLoader loader, Transform parent, int sortingOrder, UIScreenFocus focus) {
             _loader = loader ?? throw new ArgumentNullException(nameof(loader));
             _host = UIScreenEngine.CreateHost(parent, nameof(UIDialogEngine));
             _sortingOrder = sortingOrder;
+            _focus = focus ?? new UIScreenFocus();
         }
 
         /// <summary>
@@ -136,6 +152,7 @@ namespace GameFramework.UISystem {
 
             IEnumerator Show() {
                 cancellationToken.ThrowIfCancellationRequested();
+                _focus.CaptureCurrent();
                 var presenter = (TPresenter)request.Entry.Presenter;
                 presenter.ResultReceiver = request.SetResult;
                 request.DetachResult = () => presenter.ResultReceiver = null;
@@ -146,6 +163,7 @@ namespace GameFramework.UISystem {
                 RefreshStack();
                 yield return request.Entry.Show(false, cancellationToken);
                 RefreshStack();
+                _focus.Show(request.Entry.Screen);
             }
         }
 
@@ -238,6 +256,7 @@ namespace GameFramework.UISystem {
             _reserved.Clear();
             var active = _stack.ToArray();
             _stack.Clear();
+            cleanup.Run(() => _focus.SetModalActive(this, false));
             cleanup.Run(_operations.Dispose);
             cleanup.Run(_preparations.Dispose);
             foreach (var request in active) {
@@ -267,6 +286,8 @@ namespace GameFramework.UISystem {
                 if (_stack.Contains(request)) {
                     yield return request.Entry.Hide(false, default);
                     _stack.Remove(request);
+                    RefreshStack();
+                    _focus.Hide(request.Entry.Screen);
                     request.DetachResult?.Invoke();
                     if (request.Reuse) {
                         request.Entry.ReleasePresenter();
@@ -276,7 +297,6 @@ namespace GameFramework.UISystem {
                         Release(request.Entry);
                     }
 
-                    RefreshStack();
                 }
             }
         }
@@ -287,6 +307,10 @@ namespace GameFramework.UISystem {
         private void Abort(Request request) {
             _stack.Remove(request);
             var cleanup = new UIEngineCleanup();
+            cleanup.Run(RefreshStack);
+            if (request.Entry != null) {
+                cleanup.Run(() => _focus.Hide(request.Entry.Screen));
+            }
             if (request.Reuse) {
                 _reserved.Remove(request.Entry);
             }
@@ -302,7 +326,6 @@ namespace GameFramework.UISystem {
                 cleanup.Run(() => Release(request.Entry));
             }
 
-            cleanup.Run(RefreshStack);
             cleanup.ThrowIfFailed();
         }
 
@@ -320,25 +343,43 @@ namespace GameFramework.UISystem {
         /// </summary>
         private void Release(UIScreenEntry entry) {
             if (entry != null && _owned.Remove(entry)) {
+                _focus.Hide(entry.Screen);
                 entry.Dispose();
             }
         }
 
         /// <summary>
-        /// Dialog の描画順を設定し、最前面に入力を限定する
+        /// 画面がこの Engine のホストに属するかを判定する
+        /// </summary>
+        /// <param name="screen">所属を確認する画面</param>
+        /// <returns>この Engine のホストに属する場合は true</returns>
+        internal bool OwnsScreen(UIScreen screen) => screen.transform.IsChildOf(_host.transform);
+
+        /// <summary>
+        /// Dialog の描画順を設定し、ポインター入力を最前面に限定する
         /// </summary>
         private void RefreshStack() {
+            UIScreen frontScreen = null;
             for (var i = 0; i < _stack.Count; i++) {
                 var entry = _stack[i].Entry;
                 var front = i == _stack.Count - 1 && !_stack[i].Closing && entry.IsShown;
-                entry.Screen.Interactable = front;
-                entry.Screen.BlocksRaycasts = i == _stack.Count - 1;
+                // グループを持つ画面は、画面内の Explicit リンクで方向入力を制限する
+                if (!entry.Screen.TryGetComponent<SelectableNavigationGroup>(out _)) {
+                    entry.Screen.Interactable = front;
+                }
+
+                entry.Screen.BlocksRaycasts = front;
+                if (front) {
+                    frontScreen = entry.Screen;
+                }
                 entry.Screen.transform.SetAsLastSibling();
                 if (entry.Screen.TryGetComponent<Canvas>(out var canvas)) {
                     canvas.overrideSorting = true;
                     canvas.sortingOrder = _sortingOrder + i;
                 }
             }
+
+            _focus.SetModalActive(this, _stack.Count > 0, frontScreen);
         }
     }
 }

@@ -1,6 +1,7 @@
 using GameFramework.UISystem;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.UI;
 using Object = UnityEngine.Object;
 
 namespace GameFramework.Tests {
@@ -8,6 +9,49 @@ namespace GameFramework.Tests {
     /// UISystem の回帰テスト
     /// </summary>
     public class UISystemTests {
+        /// <summary>
+        /// ナビゲーションが行を優先し、無効な項目を除いて折り返すことを検証する
+        /// </summary>
+        [Test]
+        public void NavigationGroup_PrefersSameRowAndSkipsUnavailableItems() {
+            var root = CreateUiGameObject("Navigation");
+            try {
+                var group = root.AddComponent<SelectableNavigationGroup>();
+                group.WrapHorizontal = true;
+                var first = AddControl<Button>(0.0f, 0.0f);
+                var second = AddControl<Button>(80.0f, 0.0f);
+                var third = AddControl<Button>(160.0f, 0.0f);
+                var diagonal = AddControl<Button>(25.0f, 30.0f);
+                var original = first.navigation;
+                group.Refresh();
+
+                Assert.That(first.navigation.selectOnRight, Is.SameAs(second));
+                second.interactable = false;
+                group.Refresh();
+                Assert.That(first.navigation.selectOnRight, Is.SameAs(third));
+                Assert.That(third.navigation.selectOnRight, Is.SameAs(first));
+
+                third.gameObject.SetActive(false);
+                group.Refresh();
+                Assert.That(first.navigation.selectOnRight, Is.SameAs(diagonal));
+
+                group.enabled = false;
+                Assert.That(first.navigation.mode, Is.EqualTo(original.mode));
+            }
+            finally {
+                DestroyImmediateIfExists(root);
+            }
+
+            TControl AddControl<TControl>(float x, float y) where TControl : Selectable {
+                var target = CreateUiGameObject(typeof(TControl).Name);
+                var rect = (RectTransform)target.transform;
+                rect.SetParent(root.transform, false);
+                rect.anchoredPosition = new Vector2(x, y);
+                rect.sizeDelta = new Vector2(20.0f, 20.0f);
+                return target.AddComponent<TControl>();
+            }
+        }
+
         /// <summary>
         /// Handler 解除時に OnUnregistered が呼ばれることを検証
         /// </summary>
