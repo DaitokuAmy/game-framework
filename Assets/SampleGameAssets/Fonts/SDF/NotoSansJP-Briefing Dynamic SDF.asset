@@ -19,7 +19,7 @@ Material:
   m_CustomRenderQueue: -1
   stringTagMap: {}
   disabledShaderPasses: []
-  m_LockedProperties:
+  m_LockedProperties: 
   m_SavedProperties:
     serializedVersion: 3
     m_TexEnvs:
@@ -105,8 +105,8 @@ MonoBehaviour:
   m_Material: {fileID: -8716604669395121925}
   m_SourceFontFileGUID: db854e5508758bc45a33ad482f72256c
   m_CreationSettings:
-    sourceFontFileName:
-    sourceFontFileGUID:
+    sourceFontFileName: 
+    sourceFontFileGUID: 
     faceIndex: 0
     pointSizeSamplingMode: 0
     pointSize: 0
@@ -116,15 +116,15 @@ MonoBehaviour:
     atlasWidth: 0
     atlasHeight: 0
     characterSetSelectionMode: 0
-    characterSequence:
-    referencedFontAssetGUID:
-    referencedTextAssetGUID:
+    characterSequence: 
+    referencedFontAssetGUID: 
+    referencedTextAssetGUID: 
     fontStyle: 0
     fontStyleModifier: 0
     renderMode: 0
     includeFontFeatures: 0
   m_SourceFontFile: {fileID: 12800000, guid: db854e5508758bc45a33ad482f72256c, type: 3}
-  m_SourceFontFilePath:
+  m_SourceFontFilePath: 
   m_AtlasPopulationMode: 1
   InternalDynamicOS: 0
   m_GlyphTable: []
@@ -182,7 +182,7 @@ MonoBehaviour:
   italicStyle: 35
   tabSize: 10
   m_fontInfo:
-    Name:
+    Name: 
     PointSize: 0
     Scale: 0
     CharacterCount: 0
@@ -229,7 +229,7 @@ Texture2D:
   m_IsReadable: 1
   m_IsPreProcessed: 0
   m_IgnoreMipmapLimit: 1
-  m_MipmapLimitGroupName:
+  m_MipmapLimitGroupName: 
   m_StreamingMipmaps: 0
   m_StreamingMipmapsPriority: 0
   m_VTOnly: 0
@@ -246,11 +246,11 @@ Texture2D:
     m_WrapW: 0
   m_LightmapFormat: 0
   m_ColorSpace: 1
-  m_PlatformBlob:
+  m_PlatformBlob: 
   image data: 1
   _typelessdata: 00
   m_StreamData:
     serializedVersion: 2
     offset: 0
     size: 0
-    path:
+    path: 
