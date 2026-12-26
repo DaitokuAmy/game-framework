@@ -29,6 +29,7 @@
     "com.unity.nuget.mono-cecil": "1.11.6",
     "com.unity.pipeline": "1.2.0",
     "com.unity.playablegraph-visualizer": "https://github.com/Unity-Technologies/graph-visualizer.git",
+    "com.unity.probuilder": "6.1.4",
     "com.unity.recorder": "5.1.8",
     "com.unity.render-pipelines.core": "17.7.0",
     "com.unity.render-pipelines.universal": "17.7.0",
