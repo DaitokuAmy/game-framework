@@ -15,6 +15,7 @@ namespace GameFramework {
             get {
                 if (s_instance == null) {
                     s_instance = Resources.Load<T>(typeof(T).Name);
+                    DomainReloadHook.Register(static () => s_instance = null);
                 }
 
                 return s_instance;

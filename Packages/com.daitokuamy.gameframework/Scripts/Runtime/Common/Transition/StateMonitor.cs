@@ -16,6 +16,7 @@ namespace GameFramework {
             get {
                 if (s_instance == null) {
                     s_instance = new StateMonitor();
+                    DomainReloadHook.Register(s_instance.Clear);
                 }
 
                 return s_instance;
@@ -57,6 +58,14 @@ namespace GameFramework {
         [Conditional("GF_DEBUG")]
         public static void RemoveRouter(IMonitoredStateRouter router) {
             Instance._routers.Remove(router);
+        }
+        /// <summary>
+        /// 監視対象のコンテナとルーターを解除する
+        /// </summary>
+        private void Clear() {
+            _containers.Clear();
+            _routers.Clear();
+            s_instance = null;
         }
     }
 }
