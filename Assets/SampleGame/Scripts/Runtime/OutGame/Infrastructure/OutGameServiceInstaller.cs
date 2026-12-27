@@ -1,5 +1,4 @@
 using GameFramework.NavigationSystem;
-using SampleGame.OutGame.Application;
 using UnityEngine;
 using VContainer;
 
@@ -12,8 +11,6 @@ namespace SampleGame.OutGame.Infrastructure {
         private UnityUserInputSource _userInputSource;
 
         /// <inheritdoc/>
-        protected override void Configure(IContainerBuilder builder) {
-            builder.RegisterInstance<IUserInputSource>(_userInputSource);
-        }
+        protected override void Configure(IContainerBuilder builder) => builder.RegisterInstance(_userInputSource);
     }
 }

@@ -33,6 +33,8 @@ namespace SampleGame.OutGame.Lifecycle {
             builder.Register<SortieDomainService>(Lifetime.Singleton);
 
             builder.Register<SessionUseCase>(Lifetime.Singleton);
+            builder.Register<IUserInputGateway>(resolver => new UserInputGateway(resolver.Resolve<UnityUserInputSource>()), Lifetime.Singleton);
+            builder.RegisterBuildCallback(resolver => resolver.Inject(resolver.Resolve<IUserInputGateway>()));
             builder.Register<SortieUseCase>(Lifetime.Singleton);
 
             builder.Register<SortieViewModel>(Lifetime.Singleton)

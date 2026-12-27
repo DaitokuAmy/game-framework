@@ -1,13 +1,8 @@
-using System;
-
 namespace SampleGame.OutGame.Application {
     /// <summary>
-    /// OutGame のユーザー入力を通知する
+    /// OutGame のユーザー入力の受付を制御する
     /// </summary>
-    public interface IUserInputSource {
-        /// <summary>戻る入力の通知</summary>
-        event Action BackRequested;
-
+    public interface IUserInputGateway {
         /// <summary>
         /// 入力を有効にする
         /// </summary>

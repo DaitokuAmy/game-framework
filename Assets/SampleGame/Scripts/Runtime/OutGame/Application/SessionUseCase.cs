@@ -14,9 +14,7 @@ namespace SampleGame.OutGame.Application {
         [Inject]
         private SortieDomainService _sortieDomainService;
         [Inject]
-        private IUserInputSource _input;
-        [Inject]
-        private SortieUseCase _sortieUseCase;
+        private IUserInputGateway _userInputGateway;
         [Inject]
         private ISortieViewModelPort _sortieViewModelPort;
 
@@ -44,16 +42,14 @@ namespace SampleGame.OutGame.Application {
         /// OutGame の入力受付を開始する
         /// </summary>
         public void Activate() {
-            _input.BackRequested += _sortieUseCase.Back;
-            _input.Enable();
+            _userInputGateway.Enable();
         }
 
         /// <summary>
         /// OutGame の入力受付を終了する
         /// </summary>
         public void Deactivate() {
-            _input.BackRequested -= _sortieUseCase.Back;
-            _input.Disable();
+            _userInputGateway.Disable();
         }
     }
 }

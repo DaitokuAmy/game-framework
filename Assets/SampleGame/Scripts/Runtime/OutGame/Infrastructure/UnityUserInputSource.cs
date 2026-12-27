@@ -1,21 +1,21 @@
-using System;
-using SampleGame.OutGame.Application;
+using GameFramework;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.Serialization;
 
 namespace SampleGame.OutGame.Infrastructure {
     /// <summary>
-    /// Unity の Input Action を OutGame の操作通知に変換する
+    /// Unity の Input Action を OutGame の入力通知に変換する
     /// </summary>
-    public sealed class UnityUserInputSource : MonoBehaviour, IUserInputSource {
+    public sealed class UnityUserInputSource : MonoBehaviour {
+        private readonly ObservableEvent _backRequestedEvent = new();
+
         [SerializeField, Tooltip("OutGame の入力アクション")]
-        [FormerlySerializedAs("_actions")]
         private InputActionAsset _inputActionAsset;
+
         private InputAction _back;
 
-        /// <inheritdoc/>
-        public event Action BackRequested;
+        /// <summary>戻る入力の通知</summary>
+        public IReadOnlyObservableEvent BackRequestedEvent => _backRequestedEvent;
 
         /// <summary>
         /// コンポーネントが所有する入力を破棄する
@@ -27,7 +27,9 @@ namespace SampleGame.OutGame.Infrastructure {
             }
         }
 
-        /// <inheritdoc/>
+        /// <summary>
+        /// 入力を有効にする
+        /// </summary>
         public void Enable() {
             if (_back == null) {
                 _back = _inputActionAsset.FindAction("OutGame/Back", throwIfNotFound: true).Clone();
@@ -37,13 +39,15 @@ namespace SampleGame.OutGame.Infrastructure {
             _back.Enable();
         }
 
-        /// <inheritdoc/>
+        /// <summary>
+        /// 入力を無効にする
+        /// </summary>
         public void Disable() => _back?.Disable();
 
         /// <summary>
         /// Back Action の実行を戻る操作として通知する
         /// </summary>
         /// <param name="context">Input System が通知したアクションの実行情報</param>
-        private void OnBack(InputAction.CallbackContext context) => BackRequested?.Invoke();
+        private void OnBack(InputAction.CallbackContext context) => _backRequestedEvent.Invoke();
     }
 }
