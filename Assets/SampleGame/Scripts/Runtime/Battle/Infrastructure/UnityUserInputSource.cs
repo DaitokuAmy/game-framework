@@ -8,6 +8,7 @@ namespace SampleGame.Battle.Infrastructure {
     /// </summary>
     public sealed class UnityUserInputSource : MonoBehaviour {
         private readonly ObservableEvent _backRequestedEvent = new();
+        private readonly ObservableEvent _jumpRequestedEvent = new();
         private readonly ObservableEvent<Vector2> _moveChangedEvent = new();
 
         [SerializeField, Tooltip("Battle の入力アクション")]
@@ -15,9 +16,13 @@ namespace SampleGame.Battle.Infrastructure {
 
         private InputAction _back;
         private InputAction _move;
+        private InputAction _jump;
+        private InputAction _look;
 
         /// <summary>戻る入力の通知</summary>
         public IReadOnlyObservableEvent BackRequestedEvent => _backRequestedEvent;
+        /// <summary>ジャンプ入力の通知</summary>
+        public IReadOnlyObservableEvent JumpRequestedEvent => _jumpRequestedEvent;
         /// <summary>移動入力の変更通知</summary>
         public IReadOnlyObservableEvent<Vector2> MoveChangedEvent => _moveChangedEvent;
 
@@ -37,6 +42,15 @@ namespace SampleGame.Battle.Infrastructure {
                 _move.Dispose();
                 _move = null;
             }
+
+            if (_jump != null) {
+                _jump.performed -= OnJump;
+                _jump.Dispose();
+                _jump = null;
+            }
+
+            _look?.Dispose();
+            _look = null;
         }
 
         /// <summary>
@@ -54,8 +68,17 @@ namespace SampleGame.Battle.Infrastructure {
                 _move.canceled += OnMoveChanged;
             }
 
+            if (_jump == null) {
+                _jump = _inputActionAsset.FindAction("Battle/Jump", throwIfNotFound: true).Clone();
+                _jump.performed += OnJump;
+            }
+
+            _look ??= _inputActionAsset.FindAction("Battle/LookAt", throwIfNotFound: true).Clone();
+
             _back.Enable();
             _move.Enable();
+            _jump.Enable();
+            _look.Enable();
         }
 
         /// <summary>
@@ -64,6 +87,17 @@ namespace SampleGame.Battle.Infrastructure {
         public void Disable() {
             _back?.Disable();
             _move?.Disable();
+            _jump?.Disable();
+            _look?.Disable();
+        }
+
+        /// <summary>
+        /// カメラ操作の現在値と入力単位を取得する
+        /// </summary>
+        /// <param name="isPointerDelta">ポインター移動量を取得した場合はtrue</param>
+        public Vector2 ReadLookInput(out bool isPointerDelta) {
+            isPointerDelta = _look?.activeControl?.device is Mouse;
+            return _look?.ReadValue<Vector2>() ?? Vector2.zero;
         }
 
         /// <summary>
@@ -71,6 +105,12 @@ namespace SampleGame.Battle.Infrastructure {
         /// </summary>
         /// <param name="context">Input System が通知したアクションの実行情報</param>
         private void OnBack(InputAction.CallbackContext context) => _backRequestedEvent.Invoke();
+
+        /// <summary>
+        /// Jump Action の実行を通知する
+        /// </summary>
+        /// <param name="context">Input System が通知したアクションの実行情報</param>
+        private void OnJump(InputAction.CallbackContext context) => _jumpRequestedEvent.Invoke();
 
         /// <summary>
         /// 現在の移動入力を通知する

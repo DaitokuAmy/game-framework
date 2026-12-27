@@ -5,6 +5,9 @@ namespace SampleGame.Battle.DomainService {
     /// バトルのモデルを初期化し、現在のバトルを管理する
     /// </summary>
     public sealed class BattleDomainService {
+        /// <summary>標準の重力で高さ約1mに達するジャンプ初速</summary>
+        private const float JumpSpeed = 4.43f;
+
         private readonly ModelStore _modelStore;
 
         /// <summary>バトルに参加中のプレイヤー ID。バトルが未初期化ならnull</summary>
@@ -26,6 +29,33 @@ namespace SampleGame.Battle.DomainService {
         /// <param name="player">バトルに参加するプレイヤーのマスター</param>
         public void InitializeBattle(IBattleMissionMaster mission, IBattleStageMaster stage, IBattlePlayerMaster player) {
             _modelStore.CreateBattle(mission, stage, player);
+        }
+
+        /// <summary>
+        /// 現在のプレイヤーの接地状態を更新する
+        /// </summary>
+        /// <param name="detectedGround">接地センサーが床を検出したか</param>
+        /// <param name="isRising">プレイヤーが上昇中か</param>
+        /// <returns>接地状態</returns>
+        public bool ObservePlayerGround(bool detectedGround, bool isRising) {
+            var player = _modelStore.Player;
+            if (player == null) {
+                return false;
+            }
+
+            player.ObserveGround(detectedGround, isRising);
+            return player.IsGrounded;
+        }
+
+        /// <summary>
+        /// 現在のプレイヤーのジャンプを開始する
+        /// </summary>
+        /// <param name="speed">成立時に適用するジャンプ初速</param>
+        /// <returns>ジャンプが成立した場合はtrue</returns>
+        public bool TryStartPlayerJump(out float speed) {
+            var started = _modelStore.Player?.TryStartJump() == true;
+            speed = started ? JumpSpeed : 0.0f;
+            return started;
         }
 
         /// <summary>

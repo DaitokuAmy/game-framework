@@ -18,5 +18,8 @@ namespace SampleGame.Battle.Presentation {
 
         /// <inheritdoc/>
         void IPlayerActorViewModelPort.SetBodyActive(bool active) => _isBodyActive.Value = active;
+
+        /// <inheritdoc/>
+        void IPlayerActorViewModelPort.SetAirborne(bool isAirborne) => _isAirborne.Value = isAirborne;
     }
 }

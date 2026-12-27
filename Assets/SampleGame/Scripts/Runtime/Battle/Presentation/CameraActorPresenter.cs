@@ -9,10 +9,16 @@ namespace SampleGame.Battle.Presentation {
     /// バトルカメラの追従対象を View のターゲットへ反映する
     /// </summary>
     public sealed class CameraActorPresenter : ICameraActorViewPort, IActorPresenter {
+        /// <summary>初期位置からの最小ピッチ角</summary>
+        private const float MinimumPitch = -15.0f;
+        /// <summary>初期位置からの最大ピッチ角</summary>
+        private const float MaximumPitch = 45.0f;
+
         private readonly CameraActorView _view;
 
         private Transform _followTarget;
-        private Quaternion _followRotation;
+        private float _yaw;
+        private float _pitch;
 
         /// <summary>
         /// 追従対象を反映する View を受け取る
@@ -26,12 +32,19 @@ namespace SampleGame.Battle.Presentation {
         public void SetFollowTarget(Transform target) {
             _followTarget = target;
             if (target != null) {
-                _followRotation = target.rotation;
+                _yaw = target.eulerAngles.y;
+                _pitch = 0.0f;
             }
         }
 
         /// <inheritdoc/>
-        public Vector3 GetForward() => _view.CameraBody.OutputCamera.transform.forward;
+        public Vector3 GetForward() => Quaternion.Euler(0.0f, _yaw, 0.0f) * Vector3.forward;
+
+        /// <inheritdoc/>
+        public void Rotate(Vector2 rotation) {
+            _yaw = Mathf.Repeat(_yaw + rotation.x, 360.0f);
+            _pitch = Mathf.Clamp(_pitch - rotation.y, MinimumPitch, MaximumPitch);
+        }
 
         /// <inheritdoc/>
         void IActorLifecycle.Activate() {
@@ -51,7 +64,7 @@ namespace SampleGame.Battle.Presentation {
                 return;
             }
 
-            _view.SetTargetTransform(_followTarget.position, _followRotation);
+            _view.SetTargetTransform(_followTarget.position, Quaternion.Euler(_pitch, _yaw, 0.0f));
         }
 
         /// <inheritdoc/>

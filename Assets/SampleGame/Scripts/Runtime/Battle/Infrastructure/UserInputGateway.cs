@@ -1,5 +1,6 @@
 using GameFramework;
 using SampleGame.Battle.Application;
+using SampleGameEngine;
 using UnityEngine;
 using VContainer;
 
@@ -14,6 +15,10 @@ namespace SampleGame.Battle.Infrastructure {
         private SessionUseCase _sessionUseCase;
         [Inject]
         private PlayerUseCase _playerUseCase;
+        [Inject]
+        private CameraUseCase _cameraUseCase;
+        [Inject]
+        private UpdateScheduler _scheduler;
         private DisposableScope _inputScope;
 
         /// <summary>
@@ -34,6 +39,8 @@ namespace SampleGame.Battle.Infrastructure {
             _inputScope = scope;
             _inputSource.BackRequestedEvent.Subscribe(OnBackRequested).RegisterTo(scope);
             _inputSource.MoveChangedEvent.Subscribe(OnMoveChanged).RegisterTo(scope);
+            _inputSource.JumpRequestedEvent.Subscribe(_playerUseCase.Jump).RegisterTo(scope);
+            _scheduler.RegisterUpdate(UpdateOrder.Input, Tick).RegisterTo(scope);
             _inputSource.Enable();
         }
 
@@ -42,6 +49,15 @@ namespace SampleGame.Battle.Infrastructure {
             _inputSource.Disable();
             _inputScope?.Dispose();
             _inputScope = null;
+        }
+
+        /// <summary>
+        /// カメラ入力を反映してから継続移動を更新する
+        /// </summary>
+        private void Tick() {
+            var lookInput = _inputSource.ReadLookInput(out var isPointerDelta);
+            _cameraUseCase.Look(lookInput, isPointerDelta, Time.deltaTime);
+            _playerUseCase.TickMove();
         }
 
         /// <summary>

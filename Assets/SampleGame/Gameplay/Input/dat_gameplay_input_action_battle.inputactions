@@ -213,6 +213,28 @@
                 },
                 {
                     "name": "",
+                    "id": "1932f307-eb28-4e58-8a6d-c4ccc2d6f5a5",
+                    "path": "<Gamepad>/buttonSouth",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "Jump",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "3822da08-dae8-4a44-ad27-9aec24aa4ee4",
+                    "path": "<Gamepad>/rightStick",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Gamepad",
+                    "action": "LookAt",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
                     "id": "ff26fe1c-89fe-48e8-9068-350873363d2c",
                     "path": "<Keyboard>/space",
                     "interactions": "",
@@ -249,7 +271,7 @@
                     "id": "86901a30-4251-4b4e-86bd-7b2c91b6460b",
                     "path": "<Mouse>/delta",
                     "interactions": "",
-                    "processors": "ScaleVector2(y=0)",
+                    "processors": "",
                     "groups": ";Keyboard&Mouse",
                     "action": "LookAt",
                     "isComposite": false,

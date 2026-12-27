@@ -11,6 +11,22 @@ namespace SampleGame.Battle.Application {
         Transform GetCameraTarget();
 
         /// <summary>
+        /// 接地の観測に使うプレイヤー Body の Transform を取得する
+        /// </summary>
+        Transform GetBodyTransform();
+
+        /// <summary>
+        /// プレイヤーの現在の鉛直速度を取得する
+        /// </summary>
+        float GetVerticalVelocity();
+
+        /// <summary>
+        /// ジャンプ初速を適用し、ジャンプ Action を再生する
+        /// </summary>
+        /// <param name="speed">上向きの初速</param>
+        void Jump(float speed);
+
+        /// <summary>
         /// プレイヤーの移動入力を設定する
         /// </summary>
         /// <param name="input">ワールド座標での水平入力。ゼロで減速して停止する</param>

@@ -28,6 +28,18 @@ namespace SampleGame.Battle.Presentation {
         public Transform GetCameraTarget() => _view.Transform;
 
         /// <inheritdoc/>
+        public Transform GetBodyTransform() => _view.Transform;
+
+        /// <inheritdoc/>
+        public float GetVerticalVelocity() => _view.VerticalVelocity;
+
+        /// <inheritdoc/>
+        public void Jump(float speed) {
+            _view.SetVerticalVelocity(speed);
+            _view.PlayJumpAsync();
+        }
+
+        /// <inheritdoc/>
         public void SetMoveInput(Vector3 input) => _view.SetMoveInput(input);
 
         /// <inheritdoc/>

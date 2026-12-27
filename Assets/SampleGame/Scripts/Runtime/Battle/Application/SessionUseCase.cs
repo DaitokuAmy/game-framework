@@ -32,6 +32,8 @@ namespace SampleGame.Battle.Application {
         [Inject]
         private IUserInputGateway _userInputGateway;
         [Inject]
+        private IPlayerContactSensorGateway _playerContactSensorGateway;
+        [Inject]
         private IAppNavigator _appNavigator;
 
         /// <summary>
@@ -84,6 +86,10 @@ namespace SampleGame.Battle.Application {
                 playerViewModelPort.SetBodyActive(true);
             }
 
+            if (_playerActorCoordinator.TryGetPlayerViewPort(BattlePlayerId, out var playerViewPort)) {
+                _playerContactSensorGateway.Enable(playerViewPort.GetBodyTransform());
+            }
+
             _userInputGateway.Enable();
         }
 
@@ -92,6 +98,7 @@ namespace SampleGame.Battle.Application {
         /// </summary>
         public void Deactivate() {
             _userInputGateway.Disable();
+            _playerContactSensorGateway.Disable();
             if (_playerActorCoordinator.TryGetPlayerViewModelPort(BattlePlayerId, out var playerViewModelPort)) {
                 playerViewModelPort.SetBodyActive(false);
             }

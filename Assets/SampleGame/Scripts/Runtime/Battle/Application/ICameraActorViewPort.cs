@@ -15,5 +15,11 @@ namespace SampleGame.Battle.Application {
         /// カメラの前方を取得する
         /// </summary>
         Vector3 GetForward();
+
+        /// <summary>
+        /// カメラのヨーとピッチを変更する
+        /// </summary>
+        /// <param name="rotation">水平と垂直の入力から求めた回転量（度）</param>
+        void Rotate(Vector2 rotation);
     }
 }

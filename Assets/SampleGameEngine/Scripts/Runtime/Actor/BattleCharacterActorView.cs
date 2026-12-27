@@ -44,6 +44,9 @@ namespace SampleGameEngine {
         private bool _isAirborne;
         private bool _previousApplyRootMotion;
 
+        /// <summary>Body に適用されている鉛直速度</summary>
+        public float VerticalVelocity => _movementComponent.VerticalVelocity;
+
         /// <summary>
         /// 表示に使用するキャラクターデータを設定する
         /// </summary>
@@ -76,6 +79,12 @@ namespace SampleGameEngine {
         public void SetMoveInput(Vector3 input) {
             _movementComponent.SetMoveInput(input, _data.MoveSpeed);
         }
+
+        /// <summary>
+        /// 関連付けたActorBodyに鉛直速度を設定する
+        /// </summary>
+        /// <param name="velocity">上向きを正とする鉛直速度</param>
+        public void SetVerticalVelocity(float velocity) => _movementComponent.SetVerticalVelocity(velocity);
 
         /// <summary>
         /// 関連付けたActorBodyの重力加速度を設定する

@@ -329,7 +329,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier:
   TrackerSettings:
-    BindingMode: 1
+    BindingMode: 2
     PositionDamping: {x: 1, y: 1, z: 1}
     AngularDampingMode: 0
     RotationDamping: {x: 0, y: 0, z: 0}

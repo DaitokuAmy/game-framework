@@ -15,7 +15,7 @@ MonoBehaviour:
   _locomotionController: {fileID: 9100000, guid: 1f73e4f88c755444e968e5c0e0438ab4, type: 2}
   _moveSpeed: 4
   _jumpAction:
-    _clip: {fileID: -203655887218126122, guid: cdce0448a0bed2148b7b3cb695b2edfa, type: 3}
+    _clip: {fileID: -203655887218126122, guid: b14be8e2893c83445848335796031889, type: 3}
     _inBlend: 0.2
     _outBlend: 0.2
   _shootAction:
