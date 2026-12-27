@@ -15,20 +15,26 @@ MonoBehaviour:
   m_GroupName: Default Local Group
   m_GUID: 8def2611f049b7145a6b63603d6050eb
   m_SerializeEntries:
-  - m_GUID: 16899240bbab08047a01a85516206b96
-    m_Address: Assets/SampleGame/Gameplay/Table/dat_gameplay_battle_player_table.asset
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-    m_FolderGuid:
-  - m_GUID: 61817020045958f40bbaf6bc5e19ee38
-    m_Address: Assets/SampleGameAssets/Actor/Character/0001/Data/dat_act_chr_0001_battle.asset
+  - m_GUID: 044cccd760104c1eb3bd5358d3e57bfc
+    m_Address: Assets/SampleGame/Gameplay/Table/dat_gameplay_battle_stage_table.asset
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid:
   - m_GUID: 0dcb9b1a4603b8f4ba38d55dc7da2f35
     m_Address: Assets/SampleGameAssets/Actor/Stage/0002/Scenes/scn_act_stg_0002_battle.unity
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid:
+  - m_GUID: 0f8ddbc99a73bc34395735cd13b40e7f
+    m_Address: Assets/SampleGameAssets/Actor/Character/0001/Prefabs/pfb_act_chr_0001_00.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid:
+  - m_GUID: 16899240bbab08047a01a85516206b96
+    m_Address: Assets/SampleGame/Gameplay/Table/dat_gameplay_battle_player_table.asset
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -63,12 +69,6 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
-  - m_GUID: 4985ceaeef1ca9749996182597c668db
-    m_Address: Assets/SampleGameAssets/Actor/Camera/0001/Prefabs/pfb_act_cam_0001.prefab
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-    m_FolderGuid: 
   - m_GUID: 4b4e4e44113f54b4491fe54f22f59382
     m_Address: Assets/SampleGameAssets/Actor/Character/0003/Prefabs/pfb_act_chr_0003_01.prefab
     m_ReadOnly: 0
@@ -93,6 +93,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: 61817020045958f40bbaf6bc5e19ee38
+    m_Address: Assets/SampleGameAssets/Actor/Character/0001/Data/dat_act_chr_0001_battle.asset
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid:
   - m_GUID: 63130eba35f969945ac8327de27981b7
     m_Address: Assets/SampleGame/UI/Introduction/Prefabs/Screen/pfb_ui_introduction_title_top_screen.prefab
     m_ReadOnly: 0
@@ -159,18 +165,18 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
-  - m_GUID: 044cccd760104c1eb3bd5358d3e57bfc
-    m_Address: Assets/SampleGame/Gameplay/Table/dat_gameplay_battle_stage_table.asset
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-    m_FolderGuid:
   - m_GUID: acb0786b950db5a4b8a805fc707b17e1
     m_Address: Assets/SampleGame/Gameplay/Table/dat_gameplay_battle_mission_table.asset
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: b88293dd597b492fb22d44380ee419e2
+    m_Address: Assets/SampleGameAssets/Actor/Camera/battle/Prefabs/pfb_act_cam_battle.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid:
   - m_GUID: c485c29131aef9b4983061b57c9bb1a1
     m_Address: Assets/SampleGameAssets/UI/Mission/0002/Textures/tex_ui_mis_0002_thumb.png
     m_ReadOnly: 0
@@ -197,12 +203,6 @@ MonoBehaviour:
     m_FolderGuid: 
   - m_GUID: e2cbc547de584bb4189cb25f8fec913a
     m_Address: Assets/SampleGame/UI/Introduction/Prefabs/Screen/pfb_ui_introduction_title_option_screen.prefab
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-    m_FolderGuid: 
-  - m_GUID: 0f8ddbc99a73bc34395735cd13b40e7f
-    m_Address: Assets/SampleGameAssets/Actor/Character/0001/Prefabs/pfb_act_chr_0001_00.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

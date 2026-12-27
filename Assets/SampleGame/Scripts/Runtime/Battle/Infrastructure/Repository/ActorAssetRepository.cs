@@ -111,6 +111,11 @@ namespace SampleGame.Battle.Infrastructure {
             return _assetStorage.LoadAsync<GameObject>(request.Address, cancellationToken);
         }
 
+        /// <inheritdoc/>
+        public UniTask<GameObject> LoadCameraPrefabAsync(CameraPrefabAssetRequest request, CancellationToken cancellationToken = default) {
+            return _assetStorage.LoadAsync<GameObject>(request.Address, cancellationToken);
+        }
+
         /// <summary>
         /// ロードしたステージシーンの所有権を解放する
         /// </summary>

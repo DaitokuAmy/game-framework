@@ -25,6 +25,26 @@ namespace SampleGameEngine {
     }
 
     /// <summary>
+    /// カメラ Prefab の読み込み要求
+    /// </summary>
+    public readonly struct CameraPrefabAssetRequest : IAssetRequest<GameObject> {
+        /// <inheritdoc/>
+        public string Address { get; }
+        /// <inheritdoc/>
+        public bool IsValid => !string.IsNullOrEmpty(Address);
+
+        /// <summary>
+        /// カメラのアセットキーから Prefab のアドレスを組み立てる
+        /// </summary>
+        /// <param name="assetKey">カメラのアセットキー</param>
+        public CameraPrefabAssetRequest(string assetKey) {
+            Address = string.IsNullOrWhiteSpace(assetKey)
+                ? string.Empty
+                : $"Assets/SampleGameAssets/Actor/Camera/{assetKey}/Prefabs/pfb_act_cam_{assetKey}.prefab";
+        }
+    }
+
+    /// <summary>
     /// バトルステージシーンの読み込み要求
     /// </summary>
     public readonly struct BattleStageSceneRequest : ISceneRequest {

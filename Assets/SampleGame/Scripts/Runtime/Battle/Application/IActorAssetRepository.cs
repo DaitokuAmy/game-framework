@@ -41,5 +41,12 @@ namespace SampleGame.Battle.Application {
         /// <param name="request">キャラクター Prefab の読み込み要求</param>
         /// <param name="cancellationToken">この呼び出しの待機を取り消すトークン</param>
         UniTask<GameObject> LoadCharacterPrefabAsync(CharacterPrefabAssetRequest request, CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// カメラの Prefab を読み込む
+        /// </summary>
+        /// <param name="request">カメラ Prefab の読み込み要求</param>
+        /// <param name="cancellationToken">この呼び出しの待機を取り消すトークン</param>
+        UniTask<GameObject> LoadCameraPrefabAsync(CameraPrefabAssetRequest request, CancellationToken cancellationToken = default);
     }
 }

@@ -3,6 +3,7 @@ using GameFramework;
 using GameFramework.ActorSystem;
 using SampleGame.Battle.Application;
 using SampleGameEngine;
+using UnityEngine;
 
 namespace SampleGame.Battle.Presentation {
     /// <summary>
@@ -22,6 +23,9 @@ namespace SampleGame.Battle.Presentation {
             _view = view;
             _viewModel = viewModel;
         }
+
+        /// <inheritdoc/>
+        public Transform GetCameraTarget() => _view.Transform;
 
         /// <inheritdoc/>
         void IActorLifecycle.Activate() => _view.Bind(_viewModel, _bindingScope);

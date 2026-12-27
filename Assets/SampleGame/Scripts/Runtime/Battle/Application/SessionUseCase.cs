@@ -7,13 +7,17 @@ using VContainer;
 
 namespace SampleGame.Battle.Application {
     /// <summary>
-    /// バトル開始時にミッションを解決し、ステージとプレイヤーを用意する
+    /// バトル開始時にミッションを解決し、ステージ、プレイヤー、カメラを用意する
     /// </summary>
     public sealed class SessionUseCase {
         /// <summary>バトル開始時に選択するプレイヤーマスターの ID</summary>
         private const string BattlePlayerId = "player_001";
         /// <summary>プレイヤーのスポーン地点を示すステージ Locator キー</summary>
         private const string PlayerSpawnLocatorKey = "player_spawn";
+        /// <summary>バトルで使用するカメラ Actor の ID</summary>
+        private const string BattleCameraId = "battle";
+        /// <summary>バトルで使用するカメラのアセットキー</summary>
+        private const string BattleCameraAssetKey = "battle";
 
         [Inject]
         private IMasterRepository _masterRepository;
@@ -22,6 +26,8 @@ namespace SampleGame.Battle.Application {
         [Inject]
         private IPlayerActorCoordinator _playerActorCoordinator;
         [Inject]
+        private ICameraActorCoordinator _cameraActorCoordinator;
+        [Inject]
         private BattleDomainService _battleDomainService;
         [Inject]
         private IUserInputGateway _userInputGateway;
@@ -29,7 +35,7 @@ namespace SampleGame.Battle.Application {
         private IAppNavigator _appNavigator;
 
         /// <summary>
-        /// 確定したミッションのステージとプレイヤーを読み込む
+        /// 確定したミッションのステージ、プレイヤー、カメラを読み込む
         /// </summary>
         /// <param name="missionId">確定したミッションの ID</param>
         /// <param name="cancellationToken">読み込みを中止するトークン</param>
@@ -58,7 +64,14 @@ namespace SampleGame.Battle.Application {
             }
 
             await _playerActorCoordinator.CreateAsync(player.Id, player.AssetKey, player.DataKey, playerSpawn, cancellationToken);
+            await _cameraActorCoordinator.CreateAsync(BattleCameraId, BattleCameraAssetKey, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
+            if (!_playerActorCoordinator.TryGetPlayerViewPort(player.Id, out var playerViewPort) ||
+                !_cameraActorCoordinator.TryGetCameraViewPort(BattleCameraId, out var cameraViewPort)) {
+                throw new InvalidOperationException("プレイヤーまたはカメラの ViewPort を取得できませんでした。");
+            }
+
+            cameraViewPort.SetFollowTarget(playerViewPort.GetCameraTarget());
             _battleDomainService.InitializeBattle(mission, stage, player);
         }
 
@@ -87,9 +100,10 @@ namespace SampleGame.Battle.Application {
         }
 
         /// <summary>
-        /// プレイヤー、ステージ、バトルのモデルを解放する
+        /// カメラ、プレイヤー、ステージ、バトルのモデルを解放する
         /// </summary>
         public void Unload() {
+            _cameraActorCoordinator.Delete(BattleCameraId);
             _playerActorCoordinator.Delete(BattlePlayerId);
             _stageActorCoordinator.Delete();
             _battleDomainService.ClearBattle();

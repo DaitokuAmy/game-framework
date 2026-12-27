@@ -40,6 +40,7 @@ namespace SampleGame.Battle.Lifecycle {
             builder.Register<IActorAssetRepository, ActorAssetRepository>(Lifetime.Scoped);
             builder.Register<IStageActorCoordinator, StageActorCoordinator>(Lifetime.Scoped);
             builder.Register<IPlayerActorCoordinator, PlayerActorCoordinator>(Lifetime.Scoped).WithParameter(LoadedScene);
+            builder.Register<ICameraActorCoordinator, CameraActorCoordinator>(Lifetime.Scoped).WithParameter(LoadedScene);
             builder.Register<ModelStore>(Lifetime.Scoped);
             builder.Register<BattleDomainService>(Lifetime.Scoped);
             builder.Register<SessionUseCase>(Lifetime.Scoped);
