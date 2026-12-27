@@ -13,7 +13,7 @@ namespace SampleGame.Main.Lifecycle {
     /// アプリ内遷移制御クラス
     /// </summary>
     public partial class AppNavigator : IAppNavigator {
-        private const float LoadingMinEffectHoldSeconds = 3.0f;
+        private const float LoadingMinEffectHoldSeconds = 1.5f;
 
         private static ITransition CrossTransition => new CrossTransition();
         private NavigationEngine _engine;
