@@ -5,7 +5,7 @@ namespace SampleGameEngine {
     /// <summary>
     /// 移動可能アクタービュー基底
     /// </summary>
-    public abstract class MovableActorView : ActionableActorView, IMovableActor {
+    public abstract class MovableActorView : ActorView, IMovableActor {
         private readonly MoveActorComponent _moveComponent;
         
         /// <inheritdoc/>

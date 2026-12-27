@@ -57,6 +57,7 @@ namespace SampleGameEngine {
 
         private readonly CharacterActorData _data;
         
+        private MotionComponent _motionComponent;
         private AnimatorControllerPlayable _locomotionControllerPlayable;
         private Vector2 _movementValue;
         private Vector3 _aimPoint;
@@ -77,10 +78,22 @@ namespace SampleGameEngine {
         }
 
         /// <inheritdoc/>
+        protected override void AttachInternal() {
+            base.AttachInternal();
+            _motionComponent = Body.GetComponent<MotionComponent>();
+        }
+
+        /// <inheritdoc/>
+        protected override void DetachInternal() {
+            _motionComponent = null;
+            base.DetachInternal();
+        }
+
+        /// <inheritdoc/>
         protected override void ActivateInternal(IScope scope) {
             base.ActivateInternal(scope);
             
-            _locomotionControllerPlayable = MotionComponent.Change(_data.LocomotionController, 0.0f, false);
+            _locomotionControllerPlayable = _motionComponent.Change(_data.LocomotionController, 0.0f, false);
         }
 
         /// <inheritdoc/>
@@ -147,14 +160,14 @@ namespace SampleGameEngine {
         /// 汎用AnimationClipアクションの再生
         /// </summary>
         private async UniTask PlayClipActionAsync(CharacterActorData.ClipActionInfo action, CancellationToken ct) {
-            MotionComponent.Change(action.Clip, action.InBlend);
+            _motionComponent.Change(action.Clip, action.InBlend);
             if (action.SequenceClip != null) {
                 _ = PlaySequenceClip(action.SequenceClip);
             }
 
             var duration = action.Clip.length - action.OutBlend;
             await UniTask.Delay((int)(duration * 1000), cancellationToken: ct);
-            MotionComponent.Change(_locomotionControllerPlayable, action.OutBlend);
+            _motionComponent.Change(_locomotionControllerPlayable, action.OutBlend);
         }
 
         /// <summary>
@@ -162,7 +175,7 @@ namespace SampleGameEngine {
         /// </summary>
         private async UniTask PlayControllerActionAsync<TSetup>(CharacterActorData.ControllerActionInfo action, TSetup setup, CancellationToken ct)
             where TSetup : struct, IPlayableSetup<AnimatorControllerPlayable> {
-            var playable = MotionComponent.Change(action.Controller, action.InBlend);
+            var playable = _motionComponent.Change(action.Controller, action.InBlend);
             setup.Apply(playable);
 
             if (action.SequenceClip != null) {
@@ -187,7 +200,7 @@ namespace SampleGameEngine {
                 await UniTask.Yield(PlayerLoopTiming.Update);
             }
 
-            MotionComponent.Change(_locomotionControllerPlayable, action.OutBlend);
+            _motionComponent.Change(_locomotionControllerPlayable, action.OutBlend);
         }
 
         /// <summary>

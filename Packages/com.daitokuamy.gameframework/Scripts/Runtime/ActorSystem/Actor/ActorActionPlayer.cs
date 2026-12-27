@@ -3,178 +3,212 @@ using System.Collections.Generic;
 
 namespace GameFramework.ActorSystem {
     /// <summary>
-    /// ActorActionを再生するためのクラス
+    /// 外部から指定されたBaseとActionの表示を切り替える
     /// </summary>
+    /// <remarks>Stateのフックは同期で実行する。フックは例外を送出せず、Playerを操作せずに処理を終えること。終了を待つ処理は切り替え完了後にPlayerを操作できる。</remarks>
     public sealed class ActorActionPlayer : IDisposable {
         /// <summary>
-        /// アクターアクション再生中情報
+        /// Stateのフック実行中の再入を防ぐ
         /// </summary>
-        internal class PlayingInfo {
+        private readonly struct TransitionScope : IDisposable {
             private readonly ActorActionPlayer _player;
-            private Coroutine _coroutine;
-            private IActorAction _action;
-            private IActorActionHandler _handler;
-
-            /// <summary>完了しているか</summary>
-            public bool IsDone => _coroutine == null || _coroutine.IsDone;
-
-            /// <summary>終了通知</summary>
-            public event Action FinishedEvent;
 
             /// <summary>
-            /// コンストラクタ
+            /// 遷移を開始する
             /// </summary>
-            public PlayingInfo(ActorActionPlayer player, Coroutine coroutine, IActorAction action, IActorActionHandler handler) {
+            /// <param name="player">操作対象のPlayer</param>
+            public TransitionScope(ActorActionPlayer player) {
                 _player = player;
-                _coroutine = coroutine;
-                _action = action;
-                _handler = handler;
+                _player._transitioning = true;
             }
 
-            /// <summary>
-            /// 更新処理
-            /// </summary>
-            public void Update(float deltaTime) {
-                if (IsDone) {
-                    return;
-                }
-
-                _handler.SetDeltaTime(deltaTime);
-            }
-
-            /// <summary>
-            /// アクションの遷移
-            /// </summary>
-            public bool Next(object[] args) {
-                if (IsDone) {
-                    return false;
-                }
-                
-                return _handler.Next(args);
-            }
-
-            /// <summary>
-            /// キャンセル処理
-            /// </summary>
-            public void Cancel() {
-                if (IsDone) {
-                    return;
-                }
-
-                _player._coroutineRunner.StopCoroutine(_coroutine);
-                _coroutine = null;
-                _handler.Cancel(_action);
-                _handler.Exit(_action);
-                _player.OnFinishedAction(_action, _handler.GetOutBlendDuration(_action));
-                _handler = null;
-                _action = null;
-
-                FinishedEvent?.Invoke();
-                FinishedEvent = null;
-            }
-
-            /// <summary>
-            /// 終了処理
-            /// </summary>
-            public void Exit() {
-                if (_coroutine == null) {
-                    return;
-                }
-
-                _player._coroutineRunner.StopCoroutine(_coroutine);
-                _coroutine = null;
-                _handler.Exit(_action);
-                _player.OnFinishedAction(_action, _handler.GetOutBlendDuration(_action));
-                _handler = null;
-                _action = null;
-
-                FinishedEvent?.Invoke();
-                FinishedEvent = null;
+            /// <inheritdoc/>
+            public void Dispose() {
+                _player._transitioning = false;
             }
         }
 
-        private readonly CoroutineRunner _coroutineRunner = new();
-        private readonly Dictionary<Type, IActorActionHandler> _handlers = new();
+        private readonly Dictionary<Type, IBaseState> _baseStates = new();
+        private readonly Dictionary<Type, IActionState> _actionStates = new();
 
-        private PlayingInfo _playingInfo;
-
-        /// <summary>アクション終了通知</summary>
-        public event Action<IActorAction, float> FinishedEvent; 
+        private IBaseState _requestedBase;
+        private IBaseState _activeBase;
+        private IActionState _activeAction;
+        private ActionHandle _activeHandle;
+        private bool _transitioning;
+        private bool _disposed;
 
         /// <summary>
-        /// 廃棄時処理
+        /// Stateを終了し、再生の待機を解除する
         /// </summary>
         public void Dispose() {
-            StopCurrentAction();
-            _handlers.Clear();
-            _coroutineRunner.Dispose();
+            if (_disposed) {
+                return;
+            }
+
+            ActionHandle handle;
+            using (BeginTransition()) {
+                _disposed = true;
+                handle = _activeHandle;
+                _activeHandle = null;
+                _requestedBase = null;
+                _baseStates.Clear();
+                _actionStates.Clear();
+                ExitAction(ActionPlaybackResult.Disposed);
+                ExitBase();
+            }
+
+            handle?.Complete(ActionPlaybackResult.Disposed);
         }
 
         /// <summary>
-        /// 更新処理
+        /// Baseを型で登録する
         /// </summary>
-        public void Update(float deltaTime) {
-            if (_playingInfo != null) {
-                _playingInfo.Update(deltaTime);
+        /// <param name="state">表示状態の実装</param>
+        public void RegisterBaseState<TState>(TState state) where TState : class, IBaseState {
+            using var transition = BeginTransition();
+            _baseStates.Add(typeof(TState), state ?? throw new ArgumentNullException(nameof(state)));
+        }
+
+        /// <summary>
+        /// Actionを型で登録する
+        /// </summary>
+        /// <param name="state">アクション表示の実装</param>
+        public void RegisterActionState<TState>(TState state) where TState : class, IActionState {
+            using var transition = BeginTransition();
+            _actionStates.Add(typeof(TState), state ?? throw new ArgumentNullException(nameof(state)));
+        }
+
+        /// <summary>
+        /// 使用するBaseを指定する。Actionの再生中は指定を保留する
+        /// </summary>
+        public void SetBase<TState>() where TState : class, IBaseState {
+            using var transition = BeginTransition();
+            _requestedBase = _baseStates[typeof(TState)];
+            if (_activeAction == null) {
+                ApplyBase();
+            }
+        }
+
+        /// <summary>
+        /// 引数なしでActionを開始する
+        /// </summary>
+        public ActionHandle PlayAction<TState>() where TState : class, IParameterlessActionState {
+            return PlayAction<TState, ValueTuple>(default);
+        }
+
+        /// <summary>
+        /// 引数を渡してActionを開始する
+        /// </summary>
+        /// <param name="args">今回の表示に使う引数</param>
+        public ActionHandle PlayAction<TState, TArgs>(TArgs args) where TState : class, IActionState<TArgs> {
+            var handle = new ActionHandle();
+            ActionHandle previousHandle;
+            using (BeginTransition()) {
+                var state = (TState)_actionStates[typeof(TState)];
+                previousHandle = _activeHandle;
+                _activeHandle = null;
+                ExitAction(ActionPlaybackResult.Replaced);
+                ExitBase();
+                state.Enter(args);
+                _activeAction = state;
+                _activeHandle = handle;
             }
 
-            _coroutineRunner.Update();
+            previousHandle?.Complete(ActionPlaybackResult.Replaced);
 
-            if (_playingInfo != null) {
-                if (_playingInfo.IsDone) {
-                    _playingInfo.Exit();
+            return handle;
+        }
+
+        /// <summary>
+        /// 現在のActionを終了して最新のBaseを適用する
+        /// </summary>
+        public void CancelAction() {
+            ActionHandle handle = null;
+            using (BeginTransition()) {
+                if (_activeAction != null) {
+                    handle = _activeHandle;
+                    FinishAction(ActionPlaybackResult.Canceled);
                 }
             }
+
+            handle?.Complete(ActionPlaybackResult.Canceled);
         }
 
         /// <summary>
-        /// ハンドラーの設定
+        /// 現在の表示を更新する
         /// </summary>
-        public void SetHandler<TAction, TActionHandler>(TActionHandler handler)
-            where TAction : IActorAction
-            where TActionHandler : ActorActionHandler<TAction> {
-            _handlers[typeof(TAction)] = handler;
-        }
-
-        /// <summary>
-        /// ハンドラーのクリア
-        /// </summary>
-        public void ClearHandlers() {
-            _handlers.Clear();
-        }
-
-        /// <summary>
-        /// アクションの再生
-        /// </summary>
-        public ActorActionHandle PlayAction(IActorAction action) {
-            if (action == null) {
-                return ActorActionHandle.Empty;
+        /// <param name="deltaTime">表示の経過時間</param>
+        public void Tick(float deltaTime) {
+            ActionHandle handle = null;
+            using (BeginTransition()) {
+                if (_activeAction == null) {
+                    _activeBase?.Tick(deltaTime);
+                }
+                else if (_activeAction.Tick(deltaTime)) {
+                    handle = _activeHandle;
+                    FinishAction(ActionPlaybackResult.Completed);
+                }
             }
 
-            if (!_handlers.TryGetValue(action.GetType(), out var handler)) {
-                return ActorActionHandle.Empty;
+            handle?.Complete(ActionPlaybackResult.Completed);
+        }
+
+        /// <summary>
+        /// Stateのフックを実行できる状態か確認する
+        /// </summary>
+        private TransitionScope BeginTransition() {
+            if (_disposed) {
+                throw new ObjectDisposedException(nameof(ActorActionPlayer));
             }
 
-            StopCurrentAction();
+            if (_transitioning) {
+                throw new InvalidOperationException("Cannot operate the player from a state hook.");
+            }
 
-            var coroutine = _coroutineRunner.StartCoroutine(handler.PlayRoutine(action));
-            _playingInfo = new PlayingInfo(this, coroutine, action, handler);
-            return new ActorActionHandle(_playingInfo);
+            return new TransitionScope(this);
         }
 
         /// <summary>
-        /// 現在再生中のアクションを停止する
+        /// Actionを終了して最新のBaseを適用する
         /// </summary>
-        public void StopCurrentAction() {
-            _playingInfo?.Exit();
-            _playingInfo = null;
+        /// <param name="result">再生の終了理由</param>
+        private void FinishAction(ActionPlaybackResult result) {
+            _activeHandle = null;
+            ExitAction(result);
+            ApplyBase();
         }
-        
+
         /// <summary>
-        /// アクション終了通知
+        /// 最後に指定されたBaseを適用する
         /// </summary>
-        private void OnFinishedAction(IActorAction action, float duration) {
-            FinishedEvent?.Invoke(action, duration);
+        private void ApplyBase() {
+            if (ReferenceEquals(_activeBase, _requestedBase)) {
+                return;
+            }
+
+            ExitBase();
+            _requestedBase?.Enter();
+            _activeBase = _requestedBase;
+        }
+
+        /// <summary>
+        /// 現在のBaseを終了する
+        /// </summary>
+        private void ExitBase() {
+            var state = _activeBase;
+            _activeBase = null;
+            state?.Exit();
+        }
+
+        /// <summary>
+        /// 現在のActionを終了する
+        /// </summary>
+        /// <param name="result">再生の終了理由</param>
+        private void ExitAction(ActionPlaybackResult result) {
+            var state = _activeAction;
+            _activeAction = null;
+            state?.Exit(result);
         }
     }
 }
