@@ -80,7 +80,7 @@ namespace SampleGame.Battle.Infrastructure {
             var lookInput = _inputSource.ReadLookInput(out var isPointerDelta);
             _cameraUseCase.Look(lookInput, isPointerDelta, Time.deltaTime);
             _playerUseCase.TickMove();
-            _defenseUseCase.SetFireInput(_shootRequested || _inputSource.Shooting, _inputSource.PulseRequested);
+            _defenseUseCase.SetFireInput(_shootRequested || _inputSource.Shooting, _inputSource.PulseRequested, _inputSource.ReloadRequested);
             _shootRequested = false;
         }
 

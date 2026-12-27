@@ -26,19 +26,19 @@
 
 ## Field から Stage を組む
 
-[Field 001](../../Assets/SampleGameAssets/Environment/Field/001/Prefabs/pfb_env_fld_001.prefab) を使う [Stage 0001](../../Assets/SampleGameAssets/Actor/Stage/0001/Scenes/scn_act_stg_0001_battle.unity) の例。パスは `Assets/SampleGameAssets/` からの相対位置。
+[Field 004](../../Assets/SampleGameAssets/Environment/Field/004/Prefabs/pfb_env_fld_004.prefab) を使う [Stage 0001](../../Assets/SampleGameAssets/Actor/Stage/0001/Scenes/scn_act_stg_0001_battle.unity) の例。パスは `Assets/SampleGameAssets/` からの相対位置。
 
 ```text
-Environment/Field/001/Prefabs/pfb_env_fld_001.prefab
+Environment/Field/004/Prefabs/pfb_env_fld_004.prefab
 Actor/Stage/0001/
 ├── Scenes/scn_act_stg_0001_battle.unity
 └── Data/dat_act_stg_0001_battle.asset
 ```
 
 1. Field を Prefab にまとめる。Stage シーンに `Root` を作り、シーンルートのうち一つだけに `ActorBodyRoot` を付ける。`Root` の下に Field の Prefab、スポーン用の Locator、ライトや環境設定を配置する。ベイクしたデータも Stage 側で管理する。
-2. [BattleStage](master/definitions/battle-stage.md) の `AssetKey` から `BattleStageSceneRequest` がシーンのパスを作る。Field への参照はシーンに保存される。`001` と `0001` は独立したキーで、桁を変換して Field を検索する処理は不要。
+2. [BattleStage](master/definitions/battle-stage.md) の `AssetKey` から `BattleStageSceneRequest` がシーンのパスを作る。Field への参照はシーンに保存される。`004` と `0001` は独立したキーで、桁を変換して Field を検索する処理は不要。
 3. [ActorAssetRepository](../../Assets/SampleGame/Scripts/Runtime/Battle/Infrastructure/Repository/ActorAssetRepository.cs) が加算ロードし、`FindBodyRoot` でマーカーの付いたルートを特定する。対象がゼロまたは複数ならロードに失敗する。`LoadStageBodyRootAsync` が返す GameObject を Coordinator が ActorBody にする。
-4. `player_spawn` のワールド座標と向きが Stage の ViewPort から取れることを確認する。Actor 削除時はアクティブシーンを復元し、Actor と Body を解放して、ロードした要求に対応するシーンを Repository からアンロードする。
+4. `player_spawn` のワールド座標と向きが Stage の ViewPort から取れることを確認する。防衛戦では [中継機と進入口](signal-break.md#ステージの編集) も同じ経路で取得する。Actor 削除時はアクティブシーンを復元し、Actor と Body を解放して、ロードした要求に対応するシーンを Repository からアンロードする。
 
 [BattleStageActorData](../../Assets/SampleGameEngine/Scripts/Runtime/Actor/Data/BattleStageActorData.cs) は現在空で、Stage の `DataKey` は予約列。Stage 生成はシーンのキーで完結する。表示固有の設定を追加するときに用途を決める。
 

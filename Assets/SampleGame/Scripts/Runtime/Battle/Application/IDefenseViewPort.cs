@@ -12,8 +12,14 @@ namespace SampleGame.Battle.Application {
         /// <param name="state">防衛状況</param>
         /// <param name="player">プレイヤーのルート</param>
         /// <param name="aim">画面中央の照準</param>
-        /// <param name="hasDeck">基地の床を描画するか</param>
-        void Present(IDefenseState state, Transform player, Ray aim, bool hasDeck);
+        void Present(IDefenseState state, Transform player, Ray aim);
+
+        /// <summary>
+        /// 決着後の戦場と戦果表示を進める
+        /// </summary>
+        /// <param name="state">確定した防衛結果</param>
+        /// <param name="progress">演出の進行率</param>
+        void PresentResult(IDefenseState state, float progress);
 
         /// <summary>
         /// 戦闘表示を終了する

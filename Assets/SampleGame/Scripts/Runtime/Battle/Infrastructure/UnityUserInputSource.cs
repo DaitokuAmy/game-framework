@@ -20,12 +20,15 @@ namespace SampleGame.Battle.Infrastructure {
         private InputAction _jump;
         private InputAction _shoot;
         private InputAction _pulse;
+        private InputAction _reload;
         private InputAction _look;
 
         /// <summary>射撃ボタンが押されているか</summary>
         public bool Shooting => _shoot.IsPressed();
         /// <summary>パルスボタンが押されたか</summary>
         public bool PulseRequested => _pulse.WasPressedThisFrame();
+        /// <summary>手動装填が要求されたか</summary>
+        public bool ReloadRequested => _reload.WasPressedThisFrame();
         /// <summary>戻る入力の通知</summary>
         public IReadOnlyObservableEvent BackRequestedEvent => _backRequestedEvent;
         /// <summary>ジャンプ入力の通知</summary>
@@ -65,7 +68,9 @@ namespace SampleGame.Battle.Infrastructure {
             }
 
             _pulse?.Dispose();
+            _reload?.Dispose();
             _pulse = null;
+            _reload = null;
             _look?.Dispose();
             _look = null;
         }
@@ -96,6 +101,7 @@ namespace SampleGame.Battle.Infrastructure {
             }
 
             _pulse ??= _inputActionAsset.FindAction("Battle/Pulse", throwIfNotFound: true).Clone();
+            _reload ??= _inputActionAsset.FindAction("Battle/Reload", throwIfNotFound: true).Clone();
             _look ??= _inputActionAsset.FindAction("Battle/LookAt", throwIfNotFound: true).Clone();
 
             _back.Enable();
@@ -103,6 +109,7 @@ namespace SampleGame.Battle.Infrastructure {
             _jump.Enable();
             _shoot.Enable();
             _pulse.Enable();
+            _reload.Enable();
             _look.Enable();
         }
 
@@ -115,6 +122,7 @@ namespace SampleGame.Battle.Infrastructure {
             _jump?.Disable();
             _shoot?.Disable();
             _pulse?.Disable();
+            _reload?.Disable();
             _look?.Disable();
         }
 

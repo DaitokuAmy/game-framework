@@ -10,6 +10,7 @@ namespace SampleGameEngine {
     internal sealed class DefenseMesh : IDisposable {
         private readonly List<Vector3> _vertices = new();
         private readonly List<Color32> _colors = new();
+        private readonly List<Vector2> _uvs = new();
         private readonly List<int> _indices = new();
         private readonly GameObject _root;
         private readonly Mesh _mesh;
@@ -44,9 +45,11 @@ namespace SampleGameEngine {
             _mesh.Clear();
             _mesh.SetVertices(_vertices);
             _mesh.SetColors(_colors);
+            _mesh.SetUVs(0, _uvs);
             _mesh.SetTriangles(_indices, 0);
             _vertices.Clear();
             _colors.Clear();
+            _uvs.Clear();
             _indices.Clear();
         }
 
@@ -68,6 +71,7 @@ namespace SampleGameEngine {
             _vertices.Add(center - y);
             for (int j = 0; j < 6; j++) {
                 _colors.Add(color);
+                _uvs.Add(Vector2.zero);
             }
 
             for (int j = 0; j < 4; j++) {
@@ -78,21 +82,20 @@ namespace SampleGameEngine {
         }
 
         /// <summary>
-        /// 直方体をワールド座標で描く
+        /// カメラに正対する発光の中心と半径を渡す
         /// </summary>
-        /// <param name="center">中心</param>
-        /// <param name="size">幅、高さ、奥行き</param>
-        /// <param name="color">頂点色</param>
-        public void Box(Vector3 center, Vector3 size, Color32 color) {
-            var x = Vector3.right * (size.x * 0.5f);
-            var y = Vector3.up * (size.y * 0.5f);
-            var z = Vector3.forward * (size.z * 0.5f);
-            Quad(center - x - y - z, center - x + y - z, center + x + y - z, center + x - y - z, color);
-            Quad(center - x - y + z, center - x + y + z, center + x + y + z, center + x - y + z, color);
-            Quad(center - x - y - z, center - x + y - z, center - x + y + z, center - x - y + z, color);
-            Quad(center + x - y - z, center + x + y - z, center + x + y + z, center + x - y + z, color);
-            Quad(center - x + y - z, center + x + y - z, center + x + y + z, center - x + y + z, color);
-            Quad(center - x - y - z, center + x - y - z, center + x - y + z, center - x - y + z, color);
+        /// <param name="center">発光位置</param>
+        /// <param name="radius">半径</param>
+        /// <param name="color">発光色</param>
+        public void Flare(Vector3 center, float radius, Color32 color) {
+            int first = _vertices.Count;
+            var right = Vector3.right * radius;
+            var up = Vector3.up * radius;
+            Quad(center - right - up, center + right - up, center + right + up, center - right + up, color);
+            _uvs[first] = new Vector2(-radius, -radius);
+            _uvs[first + 1] = new Vector2(radius, -radius);
+            _uvs[first + 2] = new Vector2(radius, radius);
+            _uvs[first + 3] = new Vector2(-radius, radius);
         }
 
         /// <summary>
@@ -144,6 +147,7 @@ namespace SampleGameEngine {
             _vertices.Add(d);
             for (int j = 0; j < 4; j++) {
                 _colors.Add(color);
+                _uvs.Add(Vector2.zero);
             }
 
             Triangle(i, i + 1, i + 2);

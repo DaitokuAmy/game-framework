@@ -57,6 +57,24 @@ namespace SampleGame.Battle.Presentation {
         }
 
         /// <inheritdoc/>
+        public void SetResultShot(bool won, Vector3? destroyedRelay, float progress) {
+            if (_followTarget == null) {
+                return;
+            }
+
+            float t = 1.0f - Mathf.Pow(1.0f - progress, 3.0f);
+            float framing = Mathf.SmoothStep(0.0f, 1.0f, Mathf.InverseLerp(0.22f, 0.58f, progress));
+            var center = destroyedRelay ?? _followTarget.position;
+            center += Vector3.up * (destroyedRelay.HasValue ? 1.5f : won ? 0.94f : 0.82f);
+            float heading = destroyedRelay.HasValue ? _yaw + 180.0f : _followTarget.eulerAngles.y;
+            float orbit = won ? Mathf.Lerp(118.0f, 26.0f, t) : Mathf.Lerp(14.0f, 58.0f, t);
+            float elevation = won ? Mathf.Lerp(14.0f, -6.0f, t) : Mathf.Lerp(9.0f, 34.0f, t);
+            float distance = won ? Mathf.Lerp(4.7f, 3.24f, t) : Mathf.Lerp(2.55f, 4.45f, t);
+            var offset = Quaternion.Euler(-elevation, heading + orbit, 0.0f) * Vector3.forward * distance;
+            _view.SetShot("Debrief", center, offset, framing * 0.32f);
+        }
+
+        /// <inheritdoc/>
         void IActorLifecycle.Activate() {
         }
 
@@ -70,7 +88,6 @@ namespace SampleGame.Battle.Presentation {
         /// <inheritdoc/>
         void IActorPresenter.LateTick(float deltaTime) {
             if (_followTarget == null) {
-                _followTarget = null;
                 return;
             }
 

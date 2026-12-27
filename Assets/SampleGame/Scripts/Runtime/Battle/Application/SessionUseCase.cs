@@ -78,7 +78,7 @@ namespace SampleGame.Battle.Application {
 
             cameraViewPort.SetFollowTarget(playerViewPort.GetCameraTarget());
             _battleDomainService.InitializeBattle(mission, stage, player);
-            _defenseUseCase.Start(plan, playerViewPort.GetBodyTransform(), stage);
+            _defenseUseCase.Start(plan, stageViewPort);
         }
 
         /// <summary>

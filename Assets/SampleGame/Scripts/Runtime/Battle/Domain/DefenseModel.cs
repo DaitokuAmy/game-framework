@@ -16,7 +16,7 @@ namespace SampleGame.Battle.Domain {
         private readonly int _initialCount;
         private readonly int _sniperInterval;
         private readonly float _approachHeight;
-        private readonly float _heading;
+        private readonly Vector3[] _approaches;
 
         private int _pending;
         private int _serial;
@@ -67,15 +67,15 @@ namespace SampleGame.Battle.Domain {
         public IReadOnlyList<Vector3> Explosions => _explosions;
 
         /// <summary>
-        /// 初期位置の右後方に中継機を配置し、第一波を待機させる
+        /// ステージから中継機と進入口の位置を受け取り、第一波を待機させる
         /// </summary>
         /// <param name="plan">出撃条件</param>
         /// <param name="initialCount">第一波の機数</param>
         /// <param name="sniperInterval">狙撃機を投入する間隔（機数）</param>
         /// <param name="approachHeight">接近時に上乗せする飛行高度</param>
-        /// <param name="spawn">プレイヤーの開始地点</param>
-        /// <param name="forward">出撃時の前方</param>
-        public DefenseModel(SortiePlan plan, int initialCount, int sniperInterval, float approachHeight, Vector3 spawn, Vector3 forward) {
+        /// <param name="relay">防衛地点</param>
+        /// <param name="approaches">敵の進入口の座標一覧</param>
+        public DefenseModel(SortiePlan plan, int initialCount, int sniperInterval, float approachHeight, Vector3 relay, Vector3[] approaches) {
             Plan = plan;
             _approachHeight = approachHeight;
             Armor = plan.Armor;
@@ -83,8 +83,12 @@ namespace SampleGame.Battle.Domain {
             Integrity = 100;
             _initialCount = Math.Max(1, initialCount);
             _sniperInterval = Math.Max(2, sniperInterval);
-            _heading = MathF.Atan2(forward.X, forward.Z);
-            Relay = new Vector3(spawn.X, 0.0f, spawn.Z) - forward * 2.0f + Vector3.Cross(Vector3.UnitY, forward) * 4.0f;
+            if (approaches == null || approaches.Length == 0) {
+                throw new ArgumentException("進入口が必要です", nameof(approaches));
+            }
+
+            _approaches = (Vector3[])approaches.Clone();
+            Relay = relay;
             Countdown = 1.5f;
         }
 
@@ -120,7 +124,7 @@ namespace SampleGame.Battle.Domain {
         }
 
         /// <summary>
-        /// 正面から始め、波を重ねると左右と背後にも展開する
+        /// 進入口を五機ごとに切り替えて編隊を展開する
         /// </summary>
         /// <param name="seconds">経過秒数</param>
         private void Spawn(float seconds) {
@@ -141,16 +145,13 @@ namespace SampleGame.Battle.Domain {
             }
 
             int index = _initialCount + 4 * (Wave - 1) - _pending;
-            float angle = _heading + (index % 5 - 2) * 0.155f;
-            if (index >= 5) {
-                angle += ((index / 5) % 2 == 0 ? -1.0f : 1.0f) * (Wave * 0.55f + (index / 10) * 0.68f);
-            }
-
+            var lane = _approaches[index / 5 % _approaches.Length] - Relay;
+            float angle = MathF.Atan2(lane.X, lane.Z) + (index % 5 - 2) * 0.155f;
             bool commander = Wave == FinalWave && index == 0;
             bool sniper = (index + 1) % _sniperInterval == 0;
             var type = commander ? DroneType.Commander : sniper ? DroneType.Sniper : DroneType.Striker;
             int health = (int)((commander ? 700 : sniper ? 72 : 38) * (0.78f + 0.21f * Plan.Difficulty));
-            var offset = new Vector3(MathF.Sin(angle), 0.0f, MathF.Cos(angle)) * (26.0f + index % 4 * 1.7f);
+            var offset = new Vector3(MathF.Sin(angle), 0.0f, MathF.Cos(angle)) * (new Vector2(lane.X, lane.Z).Length() + index % 4 * 1.7f);
             offset.Y = commander ? 5.0f : sniper ? 4.0f : 1.8f + index % 3 * 0.55f;
             _drones.Add(new DroneContact {
                 Id = ++_serial,
@@ -179,20 +180,24 @@ namespace SampleGame.Battle.Domain {
                 }
             }
 
+            if (input.Reload && Ammo < Plan.Magazine && Reload <= 0.0f) {
+                Reload = Plan.ReloadDuration;
+            }
+
             if (input.Pulse && Pulse <= 0.0f) {
                 Discharged = true;
                 Pulse = 9.0f;
                 Blast(input.Player, 16.0f, 130);
             }
 
-            if (!input.Shoot || _shotDelay > 0.0f || Ammo == 0) {
+            if (Reload > 0.0f || !input.Shoot || _shotDelay > 0.0f || Ammo == 0) {
                 return;
             }
 
             Fired = true;
             _shotDelay = Plan.Interval + Math.Max(-Math.Min(seconds, Plan.Interval * 0.5f), _shotDelay);
             if (--Ammo == 0) {
-                Reload = 1.7f;
+                Reload = Plan.ReloadDuration;
             }
 
             var direction = input.Direction;
@@ -289,7 +294,7 @@ namespace SampleGame.Battle.Domain {
                 }
 
                 float clearance = Math.Min(_approachHeight, distance * 0.22f);
-                drone.Position.Y = clearance + (striker ? 1.5f + distance * 0.03f : commander ? 4.5f : 3.3f) + MathF.Sin(phase) * 0.42f;
+                drone.Position.Y = Relay.Y + clearance + (striker ? 1.5f + distance * 0.03f : commander ? 4.5f : 3.3f) + MathF.Sin(phase) * 0.42f;
                 if (!striker) {
                     bool warning = drone.Warning;
                     drone.Delay -= seconds;

@@ -19,6 +19,8 @@ namespace SampleGame.Core {
         public int Armor => Role switch { SortieRole.WingDiver => 85, SortieRole.AirRaider => 110, SortieRole.Fencer => 180, _ => 130 };
         /// <summary>一弾倉の装弾数</summary>
         public int Magazine => Role switch { SortieRole.WingDiver => 60, SortieRole.AirRaider => 8, SortieRole.Fencer => 6, _ => 32 };
+        /// <summary>装填に必要な秒数</summary>
+        public float ReloadDuration => 1.7f;
         /// <summary>一発の威力</summary>
         public int Power => Role switch { SortieRole.WingDiver => 14, SortieRole.AirRaider => 74, SortieRole.Fencer => 175, _ => 29 };
         /// <summary>連射間隔（秒）</summary>

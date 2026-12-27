@@ -207,6 +207,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: e7ce6acc0dda86a4986f16e1d43a987c
+    m_Address: Assets/SampleGame/UI/Battle/Prefabs/Screen/pfb_ui_battle_defense_hud_screen.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid:
   - m_GUID: e9bfbb501ea981a4dbac54f6a62c8051
     m_Address: Assets/SampleGameAssets/Actor/Character/0003/Prefabs/pfb_act_chr_0003_00.prefab
     m_ReadOnly: 0

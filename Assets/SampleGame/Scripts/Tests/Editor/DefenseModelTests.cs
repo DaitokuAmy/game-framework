@@ -63,7 +63,7 @@ namespace SampleGame.Tests {
         /// </summary>
         [Test]
         public void LoseRelay() {
-            var model = new DefenseModel(new SortiePlan("mission_004", SortieRole.Fencer, 2), 20, 5, 1.0f, Vector3.Zero, Vector3.UnitZ);
+            var model = new DefenseModel(new SortiePlan("mission_004", SortieRole.Fencer, 2), 20, 5, 1.0f, new Vector3(4.0f, 0.0f, -2.0f), CreateApproaches());
             for (int i = 0; i < 3600 && !model.Finished; i++) {
                 var input = new DefenseInput(Vector3.UnitX * (i * 0.08f), Vector3.Zero, Vector3.UnitZ, 80.0f, false, false);
                 model.Tick(Step, input);
@@ -125,10 +125,58 @@ namespace SampleGame.Tests {
         }
 
         /// <summary>
+        /// 射撃と同時に要求した手動装填は一度だけ開始し、装填中は射撃を抑止する
+        /// </summary>
+        [Test]
+        public void ReloadPartialMagazine() {
+            var model = Create(SortieRole.Ranger);
+            var input = new DefenseInput(Vector3.Zero, Vector3.Zero, Vector3.UnitZ, 80.0f, true, false, true);
+            model.Tick(Step, input);
+            Assert.IsTrue(model.Fired);
+            Assert.AreEqual(0.0f, model.Reload);
+            model.Tick(Step, input);
+            Assert.AreEqual(model.Plan.ReloadDuration, model.Reload);
+            for (int i = 0; i < 95; i++) {
+                model.Tick(Step, input);
+                Assert.IsFalse(model.Fired);
+            }
+
+            Assert.AreEqual(model.Plan.Magazine - 1, model.Ammo);
+            model.Tick(0.2f, default);
+            Assert.AreEqual(model.Plan.Magazine, model.Ammo);
+            Assert.AreEqual(0.0f, model.Reload);
+        }
+
+        /// <summary>
+        /// ステージに配置した進入口を五機ごとに切り替える
+        /// </summary>
+        [Test]
+        public void SpawnFromStageApproaches() {
+            var relay = new Vector3(10.0f, 2.0f, -7.0f);
+            var approaches = new[] { relay + Vector3.UnitZ * 30.0f, relay + Vector3.UnitX * 30.0f, relay - Vector3.UnitX * 30.0f };
+            var model = new DefenseModel(new SortiePlan("mission_002", SortieRole.Ranger, 1), 12, 5, 4.0f, relay, approaches);
+            for (int i = 0; i < 480 && model.Drones.Count < 11; i++) {
+                model.Tick(Step, default);
+            }
+
+            Assert.AreEqual(11, model.Drones.Count);
+            Assert.Greater(model.Drones[4].Position.Z, relay.Z + 10.0f);
+            Assert.Greater(model.Drones[5].Position.X, relay.X + 10.0f);
+            Assert.Greater(model.Drones[9].Position.X, relay.X + 10.0f);
+            Assert.Less(model.Drones[10].Position.X, relay.X - 10.0f);
+            Assert.Greater(model.Drones[10].Position.Y, relay.Y + 4.0f);
+        }
+
+        /// <summary>
+        /// 正面と左右からの進入口を用意する
+        /// </summary>
+        private static Vector3[] CreateApproaches() => new[] { new Vector3(4, 0, 24), new Vector3(30, 0, 3), new Vector3(-22, 0, 2) };
+
+        /// <summary>
         /// 初任務の標準難易度で防衛戦を作る
         /// </summary>
         /// <param name="role">出撃する兵科</param>
         private static DefenseModel Create(SortieRole role) =>
-            new(new SortiePlan("mission_001", role, 1), 8, 5, 0.0f, Vector3.Zero, Vector3.UnitZ);
+            new(new SortiePlan("mission_001", role, 1), 8, 5, 0.0f, new Vector3(4.0f, 0.0f, -2.0f), CreateApproaches());
     }
 }

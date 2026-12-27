@@ -15,7 +15,7 @@
 | Game | Lifecycle |
 | Introduction | Application、Lifecycle、Presentation、View |
 | OutGame | Domain、DomainService、Application、Infrastructure、Lifecycle、Presentation、View |
-| Battle | Domain、DomainService、Application、Infrastructure、Lifecycle、Presentation |
+| Battle | Domain、DomainService、Application、Infrastructure、Lifecycle、Presentation、View |
 
 例えば [Battle/Presentation](../../Assets/SampleGame/Scripts/Runtime/Battle/Presentation/SampleGame.Presentation.asmref) と [OutGame/Presentation](../../Assets/SampleGame/Scripts/Runtime/OutGame/Presentation/SampleGame.Presentation.asmref) は同じ `SampleGame.Presentation` を参照する。新しい機能に層を追加するときは、必要なフォルダに対応する `.asmref` を置く。機能間の共有が必要になったら、その責務を持つ `Common/<層>` を候補にする。
 

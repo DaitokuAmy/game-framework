@@ -42,7 +42,7 @@ namespace SampleGame.OutGame.Application {
         /// 防衛目標と操作を表示する
         /// </summary>
         public void ShowControls() {
-            _dialogNavigator.ShowMessageDialogAsync("中継機を守れ", "移動 WASD / 左スティック　照準 マウス / 右スティック\n射撃 左クリック / RT　パルス 右クリック / LT\nジャンプ Space / A　撤退 Esc / B", decideText: "確認", cancelText: "戻る").Forget();
+            _dialogNavigator.ShowMessageDialogAsync("中継機を守れ", "移動 WASD / 左スティック　照準 マウス / 右スティック\n射撃 左クリック / RT　パルス 右クリック / LT　装填 R / X\nジャンプ Space / A　撤退 Esc / B", decideText: "確認", cancelText: "戻る").Forget();
         }
 
         /// <summary>

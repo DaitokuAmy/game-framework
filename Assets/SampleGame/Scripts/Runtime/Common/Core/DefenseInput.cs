@@ -17,6 +17,8 @@ namespace SampleGame.Core {
         public bool Shoot { get; }
         /// <summary>パルス要求</summary>
         public bool Pulse { get; }
+        /// <summary>手動装填要求</summary>
+        public bool Reload { get; }
 
         /// <summary>
         /// 観測値と要求を同じタイミングで固定する
@@ -27,13 +29,15 @@ namespace SampleGame.Core {
         /// <param name="range">遮蔽物までの射程</param>
         /// <param name="shoot">射撃要求</param>
         /// <param name="pulse">パルス要求</param>
-        public DefenseInput(Vector3 player, Vector3 origin, Vector3 direction, float range, bool shoot, bool pulse) {
+        /// <param name="reload">手動装填要求</param>
+        public DefenseInput(Vector3 player, Vector3 origin, Vector3 direction, float range, bool shoot, bool pulse, bool reload = false) {
             Player = player;
             Origin = origin;
             Direction = direction;
             Range = range;
             Shoot = shoot;
             Pulse = pulse;
+            Reload = reload;
         }
     }
 }

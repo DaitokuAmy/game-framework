@@ -9,7 +9,5 @@ namespace SampleGame.Core {
         string AssetKey { get; }
         /// <summary>将来使用するデータキー</summary>
         string DataKey { get; }
-        /// <summary>基地の床を描画するか</summary>
-        bool HasDeck { get; }
     }
 }

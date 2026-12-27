@@ -7,7 +7,9 @@ using SampleGame.Battle.Application;
 using SampleGame.Battle.DomainService;
 using SampleGame.Battle.Infrastructure;
 using SampleGame.Battle.Presentation;
+using SampleGame.Battle.View;
 using SampleGame.Core;
+using SampleGame.Lifecycle;
 using SampleGameEngine;
 using UnityEngine;
 using VContainer;
@@ -21,6 +23,8 @@ namespace SampleGame.Battle.Lifecycle {
         private SessionUseCase _sessionUseCase;
         [Inject]
         private DefenseUseCase _defenseUseCase;
+        [Inject]
+        private UIScreenManager _screenManager;
 
         private SortiePlan _plan;
 
@@ -50,7 +54,7 @@ namespace SampleGame.Battle.Lifecycle {
             builder.Register<ModelStore>(Lifetime.Scoped);
             builder.Register<BattleDomainService>(Lifetime.Scoped);
             builder.Register<DefenseDomainService>(Lifetime.Scoped);
-            builder.Register<IDefenseViewPort, DefensePresenter>(Lifetime.Scoped);
+            builder.Register<DefensePresenter>(Lifetime.Scoped).AsSelf().As<IDefenseViewPort>();
             builder.Register<IWeaponSensorGateway, WeaponSensorGateway>(Lifetime.Scoped);
             builder.Register<DefenseUseCase>(Lifetime.Scoped);
             builder.Register<SessionUseCase>(Lifetime.Scoped);
@@ -65,7 +69,10 @@ namespace SampleGame.Battle.Lifecycle {
         protected override IEnumerator LoadRoutine(TransitionHandle<INavNode> handle, IScope scope) {
             yield return base.LoadRoutine(handle, scope);
 
-            yield return _sessionUseCase.LoadAsync(_plan, scope.Token).ToCoroutine();
+            scope.ExpiredEvent += _screenManager.Unload<DefenseHudScreenPresenter>;
+            yield return _sessionUseCase.LoadAsync(_plan, scope.Token).ToCoroutine(exceptionHandler: error => throw error);
+            yield return _screenManager.LoadAsync<DefenseHudUIScreen, DefenseHudScreenPresenter>(Resolver, scope.Token).ToCoroutine(exceptionHandler: error => throw error);
+            yield return _screenManager.ShowAsync<DefenseHudScreenPresenter>(true, scope.Token).ToCoroutine(exceptionHandler: error => throw error);
         }
 
         /// <inheritdoc/>
@@ -91,6 +98,7 @@ namespace SampleGame.Battle.Lifecycle {
 
         /// <inheritdoc/>
         protected override void Release() {
+            _screenManager = null;
             _defenseUseCase = null;
             _sessionUseCase = null;
             base.Release();

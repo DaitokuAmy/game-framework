@@ -20,8 +20,6 @@ namespace SampleGame.Infrastructure {
             private string _assetKey;
             [SerializeField, Tooltip("将来使用するデータキー")]
             private string _dataKey;
-            [SerializeField, Tooltip("基地の床を描画する")]
-            private bool _hasDeck;
 
             /// <inheritdoc/>
             public string Id => _id;
@@ -29,8 +27,6 @@ namespace SampleGame.Infrastructure {
             public string AssetKey => _assetKey;
             /// <inheritdoc/>
             public string DataKey => _dataKey;
-            /// <inheritdoc/>
-            public bool HasDeck => _hasDeck;
         }
     }
 }

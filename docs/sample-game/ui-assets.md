@@ -43,3 +43,11 @@ SampleGame の UI 素材の置き場所と Prefab からの参照をまとめる
 - イラストや背景を `RawImage` で使う場合は `Textures/` と `tex_ui_*`、アイコンやスライス画像を `Image` の `Sprite` として使う場合は `Sprites/` と `spt_ui_*` に揃える。命名とフォルダの基準は [Unity ファイル・フォルダ命名ガイドライン](../overview/unity-naming-guidelines.md) に従う。
 - プロジェクトに入れるのは採用した画像と `.meta`。生成元の候補画像や比較用キャプチャは、用途に応じて制作資料として扱う。Unity 上で素材を移動・改名する場合は GUID を維持し、パスを文字列で参照する箇所も確認する。
 - ミッション名・説明・サムネイルキーは [BattleMission テーブル](master/definitions/battle-mission.md) で管理する。キーが空欄の場合は共通プレビューを表示する。
+
+## 防衛戦の HUD
+
+[コンセプトアート](../../design/SignalBreak/battle.png) の配色と出撃画面の見出しをもとに、[HUD の Prefab](../../Assets/SampleGame/UI/Battle/Prefabs/Screen/pfb_ui_battle_defense_hud_screen.prefab) で表示位置とサイズを設定する。[Battle のテクスチャ](../../Assets/SampleGame/UI/Battle/Textures) は計器の枠、アイコンのシート、レーダー盤の 3 枚。アイコンの表示範囲は RawImage の UV Rect で指定する。各ゲージは左端をピボットにして幅を変える。命中、撃破、被弾、装填完了に合わせて照準や数値を短く拡縮する。
+
+`BattleSessionNode` が `UIScreenManager` でロードと表示を行い、スコープ終了時にアンロードする。`DefenseHudScreenPresenter` は有効期間中に `DefensePresenter.PresentedEvent` を購読し、カメラから見た相対位置と表示値を `DefenseHudUIScreen` へ渡す。レーダーのマーカーは画面内で再利用する。戦闘終了時は同一画面の Instruments を閉じ、Result に切り替える。
+
+戦果表示は同じ Screen 内の全画面レイヤーで、`UICornersGradient` で左側に暗いグラデーションを重ねる。カメラ演出に合わせて上下の黒帯を開き、勝敗、得点、ウェーブと撃破数と耐久、帰還操作の順にフェードインする。スコアは表示用の値だけを補間する。進行率の管理は [防衛戦の決着演出](signal-break.md#決着演出) を参照する。

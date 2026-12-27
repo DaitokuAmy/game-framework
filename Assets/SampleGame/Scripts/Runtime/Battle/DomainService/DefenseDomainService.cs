@@ -21,9 +21,9 @@ namespace SampleGame.Battle.DomainService {
         /// 選択した任務と装備で防衛戦を開始する
         /// </summary>
         /// <param name="plan">出撃条件</param>
-        /// <param name="spawn">開始位置</param>
-        /// <param name="forward">開始方向</param>
-        public void Start(SortiePlan plan, Vector3 spawn, Vector3 forward) => _modelStore.CreateDefense(plan, spawn, forward);
+        /// <param name="relay">防衛地点</param>
+        /// <param name="approaches">敵の進入口の座標一覧</param>
+        public void Start(SortiePlan plan, Vector3 relay, Vector3[] approaches) => _modelStore.CreateDefense(plan, relay, approaches);
 
         /// <summary>
         /// 観測した位置と射撃要求を防衛戦に反映する

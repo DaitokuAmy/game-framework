@@ -34,10 +34,10 @@ namespace SampleGame.Battle.DomainService {
         /// 読み込み済みの任務に対応する防衛戦を生成する
         /// </summary>
         /// <param name="plan">出撃条件</param>
-        /// <param name="spawn">開始地点</param>
-        /// <param name="forward">開始方向</param>
-        public void CreateDefense(SortiePlan plan, Vector3 spawn, Vector3 forward) {
-            Defense = new DefenseModel(plan, Mission.Master.InitialCount, Mission.Master.SniperInterval, Mission.Master.ApproachHeight, spawn, forward);
+        /// <param name="relay">防衛地点</param>
+        /// <param name="approaches">敵の進入口の座標一覧</param>
+        public void CreateDefense(SortiePlan plan, Vector3 relay, Vector3[] approaches) {
+            Defense = new DefenseModel(plan, Mission.Master.InitialCount, Mission.Master.SniperInterval, Mission.Master.ApproachHeight, relay, approaches);
         }
 
         /// <summary>
