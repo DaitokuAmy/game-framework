@@ -28,7 +28,7 @@
       "depth": 0,
       "source": "git",
       "dependencies": {},
-      "hash": "df658310c4267a96e4ac4d9deffadeee45791909"
+      "hash": "91b2d40b6d13d3b9485b8e274f7a5de6c072f3b2"
     },
     "com.daitokuamy.gameaibehaviour": {
       "version": "https://github.com/DaitokuAmy/game-ai-behaviour.git?path=/Packages/com.daitokuamy.gameaibehaviour",
@@ -420,6 +420,13 @@
       "source": "git",
       "dependencies": {},
       "hash": "e35687772a3283c6264ecf709b50f9aec8985372"
+    },
+    "jp.co.cyberagent.nova": {
+      "version": "https://github.com/CyberAgentGameEntertainment/NovaShader.git?path=/Assets/Nova",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {},
+      "hash": "7f0a40095385992e6aa30e631a004ea7886c578c"
     },
     "jp.hadashikick.vcontainer": {
       "version": "https://github.com/hadashiA/VContainer.git?path=VContainer/Assets/VContainer",
