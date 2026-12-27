@@ -93,15 +93,15 @@ namespace GameFramework.ActorSystem {
         /// <summary>
         /// 引数なしでActionを開始する
         /// </summary>
-        public ActionHandle PlayAction<TState>() where TState : class, IParameterlessActionState {
-            return PlayAction<TState, ValueTuple>(default);
+        public ActionHandle PlayActionAsync<TState>() where TState : class, IParameterlessActionState {
+            return PlayActionAsync<TState, ValueTuple>(default);
         }
 
         /// <summary>
         /// 引数を渡してActionを開始する
         /// </summary>
         /// <param name="args">今回の表示に使う引数</param>
-        public ActionHandle PlayAction<TState, TArgs>(TArgs args) where TState : class, IActionState<TArgs> {
+        public ActionHandle PlayActionAsync<TState, TArgs>(TArgs args) where TState : class, IActionState<TArgs> {
             var handle = new ActionHandle();
             ActionHandle previousHandle;
             using (BeginTransition()) {

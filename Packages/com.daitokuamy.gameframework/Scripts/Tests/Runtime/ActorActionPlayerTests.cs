@@ -54,7 +54,7 @@ namespace GameFramework.Tests {
         /// 差し替え中はBaseを挟まず、完了時に最新のBaseを適用することを検証する
         /// </summary>
         [Test]
-        public void PlayAction_ReplacesWithoutEnteringBaseAndRestoresLatestBase() {
+        public void PlayActionAsync_ReplacesWithoutEnteringBaseAndRestoresLatestBase() {
             var calls = new List<string>();
             using var player = new ActorActionPlayer();
             player.RegisterBaseState(new Idle(calls));
@@ -62,12 +62,12 @@ namespace GameFramework.Tests {
             player.RegisterActionState(new Timed(calls));
             player.SetBase<Idle>();
 
-            var first = player.PlayAction<Timed, (float duration, string name)>((1f, "First"));
+            var first = player.PlayActionAsync<Timed, (float duration, string name)>((1.0f, "First"));
             var wait = first;
             player.SetBase<Run>();
             player.SetBase<Idle>();
             player.SetBase<Run>();
-            var second = player.PlayAction<Timed, (float duration, string name)>((0.5f, "Second"));
+            var second = player.PlayActionAsync<Timed, (float duration, string name)>((0.5f, "Second"));
             Assert.That(wait.GetAwaiter().GetResult(), Is.EqualTo(ActionPlaybackResult.Replaced));
             Assert.That(first.IsPlaying, Is.False);
             player.Tick(0.25f);
@@ -85,7 +85,7 @@ namespace GameFramework.Tests {
         public void CancelAction_AllowsWaiterToStartNextAction() {
             using var player = new ActorActionPlayer();
             player.RegisterActionState(new Pending());
-            var wait = player.PlayAction<Pending>();
+            var wait = player.PlayActionAsync<Pending>();
             var next = StartNextAfterCanceledAsync();
             player.CancelAction();
 
@@ -97,7 +97,7 @@ namespace GameFramework.Tests {
 
             async UniTask<ActionHandle> StartNextAfterCanceledAsync() {
                 Assert.That(await wait, Is.EqualTo(ActionPlaybackResult.Canceled));
-                return player.PlayAction<Pending>();
+                return player.PlayActionAsync<Pending>();
             }
         }
 
@@ -108,14 +108,14 @@ namespace GameFramework.Tests {
         public void ActionHandle_AwaitAndCoroutineWaitObserveTheSamePlayback() {
             using var player = new ActorActionPlayer();
             player.RegisterActionState(new Pending());
-            var handle = player.PlayAction<Pending>();
+            var handle = player.PlayActionAsync<Pending>();
             IEnumerator enumerator = handle;
             var pending = AwaitAsync(handle);
             Assert.That(pending.GetAwaiter().IsCompleted, Is.False);
             Assert.That(enumerator.MoveNext(), Is.True);
             Assert.That(enumerator.Current, Is.Null);
 
-            player.PlayAction<Pending>();
+            player.PlayActionAsync<Pending>();
             Assert.That(pending.GetAwaiter().GetResult(), Is.EqualTo(ActionPlaybackResult.Replaced));
             enumerator.Reset();
             Assert.That(enumerator.MoveNext(), Is.False);
