@@ -11,5 +11,7 @@ namespace SampleGame.Core {
         string Description { get; }
         /// <summary>サムネイルのアセットキー</summary>
         string ThumbnailAssetKey { get; }
+        /// <summary>出撃先の BattleStage マスター ID</summary>
+        string BattleStageId { get; }
     }
 }

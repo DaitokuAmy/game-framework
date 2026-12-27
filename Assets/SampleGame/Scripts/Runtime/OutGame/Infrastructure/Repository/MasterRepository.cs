@@ -29,8 +29,7 @@ namespace SampleGame.OutGame.Infrastructure {
 
         /// <inheritdoc/>
         UniTask IMasterRepository.LoadAsync(CancellationToken cancellationToken) =>
-            UniTask.WhenAll(
-                LoadTableAsync<BattleMissionTableData>("battle_mission", table => _battleMissionTable = table, cancellationToken));
+            LoadTableAsync<BattleMissionTableData>("battle_mission", table => _battleMissionTable = table, cancellationToken);
 
         /// <summary>
         /// 指定されたキーのマスターテーブルを読み込み、取得できたテーブルを受け渡す

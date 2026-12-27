@@ -109,7 +109,10 @@ namespace SampleGame.OutGame.Application {
                 return;
             }
 
-            ConfirmDepartureAsync().Forget();
+            var missionId = _domainService.SelectedMissionId;
+            if (!string.IsNullOrEmpty(missionId)) {
+                ConfirmDepartureAsync(missionId).Forget();
+            }
         }
 
         /// <summary>
@@ -129,7 +132,8 @@ namespace SampleGame.OutGame.Application {
         /// <summary>
         /// 出撃確認の結果を待ち、承認された場合に出撃する
         /// </summary>
-        private async UniTaskVoid ConfirmDepartureAsync() {
+        /// <param name="missionId">出撃先として確定したミッション ID</param>
+        private async UniTaskVoid ConfirmDepartureAsync(string missionId) {
             using var confirmation = new CancellationTokenSource();
             _confirmation = confirmation;
             bool isCanceled;
@@ -143,7 +147,7 @@ namespace SampleGame.OutGame.Application {
             }
 
             if (!isCanceled && confirmed && !confirmation.IsCancellationRequested) {
-                await _appNavigator.TransitionToBattleAsync();
+                await _appNavigator.TransitionToBattleAsync(missionId);
             }
         }
 

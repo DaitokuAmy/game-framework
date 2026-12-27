@@ -8,7 +8,8 @@ namespace SampleGame.Application {
         /// <summary>
         /// バトルへの遷移
         /// </summary>
-        UniTask TransitionToBattleAsync();
+        /// <param name="missionId">出撃先として確定したミッション ID</param>
+        UniTask TransitionToBattleAsync(string missionId);
         
         /// <summary>
         /// バトル中ポーズへの遷移

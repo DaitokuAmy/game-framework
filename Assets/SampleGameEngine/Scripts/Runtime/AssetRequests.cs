@@ -25,9 +25,9 @@ namespace SampleGameEngine {
     }
 
     /// <summary>
-    /// フィールドシーンの読み込み要求
+    /// バトルステージシーンの読み込み要求
     /// </summary>
-    public readonly struct FieldSceneRequest : ISceneRequest {
+    public readonly struct BattleStageSceneRequest : ISceneRequest {
         /// <inheritdoc/>
         public string Address { get; }
         /// <inheritdoc/>
@@ -36,14 +36,14 @@ namespace SampleGameEngine {
         public bool IsValid => !string.IsNullOrEmpty(Address);
 
         /// <summary>
-        /// フィールドのアセットキーからシーンのアドレスを組み立てる
+        /// ステージのアセットキーからシーンのアドレスを組み立てる
         /// </summary>
-        /// <param name="assetKey">フィールドを識別するキー（例: fld001）</param>
+        /// <param name="assetKey">ステージを識別するキー（例: 0001）</param>
         /// <param name="activateOnLoad">ロード完了時にシーンをアクティブ化するか</param>
-        public FieldSceneRequest(string assetKey, bool activateOnLoad = true) {
+        public BattleStageSceneRequest(string assetKey, bool activateOnLoad = true) {
             Address = string.IsNullOrEmpty(assetKey)
                 ? string.Empty
-                : $"Assets/SampleGameAssets/Environment/Field/{assetKey}/scn_env_{assetKey}.unity";
+                : $"Assets/SampleGameAssets/Actor/Stage/{assetKey}/Scenes/scn_act_stg_{assetKey}_battle.unity";
             ActivateOnLoad = activateOnLoad;
         }
     }

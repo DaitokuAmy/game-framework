@@ -22,6 +22,8 @@ namespace SampleGame.Infrastructure {
             private string _description;
             [SerializeField, Tooltip("サムネイルのアセットキー")]
             private string _thumbnailAssetKey;
+            [SerializeField, Tooltip("出撃先の BattleStage マスター ID")]
+            private string _battleStageId;
 
             /// <inheritdoc/>
             string ITableRecord<string>.Id => _id;
@@ -33,6 +35,8 @@ namespace SampleGame.Infrastructure {
             string IBattleMissionMaster.Description => _description;
             /// <inheritdoc/>
             string IBattleMissionMaster.ThumbnailAssetKey => _thumbnailAssetKey;
+            /// <inheritdoc/>
+            string IBattleMissionMaster.BattleStageId => _battleStageId;
         }
     }
 }

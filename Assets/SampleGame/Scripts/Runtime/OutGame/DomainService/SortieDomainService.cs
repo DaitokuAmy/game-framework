@@ -17,7 +17,7 @@ namespace SampleGame.OutGame.DomainService {
         /// OutGame のモデルストアを受け取る
         /// </summary>
         /// <param name="modelStore">出撃準備のモデルを保持するストア</param>
-        public SortieDomainService(ModelStore modelStore) {
+        internal SortieDomainService(ModelStore modelStore) {
             _modelStore = modelStore;
         }
 

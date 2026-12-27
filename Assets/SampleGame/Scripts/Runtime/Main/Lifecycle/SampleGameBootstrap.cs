@@ -3,6 +3,7 @@ using GameFramework.BootSystem;
 using GameFramework.NavigationSystem;
 using GameFramework;
 using SampleGame.Application;
+using SampleGame.Battle.Lifecycle;
 using SampleGame.Game.Lifecycle;
 using SampleGame.Introduction.Lifecycle;
 using SampleGame.OutGame.Lifecycle;
@@ -65,7 +66,7 @@ namespace SampleGame.Main.Lifecycle {
                                 });
                         });
                     });
-                    // game.AddSession<BattleSessionNode>(AppNavigator.Id.Battle, SetupBattleLifecycle);
+                    game.AddSession<BattleSessionNode>(AppNavigator.Id.Battle);
                 });
             });
 
@@ -85,7 +86,7 @@ namespace SampleGame.Main.Lifecycle {
                                 })
                                 .Connect(AppNavigator.Id.SortieMissionSelect, missionSelect => {
                                     missionSelect.Connect(AppNavigator.Id.SortieDifficultySelect, difficultySelect => {
-                                        // difficultySelect.Connect(AppNavigator.Id.BattleHud);
+                                        difficultySelect.Connect(AppNavigator.Id.Battle);
                                     });
                                 })
                                 .SetGlobalShortcut();

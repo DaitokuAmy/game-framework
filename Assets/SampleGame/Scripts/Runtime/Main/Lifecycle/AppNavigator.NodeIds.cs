@@ -34,7 +34,6 @@ namespace SampleGame.Main.Lifecycle {
             public const int SortieDifficultySelect = 207;
 
             public const int Battle = 300;
-            public const int BattleHud = 301;
             public const int BattlePause = 302;
         }
     }

@@ -6,7 +6,7 @@ namespace SampleGame.OutGame.DomainService {
     /// <summary>
     /// OutGame セッションで利用するモデルを保持する
     /// </summary>
-    public sealed class ModelStore : IDisposable {
+    internal sealed class ModelStore : IDisposable {
         private readonly IdModelStorage<string, MissionModel> _missionModelStorage = new();
 
         /// <summary>出撃準備のモデル</summary>
