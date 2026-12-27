@@ -22,4 +22,20 @@ MonoBehaviour:
     _clip: {fileID: -203655887218126122, guid: 768802db82139354bb15cff19bc1faba, type: 3}
     _inBlend: 0.2
     _outBlend: 0.2
-  _shootMask: {fileID: 31900000, guid: 111df473c1ada9f44b1070a04f92e9ff, type: 2}
+  _reloadAction:
+    _clip: {fileID: -203655887218126122, guid: afb153e52a1cea94b834f368272388d0, type: 3}
+    _inBlend: 0.08
+    _outBlend: 0.1
+  _victoryMotion:
+    _clip: {fileID: -203655887218126122, guid: d72ed8b9a3ea060469bf0d67fad5e5ba, type: 3}
+    _inBlend: 0.22
+    _outBlend: 0
+  _defeatMotion:
+    _clip: {fileID: -203655887218126122, guid: 1bd5beacbf86e0e488e1c1392299bc00, type: 3}
+    _inBlend: 0.2
+    _outBlend: 0
+  _hitReactionAction:
+    _clip: {fileID: -203655887218126122, guid: 114d9fbca12620a488f3a7613f7444dc, type: 3}
+    _inBlend: 0.03
+    _outBlend: 0.07
+  _upperBodyMask: {fileID: 31900000, guid: 111df473c1ada9f44b1070a04f92e9ff, type: 2}

@@ -37,10 +37,14 @@ namespace SampleGameEngine {
         private MotionComponent _motionComponent;
         private CharacterMovementBodyComponent _movementComponent;
         private ActorActionPlayer _actionPlayer;
-        private ActorActionPlayer _shootPlayer;
+        private ActorActionPlayer _weaponPlayer;
+        private ActorActionPlayer _reactionPlayer;
+        private ResultState _resultState;
+        private ReloadState _reloadState;
         private DisposableScope _bindingScope;
         private MotionHandle _motionLayer;
-        private MotionHandle _shootLayer;
+        private MotionHandle _weaponLayer;
+        private MotionHandle _reactionLayer;
         private AnimatorControllerPlayable _locomotion;
         private float _returnBlend;
         private bool _isAirborne;
@@ -121,7 +125,37 @@ namespace SampleGameEngine {
         /// 指定された射撃クリップを再生する
         /// </summary>
         public ActionHandle PlayShootAsync() {
-            return _shootPlayer.PlayActionAsync<ShootState, BattleCharacterActorData.ClipActionInfo>(_data.ShootAction);
+            return _weaponPlayer.PlayActionAsync<ShootState, BattleCharacterActorData.ClipActionInfo>(_data.ShootAction);
+        }
+
+        /// <summary>
+        /// 射撃に割り込み、装填時間に合わせて上半身のクリップを再生する
+        /// </summary>
+        /// <param name="duration">装填時間（秒）</param>
+        public ActionHandle PlayReloadAsync(float duration) {
+            return _weaponPlayer.PlayActionAsync<ReloadState, float>(duration);
+        }
+
+        /// <summary>
+        /// 装填の完了やウェーブ間の補給を装填ステートへ伝える
+        /// </summary>
+        public void EndReload() => _reloadState.Finish();
+
+        /// <summary>
+        /// 武器操作とは独立したレイヤーで被弾の反動を再生する
+        /// </summary>
+        public ActionHandle PlayHitReactionAsync() => _reactionPlayer.PlayActionAsync<HitReactionState>();
+
+        /// <summary>
+        /// 武器操作と被弾、ジャンプを終了し、決着時の姿勢に切り替える
+        /// </summary>
+        /// <param name="won">防衛に成功したか</param>
+        public void ShowResult(bool won) {
+            _reactionPlayer.CancelAction();
+            _weaponPlayer.CancelAction();
+            _resultState.Motion = won ? _data.VictoryMotion : _data.DefeatMotion;
+            _actionPlayer.SetBase<ResultState>();
+            _actionPlayer.CancelAction();
         }
 
         /// <inheritdoc/>
@@ -154,13 +188,20 @@ namespace SampleGameEngine {
         protected override void ActivateInternal(IScope scope) {
             base.ActivateInternal(scope);
             _motionLayer = _motionComponent.CreateExtensionLayer();
-            _shootLayer = _motionComponent.CreateExtensionLayer(additive: true, avatarMask: _data.ShootMask);
+            _weaponLayer = _motionComponent.CreateExtensionLayer(additive: true, avatarMask: _data.UpperBodyMask);
+            _reactionLayer = _motionComponent.CreateExtensionLayer(additive: true, avatarMask: _data.UpperBodyMask);
             _actionPlayer = new ActorActionPlayer();
             _actionPlayer.RegisterBaseState(new LocomotionState(this));
+            _resultState = new ResultState(this);
+            _actionPlayer.RegisterBaseState(_resultState);
             _actionPlayer.RegisterActionState(new JumpState(this));
             _actionPlayer.SetBase<LocomotionState>();
-            _shootPlayer = new ActorActionPlayer();
-            _shootPlayer.RegisterActionState(new ShootState(this));
+            _weaponPlayer = new ActorActionPlayer();
+            _weaponPlayer.RegisterActionState(new ShootState(this));
+            _reloadState = new ReloadState(this);
+            _weaponPlayer.RegisterActionState(_reloadState);
+            _reactionPlayer = new ActorActionPlayer();
+            _reactionPlayer.RegisterActionState(new HitReactionState(this));
         }
 
         /// <inheritdoc/>
@@ -170,10 +211,16 @@ namespace SampleGameEngine {
             _returnBlend = 0.0f;
             var player = _actionPlayer;
             _actionPlayer = null;
-            _shootPlayer?.Dispose();
-            _shootPlayer = null;
-            _shootLayer.Dispose();
-            _shootLayer = default;
+            _resultState = null;
+            _reloadState = null;
+            _reactionPlayer?.Dispose();
+            _reactionPlayer = null;
+            _reactionLayer.Dispose();
+            _reactionLayer = default;
+            _weaponPlayer?.Dispose();
+            _weaponPlayer = null;
+            _weaponLayer.Dispose();
+            _weaponLayer = default;
             _motionLayer.Dispose();
             _motionLayer = default;
             player?.Dispose();
@@ -190,7 +237,8 @@ namespace SampleGameEngine {
         protected override void TickInternal(float deltaTime) {
             base.TickInternal(deltaTime);
             _actionPlayer.Tick(deltaTime);
-            _shootPlayer.Tick(deltaTime);
+            _weaponPlayer.Tick(deltaTime);
+            _reactionPlayer.Tick(deltaTime);
         }
 
         /// <summary>

@@ -43,6 +43,18 @@ namespace SampleGame.Battle.Presentation {
         public void Shoot() => _view.PlayShootAsync();
 
         /// <inheritdoc/>
+        public void Reload(float duration) => _view.PlayReloadAsync(duration);
+
+        /// <inheritdoc/>
+        public void EndReload() => _view.EndReload();
+
+        /// <inheritdoc/>
+        public void ShowResult(bool won) => _view.ShowResult(won);
+
+        /// <inheritdoc/>
+        public void ReactToHit() => _view.PlayHitReactionAsync();
+
+        /// <inheritdoc/>
         public void SetMoveInput(Vector3 input) => _view.SetMoveInput(input);
 
         /// <inheritdoc/>

@@ -32,6 +32,28 @@ namespace SampleGame.Battle.Application {
         void Shoot();
 
         /// <summary>
+        /// 装填の所要時間に合わせて上半身の動きを切り替える
+        /// </summary>
+        /// <param name="duration">装填時間（秒）</param>
+        void Reload(float duration);
+
+        /// <summary>
+        /// 装填の表示を終了する
+        /// </summary>
+        void EndReload();
+
+        /// <summary>
+        /// 戦果の表示中は決着時のポーズを維持する
+        /// </summary>
+        /// <param name="won">防衛に成功したか</param>
+        void ShowResult(bool won);
+
+        /// <summary>
+        /// 武器操作を継続しながら被弾の反動を再生する
+        /// </summary>
+        void ReactToHit();
+
+        /// <summary>
         /// プレイヤーの移動入力を設定する
         /// </summary>
         /// <param name="input">ワールド座標での水平入力。ゼロで減速して停止する</param>

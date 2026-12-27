@@ -27,7 +27,7 @@ namespace SampleGameEngine {
             public void Enter(BattleCharacterActorData.ClipActionInfo args) {
                 _duration = args.Clip.length;
                 _outBlend = args.OutBlend;
-                _playable = _view._shootLayer.Change(args.Clip, args.InBlend);
+                _playable = _view._weaponLayer.Change(args.Clip, args.InBlend);
             }
 
             /// <inheritdoc/>
@@ -36,7 +36,7 @@ namespace SampleGameEngine {
             /// <inheritdoc/>
             public void Exit(ActionPlaybackResult result) {
                 if (result == ActionPlaybackResult.Completed || result == ActionPlaybackResult.Canceled) {
-                    _view._shootLayer.Change(null, _outBlend, autoDispose: false);
+                    _view._weaponLayer.Change(null, _outBlend, autoDispose: false);
                 }
 
                 _playable = default;

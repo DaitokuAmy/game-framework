@@ -35,8 +35,17 @@ namespace SampleGameEngine {
         private ClipActionInfo _jumpAction = new();
         [SerializeField, Tooltip("射撃の表示設定")]
         private ClipActionInfo _shootAction = new();
-        [SerializeField, Tooltip("射撃の加算レイヤーに適用するマスク")]
-        private AvatarMask _shootMask;
+        [SerializeField, Tooltip("装填の表示設定")]
+        private ClipActionInfo _reloadAction = new();
+        [SerializeField, Tooltip("防衛成功の表示設定")]
+        private ClipActionInfo _victoryMotion = new();
+        [SerializeField, Tooltip("作戦失敗の表示設定")]
+        private ClipActionInfo _defeatMotion = new();
+        [SerializeField, Tooltip("被弾の表示設定")]
+        private ClipActionInfo _hitReactionAction = new();
+        [SerializeField, Tooltip("武器操作と被弾の加算レイヤーに適用する上半身マスク")]
+        [UnityEngine.Serialization.FormerlySerializedAs("_shootMask")]
+        private AvatarMask _upperBodyMask;
 
         /// <summary>移動用AnimatorController</summary>
         public RuntimeAnimatorController LocomotionController => _locomotionController;
@@ -46,7 +55,15 @@ namespace SampleGameEngine {
         public ClipActionInfo JumpAction => _jumpAction;
         /// <summary>射撃の表示設定</summary>
         public ClipActionInfo ShootAction => _shootAction;
-        /// <summary>射撃の加算レイヤーに適用するマスク</summary>
-        public AvatarMask ShootMask => _shootMask;
+        /// <summary>装填の表示設定</summary>
+        public ClipActionInfo ReloadAction => _reloadAction;
+        /// <summary>防衛成功の表示設定</summary>
+        public ClipActionInfo VictoryMotion => _victoryMotion;
+        /// <summary>作戦失敗の表示設定</summary>
+        public ClipActionInfo DefeatMotion => _defeatMotion;
+        /// <summary>被弾の表示設定</summary>
+        public ClipActionInfo HitReactionAction => _hitReactionAction;
+        /// <summary>武器操作と被弾の加算レイヤーに適用する上半身マスク</summary>
+        public AvatarMask UpperBodyMask => _upperBodyMask;
     }
 }
