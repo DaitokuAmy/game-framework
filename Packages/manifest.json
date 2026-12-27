@@ -42,6 +42,7 @@
     "com.unity.timeline": "6.7.0",
     "com.unity.ugui": "2.7.0",
     "com.unity.visualscripting": "1.9.13",
+    "jp.co.cyberagent.audioconductor": "https://github.com/CyberAgentGameEntertainment/AudioConductor.git?path=/Packages/AudioConductor#v2.5.1",
     "jp.hadashikick.vcontainer": "https://github.com/hadashiA/VContainer.git?path=VContainer/Assets/VContainer",
     "com.unity.modules.accessibility": "1.0.0",
     "com.unity.modules.adaptiveperformance": "1.0.0",

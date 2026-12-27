@@ -414,6 +414,13 @@
       },
       "url": "https://packages.unity.com"
     },
+    "jp.co.cyberagent.audioconductor": {
+      "version": "https://github.com/CyberAgentGameEntertainment/AudioConductor.git?path=/Packages/AudioConductor#v2.5.1",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {},
+      "hash": "e35687772a3283c6264ecf709b50f9aec8985372"
+    },
     "jp.hadashikick.vcontainer": {
       "version": "https://github.com/hadashiA/VContainer.git?path=VContainer/Assets/VContainer",
       "depth": 0,
