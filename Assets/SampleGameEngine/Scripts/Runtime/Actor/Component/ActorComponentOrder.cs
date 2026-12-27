@@ -5,7 +5,6 @@ namespace SampleGameEngine {
     public enum ActorComponentOrder {
         Move,
         Velocity,
-        Sensor,
-        TimeScale,
+        TimeScale = 3,
     }
 }
