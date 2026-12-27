@@ -37,8 +37,10 @@ namespace SampleGameEngine {
         private MotionComponent _motionComponent;
         private CharacterMovementBodyComponent _movementComponent;
         private ActorActionPlayer _actionPlayer;
+        private ActorActionPlayer _shootPlayer;
         private DisposableScope _bindingScope;
         private MotionHandle _motionLayer;
+        private MotionHandle _shootLayer;
         private AnimatorControllerPlayable _locomotion;
         private float _returnBlend;
         private bool _isAirborne;
@@ -113,7 +115,7 @@ namespace SampleGameEngine {
         /// 指定された射撃クリップを再生する
         /// </summary>
         public ActionHandle PlayShootAsync() {
-            return PlayClipAsync<ShootState>(_data.ShootAction);
+            return _shootPlayer.PlayActionAsync<ShootState, BattleCharacterActorData.ClipActionInfo>(_data.ShootAction);
         }
 
         /// <inheritdoc/>
@@ -146,11 +148,13 @@ namespace SampleGameEngine {
         protected override void ActivateInternal(IScope scope) {
             base.ActivateInternal(scope);
             _motionLayer = _motionComponent.CreateExtensionLayer();
+            _shootLayer = _motionComponent.CreateExtensionLayer(additive: true, avatarMask: _data.ShootMask);
             _actionPlayer = new ActorActionPlayer();
             _actionPlayer.RegisterBaseState(new LocomotionState(this));
             _actionPlayer.RegisterActionState(new JumpState(this));
-            _actionPlayer.RegisterActionState(new ShootState(this));
             _actionPlayer.SetBase<LocomotionState>();
+            _shootPlayer = new ActorActionPlayer();
+            _shootPlayer.RegisterActionState(new ShootState(this));
         }
 
         /// <inheritdoc/>
@@ -160,6 +164,10 @@ namespace SampleGameEngine {
             _returnBlend = 0.0f;
             var player = _actionPlayer;
             _actionPlayer = null;
+            _shootPlayer?.Dispose();
+            _shootPlayer = null;
+            _shootLayer.Dispose();
+            _shootLayer = default;
             _motionLayer.Dispose();
             _motionLayer = default;
             player?.Dispose();
@@ -176,6 +184,7 @@ namespace SampleGameEngine {
         protected override void TickInternal(float deltaTime) {
             base.TickInternal(deltaTime);
             _actionPlayer.Tick(deltaTime);
+            _shootPlayer.Tick(deltaTime);
         }
 
         /// <summary>

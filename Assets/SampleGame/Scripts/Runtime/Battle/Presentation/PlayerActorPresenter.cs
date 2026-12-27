@@ -40,6 +40,9 @@ namespace SampleGame.Battle.Presentation {
         }
 
         /// <inheritdoc/>
+        public void Shoot() => _view.PlayShootAsync();
+
+        /// <inheritdoc/>
         public void SetMoveInput(Vector3 input) => _view.SetMoveInput(input);
 
         /// <inheritdoc/>

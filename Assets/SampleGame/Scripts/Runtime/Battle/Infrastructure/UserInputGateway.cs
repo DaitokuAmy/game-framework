@@ -40,6 +40,7 @@ namespace SampleGame.Battle.Infrastructure {
             _inputSource.BackRequestedEvent.Subscribe(OnBackRequested).RegisterTo(scope);
             _inputSource.MoveChangedEvent.Subscribe(OnMoveChanged).RegisterTo(scope);
             _inputSource.JumpRequestedEvent.Subscribe(_playerUseCase.Jump).RegisterTo(scope);
+            _inputSource.ShootRequestedEvent.Subscribe(_playerUseCase.Shoot).RegisterTo(scope);
             _scheduler.RegisterUpdate(UpdateOrder.Input, Tick).RegisterTo(scope);
             _inputSource.Enable();
         }

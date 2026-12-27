@@ -66,6 +66,16 @@ namespace SampleGame.Battle.Application {
         }
 
         /// <summary>
+        /// 操作対象のプレイヤーに射撃を指示する
+        /// </summary>
+        public void Shoot() {
+            var playerId = _battleDomainService.PlayerId;
+            if (playerId != null && _playerActorCoordinator.TryGetPlayerViewPort(playerId, out var playerViewPort)) {
+                playerViewPort.Shoot();
+            }
+        }
+
+        /// <summary>
         /// 接地の観測結果からプレイヤーの状態と表示を更新する
         /// </summary>
         /// <param name="detectedGround">センサーが足元の床を検出したか</param>

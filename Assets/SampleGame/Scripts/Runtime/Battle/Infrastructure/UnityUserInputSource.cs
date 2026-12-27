@@ -9,6 +9,7 @@ namespace SampleGame.Battle.Infrastructure {
     public sealed class UnityUserInputSource : MonoBehaviour {
         private readonly ObservableEvent _backRequestedEvent = new();
         private readonly ObservableEvent _jumpRequestedEvent = new();
+        private readonly ObservableEvent _shootRequestedEvent = new();
         private readonly ObservableEvent<Vector2> _moveChangedEvent = new();
 
         [SerializeField, Tooltip("Battle の入力アクション")]
@@ -17,12 +18,15 @@ namespace SampleGame.Battle.Infrastructure {
         private InputAction _back;
         private InputAction _move;
         private InputAction _jump;
+        private InputAction _shoot;
         private InputAction _look;
 
         /// <summary>戻る入力の通知</summary>
         public IReadOnlyObservableEvent BackRequestedEvent => _backRequestedEvent;
         /// <summary>ジャンプ入力の通知</summary>
         public IReadOnlyObservableEvent JumpRequestedEvent => _jumpRequestedEvent;
+        /// <summary>射撃入力の通知</summary>
+        public IReadOnlyObservableEvent ShootRequestedEvent => _shootRequestedEvent;
         /// <summary>移動入力の変更通知</summary>
         public IReadOnlyObservableEvent<Vector2> MoveChangedEvent => _moveChangedEvent;
 
@@ -49,6 +53,12 @@ namespace SampleGame.Battle.Infrastructure {
                 _jump = null;
             }
 
+            if (_shoot != null) {
+                _shoot.performed -= OnShoot;
+                _shoot.Dispose();
+                _shoot = null;
+            }
+
             _look?.Dispose();
             _look = null;
         }
@@ -73,11 +83,17 @@ namespace SampleGame.Battle.Infrastructure {
                 _jump.performed += OnJump;
             }
 
+            if (_shoot == null) {
+                _shoot = _inputActionAsset.FindAction("Battle/Shoot", throwIfNotFound: true).Clone();
+                _shoot.performed += OnShoot;
+            }
+
             _look ??= _inputActionAsset.FindAction("Battle/LookAt", throwIfNotFound: true).Clone();
 
             _back.Enable();
             _move.Enable();
             _jump.Enable();
+            _shoot.Enable();
             _look.Enable();
         }
 
@@ -88,6 +104,7 @@ namespace SampleGame.Battle.Infrastructure {
             _back?.Disable();
             _move?.Disable();
             _jump?.Disable();
+            _shoot?.Disable();
             _look?.Disable();
         }
 
@@ -111,6 +128,12 @@ namespace SampleGame.Battle.Infrastructure {
         /// </summary>
         /// <param name="context">Input System が通知したアクションの実行情報</param>
         private void OnJump(InputAction.CallbackContext context) => _jumpRequestedEvent.Invoke();
+
+        /// <summary>
+        /// Shoot Action の実行を通知する
+        /// </summary>
+        /// <param name="context">Input System が通知したアクションの実行情報</param>
+        private void OnShoot(InputAction.CallbackContext context) => _shootRequestedEvent.Invoke();
 
         /// <summary>
         /// 現在の移動入力を通知する

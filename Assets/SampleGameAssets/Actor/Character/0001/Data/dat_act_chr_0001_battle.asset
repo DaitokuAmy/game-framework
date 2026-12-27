@@ -22,3 +22,4 @@ MonoBehaviour:
     _clip: {fileID: -203655887218126122, guid: 768802db82139354bb15cff19bc1faba, type: 3}
     _inBlend: 0.2
     _outBlend: 0.2
+  _shootMask: {fileID: 31900000, guid: 111df473c1ada9f44b1070a04f92e9ff, type: 2}

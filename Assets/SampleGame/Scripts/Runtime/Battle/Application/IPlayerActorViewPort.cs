@@ -27,6 +27,11 @@ namespace SampleGame.Battle.Application {
         void Jump(float speed);
 
         /// <summary>
+        /// 射撃のモーションを再生する
+        /// </summary>
+        void Shoot();
+
+        /// <summary>
         /// プレイヤーの移動入力を設定する
         /// </summary>
         /// <param name="input">ワールド座標での水平入力。ゼロで減速して停止する</param>

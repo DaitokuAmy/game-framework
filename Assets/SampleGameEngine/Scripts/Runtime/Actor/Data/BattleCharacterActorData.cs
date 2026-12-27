@@ -35,6 +35,8 @@ namespace SampleGameEngine {
         private ClipActionInfo _jumpAction = new();
         [SerializeField, Tooltip("射撃の表示設定")]
         private ClipActionInfo _shootAction = new();
+        [SerializeField, Tooltip("射撃の加算レイヤーに適用するマスク")]
+        private AvatarMask _shootMask;
 
         /// <summary>移動用AnimatorController</summary>
         public RuntimeAnimatorController LocomotionController => _locomotionController;
@@ -44,5 +46,7 @@ namespace SampleGameEngine {
         public ClipActionInfo JumpAction => _jumpAction;
         /// <summary>射撃の表示設定</summary>
         public ClipActionInfo ShootAction => _shootAction;
+        /// <summary>射撃の加算レイヤーに適用するマスク</summary>
+        public AvatarMask ShootMask => _shootMask;
     }
 }
