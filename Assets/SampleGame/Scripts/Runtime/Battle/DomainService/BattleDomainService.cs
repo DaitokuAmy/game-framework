@@ -1,3 +1,5 @@
+using System.Numerics;
+using SampleGame.Battle.Domain;
 using SampleGame.Core;
 
 namespace SampleGame.Battle.DomainService {
@@ -12,6 +14,8 @@ namespace SampleGame.Battle.DomainService {
 
         /// <summary>バトルに参加中のプレイヤー ID。バトルが未初期化ならnull</summary>
         public string PlayerId => _modelStore.Player?.Master.Id;
+        /// <summary>プレイヤーの継続移動入力</summary>
+        public Vector2 PlayerMoveInput => _modelStore.Player?.MoveInput ?? Vector2.Zero;
 
         /// <summary>
         /// Battle セッションのモデルストアを受け取る
@@ -30,6 +34,12 @@ namespace SampleGame.Battle.DomainService {
         public void InitializeBattle(IBattleMissionMaster mission, IBattleStageMaster stage, IBattlePlayerMaster player) {
             _modelStore.CreateBattle(mission, stage, player);
         }
+
+        /// <summary>
+        /// 操作中のプレイヤーの移動入力を更新する
+        /// </summary>
+        /// <param name="input">カメラ基準の移動入力</param>
+        public void SetPlayerMoveInput(Vector2 input) => _modelStore.Player?.SetMoveInput(input);
 
         /// <summary>
         /// 現在のプレイヤーの接地状態を更新する
@@ -55,6 +65,18 @@ namespace SampleGame.Battle.DomainService {
         public bool TryStartPlayerJump(out float speed) {
             var started = _modelStore.Player?.TryStartJump() == true;
             speed = started ? JumpSpeed : 0.0f;
+            return started;
+        }
+
+        /// <summary>
+        /// 操作対象の回避を開始する
+        /// </summary>
+        /// <param name="distance">水平移動距離</param>
+        /// <param name="duration">回避動作の秒数</param>
+        public bool TryStartPlayerDodgeRoll(out float distance, out float duration) {
+            var started = _modelStore.Player?.TryStartDodgeRoll() == true;
+            distance = started ? PlayerModel.DodgeRollDistance : 0.0f;
+            duration = started ? PlayerModel.DodgeRollDuration : 0.0f;
             return started;
         }
 

@@ -13,6 +13,12 @@ namespace SampleGame.Core {
         string ThumbnailAssetKey { get; }
         /// <summary>出撃先の BattleStage マスター ID</summary>
         string BattleStageId { get; }
+        /// <summary>突撃機の BattleEnemy ID</summary>
+        string StrikerBattleEnemyId { get; }
+        /// <summary>狙撃機の BattleEnemy ID</summary>
+        string SniperBattleEnemyId { get; }
+        /// <summary>指揮機の BattleEnemy ID</summary>
+        string CommanderBattleEnemyId { get; }
         /// <summary>第一波の機数</summary>
         int InitialCount { get; }
         /// <summary>狙撃機を投入する間隔（機数）</summary>

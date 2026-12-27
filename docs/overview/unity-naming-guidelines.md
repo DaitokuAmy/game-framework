@@ -22,6 +22,7 @@
 | マテリアル | `mat` | `mat_ui_hoge.mat` |
 | Prefab | `pfb` | `pfb_ui_hoge.prefab` |
 | テクスチャ | `tex` | `tex_ps_hoge.tga` |
+| AudioClip | `adc` | `adc_aud_se_battle_shot.wav` |
 | スプライト | `spt` | `spt_ui_hoge.png` |
 | Timeline | `tln` | `tln_cut_oneshot_field_enter_001.playable` |
 

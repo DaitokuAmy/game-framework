@@ -29,8 +29,8 @@ namespace SampleGame.OutGame.Presentation {
         /// </summary>
         /// <param name="role">選択した兵科</param>
         private void ShowEquipment(SortieRole role) {
-            var plan = new SortiePlan(string.Empty, role, 0);
-            View.ShowEquipment(plan.Weapon, plan.Armor, plan.Magazine, plan.Power);
+            var (loadout, weapon) = _sortieUseCase.GetEquipment(role);
+            View.ShowEquipment(weapon.Name, loadout.Armor, weapon.Magazine, weapon.Power);
         }
     }
 }

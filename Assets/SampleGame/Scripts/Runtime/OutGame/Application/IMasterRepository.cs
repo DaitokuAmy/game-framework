@@ -16,5 +16,17 @@ namespace SampleGame.OutGame.Application {
         /// </summary>
         /// <param name="cancellationToken">読み込みを中止するトークン</param>
         UniTask LoadAsync(CancellationToken cancellationToken);
+
+        /// <summary>
+        /// 標準装備のマスターを取得する
+        /// </summary>
+        /// <param name="role">対象の兵科</param>
+        IBattleLoadoutMaster FindBattleLoadout(SortieRole role);
+
+        /// <summary>
+        /// 武器のマスターを取得する
+        /// </summary>
+        /// <param name="id">武器マスターの ID</param>
+        IBattleWeaponMaster FindBattleWeapon(string id);
     }
 }

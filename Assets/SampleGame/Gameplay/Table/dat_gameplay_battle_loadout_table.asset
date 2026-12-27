@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c0d9e0e2744e4a9bb18793636adf7fce, type: 3}
+  m_Name: dat_gameplay_battle_loadout_table
+  m_EditorClassIdentifier: SampleGame.Infrastructure::SampleGame.Infrastructure.BattleLoadoutTableData
+  _records:
+  - _id: 0001
+    _role: 0
+    _armor: 130
+    _battleWeaponId: 0001
+  - _id: 0002
+    _role: 1
+    _armor: 85
+    _battleWeaponId: 0002
+  - _id: 0003
+    _role: 2
+    _armor: 110
+    _battleWeaponId: 0003
+  - _id: 0004
+    _role: 3
+    _armor: 180
+    _battleWeaponId: 0004

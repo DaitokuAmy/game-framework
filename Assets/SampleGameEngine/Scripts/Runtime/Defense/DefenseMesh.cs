@@ -62,20 +62,20 @@ namespace SampleGameEngine {
         /// <param name="z">前後の半径ベクトル</param>
         /// <param name="color">頂点色</param>
         public void Gem(Vector3 center, Vector3 x, Vector3 y, Vector3 z, Color32 color) {
-            int i = _vertices.Count;
+            var i = _vertices.Count;
             _vertices.Add(center + x);
             _vertices.Add(center + z);
             _vertices.Add(center - x);
             _vertices.Add(center - z);
             _vertices.Add(center + y);
             _vertices.Add(center - y);
-            for (int j = 0; j < 6; j++) {
+            for (var j = 0; j < 6; j++) {
                 _colors.Add(color);
                 _uvs.Add(Vector2.zero);
             }
 
-            for (int j = 0; j < 4; j++) {
-                int next = i + (j + 1) % 4;
+            for (var j = 0; j < 4; j++) {
+                var next = i + (j + 1) % 4;
                 Triangle(i + 4, next, i + j);
                 Triangle(i + 5, i + j, next);
             }
@@ -88,7 +88,7 @@ namespace SampleGameEngine {
         /// <param name="radius">半径</param>
         /// <param name="color">発光色</param>
         public void Flare(Vector3 center, float radius, Color32 color) {
-            int first = _vertices.Count;
+            var first = _vertices.Count;
             var right = Vector3.right * radius;
             var up = Vector3.up * radius;
             Quad(center - right - up, center + right - up, center + right + up, center - right + up, color);
@@ -123,8 +123,8 @@ namespace SampleGameEngine {
         /// <param name="sides">分割数</param>
         public void Ring(Vector3 center, float radius, float width, Color32 color, int sides = 32) {
             var last = Vector3.forward;
-            for (int i = 1; i <= sides; i++) {
-                float angle = i * 2.0f * Mathf.PI / sides;
+            for (var i = 1; i <= sides; i++) {
+                var angle = i * 2.0f * Mathf.PI / sides;
                 var next = new Vector3(Mathf.Sin(angle), 0.0f, Mathf.Cos(angle));
                 Quad(center + last * radius, center + last * (radius + width), center + next * (radius + width), center + next * radius, color);
                 last = next;
@@ -140,12 +140,12 @@ namespace SampleGameEngine {
         /// <param name="d">第四頂点</param>
         /// <param name="color">頂点色</param>
         private void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color32 color) {
-            int i = _vertices.Count;
+            var i = _vertices.Count;
             _vertices.Add(a);
             _vertices.Add(b);
             _vertices.Add(c);
             _vertices.Add(d);
-            for (int j = 0; j < 4; j++) {
+            for (var j = 0; j < 4; j++) {
                 _colors.Add(color);
                 _uvs.Add(Vector2.zero);
             }

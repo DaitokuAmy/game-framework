@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Runtime.CompilerServices;
+using GameFramework;
 using GameFramework.CameraSystem;
 using Unity.Cinemachine;
 
@@ -18,7 +19,7 @@ namespace SampleGameEngine {
             public string ReturnKey { get; set; }
         }
 
-        private static readonly ConditionalWeakTable<CinemachineBodyComponent, State> s_states = new();
+        private static ConditionalWeakTable<CinemachineBodyComponent, State> s_states = new();
 
         private string _key;
         private CinemachineBlendDefinition? _enterBlend;
@@ -52,6 +53,7 @@ namespace SampleGameEngine {
             _key = key;
             _enterBlend = blend;
             state.Requests.Add(this);
+            DomainReloadHook.Register(static () => s_states = new());
             return true;
         }
 

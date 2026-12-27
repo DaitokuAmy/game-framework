@@ -31,6 +31,8 @@ namespace SampleGame.Main.Lifecycle {
         /// <inheritdoc/>
         protected override void Configure(IContainerBuilder builder) {
             base.Configure(builder);
+            builder.Register<IAudioAssetRepository, AudioAssetRepository>(Lifetime.Singleton);
+            builder.Register<AudioManager>(Lifetime.Singleton).AsSelf().As<ICueSheetRegistry>();
             builder.Register<IDefenseRecordRepository, DefenseRecordRepository>(Lifetime.Singleton);
             builder.Register<UIScreenFocus>(Lifetime.Singleton);
             builder.Register<UIScreenManager>(Lifetime.Singleton);
@@ -57,6 +59,9 @@ namespace SampleGame.Main.Lifecycle {
         protected override IEnumerator LoadRoutine(TransitionHandle<INavNode> handle, IScope scope) {
             yield return base.LoadRoutine(handle, scope);
 
+            var audioManager = Resolver.Resolve<AudioManager>();
+            yield return audioManager.InitializeAsync(scope.Token).ToCoroutine(exceptionHandler: exception => throw exception);
+            Sound.Bind(audioManager, scope);
             var scheduler = Resolver.Resolve<UpdateScheduler>();
             scheduler.RegisterUpdate(UpdateOrder.UI, _screenManager.Tick).RegisterTo(scope);
             scheduler.RegisterLateUpdate(LateUpdateOrder.UI, _screenManager.LateTick).RegisterTo(scope);

@@ -26,6 +26,9 @@
 | `Description` | `string` | 任意 | 詳細欄に表示する作戦説明。空欄の場合は説明を省略する |
 | `ThumbnailAssetKey` | `string` | 任意 | 指定時は ASCII 数字4桁。ミッション ID とは独立し、別のミッションから同じ画像を参照できる |
 | `BattleStageId` | `string` | 必須 | [BattleStage.Id](battle-stage.md) を参照する |
+| `StrikerBattleEnemyId` | `string` | 必須 | 突撃機の [BattleEnemy.Id](battle-enemy.md)。初期値 0001 |
+| `SniperBattleEnemyId` | `string` | 必須 | 狙撃機の BattleEnemy.Id。初期値 0002 |
+| `CommanderBattleEnemyId` | `string` | 必須 | 指揮機の BattleEnemy.Id。初期値 0003 |
 | `InitialCount` | `int` | 必須 | 第一波の出現機数。1 以上。次の波ごとに 4 機ずつ増える |
 | `SniperInterval` | `int` | 必須 | 狙撃機を混ぜる機数間隔。2 以上 |
 | `ApproachHeight` | `float` | 必須 | 進入時の追加高度。0 以上。中継機に近づくと下がる |
@@ -54,6 +57,6 @@
 
 ## 出撃時のステージ解決
 
-出撃確認で承認したら、確定したミッション ID、兵科、難易度を `SortiePlan` で BattleSession に渡す。Battle Session がミッションとステージのテーブルを読み込み、`BattleMission.BattleStageId` から `BattleStage.AssetKey` を解決して Stage Actor を生成する。同じミッションは全難易度で同じステージを使用する。初期データの `mission_003` と `mission_004` は `stage_003` を共有する。
+出撃確認で承認したら、確定したミッション ID、標準装備 ID、難易度を `SortiePlan` で BattleSession に渡す。Battle Session がミッションとステージのテーブルを読み込み、`BattleMission.BattleStageId` から `BattleStage.AssetKey` を解決して Stage Actor を生成する。同じミッションは全難易度で同じステージを使用する。初期データの `mission_003` と `mission_004` は `stage_003` を共有する。
 
 ステージ表示中は Escape またはゲームパッドの東ボタンで出撃トップに戻り、Stage Actor とシーンを解放する。ステージのロードに失敗した場合はミッション選択を保持して難易度選択に戻る。

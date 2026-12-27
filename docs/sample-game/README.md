@@ -68,7 +68,7 @@
 
 ## 登録と解放
 
-1. [SampleGameBootstrap](../../Assets/SampleGame/Scripts/Runtime/Main/Lifecycle/SampleGameBootstrap.cs) でノードの親子関係と遷移経路を確認する。Main が常駐 UI を持ち、Game の下で OutGame と Battle が切り替わる。
+1. [SampleGameBootstrap](../../Assets/SampleGame/Scripts/Runtime/Common/Lifecycle/SampleGameBootstrap.cs) でノードの親子関係と遷移経路を確認する。Main が常駐 UI を持ち、Game の下で OutGame と Battle が切り替わる。
 2. セッションで使う UseCase、DomainService、ModelStore、Repository、Gateway、Coordinator は `SessionNode.Configure` で登録する。シーンの ServiceInstaller は Inspector で指定した MonoBehaviour の登録に使う。Node の各段階からゲームの操作は UseCase に依頼する。
 3. 有効期間に合わせて購読と Tick を登録し、無効化時に解除する。再表示する View は Bind のたびに前の購読を解除する。イベント名は `…Event` とし、通知元だけが発行できる `ObservableEvent` と読み取り専用の公開口を活用する。
 4. ロードのキャンセル、再入場、シーン終了で、途中まで作ったものも解放できるか確認する。セッションに残す資産と、画面や Actor 単位で破棄するインスタンスは所有者が異なる。[寿命とスコープの判断基準](../overview/design-guidelines.md)

@@ -46,8 +46,8 @@ SampleGame の UI 素材の置き場所と Prefab からの参照をまとめる
 
 ## 防衛戦の HUD
 
-[コンセプトアート](../../design/SignalBreak/battle.png) の配色と出撃画面の見出しをもとに、[HUD の Prefab](../../Assets/SampleGame/UI/Battle/Prefabs/Screen/pfb_ui_battle_defense_hud_screen.prefab) で表示位置とサイズを設定する。[Battle のテクスチャ](../../Assets/SampleGame/UI/Battle/Textures) は計器の枠、アイコンのシート、レーダー盤の 3 枚。アイコンの表示範囲は RawImage の UV Rect で指定する。各ゲージは左端をピボットにして幅を変える。命中、撃破、被弾、装填完了に合わせて照準や数値を短く拡縮する。
+[コンセプトアート](../../design/SignalBreak/battle.png) の配色と出撃画面の見出しをもとに、[HUD の Prefab](../../Assets/SampleGame/UI/Battle/Prefabs/Screen/pfb_ui_battle_hud_screen.prefab) で表示位置とサイズを設定する。[Battle の Sprites](../../Assets/SampleGame/UI/Battle/Sprites) に、装甲・中継局・武器・パルスのアイコン、計器枠、ゲージの背景と残量、レーダー盤と敵マーカー、照準と命中マーカー、戦果の装飾を `spt_ui_battle_*` として個別に置く。Prefab の `Image` で参照し、計器枠とゲージは `Sliced` を指定する。各ゲージは左端をピボットにして幅を変える。命中、撃破、被弾、装填完了に合わせて照準や数値を短く拡縮する。
 
-`BattleSessionNode` が `UIScreenManager` でロードと表示を行い、スコープ終了時にアンロードする。`DefenseHudScreenPresenter` は有効期間中に `DefensePresenter.PresentedEvent` を購読し、カメラから見た相対位置と表示値を `DefenseHudUIScreen` へ渡す。レーダーのマーカーは画面内で再利用する。戦闘終了時は同一画面の Instruments を閉じ、Result に切り替える。
+`BattleSessionNode` が画面をロードし、スコープ終了時にアンロードする。`BattleFlowUseCase` は戦闘中の表示を、`ResultUseCase` は決着後の戦果・演出進行率を `IHudViewModelPort` に渡す。`HudScreenPresenter` は同じインスタンスの読み取り口 `IHudViewModel` を画面に渡す。画面は任務、耐久、武器、レーダー、戦果の 5 つの `UIView` をバインドし、戦闘と戦果の表示を切り替える。各部品が自身のアニメーションを進め、レーダーはマーカーを再利用する。
 
 戦果表示は同じ Screen 内の全画面レイヤーで、`UICornersGradient` で左側に暗いグラデーションを重ねる。カメラ演出に合わせて上下の黒帯を開き、勝敗、得点、ウェーブと撃破数と耐久、帰還操作の順にフェードインする。スコアは表示用の値だけを補間する。進行率の管理は [防衛戦の決着演出](signal-break.md#決着演出) を参照する。

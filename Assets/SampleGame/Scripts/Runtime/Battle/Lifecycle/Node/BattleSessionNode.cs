@@ -3,6 +3,7 @@ using System.Collections;
 using Cysharp.Threading.Tasks;
 using GameFramework;
 using GameFramework.NavigationSystem;
+using GameFramework.VfxSystem;
 using SampleGame.Battle.Application;
 using SampleGame.Battle.DomainService;
 using SampleGame.Battle.Infrastructure;
@@ -22,7 +23,9 @@ namespace SampleGame.Battle.Lifecycle {
         [Inject]
         private SessionUseCase _sessionUseCase;
         [Inject]
-        private DefenseUseCase _defenseUseCase;
+        private BattleFlowUseCase _battleFlowUseCase;
+        [Inject]
+        private ResultUseCase _resultUseCase;
         [Inject]
         private UIScreenManager _screenManager;
 
@@ -49,14 +52,28 @@ namespace SampleGame.Battle.Lifecycle {
             builder.Register<IMasterRepository, MasterRepository>(Lifetime.Scoped);
             builder.Register<IActorAssetRepository, ActorAssetRepository>(Lifetime.Scoped);
             builder.Register<IStageActorCoordinator, StageActorCoordinator>(Lifetime.Scoped);
+            builder.Register<IEnemyActorCoordinator, EnemyActorCoordinator>(Lifetime.Scoped).WithParameter(LoadedScene);
             builder.Register<IPlayerActorCoordinator, PlayerActorCoordinator>(Lifetime.Scoped).WithParameter(LoadedScene);
+            builder.Register<IWeaponActorCoordinator, WeaponActorCoordinator>(Lifetime.Scoped).WithParameter(LoadedScene);
             builder.Register<ICameraActorCoordinator, CameraActorCoordinator>(Lifetime.Scoped).WithParameter(LoadedScene);
             builder.Register<ModelStore>(Lifetime.Scoped);
             builder.Register<BattleDomainService>(Lifetime.Scoped);
             builder.Register<DefenseDomainService>(Lifetime.Scoped);
-            builder.Register<DefensePresenter>(Lifetime.Scoped).AsSelf().As<IDefenseViewPort>();
+            builder.Register<IProjectileViewPort, ProjectilePresenter>(Lifetime.Scoped);
+            builder.Register<IRelayActorCoordinator, RelayActorCoordinator>(Lifetime.Scoped).WithParameter(LoadedScene);
+            builder.Register<VfxManager>(resolver => {
+                var manager = new VfxManager();
+                manager.RegisterLateUpdate(resolver.Resolve<UpdateScheduler>(), (int)LateUpdateOrder.Vfx);
+                return manager;
+            }, Lifetime.Scoped);
+            builder.Register<IBattleConfigRepository, BattleConfigRepository>(Lifetime.Scoped);
+            builder.Register<IBattleEffectViewPort, BattleEffectPresenter>(Lifetime.Scoped);
+            builder.Register<WeaponUseCase>(Lifetime.Scoped);
+            builder.Register<HudViewModel>(Lifetime.Scoped).As<IHudViewModelPort>().As<IHudViewModel>();
             builder.Register<IWeaponSensorGateway, WeaponSensorGateway>(Lifetime.Scoped);
-            builder.Register<DefenseUseCase>(Lifetime.Scoped);
+            builder.Register<WeaponHitUseCase>(Lifetime.Scoped);
+            builder.Register<BattleFlowUseCase>(Lifetime.Scoped);
+            builder.Register<ResultUseCase>(Lifetime.Scoped);
             builder.Register<SessionUseCase>(Lifetime.Scoped);
             builder.Register<PlayerUseCase>(Lifetime.Scoped);
             builder.Register<CameraUseCase>(Lifetime.Scoped);
@@ -69,10 +86,10 @@ namespace SampleGame.Battle.Lifecycle {
         protected override IEnumerator LoadRoutine(TransitionHandle<INavNode> handle, IScope scope) {
             yield return base.LoadRoutine(handle, scope);
 
-            scope.ExpiredEvent += _screenManager.Unload<DefenseHudScreenPresenter>;
+            scope.ExpiredEvent += _screenManager.Unload<HudScreenPresenter>;
             yield return _sessionUseCase.LoadAsync(_plan, scope.Token).ToCoroutine(exceptionHandler: error => throw error);
-            yield return _screenManager.LoadAsync<DefenseHudUIScreen, DefenseHudScreenPresenter>(Resolver, scope.Token).ToCoroutine(exceptionHandler: error => throw error);
-            yield return _screenManager.ShowAsync<DefenseHudScreenPresenter>(true, scope.Token).ToCoroutine(exceptionHandler: error => throw error);
+            yield return _screenManager.LoadAsync<HudUIScreen, HudScreenPresenter>(Resolver, scope.Token).ToCoroutine(exceptionHandler: error => throw error);
+            yield return _screenManager.ShowAsync<HudScreenPresenter>(true, scope.Token).ToCoroutine(exceptionHandler: error => throw error);
         }
 
         /// <inheritdoc/>
@@ -81,7 +98,7 @@ namespace SampleGame.Battle.Lifecycle {
 
             _sessionUseCase.Activate();
             var scheduler = Resolver.Resolve<UpdateScheduler>();
-            scheduler.RegisterUpdate(UpdateOrder.Logic, () => _defenseUseCase.Tick(Time.deltaTime)).RegisterTo(scope);
+            scheduler.RegisterUpdate(UpdateOrder.Logic, Tick).RegisterTo(scope);
         }
 
         /// <inheritdoc/>
@@ -99,9 +116,25 @@ namespace SampleGame.Battle.Lifecycle {
         /// <inheritdoc/>
         protected override void Release() {
             _screenManager = null;
-            _defenseUseCase = null;
+            _resultUseCase = null;
+            _battleFlowUseCase = null;
             _sessionUseCase = null;
             base.Release();
+        }
+
+        /// <summary>
+        /// 戦闘の更新と決着後の更新を切り替える
+        /// </summary>
+        private void Tick() {
+            var seconds = Time.deltaTime;
+            if (_battleFlowUseCase.Finished) {
+                _resultUseCase.Tick(seconds);
+                return;
+            }
+
+            if (_battleFlowUseCase.Tick(seconds)) {
+                _resultUseCase.Start();
+            }
         }
     }
 }

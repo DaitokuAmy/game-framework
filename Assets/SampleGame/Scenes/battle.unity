@@ -130,7 +130,6 @@ GameObject:
   - component: {fileID: 255745379}
   - component: {fileID: 255745381}
   - component: {fileID: 255745380}
-  - component: {fileID: 255745382}
   m_Layer: 0
   m_Name: Root
   m_TagString: Untagged
@@ -166,7 +165,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: SampleGame.Infrastructure::SampleGame.Battle.Infrastructure.BattleServiceInstaller
   _userInputSource: {fileID: 255745381}
-  _defenseView: {fileID: 255745382}
+  _relayPrefab: {fileID: 961626085922795920, guid: 8beeab0b35fe61343a426499118ab528, type: 3}
 --- !u!114 &255745381
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -180,27 +179,6 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: SampleGame.Infrastructure::SampleGame.Battle.Infrastructure.UnityUserInputSource
   _inputActionAsset: {fileID: -944628639613478452, guid: 07a18092f70a147498d1aed2b9dd44c9, type: 3}
---- !u!114 &255745382
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 255745378}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1828ba35810bdaf48a811391daa71a10, type: 3}
-  m_Name:
-  m_EditorClassIdentifier: SampleGameEngine::SampleGameEngine.DefenseView
-  _shader: {fileID: 4800000, guid: 36c35a91665b614408a1c13a305a8cb1, type: 3}
-  _weaponPrefab: {fileID: 2300590754477614409, guid: 934b07095ace73d48af0e2feb558b9fa, type: 3}
-  _dronePrefab: {fileID: 5536662892355556817, guid: 8873d3521c9ad7042adbf857753801b8, type: 3}
-  _strikerArmor: {fileID: 2100000, guid: 2f03e0b06d009a241bf0e6f0bb2461e7, type: 2}
-  _sniperArmor: {fileID: 2100000, guid: 23130a863d358d441a9eaf8ee8caff2f, type: 2}
-  _commanderArmor: {fileID: 2100000, guid: d7deefc1352fb354d813aa4a99e7a14c, type: 2}
-  _flashArmor: {fileID: 2100000, guid: cbc721bd2b61d7d4d91fbfc65126103b, type: 2}
-  _musicSettings: {fileID: 11400000, guid: cbba153aa41821a45b0750a0810655aa, type: 2}
-  _musicCueSheet: {fileID: 11400000, guid: 8bed81a880c95bd4d97038569d9a60a7, type: 2}
 --- !u!1 &1190323338
 GameObject:
   m_ObjectHideFlags: 0

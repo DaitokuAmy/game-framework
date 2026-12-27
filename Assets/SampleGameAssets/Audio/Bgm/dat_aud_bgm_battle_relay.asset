@@ -1,0 +1,54 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a2a166b4c2c548b991995a3cb1b2885, type: 3}
+  m_Name: dat_aud_bgm_battle_relay
+  m_EditorClassIdentifier: AudioConductor::AudioConductor.Core.Models.CueSheetAsset
+  cueSheet:
+    name: bgm_battle_relay
+    throttleType: 0
+    throttleLimit: 0
+    volume: 1
+    pitch: 1
+    pitchInvert: 0
+    referenceSampleRate: 48000
+    cueList:
+    - name: bgm_battle_relay
+      categoryId: 1
+      throttleType: 0
+      throttleLimit: 0
+      volume: 0.42
+      volumeRange: 0
+      pitch: 1
+      pitchRange: 0
+      pitchInvert: 0
+      playType: 0
+      cueId: 1
+      trackList:
+      - name: bgm_battle_relay
+        audioClip: {fileID: 8300000, guid: 97ff044970ac9e9489a7553fc9de6830, type: 3}
+        volume: 1
+        volumeRange: 0
+        pitch: 1
+        pitchRange: 0
+        pitchInvert: 0
+        startSample: 0
+        endSample: 0
+        loopStartSample: 0
+        isLoop: 1
+        randomWeight: 1
+        priority: 32
+        fadeTime: 0
+        id: 8b2eec1b-20b9-4207-8348-d1237236d944
+        colorId:
+      id: 8715a76c-1b83-45b5-bbd8-08114b8d45e6
+      colorId:
+    id: b12d591f-06b0-4fa9-966f-dc0bedfbaba5

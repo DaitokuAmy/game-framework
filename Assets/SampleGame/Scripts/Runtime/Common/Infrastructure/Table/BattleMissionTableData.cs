@@ -24,6 +24,12 @@ namespace SampleGame.Infrastructure {
             private string _thumbnailAssetKey;
             [SerializeField, Tooltip("出撃先の BattleStage マスター ID")]
             private string _battleStageId;
+            [SerializeField, Tooltip("突撃機の BattleEnemy ID")]
+            private string _strikerBattleEnemyId;
+            [SerializeField, Tooltip("狙撃機の BattleEnemy ID")]
+            private string _sniperBattleEnemyId;
+            [SerializeField, Tooltip("指揮機の BattleEnemy ID")]
+            private string _commanderBattleEnemyId;
             [SerializeField, Min(1), Tooltip("第一波の機数")]
             private int _initialCount = 8;
             [SerializeField, Min(2), Tooltip("狙撃機を投入する間隔（機数）")]
@@ -43,6 +49,12 @@ namespace SampleGame.Infrastructure {
             string IBattleMissionMaster.ThumbnailAssetKey => _thumbnailAssetKey;
             /// <inheritdoc/>
             string IBattleMissionMaster.BattleStageId => _battleStageId;
+            /// <inheritdoc/>
+            string IBattleMissionMaster.StrikerBattleEnemyId => _strikerBattleEnemyId;
+            /// <inheritdoc/>
+            string IBattleMissionMaster.SniperBattleEnemyId => _sniperBattleEnemyId;
+            /// <inheritdoc/>
+            string IBattleMissionMaster.CommanderBattleEnemyId => _commanderBattleEnemyId;
             /// <inheritdoc/>
             int IBattleMissionMaster.InitialCount => _initialCount;
             /// <inheritdoc/>

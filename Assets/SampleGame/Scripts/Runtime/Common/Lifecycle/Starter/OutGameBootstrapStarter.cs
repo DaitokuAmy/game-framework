@@ -1,5 +1,4 @@
 using GameFramework.BootSystem;
-using SampleGame.Main.Lifecycle;
 
 namespace SampleGame.Lifecycle {
     /// <summary>

@@ -1,7 +1,6 @@
 using ActionSequencer;
 using GameFramework.ActorSystem;
 using GameFramework.CameraSystem;
-using GameFramework.VfxSystem;
 
 namespace SampleGameEngine {
     /// <summary>
@@ -21,14 +20,6 @@ namespace SampleGameEngine {
             source.BindRangeEventHandler<LookAtMotionCameraRangeEvent, LookAtMotionCameraRangeEventHandler>(handler => { handler.Setup(cameraBody, body.Transform, body.LayeredTime); });
             source.BindRangeEventHandler<SplineCameraRangeEvent, SplineCameraRangeEventHandler>(
                 handler => { handler.Setup(cameraBody, body.Transform, body.LayeredTime); });
-        }
-
-        /// <summary>
-        /// Body用エフェクトイベントのバインド
-        /// </summary>
-        public static void BindBodyEffectEvent(this IReadOnlySequencePlayer self, ActorBody body, VfxManager vfxManager) {
-            self.BindRangeEventHandler<BodyEffectRangeEvent, BodyEffectRangeEventHandler>(handler => handler.Setup(vfxManager, body));
-            self.BindSignalEventHandler<BodyEffectSignalEvent, BodyEffectSignalEventHandler>(handler => handler.Setup(vfxManager, body));
         }
 
         /// <summary>

@@ -11,6 +11,7 @@ description: SampleGame の機能を複数の層に分解する、Session を追
 
 - 同じ機能の通常経路と、解除・再入場の経路をたどる。入力元、成立条件を持つモデル、UseCase の呼び出し順、出力先、所有者を特定する。例は [ミッション選択](../../../docs/architecture/references/mission-selection.md) か [ジャンプ](../../../docs/architecture/references/player-jump.md) を選ぶ。
 - [クラスの配置と公開範囲](../../../docs/sample-game/class-placement.md) で契約と実装を分ける。操作を依頼する側が必要とする機能に絞って Port を定義し、既存の Port で足りるならそこを使う。参照を取れるという理由で Node や Coordinator に処理を集めない。
+- UseCase 同士、DomainService 同士の呼び出しを禁止する。共通処理は同じ層の internal な `…Processor` に置き、各利用元が new して保持する。DI には登録しない。ゲームの状態を UseCase や Processor に置かず、依存先のフィールド名には役割を含める。[クラスの配置](../../../docs/sample-game/class-placement.md) を確認する。
 - モデルは DomainService 内の `internal ModelStore` が生成・保持・解放する。UseCase は DomainService を使う。複数体を扱う場合は、定義を選ぶ ID と実体を選ぶ ID を区別する。
 
 ## セッションに組み込む

@@ -112,6 +112,21 @@ namespace SampleGame.Battle.Infrastructure {
         }
 
         /// <inheritdoc/>
+        public UniTask<GameObject> LoadEnemyPrefabAsync(EnemyPrefabAssetRequest request, CancellationToken cancellationToken = default) {
+            return _assetStorage.LoadAsync<GameObject>(request.Address, cancellationToken);
+        }
+
+        /// <inheritdoc/>
+        public UniTask<BattleWeaponActorData> LoadWeaponDataAsync(BattleWeaponActorDataRequest request, CancellationToken cancellationToken = default) {
+            return _assetStorage.LoadAsync<BattleWeaponActorData>(request.Address, cancellationToken);
+        }
+
+        /// <inheritdoc/>
+        public UniTask<GameObject> LoadWeaponPrefabAsync(WeaponPrefabAssetRequest request, CancellationToken cancellationToken = default) {
+            return _assetStorage.LoadAsync<GameObject>(request.Address, cancellationToken);
+        }
+
+        /// <inheritdoc/>
         public UniTask<GameObject> LoadCameraPrefabAsync(CameraPrefabAssetRequest request, CancellationToken cancellationToken = default) {
             return _assetStorage.LoadAsync<GameObject>(request.Address, cancellationToken);
         }

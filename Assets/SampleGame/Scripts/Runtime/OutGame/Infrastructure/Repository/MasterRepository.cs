@@ -16,6 +16,8 @@ namespace SampleGame.OutGame.Infrastructure {
     public sealed class MasterRepository : IMasterRepository, IDisposable {
         private readonly SimpleAssetStorage _storage = new(AssetUtility.CreateAssetLoaders());
         private BattleMissionTableData _battleMissionTable;
+        private BattleLoadoutTableData _battleLoadoutTable;
+        private BattleWeaponTableData _battleWeaponTable;
 
         /// <inheritdoc/>
         IReadOnlyList<IBattleMissionMaster> IMasterRepository.BattleMissions =>
@@ -24,12 +26,23 @@ namespace SampleGame.OutGame.Infrastructure {
         /// <inheritdoc/>
         void IDisposable.Dispose() {
             _battleMissionTable = null;
+            _battleLoadoutTable = null;
+            _battleWeaponTable = null;
             _storage.Dispose();
         }
 
         /// <inheritdoc/>
         UniTask IMasterRepository.LoadAsync(CancellationToken cancellationToken) =>
-            LoadTableAsync<BattleMissionTableData>("battle_mission", table => _battleMissionTable = table, cancellationToken);
+            UniTask.WhenAll(
+                LoadTableAsync<BattleMissionTableData>("battle_mission", table => _battleMissionTable = table, cancellationToken),
+                LoadTableAsync<BattleLoadoutTableData>("battle_loadout", table => _battleLoadoutTable = table, cancellationToken),
+                LoadTableAsync<BattleWeaponTableData>("battle_weapon", table => _battleWeaponTable = table, cancellationToken));
+
+        /// <inheritdoc/>
+        IBattleLoadoutMaster IMasterRepository.FindBattleLoadout(SortieRole role) => _battleLoadoutTable?.FindByRole(role);
+
+        /// <inheritdoc/>
+        IBattleWeaponMaster IMasterRepository.FindBattleWeapon(string id) => _battleWeaponTable?.FindById(id);
 
         /// <summary>
         /// 指定されたキーのマスターテーブルを読み込み、取得できたテーブルを受け渡す

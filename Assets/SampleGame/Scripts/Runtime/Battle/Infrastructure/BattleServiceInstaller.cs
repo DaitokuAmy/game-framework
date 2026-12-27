@@ -10,13 +10,13 @@ namespace SampleGame.Battle.Infrastructure {
     public sealed class BattleServiceInstaller : ServiceInstaller {
         [SerializeField, Tooltip("Battle の入力を受け取るコンポーネント")]
         private UnityUserInputSource _userInputSource;
-        [SerializeField, Tooltip("防衛戦の描画先")]
-        private DefenseView _defenseView;
+        [SerializeField, Tooltip("防衛地点の中継機")]
+        private BattleRelayDisplayGimmick _relayPrefab;
 
         /// <inheritdoc/>
         protected override void Configure(IContainerBuilder builder) {
             builder.RegisterInstance(_userInputSource);
-            builder.RegisterInstance(_defenseView);
+            builder.RegisterInstance(_relayPrefab);
         }
     }
 }

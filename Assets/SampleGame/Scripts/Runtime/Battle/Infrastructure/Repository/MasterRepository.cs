@@ -17,26 +17,38 @@ namespace SampleGame.Battle.Infrastructure {
         private BattleMissionTableData _battleMissionTable;
         private BattleStageTableData _battleStageTable;
         private BattlePlayerTableData _battlePlayerTable;
+        private BattleLoadoutTableData _battleLoadoutTable;
+        private BattleWeaponTableData _battleWeaponTable;
+        private BattleEnemyTableData _battleEnemyTable;
 
         /// <inheritdoc/>
         void IDisposable.Dispose() {
             _battleMissionTable = null;
             _battleStageTable = null;
             _battlePlayerTable = null;
+            _battleLoadoutTable = null;
+            _battleWeaponTable = null;
+            _battleEnemyTable = null;
             _storage.Dispose();
         }
 
         /// <inheritdoc/>
         async UniTask IMasterRepository.LoadAsync(CancellationToken cancellationToken) {
-            var (battleMissionTable, battleStageTable, battlePlayerTable) = await UniTask.WhenAll(
+            var (battleMissionTable, battleStageTable, battlePlayerTable, battleLoadoutTable, battleWeaponTable, battleEnemyTable) = await UniTask.WhenAll(
                 LoadTableAsync<BattleMissionTableData>("battle_mission", cancellationToken),
                 LoadTableAsync<BattleStageTableData>("battle_stage", cancellationToken),
-                LoadTableAsync<BattlePlayerTableData>("battle_player", cancellationToken));
+                LoadTableAsync<BattlePlayerTableData>("battle_player", cancellationToken),
+                LoadTableAsync<BattleLoadoutTableData>("battle_loadout", cancellationToken),
+                LoadTableAsync<BattleWeaponTableData>("battle_weapon", cancellationToken),
+                LoadTableAsync<BattleEnemyTableData>("battle_enemy", cancellationToken));
 
             cancellationToken.ThrowIfCancellationRequested();
             _battleMissionTable = battleMissionTable;
             _battleStageTable = battleStageTable;
             _battlePlayerTable = battlePlayerTable;
+            _battleLoadoutTable = battleLoadoutTable;
+            _battleWeaponTable = battleWeaponTable;
+            _battleEnemyTable = battleEnemyTable;
         }
 
         /// <inheritdoc/>
@@ -47,6 +59,15 @@ namespace SampleGame.Battle.Infrastructure {
 
         /// <inheritdoc/>
         IBattlePlayerMaster IMasterRepository.FindBattlePlayer(string playerId) => _battlePlayerTable?.FindById(playerId);
+
+        /// <inheritdoc/>
+        IBattleLoadoutMaster IMasterRepository.FindBattleLoadout(string id) => _battleLoadoutTable?.FindById(id);
+
+        /// <inheritdoc/>
+        IBattleWeaponMaster IMasterRepository.FindBattleWeapon(string id) => _battleWeaponTable?.FindById(id);
+
+        /// <inheritdoc/>
+        IBattleEnemyMaster IMasterRepository.FindBattleEnemy(string id) => _battleEnemyTable?.FindById(id);
 
         /// <summary>
         /// 指定されたキーのマスターテーブルを読み込む

@@ -22,6 +22,12 @@ namespace SampleGameEngine {
         [SerializeField, Tooltip("操作不可時の表示や演出")]
         private ButtonDisabledEffect[] _disabledEffects = Array.Empty<ButtonDisabledEffect>();
         
+        [Header("効果音")]
+        [SerializeField, Tooltip("押下音のキューシート名")]
+        private string _clickSoundSheetName;
+        [SerializeField, Tooltip("押下音のキュー名")]
+        private string _clickSoundCueName;
+
         [Header("アニメーション")]
         [SerializeField, Tooltip("タッチ時アニメーション")]
         private TouchAnimation _touchAnimation;
@@ -146,6 +152,7 @@ namespace SampleGameEngine {
         /// <summary>操作可能なときにクリックを通知する</summary>
         private void OnClicked() {
             if (CanClick) {
+                Sound.PlayOneShot(_clickSoundSheetName, _clickSoundCueName);
                 ClickedEvent?.Invoke();
             }
         }

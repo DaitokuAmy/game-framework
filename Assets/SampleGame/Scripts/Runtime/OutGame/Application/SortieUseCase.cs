@@ -23,6 +23,8 @@ namespace SampleGame.OutGame.Application {
         private ISortieViewModelPort _viewModelPort;
         [Inject]
         private IDefenseRecordRepository _recordRepository;
+        [Inject]
+        private IMasterRepository _masterRepository;
 
         private CancellationTokenSource _confirmation;
         private IBattleMissionMaster _previewMissionMaster;
@@ -30,6 +32,16 @@ namespace SampleGame.OutGame.Application {
 
         /// <summary>情報を表示する兵科</summary>
         public SortieRole SelectedRole => _recordRepository.Role;
+
+        /// <summary>
+        /// 兵科に設定された標準装備と主武器を取得する
+        /// </summary>
+        /// <param name="role">選択した兵科</param>
+        public (IBattleLoadoutMaster Loadout, IBattleWeaponMaster Weapon) GetEquipment(SortieRole role) {
+            var loadout = _masterRepository.FindBattleLoadout(role) ?? throw new System.InvalidOperationException($"標準装備がありません: {role}");
+            var weapon = _masterRepository.FindBattleWeapon(loadout.BattleWeaponId) ?? throw new System.InvalidOperationException($"主武器がありません: {loadout.BattleWeaponId}");
+            return (loadout, weapon);
+        }
 
         /// <summary>
         /// 保存された防衛戦の成績を表示する
@@ -42,7 +54,7 @@ namespace SampleGame.OutGame.Application {
         /// 防衛目標と操作を表示する
         /// </summary>
         public void ShowControls() {
-            _dialogNavigator.ShowMessageDialogAsync("中継機を守れ", "移動 WASD / 左スティック　照準 マウス / 右スティック\n射撃 左クリック / RT　パルス 右クリック / LT　装填 R / X\nジャンプ Space / A　撤退 Esc / B", decideText: "確認", cancelText: "戻る").Forget();
+            _dialogNavigator.ShowMessageDialogAsync("中継機を守れ", "移動 WASD / 左スティック　照準 マウス / 右スティック\n射撃 左クリック / RT　パルス 右クリック / LT　装填 R / X\nジャンプ Space / A　回避 左Ctrl / LB　撤退 Esc / B", decideText: "確認", cancelText: "戻る").Forget();
         }
 
         /// <summary>
@@ -129,7 +141,7 @@ namespace SampleGame.OutGame.Application {
 
             var missionId = _domainService.SelectedMissionId;
             if (!string.IsNullOrEmpty(missionId)) {
-                ConfirmDepartureAsync(new SortiePlan(missionId, SelectedRole, difficulty)).Forget();
+                ConfirmDepartureAsync(missionId, difficulty).Forget();
             }
         }
 
@@ -150,14 +162,17 @@ namespace SampleGame.OutGame.Application {
         /// <summary>
         /// 出撃確認の結果を待ち、承認された場合に出撃する
         /// </summary>
-        /// <param name="plan">確定した出撃条件</param>
-        private async UniTaskVoid ConfirmDepartureAsync(SortiePlan plan) {
+        /// <param name="missionId">出撃先のミッション ID</param>
+        /// <param name="difficulty">選択した難易度</param>
+        private async UniTaskVoid ConfirmDepartureAsync(string missionId, int difficulty) {
+            var (loadout, weapon) = GetEquipment(SelectedRole);
+            var plan = new SortiePlan(missionId, loadout.Id, difficulty);
             using var confirmation = new CancellationTokenSource();
             _confirmation = confirmation;
             bool isCanceled;
             bool confirmed;
             try {
-                (isCanceled, confirmed) = await _dialogNavigator.ShowMessageDialogAsync("出撃確認", $"{plan.Rank}　/　{plan.Weapon}　/　装甲 {plan.Armor}\n中継機を守り、全３波を撃退してください。",
+                (isCanceled, confirmed) = await _dialogNavigator.ShowMessageDialogAsync("出撃確認", $"{plan.Rank}　/　{weapon.Name}　/　装甲 {loadout.Armor}\n中継機を守り、全３波を撃退してください。",
                     decideText: "出撃", cancellationToken: confirmation.Token).SuppressCancellationThrow();
             }
             finally {

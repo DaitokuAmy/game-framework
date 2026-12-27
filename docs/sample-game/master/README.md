@@ -22,8 +22,8 @@ SampleGame のマスターデータを新しく定義するときの共通ルー
 
 - ゲーム本体の TableData 型は `SampleGame.Infrastructure` に置く。Core には Application やドメインが使う読み取り専用のマスターインターフェースを置く。View は Core を参照せず、画面には表示に必要な値を ViewModel などを通して渡す。
 - リレーションの解決が不要なら、TableData の `Record` がマスターインターフェースを直接実装できる。別テーブルの参照を解決する必要がある場合は、リポジトリで解決した結果をマスターインターフェースとして公開する。
-- [OutGame の MasterRepository](../../../Assets/SampleGame/Scripts/Runtime/OutGame/Infrastructure/Repository/MasterRepository.cs) は `BattleMissions` を公開する。SessionUseCase がロード後に DomainService へ渡し、表示に必要な値を ViewModelPort へ渡す。サムネイルは `IUIAssetRepository` が必要な時点で取得する。
-- [Battle の MasterRepository](../../../Assets/SampleGame/Scripts/Runtime/Battle/Infrastructure/Repository/MasterRepository.cs) は Mission、Stage、Player をまとめてロードする。SessionUseCase が各マスターを ID で取得し、生成に必要なキーを Coordinator へ、モデル初期化に必要なマスターを DomainService へ渡す。
+- [OutGame の MasterRepository](../../../Assets/SampleGame/Scripts/Runtime/OutGame/Infrastructure/Repository/MasterRepository.cs) は `BattleMissions` と、兵科別の標準装備・武器の取得口を公開する。SessionUseCase がロード後に DomainService へ渡し、表示に必要な値を ViewModelPort へ渡す。サムネイルは `IUIAssetRepository` が必要な時点で取得する。
+- [Battle の MasterRepository](../../../Assets/SampleGame/Scripts/Runtime/Battle/Infrastructure/Repository/MasterRepository.cs) は Mission、Stage、Player、Loadout、Weapon、Enemy をまとめてロードする。SessionUseCase が各マスターを ID で取得し、生成に必要なキーを Coordinator へ、モデル初期化に必要なマスターを DomainService へ渡す。
 - 各セッションの Application に `IMasterRepository` を定義する。Repository は自分の Storage を所有し、セッション終了時に解放する。セッションをまたぐ選択結果は ID で渡し、遷移先で必要な定義を取得する。
 
 ## 命名と ID
@@ -63,5 +63,8 @@ Unity がロードする形式は TableData の `.asset` とする。テーブ�
 - [BattleMission](definitions/battle-mission.md) — 出撃準備で選ぶミッションと出撃先の Stage
 - [BattleStage](definitions/battle-stage.md) — Stage シーンの選択
 - [BattlePlayer](definitions/battle-player.md) — Player に使う Character Prefab と ActorData の組み合わせ
+- [BattleLoadout](definitions/battle-loadout.md) — 兵科別の装甲と主武器
+- [BattleWeapon](definitions/battle-weapon.md) — 主武器の性能と Prefab
+- [BattleEnemy](definitions/battle-enemy.md) — 敵機の耐久・撃破点・判定と Prefab
 
 関連資料 [SampleGame の UI アセット構成](../ui-assets.md)

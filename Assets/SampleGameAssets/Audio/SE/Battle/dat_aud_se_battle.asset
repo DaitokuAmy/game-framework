@@ -1,0 +1,234 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a2a166b4c2c548b991995a3cb1b2885, type: 3}
+  m_Name: dat_aud_se_battle
+  m_EditorClassIdentifier: AudioConductor::AudioConductor.Core.Models.CueSheetAsset
+  cueSheet:
+    name: se_battle
+    throttleType: 0
+    throttleLimit: 0
+    volume: 1
+    pitch: 1
+    pitchInvert: 0
+    referenceSampleRate: 24000
+    cueList:
+    - name: Shot
+      categoryId: 2
+      throttleType: 0
+      throttleLimit: 0
+      volume: 0.24
+      volumeRange: 0
+      pitch: 1
+      pitchRange: 0
+      pitchInvert: 0
+      playType: 0
+      cueId: 1
+      trackList:
+      - name: Shot
+        audioClip: {fileID: 8300000, guid: 91d7984ce7b2f70488dc49533759cee0, type: 3}
+        volume: 1
+        volumeRange: 0
+        pitch: 1
+        pitchRange: 0
+        pitchInvert: 0
+        startSample: 0
+        endSample: 0
+        loopStartSample: 0
+        isLoop: 0
+        randomWeight: 1
+        priority: 128
+        fadeTime: 0
+        id: ff988f9b-4b5e-479d-9c4a-1613793f1fb0
+        colorId:
+      id: 6ade7d45-f94b-4616-bcc9-3d1e7f6382a0
+      colorId:
+    - name: Blast
+      categoryId: 2
+      throttleType: 0
+      throttleLimit: 0
+      volume: 0.48
+      volumeRange: 0
+      pitch: 1
+      pitchRange: 0
+      pitchInvert: 0
+      playType: 0
+      cueId: 2
+      trackList:
+      - name: Blast
+        audioClip: {fileID: 8300000, guid: 257cf92d97a20a148a99a929313ed021, type: 3}
+        volume: 1
+        volumeRange: 0
+        pitch: 1
+        pitchRange: 0
+        pitchInvert: 0
+        startSample: 0
+        endSample: 0
+        loopStartSample: 0
+        isLoop: 0
+        randomWeight: 1
+        priority: 128
+        fadeTime: 0
+        id: 54ef0bea-de98-4262-85bd-bef95c4cd1b3
+        colorId:
+      id: e66f656c-d7ab-4dd8-a9aa-379630d88fba
+      colorId:
+    - name: Pulse
+      categoryId: 2
+      throttleType: 0
+      throttleLimit: 0
+      volume: 0.36
+      volumeRange: 0
+      pitch: 1
+      pitchRange: 0
+      pitchInvert: 0
+      playType: 0
+      cueId: 3
+      trackList:
+      - name: Pulse
+        audioClip: {fileID: 8300000, guid: ef86bb30224095f4bba5ccb2ff9db9a5, type: 3}
+        volume: 1
+        volumeRange: 0
+        pitch: 1
+        pitchRange: 0
+        pitchInvert: 0
+        startSample: 0
+        endSample: 0
+        loopStartSample: 0
+        isLoop: 0
+        randomWeight: 1
+        priority: 128
+        fadeTime: 0
+        id: 750dfa68-21b4-4b65-b8c4-2cfbf2814b04
+        colorId:
+      id: 0a199192-9365-4d95-baa6-ba5068a4af0d
+      colorId:
+    - name: Magazine
+      categoryId: 2
+      throttleType: 0
+      throttleLimit: 0
+      volume: 0.35
+      volumeRange: 0
+      pitch: 1
+      pitchRange: 0
+      pitchInvert: 0
+      playType: 0
+      cueId: 4
+      trackList:
+      - name: Magazine
+        audioClip: {fileID: 8300000, guid: 8f47a93c28b8437409fd27ae5e41c07c, type: 3}
+        volume: 1
+        volumeRange: 0
+        pitch: 1
+        pitchRange: 0
+        pitchInvert: 0
+        startSample: 0
+        endSample: 0
+        loopStartSample: 0
+        isLoop: 0
+        randomWeight: 1
+        priority: 128
+        fadeTime: 0
+        id: e8094488-3290-4ea3-bd47-de079e904016
+        colorId:
+      id: 8a342568-40d4-4780-86d7-a886c2029eda
+      colorId:
+    - name: Bolt
+      categoryId: 2
+      throttleType: 0
+      throttleLimit: 0
+      volume: 0.26
+      volumeRange: 0
+      pitch: 1
+      pitchRange: 0
+      pitchInvert: 0
+      playType: 0
+      cueId: 5
+      trackList:
+      - name: Bolt
+        audioClip: {fileID: 8300000, guid: 4bbc9a646f154004e9a88415228b8375, type: 3}
+        volume: 1
+        volumeRange: 0
+        pitch: 1
+        pitchRange: 0
+        pitchInvert: 0
+        startSample: 0
+        endSample: 0
+        loopStartSample: 0
+        isLoop: 0
+        randomWeight: 1
+        priority: 128
+        fadeTime: 0
+        id: 871c2e55-b774-482e-b01d-e53be1d58856
+        colorId:
+      id: c4c35c1e-d628-44b1-8abc-311223cc4279
+      colorId:
+    - name: Roll
+      categoryId: 2
+      throttleType: 0
+      throttleLimit: 0
+      volume: 0.33
+      volumeRange: 0
+      pitch: 1
+      pitchRange: 0
+      pitchInvert: 0
+      playType: 0
+      cueId: 6
+      trackList:
+      - name: Roll
+        audioClip: {fileID: 8300000, guid: 791e1b5bd99d0a94096c6462c716e682, type: 3}
+        volume: 1
+        volumeRange: 0
+        pitch: 1
+        pitchRange: 0
+        pitchInvert: 0
+        startSample: 0
+        endSample: 0
+        loopStartSample: 0
+        isLoop: 0
+        randomWeight: 1
+        priority: 128
+        fadeTime: 0
+        id: da4dcfbe-ac7f-45eb-8fe2-f0c5e0c2119f
+        colorId:
+      id: b4111b47-16d4-4183-a87f-c0c765be2a4e
+      colorId:
+    - name: Impact
+      categoryId: 2
+      throttleType: 0
+      throttleLimit: 0
+      volume: 0.32
+      volumeRange: 0
+      pitch: 1
+      pitchRange: 0
+      pitchInvert: 0
+      playType: 0
+      cueId: 7
+      trackList:
+      - name: Impact
+        audioClip: {fileID: 8300000, guid: 9a756aa69a3ee884191e43533bc5d574, type: 3}
+        volume: 1
+        volumeRange: 0
+        pitch: 1
+        pitchRange: 0
+        pitchInvert: 0
+        startSample: 0
+        endSample: 0
+        loopStartSample: 0
+        isLoop: 0
+        randomWeight: 1
+        priority: 128
+        fadeTime: 0
+        id: 1f681244-bc8e-48dd-bf5e-6c529f8ecde7
+        colorId:
+      id: 5ce48ed2-9d5a-4f7d-8137-4d4d89fce0d3
+      colorId:
+    id: f9816425-a46a-4e7d-98ca-68e2f2c37673

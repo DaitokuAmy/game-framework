@@ -37,6 +37,7 @@
 | `…Model` | Domain | public `PlayerModel`、`SortieModel` | ゲーム上の状態と、操作が成立する条件を持つ |
 | `ModelStore` | DomainService | internal `ModelStore`。Battle と OutGame に各一つの型 | モデルを内部で生成し、保持・取得・解放する |
 | `…DomainService` | DomainService | public `BattleDomainService`、`SortieDomainService` | Store から対象を取得し、モデルを操作して結果を返す |
+| `…Processor` | Application または DomainService | internal。複数の UseCase または複数の DomainService が利用する手順を、その利用元と同じ層に置く |
 | `…UseCase` | Application | public `PlayerUseCase`、`SortieUseCase` | 一連の操作を実行し、判定結果を各 Port や遷移先へ伝える。イベントの購読は入力元に応じて Presenter や Gateway に置く |
 | `SessionUseCase` | Application | public `SessionUseCase` | 入場準備、有効化、終了処理など、セッション全体の進行を扱う。個別操作は該当する UseCase に置く |
 
@@ -60,7 +61,7 @@
 | `…ActorView`、`…ActorData`、`…BodyComponent` | SampleGameEngine | public `BattleCharacterActorView`、`BattleCharacterActorData`、`CharacterMovementBodyComponent` | Actor の表示・再生、表示用アセット、Body の移動処理を分担する |
 | `…State` | 所有する ActorView の内部 | private `LocomotionState`、`JumpState` | 基礎状態やアクションの再生と後始末を扱う。[成立判定と割り込みの分担](../architecture/actor-actions.md) |
 | `…ScreenPresenter`、`…DialogPresenter`、`…ActorPresenter` | Presentation | public `SortieMissionSelectScreenPresenter`、`MessageDialogPresenter`、`PlayerActorPresenter` | View の Bind・購読を管理し、操作通知を UseCase へ渡す。表示の指示を View の操作に変換する |
-| `I…ViewPort`、`I…Presenter` | Application | public `IPlayerActorViewPort`、`IStageActorPresenter` | 特定の View に対する操作を定義する。`IStageActorPresenter` は `IStageActorViewPort` を継承し、Player の Presenter は ViewPort を直接実装する |
+| `I…ViewPort` | Application | public `IPlayerActorViewPort`、`IStageActorViewPort` | 特定の View に対する操作を定義する。各 Presenter が対応する ViewPort を直接実装する |
 | `I…ViewModelPort` | Application | public `ISortieViewModelPort`、`IPlayerActorViewModelPort` | UseCase が表示用の状態を更新するための操作を定義する |
 | `I…ViewModel`、`IViewModel` | View または SampleGameEngine | public `ISortieMissionSelectViewModel`、`BattleCharacterActorView.IViewModel` | Bind する側が読み取る値と変更通知を定義する |
 | `…ViewModel` | Presentation または SampleGameEngine | public `SortieViewModel`、`PlayerActorViewModel`、`BattleStageActorViewModel` | 更新用と読み取り用の契約をつなぐ型は Presentation。Stage のように Engine 内の表示用に閉じる型は Engine に置ける |
@@ -79,6 +80,12 @@
 
 既存の Node や Coordinator は `public` だが、Application が利用するのは Navigator や Coordinator の契約。新規の具象型を Lifecycle で生成・登録し、他層が契約だけを使うなら `internal` にできる。`public` の基底型や公開メソッドにその型が現れる場合は、公開範囲の整合も確認する。
 
+## UseCase と DomainService の共通処理
+
+- UseCase から別の UseCase を呼ばない。DomainService から別の DomainService も呼ばない。UseCase は必要な DomainService や Port を直接使う。
+- 同じ層で複数のクラスが共有する処理は `internal sealed class …Processor` に切り出す。各利用元で `new` し、フィールドに保持する。Processor の DI 登録や、Processor を介した同種クラスの呼び出しは行わない。[バトルの例](battle.md) では決着と途中撤退で敵機の受け判定を外し、Actor を返却する手順を共有する。
+- フレームをまたぐゲームの状態は Model が持つ。UseCase と Processor には処理の実行に必要な依存先を保持する。フィールド名は `IWeaponSensorGateway` に対する `_weaponSensorGateway` のように、用途と役割が分かる名前にする。
+
 ## 配置を判断する実例
 
 **ミッション選択画面に表示項目を足す場合**
@@ -87,4 +94,4 @@
 
 **プレイヤーの表示に操作を足す場合**
 
-[PlayerActorCoordinator](../../Assets/SampleGame/Scripts/Runtime/Battle/Lifecycle/PlayerActorCoordinator.cs) は ID から ViewPort を返す。[PlayerActorPresenter](../../Assets/SampleGame/Scripts/Runtime/Battle/Presentation/PlayerActorPresenter.cs) が [IPlayerActorViewPort](../../Assets/SampleGame/Scripts/Runtime/Battle/Application/IPlayerActorViewPort.cs) の操作を [BattleCharacterActorView](../../Assets/SampleGameEngine/Scripts/Runtime/Actor/BattleCharacterActorView.cs) に反映する。ジャンプのような再生指示はこの経路を使う。再 Bind 時にも必要な空中状態は [PlayerActorViewModel](../../Assets/SampleGame/Scripts/Runtime/Battle/Presentation/PlayerActorViewModel.cs) に渡す。
+[PlayerActorCoordinator](../../Assets/SampleGame/Scripts/Runtime/Battle/Lifecycle/ActorCoordinator/PlayerActorCoordinator.cs) は ID から ViewPort を返す。[PlayerActorPresenter](../../Assets/SampleGame/Scripts/Runtime/Battle/Presentation/Presenter/PlayerActorPresenter.cs) が [IPlayerActorViewPort](../../Assets/SampleGame/Scripts/Runtime/Battle/Application/ViewPort/IPlayerActorViewPort.cs) の操作を [BattleCharacterActorView](../../Assets/SampleGameEngine/Scripts/Runtime/Actor/View/BattleCharacterActorView.cs) に反映する。ジャンプのような再生指示はこの経路を使う。再 Bind 時にも必要な空中状態は [PlayerActorViewModel](../../Assets/SampleGame/Scripts/Runtime/Battle/Presentation/ViewModel/PlayerActorViewModel.cs) に渡す。

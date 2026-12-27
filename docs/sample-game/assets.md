@@ -56,3 +56,13 @@ Actor/Stage/0001/
 パスの規則は [Prefab とシーンの Request](../../Assets/SampleGameEngine/Scripts/Runtime/AssetRequests.cs) や [キャラクターデータの Request](../../Assets/SampleGameEngine/Scripts/Runtime/Actor/Data/BattleCharacterActorDataRequest.cs) に置く。Repository は読み込みと Storage の寿命を担当する。Coordinator は取得した素材から実体を組み立てる。ゲームのテーブルを参照せずに素材だけでも表示できるようにする。
 
 素材を移すときは `.meta` を一緒に移して GUID を維持する。文字列で解決する Request のアドレス、ロード設定、Prefab・シーンの参照をそれぞれ確認する。
+
+## 防衛戦の機体・武器と環境素材
+
+- [Actor/Enemy/0001](../../Assets/SampleGameAssets/Actor/Enemy/0001) と [Actor/Weapon/0001](../../Assets/SampleGameAssets/Actor/Weapon/0001) では、ID ごとに Prefabs、Meshes、Materials、Textures を分ける。マスターの AssetKey から EnemyPrefabAssetRequest と WeaponPrefabAssetRequest がパスを組み立てる。機種ごとの上書きは [BattleEnemy](master/definitions/battle-enemy.md) を参照する。
+- [Actor/Relay/0001](../../Assets/SampleGameAssets/Actor/Relay/0001) に通信中継機の Prefab、Mesh、Material を置く。Battle シーンの ServiceInstaller が Prefab を参照し、RelayActorCoordinator が ID `0001` で生成する。
+
+- [Actor/Weapon/0001/Data](../../Assets/SampleGameAssets/Actor/Weapon/0001/Data) に DataKey で読み込む武器の ActorData と、そこから直接参照する発射シーケンスを置く。
+- [ParticleSystem](../../Assets/SampleGameAssets/ParticleSystem) のワールド用演出は `World/<用途>/<用途><3桁ID>/pfb_ps_wld_<用途><3桁ID>.prefab` に置く。ループ用の Prefab は末尾に `_lp` を付ける。ワールド用マテリアルは、それを使う用途フォルダか ID フォルダの `Materials` に置く。ID フォルダ内のマテリアル名には演出 ID を含める。たとえば `mat_ps_wld_pulse001_ring` とする。用途をまたいで共有する場合は `World/Materials` に置いてよい。テクスチャは `ParticleSystem/Textures` に置く。ファイル名はマテリアルが `mat_ps_wld_`、テクスチャが `tex_ps_` で始まる。ParticleSystem 用メッシュは `ParticleSystem/Meshes` に置く。外部素材を調整するときは依存先も複製し、元の配布フォルダに参照を残さない。
+- [Projectile/Bullet/tracer/tracer001](../../Assets/SampleGameAssets/Projectile/Bullet/tracer/tracer001) に弾の Prefab と Materials を置く。飛翔体は武器本体と独立して管理する。
+- [Environment/Prop/001](../../Assets/SampleGameAssets/Environment/Prop/001) に建物・車両・岩などの共通部品、[Environment/Sky](../../Assets/SampleGameAssets/Environment/Sky) に遠景を置く。Field の Prefab は共通部品を配置し、Stage のシーンで使用する。ゲーム固有の Shader は [SampleGameEngine/Shaders](../../Assets/SampleGameEngine/Shaders) に置く。

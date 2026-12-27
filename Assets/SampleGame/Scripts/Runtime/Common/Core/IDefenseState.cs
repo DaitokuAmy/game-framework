@@ -8,6 +8,8 @@ namespace SampleGame.Core {
     public interface IDefenseState {
         /// <summary>出撃条件</summary>
         SortiePlan Plan { get; }
+        /// <summary>出撃時に確定した装備と敵編成</summary>
+        DefenseRoster Roster { get; }
         /// <summary>中継機の基準点</summary>
         Vector3 Relay { get; }
         /// <summary>進行中の波</summary>
@@ -20,12 +22,16 @@ namespace SampleGame.Core {
         int Integrity { get; }
         /// <summary>プレイヤーの残り装甲</summary>
         int Armor { get; }
+        /// <summary>プレイヤーが回避動作中か</summary>
+        bool IsDodging { get; }
         /// <summary>残弾数</summary>
         int Ammo { get; }
         /// <summary>装填完了までの秒数</summary>
         float Reload { get; }
         /// <summary>パルスの再使用までの秒数</summary>
         float Pulse { get; }
+        /// <summary>パルスの効果半径（m）</summary>
+        float PulseRadius { get; }
         /// <summary>撃破数</summary>
         int Kills { get; }
         /// <summary>得点</summary>
@@ -40,10 +46,10 @@ namespace SampleGame.Core {
         bool Hit { get; }
         /// <summary>パルスを使用したか</summary>
         bool Discharged { get; }
-        /// <summary>射撃の終点</summary>
-        Vector3 Impact { get; }
+        /// <summary>この更新で退場した個体 ID</summary>
+        IReadOnlyList<int> RemovedEnemyIds { get; }
         /// <summary>飛行中の機体</summary>
-        IReadOnlyList<DroneContact> Drones { get; }
+        IReadOnlyList<IEnemyState> Enemies { get; }
         /// <summary>この更新での爆発地点</summary>
         IReadOnlyList<Vector3> Explosions { get; }
     }
