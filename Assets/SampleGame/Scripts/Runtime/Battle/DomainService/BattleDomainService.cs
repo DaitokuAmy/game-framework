@@ -16,12 +16,13 @@ namespace SampleGame.Battle.DomainService {
         }
 
         /// <summary>
-        /// 確定したミッションとステージからバトルのモデルを初期化する
+        /// 確定したミッション、ステージ、プレイヤーからバトルのモデルを初期化する
         /// </summary>
         /// <param name="mission">出撃先として確定したミッション</param>
         /// <param name="stage">生成が完了したステージ</param>
-        public void InitializeBattle(IBattleMissionMaster mission, IBattleStageMaster stage) {
-            _modelStore.CreateBattle(mission, stage);
+        /// <param name="player">バトルに参加するプレイヤーのマスター</param>
+        public void InitializeBattle(IBattleMissionMaster mission, IBattleStageMaster stage, IBattlePlayerMaster player) {
+            _modelStore.CreateBattle(mission, stage, player);
         }
 
         /// <summary>

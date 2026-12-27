@@ -10,29 +10,33 @@ using UnityEngine;
 
 namespace SampleGame.Battle.Infrastructure {
     /// <summary>
-    /// バトルセッションで使うミッションとステージのマスターを保持する
+    /// バトルセッションで使うミッション、ステージ、プレイヤーのマスターを保持する
     /// </summary>
     public sealed class MasterRepository : IMasterRepository, IDisposable {
         private readonly SimpleAssetStorage _storage = new(AssetUtility.CreateAssetLoaders());
         private BattleMissionTableData _battleMissionTable;
         private BattleStageTableData _battleStageTable;
+        private BattlePlayerTableData _battlePlayerTable;
 
         /// <inheritdoc/>
         void IDisposable.Dispose() {
             _battleMissionTable = null;
             _battleStageTable = null;
+            _battlePlayerTable = null;
             _storage.Dispose();
         }
 
         /// <inheritdoc/>
         async UniTask IMasterRepository.LoadAsync(CancellationToken cancellationToken) {
-            var (battleMissionTable, battleStageTable) = await UniTask.WhenAll(
+            var (battleMissionTable, battleStageTable, battlePlayerTable) = await UniTask.WhenAll(
                 LoadTableAsync<BattleMissionTableData>("battle_mission", cancellationToken),
-                LoadTableAsync<BattleStageTableData>("battle_stage", cancellationToken));
+                LoadTableAsync<BattleStageTableData>("battle_stage", cancellationToken),
+                LoadTableAsync<BattlePlayerTableData>("battle_player", cancellationToken));
 
             cancellationToken.ThrowIfCancellationRequested();
             _battleMissionTable = battleMissionTable;
             _battleStageTable = battleStageTable;
+            _battlePlayerTable = battlePlayerTable;
         }
 
         /// <inheritdoc/>
@@ -40,6 +44,9 @@ namespace SampleGame.Battle.Infrastructure {
 
         /// <inheritdoc/>
         IBattleStageMaster IMasterRepository.FindBattleStage(string battleStageId) => _battleStageTable?.FindById(battleStageId);
+
+        /// <inheritdoc/>
+        IBattlePlayerMaster IMasterRepository.FindBattlePlayer(string playerId) => _battlePlayerTable?.FindById(playerId);
 
         /// <summary>
         /// 指定されたキーのマスターテーブルを読み込む

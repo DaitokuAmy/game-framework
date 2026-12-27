@@ -7,13 +7,20 @@ using VContainer;
 
 namespace SampleGame.Battle.Application {
     /// <summary>
-    /// バトル開始時にミッションからステージを解決し、Stage Actor を用意する
+    /// バトル開始時にミッションを解決し、ステージとプレイヤーを用意する
     /// </summary>
     public sealed class SessionUseCase {
+        /// <summary>バトル開始時に選択するプレイヤーマスターの ID</summary>
+        private const string BattlePlayerId = "player_001";
+        /// <summary>プレイヤーのスポーン地点を示すステージ Locator キー</summary>
+        private const string PlayerSpawnLocatorKey = "player_spawn";
+
         [Inject]
         private IMasterRepository _masterRepository;
         [Inject]
         private IStageActorCoordinator _stageActorCoordinator;
+        [Inject]
+        private IPlayerActorCoordinator _playerActorCoordinator;
         [Inject]
         private BattleDomainService _battleDomainService;
         [Inject]
@@ -22,7 +29,7 @@ namespace SampleGame.Battle.Application {
         private IAppNavigator _appNavigator;
 
         /// <summary>
-        /// 確定したミッションのステージを読み込む
+        /// 確定したミッションのステージとプレイヤーを読み込む
         /// </summary>
         /// <param name="missionId">確定したミッションの ID</param>
         /// <param name="cancellationToken">読み込みを中止するトークン</param>
@@ -40,9 +47,19 @@ namespace SampleGame.Battle.Application {
                 throw new InvalidOperationException($"ステージのアセットキーが設定されていません: {mission.BattleStageId}");
             }
 
+            var player = _masterRepository.FindBattlePlayer(BattlePlayerId);
+            if (player == null || string.IsNullOrWhiteSpace(player.AssetKey) || string.IsNullOrWhiteSpace(player.DataKey)) {
+                throw new InvalidOperationException($"プレイヤーのアセットキーまたはデータキーが設定されていません: {BattlePlayerId}");
+            }
+
             await _stageActorCoordinator.CreateAsync(stage.AssetKey, cancellationToken);
+            if (!_stageActorCoordinator.TryGetStageViewPort(out var stageViewPort) || !stageViewPort.TryGetLocatorPose(PlayerSpawnLocatorKey, out var playerSpawn)) {
+                throw new InvalidOperationException($"ステージにプレイヤーのスポーン地点がありません: {stage.Id}");
+            }
+
+            await _playerActorCoordinator.CreateAsync(player.Id, player.AssetKey, player.DataKey, playerSpawn, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
-            _battleDomainService.InitializeBattle(mission, stage);
+            _battleDomainService.InitializeBattle(mission, stage, player);
         }
 
         /// <summary>
@@ -50,6 +67,10 @@ namespace SampleGame.Battle.Application {
         /// </summary>
         public void Activate() {
             _stageActorCoordinator.Activate();
+            if (_playerActorCoordinator.TryGetPlayerViewModelPort(BattlePlayerId, out var playerViewModelPort)) {
+                playerViewModelPort.SetBodyActive(true);
+            }
+
             _userInputGateway.Enable();
         }
 
@@ -58,13 +79,18 @@ namespace SampleGame.Battle.Application {
         /// </summary>
         public void Deactivate() {
             _userInputGateway.Disable();
+            if (_playerActorCoordinator.TryGetPlayerViewModelPort(BattlePlayerId, out var playerViewModelPort)) {
+                playerViewModelPort.SetBodyActive(false);
+            }
+
             _stageActorCoordinator.Deactivate();
         }
 
         /// <summary>
-        /// ステージとバトルのモデルを解放する
+        /// プレイヤー、ステージ、バトルのモデルを解放する
         /// </summary>
         public void Unload() {
+            _playerActorCoordinator.Delete(BattlePlayerId);
             _stageActorCoordinator.Delete();
             _battleDomainService.ClearBattle();
         }

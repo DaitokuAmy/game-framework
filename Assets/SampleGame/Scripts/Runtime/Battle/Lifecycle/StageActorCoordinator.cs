@@ -35,6 +35,12 @@ namespace SampleGame.Battle.Lifecycle {
         }
 
         /// <inheritdoc/>
+        public bool TryGetStageViewPort(out IStageActorViewPort viewPort) {
+            viewPort = _actorManager.TryGetActor(StageActorId, out var actor) ? actor.GetPresenter<IStageActorViewPort>() : null;
+            return viewPort != null;
+        }
+
+        /// <inheritdoc/>
         public async UniTask CreateAsync(string stageAssetKey, CancellationToken cancellationToken = default) {
             if (_disposed) {
                 throw new ObjectDisposedException(nameof(StageActorCoordinator));
@@ -65,9 +71,11 @@ namespace SampleGame.Battle.Lifecycle {
             _actorBody = new ActorBody(root);
             var actor = _actorManager.CreateActor(StageActorId);
             actor.SetBody(_actorBody);
-            actor.SetViewModel(new BattleStageActorViewModel());
-            actor.SetPresenter(new StageActorPresenter());
-            actor.SetView(new BattleStageActorView());
+            var viewModel = new BattleStageActorViewModel();
+            var view = new BattleStageActorView();
+            actor.SetViewModel(viewModel);
+            actor.SetPresenter(new StageActorPresenter(view, viewModel));
+            actor.SetView(view);
             actor.SetActive(true);
         }
 

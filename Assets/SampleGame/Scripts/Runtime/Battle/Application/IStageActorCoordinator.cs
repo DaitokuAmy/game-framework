@@ -7,6 +7,13 @@ namespace SampleGame.Battle.Application {
     /// </summary>
     public interface IStageActorCoordinator {
         /// <summary>
+        /// 生成済み Stage Actor の ViewPort を取得する
+        /// </summary>
+        /// <param name="viewPort">取得した Stage Actor の ViewPort</param>
+        /// <returns>ViewPort を取得できた場合は true</returns>
+        bool TryGetStageViewPort(out IStageActorViewPort viewPort);
+
+        /// <summary>
         /// ステージシーンを読み込み、Stage Actor を生成する
         /// </summary>
         /// <param name="stageAssetKey">Stage Actor のアセットキー</param>

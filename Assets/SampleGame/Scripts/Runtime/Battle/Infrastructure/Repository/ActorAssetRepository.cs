@@ -106,6 +106,11 @@ namespace SampleGame.Battle.Infrastructure {
             return _assetStorage.LoadAsync<BattleCharacterActorData>(request.Address, cancellationToken);
         }
 
+        /// <inheritdoc/>
+        public UniTask<GameObject> LoadCharacterPrefabAsync(CharacterPrefabAssetRequest request, CancellationToken cancellationToken = default) {
+            return _assetStorage.LoadAsync<GameObject>(request.Address, cancellationToken);
+        }
+
         /// <summary>
         /// ロードしたステージシーンの所有権を解放する
         /// </summary>

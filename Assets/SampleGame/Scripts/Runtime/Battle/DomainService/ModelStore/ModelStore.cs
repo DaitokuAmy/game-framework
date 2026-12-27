@@ -11,22 +11,25 @@ namespace SampleGame.Battle.DomainService {
         public MissionModel Mission { get; private set; }
         /// <summary>生成が完了したステージのモデル</summary>
         public StageModel Stage { get; private set; }
+        /// <summary>バトルに参加するプレイヤーのモデル</summary>
+        public PlayerModel Player { get; private set; }
 
         /// <inheritdoc/>
         public void Dispose() => ClearBattle();
 
         /// <summary>
-        /// 開始するバトルのミッションとステージのモデルを生成して保持する
+        /// 開始するバトルのミッション、ステージ、プレイヤーのモデルを生成して保持する
         /// </summary>
         /// <param name="mission">確定したミッションのマスター</param>
         /// <param name="stage">生成が完了したステージのマスター</param>
-        public void CreateBattle(IBattleMissionMaster mission, IBattleStageMaster stage) {
-            (Mission, Stage) = (new MissionModel(mission), new StageModel(stage));
+        /// <param name="player">バトルに参加するプレイヤーのマスター</param>
+        public void CreateBattle(IBattleMissionMaster mission, IBattleStageMaster stage, IBattlePlayerMaster player) {
+            (Mission, Stage, Player) = (new MissionModel(mission), new StageModel(stage), new PlayerModel(player));
         }
 
         /// <summary>
         /// 保持しているバトルのモデルを解放する
         /// </summary>
-        public void ClearBattle() => (Mission, Stage) = (null, null);
+        public void ClearBattle() => (Mission, Stage, Player) = (null, null, null);
     }
 }

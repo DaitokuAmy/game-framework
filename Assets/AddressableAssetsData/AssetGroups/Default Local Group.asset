@@ -15,6 +15,18 @@ MonoBehaviour:
   m_GroupName: Default Local Group
   m_GUID: 8def2611f049b7145a6b63603d6050eb
   m_SerializeEntries:
+  - m_GUID: 16899240bbab08047a01a85516206b96
+    m_Address: Assets/SampleGame/Gameplay/Table/dat_gameplay_battle_player_table.asset
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid:
+  - m_GUID: 61817020045958f40bbaf6bc5e19ee38
+    m_Address: Assets/SampleGameAssets/Actor/Character/0001/Data/dat_act_chr_0001_battle.asset
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid:
   - m_GUID: 0dcb9b1a4603b8f4ba38d55dc7da2f35
     m_Address: Assets/SampleGameAssets/Actor/Stage/0002/Scenes/scn_act_stg_0002_battle.unity
     m_ReadOnly: 0
@@ -189,7 +201,7 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
-  - m_GUID: e90cc77ab40acd7449c212852d734a25
+  - m_GUID: 0f8ddbc99a73bc34395735cd13b40e7f
     m_Address: Assets/SampleGameAssets/Actor/Character/0001/Prefabs/pfb_act_chr_0001_00.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []

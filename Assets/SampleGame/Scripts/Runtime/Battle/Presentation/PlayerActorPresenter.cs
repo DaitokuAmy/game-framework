@@ -1,0 +1,43 @@
+using System;
+using GameFramework;
+using GameFramework.ActorSystem;
+using SampleGame.Battle.Application;
+using SampleGameEngine;
+
+namespace SampleGame.Battle.Presentation {
+    /// <summary>
+    /// プレイヤー Actor の表示ポートを提供する Presenter
+    /// </summary>
+    public sealed class PlayerActorPresenter : IPlayerActorViewPort, IActorPresenter {
+        private readonly DisposableScope _bindingScope = new();
+        private readonly BattleCharacterActorView _view;
+        private readonly BattleCharacterActorView.IViewModel _viewModel;
+
+        /// <summary>
+        /// プレイヤーの表示と表示状態を受け取る
+        /// </summary>
+        /// <param name="view">プレイヤー Actor の View</param>
+        /// <param name="viewModel">プレイヤー Actor の表示状態</param>
+        public PlayerActorPresenter(BattleCharacterActorView view, BattleCharacterActorView.IViewModel viewModel) {
+            _view = view;
+            _viewModel = viewModel;
+        }
+
+        /// <inheritdoc/>
+        void IActorLifecycle.Activate() => _view.Bind(_viewModel, _bindingScope);
+
+        /// <inheritdoc/>
+        void IActorLifecycle.Deactivate() => _bindingScope.Clear();
+
+        /// <inheritdoc/>
+        void IActorPresenter.Tick(float deltaTime) {
+        }
+
+        /// <inheritdoc/>
+        void IActorPresenter.LateTick(float deltaTime) {
+        }
+
+        /// <inheritdoc/>
+        void IDisposable.Dispose() => _bindingScope.Dispose();
+    }
+}

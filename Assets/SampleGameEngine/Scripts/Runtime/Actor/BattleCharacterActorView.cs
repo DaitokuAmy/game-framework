@@ -22,6 +22,8 @@ namespace SampleGameEngine {
         public interface IViewModel {
             /// <summary>ゲーム側が確定した空中状態</summary>
             IReadOnlyObservableProperty<bool> IsAirborne { get; }
+            /// <summary>Bodyのアクティブ状態</summary>
+            IReadOnlyObservableProperty<bool> IsBodyActive { get; }
         }
 
         private readonly BattleCharacterActorData _data;
@@ -29,7 +31,7 @@ namespace SampleGameEngine {
         private MotionComponent _motionComponent;
         private CharacterMovementBodyComponent _movementComponent;
         private ActorActionPlayer _actionPlayer;
-        private IDisposable _viewModelSubscription;
+        private DisposableScope _bindingScope;
         private MotionHandle _motionLayer;
         private AnimatorControllerPlayable _locomotion;
         private float _returnBlend;
@@ -49,13 +51,16 @@ namespace SampleGameEngine {
         }
 
         /// <summary>
-        /// 現在値を反映し、空中状態の変更を購読する
+        /// 現在の表示状態を反映し、変更を購読する
         /// </summary>
         /// <param name="viewModel">購読する表示状態</param>
         /// <param name="scope">購読の寿命</param>
         public void Bind(IViewModel viewModel, IScope scope) {
-            _viewModelSubscription?.Dispose();
-            _viewModelSubscription = viewModel.IsAirborne.Subscribe(SetAirborne).RegisterTo(scope);
+            ClearBinding();
+            var bindingScope = new DisposableScope().RegisterTo(scope);
+            _bindingScope = bindingScope;
+            viewModel.IsAirborne.Subscribe(SetAirborne).RegisterTo(bindingScope);
+            viewModel.IsBodyActive.Subscribe(Body.SetActive).RegisterTo(bindingScope);
         }
 
         /// <summary>
@@ -177,11 +182,11 @@ namespace SampleGameEngine {
         }
 
         /// <summary>
-        /// 購読を解除して空中表示を初期化する
+        /// ViewModelの購読を解除する
         /// </summary>
         private void ClearBinding() {
-            _viewModelSubscription?.Dispose();
-            _viewModelSubscription = null;
+            _bindingScope?.Dispose();
+            _bindingScope = null;
             _isAirborne = false;
         }
 

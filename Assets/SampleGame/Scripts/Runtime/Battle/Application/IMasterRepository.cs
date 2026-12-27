@@ -24,5 +24,11 @@ namespace SampleGame.Battle.Application {
         /// </summary>
         /// <param name="battleStageId">ミッションが参照するステージ ID</param>
         IBattleStageMaster FindBattleStage(string battleStageId);
+
+        /// <summary>
+        /// プレイヤー ID に対応するマスターを取得する
+        /// </summary>
+        /// <param name="playerId">プレイヤーマスターの ID</param>
+        IBattlePlayerMaster FindBattlePlayer(string playerId);
     }
 }

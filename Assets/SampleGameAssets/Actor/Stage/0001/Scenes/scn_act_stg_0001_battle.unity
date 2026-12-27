@@ -247,6 +247,7 @@ Transform:
   - {fileID: 1279413383}
   - {fileID: 8550789838830208696}
   - {fileID: 120740841}
+  - {fileID: 1425712048}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1279413381
@@ -282,6 +283,53 @@ Transform:
   - {fileID: 1680490009}
   m_Father: {fileID: 211097780}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1425712047
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1425712048}
+  - component: {fileID: 1425712049}
+  m_Layer: 0
+  m_Name: PlayerSpawn
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1425712048
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1425712047}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 0.96444064, z: -0, w: 0.26429954}
+  m_LocalPosition: {x: 1.9999998, y: 0.05, z: -3}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 211097780}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1425712049
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1425712047}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 48c0313b2ddff3c4b95eeef29c12dae9, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: GameFramework::GameFramework.ActorSystem.LocatorParts
+  _locatorInfos:
+  - key: player_spawn
+    transform: {fileID: 1425712048}
 --- !u!1 &1680490008
 GameObject:
   m_ObjectHideFlags: 0
