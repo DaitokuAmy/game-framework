@@ -347,6 +347,10 @@ namespace GameFramework.ProjectileSystem {
 
             /// <inheritdoc/>
             protected override void StopImmediateInternal() {
+                if (Projectile is UnityEngine.Object instance && instance == null) {
+                    return;
+                }
+
                 Projectile.StopImmediate();
 
                 var nextPos = Projectile.transform.position;
@@ -428,6 +432,10 @@ namespace GameFramework.ProjectileSystem {
 
             /// <inheritdoc/>
             protected override void StopImmediateInternal() {
+                if (Projectile is UnityEngine.Object instance && instance == null) {
+                    return;
+                }
+
                 var controller = Projectile.Controller;
                 _collisionRay.origin = controller.TailPosition;
                 _collisionRay.direction = controller.HeadPosition - controller.TailPosition;

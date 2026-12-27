@@ -87,7 +87,7 @@ namespace GameFramework.ProjectileSystem {
 
         /// <inheritdoc/>
         void IDisposable.Dispose() {
-            if (gameObject == null) {
+            if (this == null) {
                 return;
             }
 
@@ -110,7 +110,7 @@ namespace GameFramework.ProjectileSystem {
 
         /// <inheritdoc/>
         void IBeamProjectile.SetActive(bool active) {
-            if (gameObject == null) {
+            if (this == null) {
                 return;
             }
 
