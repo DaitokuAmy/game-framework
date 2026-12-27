@@ -13,7 +13,7 @@ namespace SampleGame.OutGame.Application {
         [Inject]
         private IMasterRepository _masterRepository;
         [Inject]
-        private IDefenseRecordRepository _records;
+        private IDefenseRecordRepository _recordRepository;
         [Inject]
         private SortieDomainService _sortieDomainService;
         [Inject]
@@ -35,7 +35,7 @@ namespace SampleGame.OutGame.Application {
 
             var missionMasters = _sortieDomainService.GetMissionMasters();
             var names = missionMasters.Select(master => master.Name).ToArray();
-            _sortieViewModelPort.SetRole(_records.Role);
+            _sortieViewModelPort.SetRole(_recordRepository.Role);
             _sortieViewModelPort.SetMissionList(names, names.Length > 0 ? 0 : -1);
             if (names.Length == 0) {
                 _sortieViewModelPort.SetMissionPreview("ミッション選択", "選択できるミッションがありません。", null);

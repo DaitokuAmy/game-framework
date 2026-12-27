@@ -22,6 +22,7 @@ namespace SampleGameEngine {
 
         private CharacterController _characterController;
         private Vector3 _moveInput;
+        private Vector3 _aimDirection;
         private Vector3 _horizontalVelocity;
         private float _moveSpeed;
         private float _gravity;
@@ -67,10 +68,17 @@ namespace SampleGameEngine {
         }
 
         /// <summary>
-        /// 水平入力と移動速度を初期化する
+        /// 移動と独立した照準方向を設定する
+        /// </summary>
+        /// <param name="direction">ワールド方向。ゼロなら移動方向へ向く</param>
+        public void SetAimDirection(Vector3 direction) => _aimDirection = Vector3.ProjectOnPlane(direction, Vector3.up).normalized;
+
+        /// <summary>
+        /// 水平入力と照準方向、移動速度を初期化する
         /// </summary>
         public void ResetMoveInput() {
             _moveInput = Vector3.zero;
+            _aimDirection = Vector3.zero;
             _horizontalVelocity = Vector3.zero;
             LocalHorizontalVelocity = Vector3.zero;
         }
@@ -112,7 +120,10 @@ namespace SampleGameEngine {
                 _horizontalVelocity = Vector3.zero;
             }
 
-            if (!isBraking) {
+            if (_aimDirection != Vector3.zero) {
+                transform.rotation = Quaternion.LookRotation(_aimDirection);
+            }
+            else if (!isBraking) {
                 var targetRotation = Quaternion.LookRotation(_moveInput);
                 transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, _turnSpeed * deltaTime);
             }

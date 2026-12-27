@@ -19,6 +19,12 @@ namespace SampleGame.Battle.Infrastructure {
         private CameraUseCase _cameraUseCase;
         [Inject]
         private UpdateScheduler _scheduler;
+        [Inject]
+        private DefenseUseCase _defenseUseCase;
+
+        private CursorLockMode _previousLock;
+        private bool _previousVisibility;
+        private bool _shootRequested;
         private DisposableScope _inputScope;
 
         /// <summary>
@@ -37,16 +43,27 @@ namespace SampleGame.Battle.Infrastructure {
 
             var scope = new DisposableScope();
             _inputScope = scope;
+            _previousLock = Cursor.lockState;
+            _previousVisibility = Cursor.visible;
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
             _inputSource.BackRequestedEvent.Subscribe(OnBackRequested).RegisterTo(scope);
             _inputSource.MoveChangedEvent.Subscribe(OnMoveChanged).RegisterTo(scope);
-            _inputSource.JumpRequestedEvent.Subscribe(_playerUseCase.Jump).RegisterTo(scope);
-            _inputSource.ShootRequestedEvent.Subscribe(_playerUseCase.Shoot).RegisterTo(scope);
+            _inputSource.JumpRequestedEvent.Subscribe(OnJumpRequested).RegisterTo(scope);
+            _inputSource.ShootRequestedEvent.Subscribe(OnShootRequested).RegisterTo(scope);
             _scheduler.RegisterUpdate(UpdateOrder.Input, Tick).RegisterTo(scope);
             _inputSource.Enable();
         }
 
         /// <inheritdoc/>
         public void Disable() {
+            if (_inputScope == null) {
+                return;
+            }
+
+            Cursor.lockState = _previousLock;
+            Cursor.visible = _previousVisibility;
+            _shootRequested = false;
             _inputSource.Disable();
             _inputScope?.Dispose();
             _inputScope = null;
@@ -56,9 +73,29 @@ namespace SampleGame.Battle.Infrastructure {
         /// カメラ入力を反映してから継続移動を更新する
         /// </summary>
         private void Tick() {
+            if (_defenseUseCase.Finished) {
+                return;
+            }
+
             var lookInput = _inputSource.ReadLookInput(out var isPointerDelta);
             _cameraUseCase.Look(lookInput, isPointerDelta, Time.deltaTime);
             _playerUseCase.TickMove();
+            _defenseUseCase.SetFireInput(_shootRequested || _inputSource.Shooting, _inputSource.PulseRequested);
+            _shootRequested = false;
+        }
+
+        /// <summary>
+        /// 短い射撃入力を更新まで保持する
+        /// </summary>
+        private void OnShootRequested() => _shootRequested = true;
+
+        /// <summary>
+        /// 戦闘中のジャンプ要求を渡す
+        /// </summary>
+        private void OnJumpRequested() {
+            if (!_defenseUseCase.Finished) {
+                _playerUseCase.Jump();
+            }
         }
 
         /// <summary>
@@ -70,6 +107,10 @@ namespace SampleGame.Battle.Infrastructure {
         /// 移動入力を UseCase に渡す
         /// </summary>
         /// <param name="input">カメラ基準の右方向と前方向の入力</param>
-        private void OnMoveChanged(Vector2 input) => _playerUseCase.Move(input);
+        private void OnMoveChanged(Vector2 input) {
+            if (!_defenseUseCase.Finished) {
+                _playerUseCase.Move(input);
+            }
+        }
     }
 }

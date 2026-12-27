@@ -16,9 +16,12 @@ MonoBehaviour:
   - _id: stage_001
     _assetKey: 0001
     _dataKey: ''
+    _hasDeck: 1
   - _id: stage_002
     _assetKey: 0002
     _dataKey: ''
+    _hasDeck: 0
   - _id: stage_003
     _assetKey: 0003
     _dataKey: ''
+    _hasDeck: 1

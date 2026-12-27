@@ -7,6 +7,7 @@
 | クラス名から配置先を探し、`internal` と `public` を選ぶ | [サフィックス別の配置と公開範囲](class-placement.md) |
 | 新しい層のフォルダを作る、アセンブリの参照を確認する | [アセンブリ設計と参照表](assembly-design.md) |
 | ミッションを選び、出撃を確定する | [OutGame](out-game.md) |
+| 出撃条件、群れの判定、結果と戦績を追う | [SIGNAL BREAK](signal-break.md) |
 | ステージを開き、プレイヤーを動かす | [Battle](battle.md) |
 | 生成済みの Actor を操作する、表示を差し替える | [Actor](actors.md) |
 | 溜め攻撃、コンボ、投げ技、パズルの出現演出を設計する | [基礎状態とアクション](../architecture/actor-actions.md) |

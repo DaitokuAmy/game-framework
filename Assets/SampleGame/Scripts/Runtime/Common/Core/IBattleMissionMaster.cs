@@ -15,5 +15,9 @@ namespace SampleGame.Core {
         string BattleStageId { get; }
         /// <summary>第一波の機数</summary>
         int InitialCount { get; }
+        /// <summary>狙撃機を投入する間隔（機数）</summary>
+        int SniperInterval { get; }
+        /// <summary>接近時に上乗せする飛行高度</summary>
+        float ApproachHeight { get; }
     }
 }

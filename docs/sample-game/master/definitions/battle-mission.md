@@ -26,6 +26,9 @@
 | `Description` | `string` | 任意 | 詳細欄に表示する作戦説明。空欄の場合は説明を省略する |
 | `ThumbnailAssetKey` | `string` | 任意 | 指定時は ASCII 数字4桁。ミッション ID とは独立し、別のミッションから同じ画像を参照できる |
 | `BattleStageId` | `string` | 必須 | [BattleStage.Id](battle-stage.md) を参照する |
+| `InitialCount` | `int` | 必須 | 第一波の出現機数。1 以上。次の波ごとに 4 機ずつ増える |
+| `SniperInterval` | `int` | 必須 | 狙撃機を混ぜる機数間隔。2 以上 |
+| `ApproachHeight` | `float` | 必須 | 進入時の追加高度。0 以上。中継機に近づくと下がる |
 
 一覧はテーブルの格納順で表示する。現在の一覧にある「01」などの番号は表示時に行順から付ける。表示順を用途ごとに変える要件が出た段階で、並び順の項目を検討する。
 
@@ -33,12 +36,12 @@
 
 現在のテーブルに格納している初期レコード。
 
-| Id | Name | Description | ThumbnailAssetKey | BattleStageId |
-| --- | --- | --- | --- | --- |
-| `mission_001` | 山岳中継局 | 山岳道路を進み、中継局周辺を調査する。 | `0001` | `stage_001` |
-| `mission_002` | 渓谷の補給路 | 渓谷を抜け、補給車両が利用できる経路を確認する。 | `0002` | `stage_002` |
-| `mission_003` | 霧の観測所 | 視界の悪い山腹を進み、観測所の通信設備を調査する。 | `0003` | `stage_003` |
-| `mission_004` | 北稜調査 | 北側の稜線をたどり、指定区域の状況を確認する。 | `0004` | `stage_003` |
+| Id | Name | ThumbnailAssetKey | BattleStageId | InitialCount | SniperInterval | ApproachHeight |
+| --- | --- | --- | --- | --- | --- | --- |
+| `mission_001` | 初動迎撃 | `0001` | `stage_001` | 8 | 5 | 0 |
+| `mission_002` | 包囲を破れ | `0002` | `stage_002` | 12 | 5 | 4 |
+| `mission_003` | 紫電の雨 | `0003` | `stage_003` | 15 | 3 | 2 |
+| `mission_004` | 最後の通信 | `0004` | `stage_003` | 20 | 5 | 1 |
 
 `0001` の解決先は `Assets/SampleGameAssets/UI/Mission/0001/Textures/tex_ui_mis_0001_thumb.png`。`0001` から `0004` まで、各ミッションの画像を登録済み。キーが空欄か画像の読み込みに失敗した場合は、Prefab の共通プレビュー（格納庫の画像）を表示する。
 
@@ -51,6 +54,6 @@
 
 ## 出撃時のステージ解決
 
-出撃確認で承認したら、確定したミッション ID を BattleSession に渡す。Battle Session がミッションとステージのテーブルを読み込み、`BattleMission.BattleStageId` から `BattleStage.AssetKey` を解決して Stage Actor を生成する。同じミッションは全難易度で同じステージを使用する。初期データの `mission_003` と `mission_004` は `stage_003` を共有する。
+出撃確認で承認したら、確定したミッション ID、兵科、難易度を `SortiePlan` で BattleSession に渡す。Battle Session がミッションとステージのテーブルを読み込み、`BattleMission.BattleStageId` から `BattleStage.AssetKey` を解決して Stage Actor を生成する。同じミッションは全難易度で同じステージを使用する。初期データの `mission_003` と `mission_004` は `stage_003` を共有する。
 
 ステージ表示中は Escape またはゲームパッドの東ボタンで出撃トップに戻り、Stage Actor とシーンを解放する。ステージのロードに失敗した場合はミッション選択を保持して難易度選択に戻る。

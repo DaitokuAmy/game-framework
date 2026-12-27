@@ -1,4 +1,5 @@
 using System;
+using System.Numerics;
 using SampleGame.Battle.Domain;
 using SampleGame.Core;
 
@@ -13,6 +14,8 @@ namespace SampleGame.Battle.DomainService {
         public StageModel Stage { get; private set; }
         /// <summary>バトルに参加するプレイヤーのモデル</summary>
         public PlayerModel Player { get; private set; }
+        /// <summary>防衛戦の進行</summary>
+        public DefenseModel Defense { get; private set; }
 
         /// <inheritdoc/>
         public void Dispose() => ClearBattle();
@@ -28,8 +31,18 @@ namespace SampleGame.Battle.DomainService {
         }
 
         /// <summary>
+        /// 読み込み済みの任務に対応する防衛戦を生成する
+        /// </summary>
+        /// <param name="plan">出撃条件</param>
+        /// <param name="spawn">開始地点</param>
+        /// <param name="forward">開始方向</param>
+        public void CreateDefense(SortiePlan plan, Vector3 spawn, Vector3 forward) {
+            Defense = new DefenseModel(plan, Mission.Master.InitialCount, Mission.Master.SniperInterval, Mission.Master.ApproachHeight, spawn, forward);
+        }
+
+        /// <summary>
         /// 保持しているバトルのモデルを解放する
         /// </summary>
-        public void ClearBattle() => (Mission, Stage, Player) = (null, null, null);
+        public void ClearBattle() => (Mission, Stage, Player, Defense) = (null, null, null, null);
     }
 }

@@ -36,5 +36,11 @@ namespace SampleGame.Battle.Application {
         /// </summary>
         /// <param name="input">ワールド座標での水平入力。ゼロで減速して停止する</param>
         void SetMoveInput(Vector3 input);
+
+        /// <summary>
+        /// 移動と独立した照準方向を設定する
+        /// </summary>
+        /// <param name="direction">ワールド方向</param>
+        void SetAimDirection(Vector3 direction);
     }
 }

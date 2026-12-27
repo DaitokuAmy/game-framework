@@ -1,0 +1,16 @@
+{
+    "name": "SampleGame.Tests.Editor",
+    "rootNamespace": "SampleGame.Tests",
+    "references": [
+        "GUID:9dffa8fac81f43cfb8fb12f44d4a9d1d",
+        "GUID:85b654615a3197642a8aa060f9a9b403"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false
+}

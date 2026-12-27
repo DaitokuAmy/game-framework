@@ -4,7 +4,7 @@
 
 ## 出撃から解放まで
 
-[AppNavigator](../../Assets/SampleGame/Scripts/Runtime/Main/Lifecycle/AppNavigator.Battle.cs) が確定したミッション ID を [BattleSessionNode](../../Assets/SampleGame/Scripts/Runtime/Battle/Lifecycle/Node/BattleSessionNode.cs) に渡す。Node は `battle.unity` と DI スコープを用意し、各段階を [SessionUseCase](../../Assets/SampleGame/Scripts/Runtime/Battle/Application/SessionUseCase.cs) に接続する。バトル中の空間は Stage Actor として管理する。
+[AppNavigator](../../Assets/SampleGame/Scripts/Runtime/Main/Lifecycle/AppNavigator.Battle.cs) が確定した出撃条件 `SortiePlan` を [BattleSessionNode](../../Assets/SampleGame/Scripts/Runtime/Battle/Lifecycle/Node/BattleSessionNode.cs) に渡す。Node は `battle.unity` と DI スコープを用意し、各段階を [SessionUseCase](../../Assets/SampleGame/Scripts/Runtime/Battle/Application/SessionUseCase.cs) に接続する。バトル中の空間は Stage Actor として管理する。
 
 | 段階 | SessionUseCase の仕事 |
 | --- | --- |
@@ -35,6 +35,12 @@
 5. [CharacterMovementBodyComponent](../../Assets/SampleGameEngine/Scripts/Runtime/Actor/Component/CharacterMovementBodyComponent.cs) は水平移動と重力を合成して `CharacterController.Move` を呼び、床や天井への衝突結果で鉛直速度を補正する。重力の有効設定とドメインの接地状態は独立している。
 
 センサーを増やす場合、形状や追従対象は個別の Query に渡す。[ContactSensor](../../Packages/com.daitokuamy.gameframework/Scripts/Runtime/CollisionSystem/NoEngine/ContactSensor.cs) の `Previous` が未観測の初回は、検出済みでも `DidStartDetecting` は成立しない。毎 Tick 伝えるか、開始・終了時だけ伝えるかは Gateway が決める。接地では、床の検出が同じでも上昇状態が変わるため、毎回観測結果を渡す。
+
+## 防衛戦の進行
+
+[防衛戦の仕様と検証](signal-break.md) を参照。`BattleSessionNode` は Activate のスコープで `DefenseUseCase.Tick` を Logic に登録する。`UserInputGateway` が Input で射撃とパルスを渡し、Logic がそれを消費する。入力の有無にかかわらず戦闘は進む。`WeaponSensorGateway` が射手を除外して測った射程と、カメラの照準を `DefenseInput` に渡す。
+
+`ModelStore` が生成する `DefenseModel` が武器、敵、中継機、勝敗を扱う。`IDefenseState` は次の更新まで有効で、Presenter はその場で表示に変換する。射撃の成立時に `PlayerUseCase` から既存の加算モーションを再生する。決着後は操作を止め、`IDefenseRecordRepository` で一回だけ記録する。
 
 ## 更新順を変更するとき
 

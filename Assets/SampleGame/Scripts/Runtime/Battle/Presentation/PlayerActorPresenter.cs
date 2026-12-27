@@ -46,6 +46,9 @@ namespace SampleGame.Battle.Presentation {
         public void SetMoveInput(Vector3 input) => _view.SetMoveInput(input);
 
         /// <inheritdoc/>
+        public void SetAimDirection(Vector3 direction) => _view.SetAimDirection(direction);
+
+        /// <inheritdoc/>
         void IActorLifecycle.Activate() => _view.Bind(_viewModel, _bindingScope);
 
         /// <inheritdoc/>

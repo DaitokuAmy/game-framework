@@ -26,6 +26,10 @@ namespace SampleGame.Infrastructure {
             private string _battleStageId;
             [SerializeField, Min(1), Tooltip("第一波の機数")]
             private int _initialCount = 8;
+            [SerializeField, Min(2), Tooltip("狙撃機を投入する間隔（機数）")]
+            private int _sniperInterval = 5;
+            [SerializeField, Min(0.0f), Tooltip("接近時に上乗せする飛行高度")]
+            private float _approachHeight;
 
             /// <inheritdoc/>
             string ITableRecord<string>.Id => _id;
@@ -41,6 +45,10 @@ namespace SampleGame.Infrastructure {
             string IBattleMissionMaster.BattleStageId => _battleStageId;
             /// <inheritdoc/>
             int IBattleMissionMaster.InitialCount => _initialCount;
+            /// <inheritdoc/>
+            int IBattleMissionMaster.SniperInterval => _sniperInterval;
+            /// <inheritdoc/>
+            float IBattleMissionMaster.ApproachHeight => _approachHeight;
         }
     }
 }

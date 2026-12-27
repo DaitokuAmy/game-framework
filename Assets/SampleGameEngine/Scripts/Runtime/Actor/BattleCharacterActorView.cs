@@ -83,6 +83,12 @@ namespace SampleGameEngine {
         }
 
         /// <summary>
+        /// 移動入力と独立した照準方向を設定する
+        /// </summary>
+        /// <param name="direction">ワールド方向</param>
+        public void SetAimDirection(Vector3 direction) => _movementComponent.SetAimDirection(direction);
+
+        /// <summary>
         /// 関連付けたActorBodyに鉛直速度を設定する
         /// </summary>
         /// <param name="velocity">上向きを正とする鉛直速度</param>

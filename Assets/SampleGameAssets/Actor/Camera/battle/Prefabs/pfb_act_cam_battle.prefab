@@ -297,7 +297,7 @@ MonoBehaviour:
     LookAtTarget: {fileID: 0}
     CustomLookAtTarget: 0
   Lens:
-    FieldOfView: 40
+    FieldOfView: 53
     OrthographicSize: 10
     NearClipPlane: 0.1
     FarClipPlane: 1000
@@ -330,11 +330,11 @@ MonoBehaviour:
   m_EditorClassIdentifier:
   TrackerSettings:
     BindingMode: 2
-    PositionDamping: {x: 1, y: 1, z: 1}
+    PositionDamping: {x: 0.05, y: 0.1, z: 0.05}
     AngularDampingMode: 0
     RotationDamping: {x: 0, y: 0, z: 0}
     QuaternionDamping: 0
-  FollowOffset: {x: 1, y: 2, z: -4}
+  FollowOffset: {x: 0.94, y: 0.12, z: -3.2}
 --- !u!114 &130990395340104592
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -357,8 +357,8 @@ MonoBehaviour:
       Size: {x: 0, y: 0}
       Offset: {x: 0, y: 0}
   CenterOnActivate: 1
-  TargetOffset: {x: 0, y: 1.5, z: 0}
-  Damping: {x: 0.5, y: 0.5}
+  TargetOffset: {x: 0.94, y: 0, z: 0}
+  Damping: {x: 0, y: 0}
   Lookahead:
     Enabled: 0
     Time: 0

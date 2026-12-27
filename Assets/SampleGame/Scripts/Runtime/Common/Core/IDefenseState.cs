@@ -1,0 +1,50 @@
+using System.Collections.Generic;
+using System.Numerics;
+
+namespace SampleGame.Core {
+    /// <summary>
+    /// 一回の戦闘更新から次の更新まで参照できる防衛状況
+    /// </summary>
+    public interface IDefenseState {
+        /// <summary>出撃条件</summary>
+        SortiePlan Plan { get; }
+        /// <summary>中継機の基準点</summary>
+        Vector3 Relay { get; }
+        /// <summary>進行中の波</summary>
+        int Wave { get; }
+        /// <summary>待機中を含む残り機数</summary>
+        int Remaining { get; }
+        /// <summary>次の波までの秒数</summary>
+        float Countdown { get; }
+        /// <summary>中継機耐久率</summary>
+        int Integrity { get; }
+        /// <summary>プレイヤーの残り装甲</summary>
+        int Armor { get; }
+        /// <summary>残弾数</summary>
+        int Ammo { get; }
+        /// <summary>装填完了までの秒数</summary>
+        float Reload { get; }
+        /// <summary>パルスの再使用までの秒数</summary>
+        float Pulse { get; }
+        /// <summary>撃破数</summary>
+        int Kills { get; }
+        /// <summary>得点</summary>
+        int Score { get; }
+        /// <summary>決着済みか</summary>
+        bool Finished { get; }
+        /// <summary>防衛に成功したか</summary>
+        bool Won { get; }
+        /// <summary>発射したか</summary>
+        bool Fired { get; }
+        /// <summary>射撃が命中したか</summary>
+        bool Hit { get; }
+        /// <summary>パルスを使用したか</summary>
+        bool Discharged { get; }
+        /// <summary>射撃の終点</summary>
+        Vector3 Impact { get; }
+        /// <summary>飛行中の機体</summary>
+        IReadOnlyList<DroneContact> Drones { get; }
+        /// <summary>この更新での爆発地点</summary>
+        IReadOnlyList<Vector3> Explosions { get; }
+    }
+}

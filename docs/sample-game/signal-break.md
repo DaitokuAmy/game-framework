@@ -33,3 +33,34 @@
 - 長押し、短押し、空弾倉、パルス再使用待ち、被弾、予告からの退避を確認する。
 - 無操作の敗北と全波撃破の勝利がそれぞれ一度だけ確定する。決着前の撤退は戦績に含めない。
 - 出撃準備へ戻って再入場し、前回の敵、UI、入力購読が残らない。
+
+## 実装と操作
+
+[entry.unity](../../Assets/SampleGame/Scenes/entry.unity) を Play Mode で開き、スタート → 出撃 → 初動迎撃 → NORMAL → 出撃で始める。既定は遊撃兵。兵科武器選択で別の兵科を決定すると装備欄が切り替わり、次回もその兵科で始められる。
+
+| 兵科 | 主兵装 | 装甲 | 装弾数 | 威力 | 特徴 |
+| --- | --- | --- | --- | --- | --- |
+| 遊撃兵 | SABLE AR | 130 | 32 | 29 | 全距離向きの連射 |
+| 高速射手 | ARC SMG | 85 | 60 | 14 | 短い連射間隔 |
+| 爆撃兵 | NOVA GL | 110 | 8 | 74 | 命中地点の半径 4.5 m にも攻撃 |
+| 重装兵 | RAIL GUN | 180 | 6 | 175 | 指揮機に有効な高威力の単発弾 |
+
+レーダーは上がカメラの前方。白が自機、水色が中継機。射撃は画面中央に近い機体を補足し、射線上にある遮蔽物までを有効射程とする。パルスは自機から半径 16 m に威力 130 の攻撃を与え、再使用まで 9 秒かかる。狙撃機の予告は 1.6 秒。赤い円の外まで移動すると回避できる。
+
+突撃機の自爆は中継機に被害を与え、撃破得点にならない。各波の全機がいなくなると装填し、装甲 25、中継機耐久 12 を上限まで回復する。最終波の終了時点で両方が残れば成功。撃破得点は突撃機 100、狙撃機 200、指揮機 1500。成功時は残り装甲と耐久の合計の 5 倍を加算し、全体に難易度順で 1～5 倍の補正をかける。決着後は Esc / B で帰還する。
+
+## 実装レビュー
+
+| 優先度 | 観点と修正 | 確認先 |
+| --- | --- | --- |
+| P1 | 入力処理から戦闘の進行を分離した。Input で要求を渡し、セッションの Logic で消費する。決着時だけ戦績を保存する | [BattleSessionNode.cs](../../Assets/SampleGame/Scripts/Runtime/Battle/Lifecycle/Node/BattleSessionNode.cs#L77)・[DefenseUseCase.cs](../../Assets/SampleGame/Scripts/Runtime/Battle/Application/DefenseUseCase.cs#L62) |
+| P1 | ステージ上の壁を通過する弾を修正。射手とトリガーを除外して得た射程で候補を絞る | [WeaponSensorGateway.cs](../../Assets/SampleGame/Scripts/Runtime/Battle/Infrastructure/WeaponSensorGateway.cs#L12)・[DefenseModel.cs](../../Assets/SampleGame/Scripts/Runtime/Battle/Domain/DefenseModel.cs#L96) |
+| P2 | 照準と頭部の重なりを右肩越しのカメラで解消した。近距離の中継機はディザで透過させる | [カメラ Prefab](../../Assets/SampleGameAssets/Actor/Camera/battle/Prefabs/pfb_act_cam_battle.prefab)・[SignalBreak.shader](../../Assets/SampleGameAssets/Actor/Stage/SignalBreak.shader#L65) |
+| P2 | 起伏のある地形では基地床を無効にした。飛行高度は任務、床の描画はステージで設定する | [BattleMission](master/definitions/battle-mission.md)・[BattleStage](master/definitions/battle-stage.md) |
+
+## 検証記録
+
+- Unity 6000.7.0f1 で再コンパイルし、[DefenseModelTests](../../Assets/SampleGame/Scripts/Tests/Editor/DefenseModelTests.cs) の Edit Mode テスト 8 件が成功。再実行には `unity command test run --mode editor --filter DefenseModelTests --json` を使う。
+- Editor の Play Mode でタイトルから初動迎撃 NORMAL に遷移。自動照準でカメラを動かし、Input System の仮想マウスで射撃。全 36 機撃破、中継機 100%、13,500 点。帰還後の戦歴と照合した。
+- 全 4 任務への遷移、装甲と中継機それぞれの破壊、再出撃、途中撤退、仮想ゲームパッドの同時入力を確認。撤退前後で撃破数と最高得点が変化しないことを確認した。確認用の保存値は削除済み。
+- 未検証の範囲は実機ビルド、実際の操作感、全組み合わせの難易度調整。群れは簡易飛行モデルで、個体ごとの地形回避は行わない。HUD は IMGUI を使っており、既存 UI 部品への統合と描画負荷の計測は残っている。

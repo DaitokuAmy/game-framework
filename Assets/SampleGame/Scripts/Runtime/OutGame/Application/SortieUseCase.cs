@@ -22,20 +22,20 @@ namespace SampleGame.OutGame.Application {
         [Inject]
         private ISortieViewModelPort _viewModelPort;
         [Inject]
-        private IDefenseRecordRepository _records;
+        private IDefenseRecordRepository _recordRepository;
 
         private CancellationTokenSource _confirmation;
         private IBattleMissionMaster _previewMissionMaster;
         private int _previewVersion;
 
         /// <summary>情報を表示する兵科</summary>
-        public SortieRole SelectedRole => _records.Role;
+        public SortieRole SelectedRole => _recordRepository.Role;
 
         /// <summary>
         /// 保存された防衛戦の成績を表示する
         /// </summary>
         public void ShowRecords() {
-            _dialogNavigator.ShowMessageDialogAsync("戦歴確認", $"防衛成功　{_records.Wins} 回　　撃破数　{_records.Kills} 機\n最高得点　{_records.BestScore:N0} pt", decideText: "確認", cancelText: "戻る").Forget();
+            _dialogNavigator.ShowMessageDialogAsync("戦歴確認", $"防衛成功　{_recordRepository.Wins} 回　　撃破数　{_recordRepository.Kills} 機\n最高得点　{_recordRepository.BestScore:N0} pt", decideText: "確認", cancelText: "戻る").Forget();
         }
 
         /// <summary>
@@ -98,7 +98,7 @@ namespace SampleGame.OutGame.Application {
                 return;
             }
 
-            _records.Role = role;
+            _recordRepository.Role = role;
             _viewModelPort.SetRole(role);
             _appNavigator.TransitionToSortieRoleInformationAsync().Forget();
         }

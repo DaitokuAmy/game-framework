@@ -6,7 +6,10 @@ using GameFramework.NavigationSystem;
 using SampleGame.Battle.Application;
 using SampleGame.Battle.DomainService;
 using SampleGame.Battle.Infrastructure;
+using SampleGame.Battle.Presentation;
 using SampleGame.Core;
+using SampleGameEngine;
+using UnityEngine;
 using VContainer;
 
 namespace SampleGame.Battle.Lifecycle {
@@ -16,6 +19,8 @@ namespace SampleGame.Battle.Lifecycle {
     public sealed class BattleSessionNode : AdditiveSceneSessionNode {
         [Inject]
         private SessionUseCase _sessionUseCase;
+        [Inject]
+        private DefenseUseCase _defenseUseCase;
 
         private SortiePlan _plan;
 
@@ -44,6 +49,10 @@ namespace SampleGame.Battle.Lifecycle {
             builder.Register<ICameraActorCoordinator, CameraActorCoordinator>(Lifetime.Scoped).WithParameter(LoadedScene);
             builder.Register<ModelStore>(Lifetime.Scoped);
             builder.Register<BattleDomainService>(Lifetime.Scoped);
+            builder.Register<DefenseDomainService>(Lifetime.Scoped);
+            builder.Register<IDefenseViewPort, DefensePresenter>(Lifetime.Scoped);
+            builder.Register<IWeaponSensorGateway, WeaponSensorGateway>(Lifetime.Scoped);
+            builder.Register<DefenseUseCase>(Lifetime.Scoped);
             builder.Register<SessionUseCase>(Lifetime.Scoped);
             builder.Register<PlayerUseCase>(Lifetime.Scoped);
             builder.Register<CameraUseCase>(Lifetime.Scoped);
@@ -64,6 +73,8 @@ namespace SampleGame.Battle.Lifecycle {
             base.Activate(handle, scope);
 
             _sessionUseCase.Activate();
+            var scheduler = Resolver.Resolve<UpdateScheduler>();
+            scheduler.RegisterUpdate(UpdateOrder.Logic, () => _defenseUseCase.Tick(Time.deltaTime)).RegisterTo(scope);
         }
 
         /// <inheritdoc/>
@@ -80,6 +91,7 @@ namespace SampleGame.Battle.Lifecycle {
 
         /// <inheritdoc/>
         protected override void Release() {
+            _defenseUseCase = null;
             _sessionUseCase = null;
             base.Release();
         }

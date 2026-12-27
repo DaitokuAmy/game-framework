@@ -31,6 +31,8 @@ namespace SampleGame.Battle.Application {
         [Inject]
         private BattleDomainService _battleDomainService;
         [Inject]
+        private DefenseUseCase _defenseUseCase;
+        [Inject]
         private IUserInputGateway _userInputGateway;
         [Inject]
         private IPlayerContactSensorGateway _playerContactSensorGateway;
@@ -76,6 +78,7 @@ namespace SampleGame.Battle.Application {
 
             cameraViewPort.SetFollowTarget(playerViewPort.GetCameraTarget());
             _battleDomainService.InitializeBattle(mission, stage, player);
+            _defenseUseCase.Start(plan, playerViewPort.GetBodyTransform(), stage);
         }
 
         /// <summary>
@@ -99,6 +102,7 @@ namespace SampleGame.Battle.Application {
         /// </summary>
         public void Deactivate() {
             _userInputGateway.Disable();
+            _defenseUseCase.Hide();
             _playerContactSensorGateway.Disable();
             if (_playerActorCoordinator.TryGetPlayerViewModelPort(BattlePlayerId, out var playerViewModelPort)) {
                 playerViewModelPort.SetBodyActive(false);

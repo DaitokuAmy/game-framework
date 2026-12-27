@@ -17,6 +17,11 @@ namespace SampleGame.Battle.Application {
         Vector3 GetForward();
 
         /// <summary>
+        /// 画面中央を通る照準のレイを取得する
+        /// </summary>
+        Ray GetAimRay();
+
+        /// <summary>
         /// カメラのヨーとピッチを変更する
         /// </summary>
         /// <param name="rotation">水平と垂直の入力から求めた回転量（度）</param>

@@ -3,13 +3,13 @@ namespace SampleGame.OutGame.View {
     /// 兵科選択のボタンと情報画面のプロフィールを対応付ける表示キー
     /// </summary>
     public enum SortieRoleKey {
-        /// <summary>レンジャー</summary>
+        /// <summary>遊撃兵</summary>
         Ranger = 0,
-        /// <summary>ウィングダイバー</summary>
+        /// <summary>高速射手</summary>
         WingDiver = 1,
-        /// <summary>エアレイダー</summary>
+        /// <summary>爆撃兵</summary>
         AirRaider = 2,
-        /// <summary>フェンサー</summary>
+        /// <summary>重装兵</summary>
         Fencer = 3
     }
 }

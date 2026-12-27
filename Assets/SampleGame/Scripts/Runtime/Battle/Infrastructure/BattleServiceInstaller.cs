@@ -1,4 +1,5 @@
 using GameFramework.NavigationSystem;
+using SampleGameEngine;
 using UnityEngine;
 using VContainer;
 
@@ -9,8 +10,13 @@ namespace SampleGame.Battle.Infrastructure {
     public sealed class BattleServiceInstaller : ServiceInstaller {
         [SerializeField, Tooltip("Battle の入力を受け取るコンポーネント")]
         private UnityUserInputSource _userInputSource;
+        [SerializeField, Tooltip("防衛戦の描画先")]
+        private DefenseView _defenseView;
 
         /// <inheritdoc/>
-        protected override void Configure(IContainerBuilder builder) => builder.RegisterInstance(_userInputSource);
+        protected override void Configure(IContainerBuilder builder) {
+            builder.RegisterInstance(_userInputSource);
+            builder.RegisterInstance(_defenseView);
+        }
     }
 }

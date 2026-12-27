@@ -17,7 +17,7 @@ Presenter、UseCase、Repository の対応するコードは [クラス実例](.
 | --- | --- | --- |
 | `FocusedIndexEvent` → `SelectMission` | 候補の説明を表示し、サムネイルを要求する | ViewModel のプレビュー。読み込み中に選択が変わったら古い結果を破棄する |
 | `SelectedIndexEvent` → `ConfirmMission` | 一覧位置から ID を解決し、出撃先を確定して難易度選択へ進む | ドメインの選択、ViewModel の選択位置、Navigator |
-| `ConfirmDeparture` | 確定済みのミッション ID を取り、ダイアログの承認を待つ | 承認時に `IAppNavigator.TransitionToBattleAsync(missionId)` で [Battle](battle.md) へ渡す |
+| `ConfirmDeparture` | ミッション ID、選択中の兵科、難易度を `SortiePlan` に固定して承認を待つ | 承認時に `IAppNavigator.TransitionToBattleAsync(plan)` で [Battle](battle.md) へ渡す |
 | 戻る入力 → `Back` | 確認中なら確認を取り消し、それ以外は遷移中か確認して戻る | 確認処理または Navigator |
 
 戻る入力は [UnityUserInputSource](../../Assets/SampleGame/Scripts/Runtime/OutGame/Infrastructure/UnityUserInputSource.cs) から [UserInputGateway](../../Assets/SampleGame/Scripts/Runtime/OutGame/Infrastructure/UserInputGateway.cs) が受ける。難易度選択の閉じるボタンは [Presenter](../../Assets/SampleGame/Scripts/Runtime/OutGame/Presentation/Presenter/SortieDifficultySelectScreenPresenter.cs) が受ける。どちらも `SortieUseCase.Back` を呼ぶので、確認中の分岐を一か所に置ける。
