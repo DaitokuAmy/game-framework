@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using GameFramework.VfxSystem;
 using NUnit.Framework;
 using UnityEngine;
@@ -65,6 +66,32 @@ namespace GameFramework.Tests {
             }
 
             void IVfxComponent.SetLodLevel(int level) {
+            }
+        }
+
+        /// <summary>
+        /// 生成個体にテスト用の再生対象を追加する Collector
+        /// </summary>
+        private sealed class TestVfxComponentCollector : IVfxComponentCollector {
+            /// <summary>収集した回数</summary>
+            public int CollectCount { get; private set; }
+            /// <summary>追加先にすでに入っていた再生対象の数</summary>
+            public int InitialComponentCount { get; private set; }
+            /// <summary>収集した個体の標準 ParticleSystem</summary>
+            public ParticleSystem ParticleSystem { get; private set; }
+            /// <summary>収集した個体に明示的に設定されていた再生対象</summary>
+            public MockVfxComponent ExistingComponent { get; private set; }
+            /// <summary>追加した再生対象</summary>
+            public MockVfxComponent AddedComponent { get; private set; }
+
+            /// <inheritdoc/>
+            void IVfxComponentCollector.Collect(GameObject instance, ICollection<IVfxComponent> components) {
+                CollectCount++;
+                InitialComponentCount = components.Count;
+                ParticleSystem = instance.GetComponent<ParticleSystem>();
+                ExistingComponent = instance.GetComponent<MockVfxComponent>();
+                AddedComponent = instance.AddComponent<MockVfxComponent>();
+                components.Add(AddedComponent);
             }
         }
 
@@ -222,6 +249,47 @@ namespace GameFramework.Tests {
 
             Assert.That(oldHandle.IsValid, Is.False, "Old handle should remain invalid after a new play session starts.");
             Assert.That(newHandle.IsPlaying, Is.True, "Old handle should not stop the new play session.");
+        }
+
+        /// <summary>
+        /// 追加 Collector が標準と併用でき、プール再利用時に再収集しないことを検証
+        /// </summary>
+        [UnityTest]
+        public IEnumerator Play_WithAdditionalCollector_ReusesCollectedComponents() {
+            _manager.Dispose();
+            var collector = new TestVfxComponentCollector();
+            _manager = new VfxManager(additionalCollectors: new[] { collector });
+            _manager.RegisterLateUpdate(_updateScheduler, 0);
+            var particleSystem = _prefab.AddComponent<ParticleSystem>();
+            particleSystem.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = particleSystem.main;
+            main.playOnAwake = false;
+            main.loop = true;
+            var context = new VfxContext { prefab = _prefab, localScale = Vector3.one };
+
+            var handle = _manager.Play(context);
+            ManualUpdate();
+            yield return null;
+
+            Assert.That(collector.CollectCount, Is.EqualTo(1));
+            Assert.That(collector.InitialComponentCount, Is.Zero);
+            Assert.That(collector.ExistingComponent.IsPlaying, Is.True);
+            Assert.That(collector.ParticleSystem.isPlaying, Is.True);
+            Assert.That(collector.AddedComponent.IsPlaying, Is.True);
+
+            handle.Dispose();
+            ManualUpdate();
+            yield return null;
+
+            Assert.That(collector.AddedComponent.IsPlaying, Is.False);
+
+            var reusedHandle = _manager.Play(context);
+            ManualUpdate();
+            yield return null;
+
+            Assert.That(reusedHandle.IsPlaying, Is.True);
+            Assert.That(collector.CollectCount, Is.EqualTo(1));
+            Assert.That(collector.AddedComponent.IsPlaying, Is.True);
         }
 
         /// <summary>

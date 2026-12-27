@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using GameFramework.Pooling;
+using R3;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
@@ -87,6 +88,26 @@ namespace GameFramework.VfxSystem {
             internal Handle(VfxManager manager, int handleId) {
                 _manager = manager;
                 _handleId = handleId;
+            }
+
+            /// <summary>
+            /// このハンドルのVfxインスタンスから指定型の再生コンポーネントを取得する
+            /// </summary>
+            /// <typeparam name="T">取得する再生コンポーネントの型</typeparam>
+            /// <param name="component">取得した再生コンポーネント</param>
+            /// <returns>ハンドルが有効で、指定型のコンポーネントがある場合はtrue</returns>
+            public bool TryGetComponent<T>(out T component) where T : class, IVfxComponent {
+                if (TryGetPlayingInfo(out var playingInfo) && playingInfo.IsHandleActive) {
+                    foreach (var candidate in playingInfo.ObjectInfo.Components) {
+                        if (candidate is T match) {
+                            component = match;
+                            return true;
+                        }
+                    }
+                }
+
+                component = null;
+                return false;
             }
 
             /// <inheritdoc/>
@@ -499,7 +520,8 @@ namespace GameFramework.VfxSystem {
         private readonly InstancePool<PlayingInfo> _playingInfoPool;
         private readonly List<PlayingInfo> _playingInfos = new();
         private readonly Dictionary<int, PlayingInfo> _playingInfoMap = new();
-        private readonly List<ParticleSystem> _workParticleSystems = new();
+        private readonly IVfxComponentCollector[] _additionalCollectors;
+
         private bool _activePool = true;
         private int _nextHandleId = 1;
 
@@ -511,7 +533,22 @@ namespace GameFramework.VfxSystem {
         /// </summary>
         /// <param name="poolDefaultCapacity">Poolのデフォルトキャパシティ</param>
         /// <param name="poolMaxCapacity">Poolの最大キャパシティ</param>
-        public VfxManager(int poolDefaultCapacity = 10, int poolMaxCapacity = 10000) {
+        public VfxManager(int poolDefaultCapacity = 10, int poolMaxCapacity = 10000)
+            : this(Array.Empty<IVfxComponentCollector>(), poolDefaultCapacity, poolMaxCapacity) {
+        }
+
+        /// <summary>
+        /// 標準の収集に追加する Collector を指定して生成
+        /// </summary>
+        /// <param name="additionalCollectors">プール用インスタンスを新規生成するときに指定順に呼ぶ Collector</param>
+        /// <param name="poolDefaultCapacity">Poolのデフォルトキャパシティ</param>
+        /// <param name="poolMaxCapacity">Poolの最大キャパシティ</param>
+        public VfxManager(IEnumerable<IVfxComponentCollector> additionalCollectors, int poolDefaultCapacity = 10, int poolMaxCapacity = 10000) {
+            _additionalCollectors = new List<IVfxComponentCollector>(additionalCollectors).ToArray();
+            if (Array.Exists(_additionalCollectors, collector => collector == null)) {
+                throw new ArgumentException("Collector に null は指定できません。", nameof(additionalCollectors));
+            }
+
             var root = new GameObject(nameof(VfxManager), typeof(VfxManagerDispatcher));
             var dispatcher = root.GetComponent<VfxManagerDispatcher>();
             dispatcher.Setup(this);
@@ -522,39 +559,9 @@ namespace GameFramework.VfxSystem {
 
             // Pool生成
             _objectPool = new KeyedObjectPool<GameObject, ObjectInfo>(prefab => {
-                var pool = new ObjectPool<ObjectInfo, GameObject>(prefab, pfb => {
-                        var objectInfo = new ObjectInfo();
-                        objectInfo.Prefab = pfb;
-
-                        var instance = Object.Instantiate(objectInfo.Prefab, _rootTransform);
-                        var foundComponents = instance.GetComponentsInChildren<IVfxComponent>(true);
-                        _workParticleSystems.Clear();
-                        FindRootParticleSystems(instance.transform, _workParticleSystems);
-                        var vfxComponents = new List<IVfxComponent>(foundComponents.Length + _workParticleSystems.Count);
-                        for (var i = 0; i < foundComponents.Length; ++i) {
-                            vfxComponents.Add(foundComponents[i]);
-                        }
-
-                        for (var i = 0; i < _workParticleSystems.Count; ++i) {
-                            vfxComponents.Add(new ParticleSystemVfxComponent(_workParticleSystems[i]));
-                        }
-
-                        instance.SetActive(false);
-
-                        // Componentを一度停止状態にしておく
-                        foreach (var component in vfxComponents) {
-                            component.StopImmediate();
-                        }
-
-                        objectInfo.Root = instance;
-                        objectInfo.Components = vfxComponents.ToArray();
-
-                        return objectInfo;
-                    }, (_, info) => {
-                        info.Root.SetActive(true);
-                    }, (_, info) => {
-                        info.Root.SetActive(false);
-                    },
+                var pool = new ObjectPool<ObjectInfo, GameObject>(prefab, CreateObjectInfo,
+                    (_, info) => info.Root.SetActive(true),
+                    (_, info) => info.Root.SetActive(false),
                     (_, info) => {
                         Object.Destroy(info.Root);
                         info.Root = null;
@@ -779,17 +786,52 @@ namespace GameFramework.VfxSystem {
         }
 
         /// <summary>
-        /// RootになりえるParticleSystemのリストを階層的に構築
+        /// プール用インスタンスを生成して再生対象を収集する
         /// </summary>
-        private void FindRootParticleSystems(Transform parent, List<ParticleSystem> foundParticleSystems) {
-            var ps = parent.GetComponent<ParticleSystem>();
-            if (ps != null) {
-                foundParticleSystems.Add(ps);
+        /// <param name="prefab">生成元の Prefab</param>
+        private ObjectInfo CreateObjectInfo(GameObject prefab) {
+            var instance = Object.Instantiate(prefab, _rootTransform);
+            var objectInfo = new ObjectInfo { Prefab = prefab };
+            using var cleanup = Disposable.Create(() => {
+                if (objectInfo.Root == null) {
+                    Object.Destroy(instance);
+                }
+            });
+
+            var components = new List<IVfxComponent>(instance.GetComponentsInChildren<IVfxComponent>(true));
+            CollectRootParticleSystems(instance.transform, components);
+            if (_additionalCollectors.Length > 0) {
+                var additionalComponents = new List<IVfxComponent>();
+                foreach (var collector in _additionalCollectors) {
+                    collector.Collect(instance, additionalComponents);
+                }
+                components.AddRange(additionalComponents);
+            }
+
+            instance.SetActive(false);
+            foreach (var component in components) {
+                component.StopImmediate();
+            }
+
+            objectInfo.Components = components.ToArray();
+            objectInfo.Root = instance;
+            return objectInfo;
+        }
+
+        /// <summary>
+        /// 階層で最上位の ParticleSystem を標準の再生対象に追加する
+        /// </summary>
+        /// <param name="root">探索する階層のルート</param>
+        /// <param name="components">収集した再生対象の追加先</param>
+        private void CollectRootParticleSystems(Transform root, List<IVfxComponent> components) {
+            var particleSystem = root.GetComponent<ParticleSystem>();
+            if (particleSystem != null) {
+                components.Add(new ParticleSystemVfxComponent(particleSystem));
                 return;
             }
 
-            for (var i = 0; i < parent.childCount; i++) {
-                FindRootParticleSystems(parent.GetChild(i), foundParticleSystems);
+            for (var i = 0; i < root.childCount; i++) {
+                CollectRootParticleSystems(root.GetChild(i), components);
             }
         }
     }

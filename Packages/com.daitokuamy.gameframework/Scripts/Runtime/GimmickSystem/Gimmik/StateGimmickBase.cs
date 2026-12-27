@@ -19,7 +19,7 @@ namespace GameFramework.GimmickSystem {
         }
 
         [SerializeField, Tooltip("ステート情報リスト")]
-        private T[] _stateInfos;
+        private T[] _stateInfos = Array.Empty<T>();
 
         private readonly Dictionary<string, T> _stateInfoDict = new();
 

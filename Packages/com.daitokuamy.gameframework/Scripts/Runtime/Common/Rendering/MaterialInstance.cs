@@ -18,7 +18,7 @@ namespace GameFramework {
                 public List<Material> Materials;
             }
 
-            private static Dictionary<Renderer, CacheInfo> s_cacheInfos = new();
+            private static readonly Dictionary<Renderer, CacheInfo> CacheInfos = new();
 
             /// <summary>
             /// CloneMaterialの取得
@@ -28,17 +28,18 @@ namespace GameFramework {
                     return;
                 }
 
-                if (!s_cacheInfos.TryGetValue(renderer, out var cacheInfo)) {
+                if (!CacheInfos.TryGetValue(renderer, out var cacheInfo)) {
                     renderer.GetSharedMaterials(materials);
                     for (var i = 0; i < materials.Count; i++) {
                         materials[i] = Object.Instantiate(materials[i]);
                     }
 
-                    s_cacheInfos[renderer] = new CacheInfo {
+                    CacheInfos[renderer] = new CacheInfo {
                         ReferenceCount = 1,
                         Materials = materials
                     };
                     renderer.SetSharedMaterials(materials);
+                    DomainReloadHook.Register(ReleaseDestroyedRenderers);
                 }
                 else {
                     materials.Clear();
@@ -55,15 +56,40 @@ namespace GameFramework {
                     return;
                 }
 
-                if (s_cacheInfos.TryGetValue(renderer, out var cacheInfo)) {
+                if (CacheInfos.TryGetValue(renderer, out var cacheInfo)) {
                     cacheInfo.ReferenceCount--;
                     if (cacheInfo.ReferenceCount <= 0) {
                         foreach (var material in cacheInfo.Materials) {
                             Object.DestroyImmediate(material);
                         }
 
-                        s_cacheInfos.Remove(renderer);
+                        CacheInfos.Remove(renderer);
                     }
+                }
+            }
+
+            /// <summary>
+            /// 破棄された Renderer に対応する複製マテリアルを解放する
+            /// </summary>
+            private static void ReleaseDestroyedRenderers() {
+                var destroyedRenderers = new List<Renderer>();
+                foreach (var pair in CacheInfos) {
+                    if (pair.Key != null) {
+                        continue;
+                    }
+
+                    destroyedRenderers.Add(pair.Key);
+                    foreach (var material in pair.Value.Materials) {
+                        Object.DestroyImmediate(material);
+                    }
+                }
+
+                foreach (var renderer in destroyedRenderers) {
+                    CacheInfos.Remove(renderer);
+                }
+
+                if (CacheInfos.Count > 0) {
+                    DomainReloadHook.Register(ReleaseDestroyedRenderers);
                 }
             }
         }
