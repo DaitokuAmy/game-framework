@@ -207,6 +207,7 @@ namespace GameFramework.Tests {
             Object.Destroy(root);
             yield return null;
             Assert.That(body.GameObject, Is.Null);
+            Assert.DoesNotThrow(() => body.SetActive(false));
             manager.TickBody();
             manager.LateTickBody();
             manager.TickView();

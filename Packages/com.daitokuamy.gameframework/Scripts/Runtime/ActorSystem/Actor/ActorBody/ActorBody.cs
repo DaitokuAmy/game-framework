@@ -165,7 +165,9 @@ namespace GameFramework.ActorSystem {
         /// アクティブ状態の設定
         /// </summary>
         public void SetActive(bool active) {
-            GameObject.SetActive(active);
+            if (!_disposed && GameObject != null) {
+                GameObject.SetActive(active);
+            }
         }
 
         /// <summary>
