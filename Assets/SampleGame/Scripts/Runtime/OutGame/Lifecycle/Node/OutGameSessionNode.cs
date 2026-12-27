@@ -38,6 +38,7 @@ namespace SampleGame.OutGame.Lifecycle {
             builder.Register<SortieUseCase>(Lifetime.Singleton);
 
             builder.Register<SortieViewModel>(Lifetime.Singleton)
+                .AsSelf()
                 .As<ISortieViewModelPort>()
                 .As<ISortieMissionSelectViewModel>();
         }

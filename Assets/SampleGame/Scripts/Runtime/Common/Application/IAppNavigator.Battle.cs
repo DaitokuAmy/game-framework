@@ -1,4 +1,5 @@
 using Cysharp.Threading.Tasks;
+using SampleGame.Core;
 
 namespace SampleGame.Application {
     /// <summary>
@@ -8,8 +9,8 @@ namespace SampleGame.Application {
         /// <summary>
         /// バトルへの遷移
         /// </summary>
-        /// <param name="missionId">出撃先として確定したミッション ID</param>
-        UniTask TransitionToBattleAsync(string missionId);
+        /// <param name="plan">確定した出撃条件</param>
+        UniTask TransitionToBattleAsync(SortiePlan plan);
         
         /// <summary>
         /// バトル中ポーズへの遷移

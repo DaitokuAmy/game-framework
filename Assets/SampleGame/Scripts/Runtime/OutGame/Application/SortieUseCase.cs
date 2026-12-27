@@ -21,13 +21,29 @@ namespace SampleGame.OutGame.Application {
         private SortieDomainService _domainService;
         [Inject]
         private ISortieViewModelPort _viewModelPort;
+        [Inject]
+        private IDefenseRecordRepository _records;
 
         private CancellationTokenSource _confirmation;
         private IBattleMissionMaster _previewMissionMaster;
         private int _previewVersion;
 
         /// <summary>情報を表示する兵科</summary>
-        public SortieRole SelectedRole { get; private set; }
+        public SortieRole SelectedRole => _records.Role;
+
+        /// <summary>
+        /// 保存された防衛戦の成績を表示する
+        /// </summary>
+        public void ShowRecords() {
+            _dialogNavigator.ShowMessageDialogAsync("戦歴確認", $"防衛成功　{_records.Wins} 回　　撃破数　{_records.Kills} 機\n最高得点　{_records.BestScore:N0} pt", decideText: "確認", cancelText: "戻る").Forget();
+        }
+
+        /// <summary>
+        /// 防衛目標と操作を表示する
+        /// </summary>
+        public void ShowControls() {
+            _dialogNavigator.ShowMessageDialogAsync("中継機を守れ", "移動 WASD / 左スティック　照準 マウス / 右スティック\n射撃 左クリック / RT　パルス 右クリック / LT\nジャンプ Space / A　撤退 Esc / B", decideText: "確認", cancelText: "戻る").Forget();
+        }
 
         /// <summary>
         /// ミッション一覧で候補を選択する
@@ -82,7 +98,8 @@ namespace SampleGame.OutGame.Application {
                 return;
             }
 
-            SelectedRole = role;
+            _records.Role = role;
+            _viewModelPort.SetRole(role);
             _appNavigator.TransitionToSortieRoleInformationAsync().Forget();
         }
 
@@ -104,14 +121,15 @@ namespace SampleGame.OutGame.Application {
         /// <summary>
         /// 出撃の確認を表示し、承認された場合に Battle への遷移を依頼する
         /// </summary>
-        public void ConfirmDeparture() {
+        /// <param name="difficulty">選択した難易度のインデックス</param>
+        public void ConfirmDeparture(int difficulty) {
             if (_appNavigator.IsTransitioning || _confirmation != null) {
                 return;
             }
 
             var missionId = _domainService.SelectedMissionId;
             if (!string.IsNullOrEmpty(missionId)) {
-                ConfirmDepartureAsync(missionId).Forget();
+                ConfirmDepartureAsync(new SortiePlan(missionId, SelectedRole, difficulty)).Forget();
             }
         }
 
@@ -132,14 +150,14 @@ namespace SampleGame.OutGame.Application {
         /// <summary>
         /// 出撃確認の結果を待ち、承認された場合に出撃する
         /// </summary>
-        /// <param name="missionId">出撃先として確定したミッション ID</param>
-        private async UniTaskVoid ConfirmDepartureAsync(string missionId) {
+        /// <param name="plan">確定した出撃条件</param>
+        private async UniTaskVoid ConfirmDepartureAsync(SortiePlan plan) {
             using var confirmation = new CancellationTokenSource();
             _confirmation = confirmation;
             bool isCanceled;
             bool confirmed;
             try {
-                (isCanceled, confirmed) = await _dialogNavigator.ShowMessageDialogAsync("出撃確認", "選択した難易度で出撃しますか？",
+                (isCanceled, confirmed) = await _dialogNavigator.ShowMessageDialogAsync("出撃確認", $"{plan.Rank}　/　{plan.Weapon}　/　装甲 {plan.Armor}\n中継機を守り、全３波を撃退してください。",
                     decideText: "出撃", cancellationToken: confirmation.Token).SuppressCancellationThrow();
             }
             finally {
@@ -147,7 +165,7 @@ namespace SampleGame.OutGame.Application {
             }
 
             if (!isCanceled && confirmed && !confirmation.IsCancellationRequested) {
-                await _appNavigator.TransitionToBattleAsync(missionId);
+                await _appNavigator.TransitionToBattleAsync(plan);
             }
         }
 

@@ -24,6 +24,8 @@ namespace SampleGame.Infrastructure {
             private string _thumbnailAssetKey;
             [SerializeField, Tooltip("出撃先の BattleStage マスター ID")]
             private string _battleStageId;
+            [SerializeField, Min(1), Tooltip("第一波の機数")]
+            private int _initialCount = 8;
 
             /// <inheritdoc/>
             string ITableRecord<string>.Id => _id;
@@ -37,6 +39,8 @@ namespace SampleGame.Infrastructure {
             string IBattleMissionMaster.ThumbnailAssetKey => _thumbnailAssetKey;
             /// <inheritdoc/>
             string IBattleMissionMaster.BattleStageId => _battleStageId;
+            /// <inheritdoc/>
+            int IBattleMissionMaster.InitialCount => _initialCount;
         }
     }
 }

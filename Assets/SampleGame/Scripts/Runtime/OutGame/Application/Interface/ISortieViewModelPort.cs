@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using SampleGame.Core;
 using UnityEngine;
 
 namespace SampleGame.OutGame.Application {
@@ -6,6 +7,12 @@ namespace SampleGame.OutGame.Application {
     /// 出撃準備の表示状態を更新する
     /// </summary>
     public interface ISortieViewModelPort {
+        /// <summary>
+        /// 装備欄に表示する兵科を指定する
+        /// </summary>
+        /// <param name="role">選択中の兵科</param>
+        void SetRole(SortieRole role);
+
         /// <summary>
         /// ミッション一覧と初期フォーカスを設定する
         /// </summary>

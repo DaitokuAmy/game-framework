@@ -359,7 +359,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u5175\u79D1\u3000\u30EC\u30F3\u30B8\u30E3\u30FC"
+  m_text: SABLE AR
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: 0a2f5882b5d94e24da6f7c84984cc276, type: 2}
   m_sharedMaterial: {fileID: 4414572603900677553, guid: 0a2f5882b5d94e24da6f7c84984cc276, type: 2}
@@ -864,7 +864,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u8EFD\u91CF\u30D7\u30ED\u30C6\u30AF\u30BF\u30FC\u3000Lv0"
+  m_text: "\u81EA\u52D5\u30EA\u30ED\u30FC\u30C9"
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: 0a2f5882b5d94e24da6f7c84984cc276, type: 2}
   m_sharedMaterial: {fileID: 4414572603900677553, guid: 0a2f5882b5d94e24da6f7c84984cc276, type: 2}
@@ -1292,7 +1292,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "MG11J\u3000Lv0"
+  m_text: "\u30D1\u30EB\u30B9\u3000/\u3000LT"
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: 0a2f5882b5d94e24da6f7c84984cc276, type: 2}
   m_sharedMaterial: {fileID: 4414572603900677553, guid: 0a2f5882b5d94e24da6f7c84984cc276, type: 2}
@@ -1576,9 +1576,10 @@ MonoBehaviour:
   _closeAnimation: {fileID: 0}
   _backAnimation: {fileID: 0}
   _backButtonView: {fileID: 5581558707645569558}
-  _missionPortrait: {fileID: 9171629467689647942}
-  _loadoutPanel: {fileID: 132144267659181896}
-  _missionLoadoutLayout: {fileID: 0}
+  _weapon: {fileID: 7196968367170145238}
+  _armor: {fileID: 1684343305238292518}
+  _magazine: {fileID: 4298278638475896808}
+  _power: {fileID: 3395103744125452528}
 --- !u!1 &3795219523214533072
 GameObject:
   m_ObjectHideFlags: 0
@@ -1880,7 +1881,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u30B0\u30EC\u30CD\u30FC\u30C9\u30E9\u30F3\u30C1\u30E3\u30FCUM1-J\u3000Lv3"
+  m_text: "\u88C5\u5F3E\u6570\u300032"
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: 0a2f5882b5d94e24da6f7c84984cc276, type: 2}
   m_sharedMaterial: {fileID: 4414572603900677553, guid: 0a2f5882b5d94e24da6f7c84984cc276, type: 2}
@@ -2706,7 +2707,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Armor\u3000336"
+  m_text: "ARMOR\u3000130"
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: 0a2f5882b5d94e24da6f7c84984cc276, type: 2}
   m_sharedMaterial: {fileID: 4414572603900677553, guid: 0a2f5882b5d94e24da6f7c84984cc276, type: 2}
@@ -3756,7 +3757,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u30B9\u30E9\u30C3\u30B0\u30B7\u30E7\u30C3\u30C8\u3000Lv2"
+  m_text: "\u5A01\u529B\u300029"
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: 0a2f5882b5d94e24da6f7c84984cc276, type: 2}
   m_sharedMaterial: {fileID: 4414572603900677553, guid: 0a2f5882b5d94e24da6f7c84984cc276, type: 2}

@@ -5,6 +5,7 @@ using GameFramework.NavigationSystem;
 using GameFramework.UISystem;
 using GameFramework;
 using SampleGame.Application;
+using SampleGame.Infrastructure;
 using SampleGame.Lifecycle;
 using SampleGame.Main.Presentation;
 using SampleGame.Presentation;
@@ -30,6 +31,7 @@ namespace SampleGame.Main.Lifecycle {
         /// <inheritdoc/>
         protected override void Configure(IContainerBuilder builder) {
             base.Configure(builder);
+            builder.Register<IDefenseRecordRepository, DefenseRecordRepository>(Lifetime.Singleton);
             builder.Register<UIScreenFocus>(Lifetime.Singleton);
             builder.Register<UIScreenManager>(Lifetime.Singleton);
             builder.Register<UIDialogManager>(Lifetime.Singleton);

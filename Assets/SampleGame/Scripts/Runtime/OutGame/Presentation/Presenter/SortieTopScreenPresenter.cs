@@ -26,6 +26,12 @@ namespace SampleGame.OutGame.Presentation {
                     case 1:
                         _sortieUseCase.OpenRoleSelection();
                         break;
+                    case 2:
+                        _sortieUseCase.ShowRecords();
+                        break;
+                    case 3:
+                        _sortieUseCase.ShowControls();
+                        break;
                     case 4:
                         _sortieUseCase.Back();
                         break;

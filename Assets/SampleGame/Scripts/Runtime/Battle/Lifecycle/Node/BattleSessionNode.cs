@@ -6,6 +6,7 @@ using GameFramework.NavigationSystem;
 using SampleGame.Battle.Application;
 using SampleGame.Battle.DomainService;
 using SampleGame.Battle.Infrastructure;
+using SampleGame.Core;
 using VContainer;
 
 namespace SampleGame.Battle.Lifecycle {
@@ -16,7 +17,7 @@ namespace SampleGame.Battle.Lifecycle {
         [Inject]
         private SessionUseCase _sessionUseCase;
 
-        private string _missionId;
+        private SortiePlan _plan;
 
         /// <inheritdoc/>
         protected override string ScenePath => "Assets/SampleGame/Scenes/battle.unity";
@@ -24,13 +25,13 @@ namespace SampleGame.Battle.Lifecycle {
         /// <summary>
         /// 出撃先として確定したミッションを指定する
         /// </summary>
-        /// <param name="missionId">確定したミッションの ID</param>
-        public void SetMissionId(string missionId) {
-            if (string.IsNullOrWhiteSpace(missionId)) {
-                throw new ArgumentException("A mission ID is required.", nameof(missionId));
+        /// <param name="plan">確定した出撃条件</param>
+        public void SetPlan(SortiePlan plan) {
+            if (string.IsNullOrWhiteSpace(plan.MissionId)) {
+                throw new ArgumentException("A mission ID is required.", nameof(plan));
             }
 
-            _missionId = missionId;
+            _plan = plan;
         }
 
         /// <inheritdoc/>
@@ -55,7 +56,7 @@ namespace SampleGame.Battle.Lifecycle {
         protected override IEnumerator LoadRoutine(TransitionHandle<INavNode> handle, IScope scope) {
             yield return base.LoadRoutine(handle, scope);
 
-            yield return _sessionUseCase.LoadAsync(_missionId, scope.Token).ToCoroutine();
+            yield return _sessionUseCase.LoadAsync(_plan, scope.Token).ToCoroutine();
         }
 
         /// <inheritdoc/>

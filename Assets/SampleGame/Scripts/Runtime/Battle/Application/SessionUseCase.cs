@@ -3,6 +3,7 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using SampleGame.Application;
 using SampleGame.Battle.DomainService;
+using SampleGame.Core;
 using VContainer;
 
 namespace SampleGame.Battle.Application {
@@ -39,15 +40,15 @@ namespace SampleGame.Battle.Application {
         /// <summary>
         /// 確定したミッションのステージ、プレイヤー、カメラを読み込む
         /// </summary>
-        /// <param name="missionId">確定したミッションの ID</param>
+        /// <param name="plan">確定した出撃条件</param>
         /// <param name="cancellationToken">読み込みを中止するトークン</param>
-        public async UniTask LoadAsync(string missionId, CancellationToken cancellationToken) {
+        public async UniTask LoadAsync(SortiePlan plan, CancellationToken cancellationToken) {
             _battleDomainService.ClearBattle();
             await _masterRepository.LoadAsync(cancellationToken);
 
-            var mission = _masterRepository.FindBattleMission(missionId);
+            var mission = _masterRepository.FindBattleMission(plan.MissionId);
             if (mission == null || string.IsNullOrWhiteSpace(mission.BattleStageId)) {
-                throw new InvalidOperationException($"ミッションの出撃先が設定されていません: {missionId}");
+                throw new InvalidOperationException($"ミッションの出撃先が設定されていません: {plan.MissionId}");
             }
 
             var stage = _masterRepository.FindBattleStage(mission.BattleStageId);

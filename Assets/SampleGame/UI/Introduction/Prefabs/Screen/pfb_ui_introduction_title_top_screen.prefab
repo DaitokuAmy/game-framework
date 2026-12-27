@@ -66,7 +66,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: SAMPLE GAME
+  m_text: SIGNAL BREAK
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: 0a2f5882b5d94e24da6f7c84984cc276, type: 2}
   m_sharedMaterial: {fileID: 4414572603900677553, guid: 0a2f5882b5d94e24da6f7c84984cc276, type: 2}
@@ -97,7 +97,7 @@ MonoBehaviour:
   m_fontSizeBase: 106
   m_fontWeight: 400
   m_enableAutoSizing: 1
-  m_fontSizeMin: 24
+  m_fontSizeMin: 63.600002
   m_fontSizeMax: 106
   m_fontStyle: 1
   m_HorizontalAlignment: 1

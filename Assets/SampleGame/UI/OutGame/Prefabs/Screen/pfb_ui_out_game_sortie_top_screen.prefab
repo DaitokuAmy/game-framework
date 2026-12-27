@@ -116,7 +116,7 @@ MonoBehaviour:
     m_PressedTrigger: Pressed
     m_SelectedTrigger: Selected
     m_DisabledTrigger: Disabled
-  m_Interactable: 0
+  m_Interactable: 1
   m_TargetGraphic: {fileID: 6463731339646808950}
   m_OnClick:
     m_PersistentCalls:
@@ -241,10 +241,10 @@ MonoBehaviour:
   _informationHeading: {fileID: 8300000000000000004}
   _informationText: {fileID: 7475876924976234169}
   _itemDescriptions:
-  - "\u30DF\u30C3\u30B7\u30E7\u30F3\u3092\u9078\u3073\u3001\u96E3\u6613\u5EA6\u3092\u6C7A\u3081\u307E\u3059\u3002"
-  - "\u5175\u79D1\u3092\u9078\u3073\u3001\u6B66\u5668\u306E\u8A73\u7D30\u3092\u78BA\u8A8D\u3057\u307E\u3059\u3002"
-  - ""
-  - ""
+  - "\u51FA\u6483\u5148\u3068\u96E3\u6613\u5EA6\u3092\u9078\u3073\u3001\u4E2D\u7D99\u6A5F\u3092\u9632\u885B\u3057\u307E\u3059\u3002"
+  - "\u5175\u79D1\u3092\u9078\u3076\u3068\u88C5\u5099\u3068\u88C5\u7532\u304C\u5207\u308A\u66FF\u308F\u308A\u307E\u3059\u3002"
+  - "\u9632\u885B\u6210\u529F\u56DE\u6570\u3001\u6483\u7834\u6570\u3001\u6700\u9AD8\u5F97\u70B9\u3092\u8868\u793A\u3057\u307E\u3059\u3002"
+  - "\u6226\u95D8\u4E2D\u306E\u64CD\u4F5C\u65B9\u6CD5\u3092\u78BA\u8A8D\u3057\u307E\u3059\u3002"
   - "\u51FA\u6483\u6E96\u5099\u3092\u7D42\u4E86\u3057\u3066\u3001\u30BF\u30A4\u30C8\u30EB\u753B\u9762\u306B\u623B\u308A\u307E\u3059\u3002"
 --- !u!1 &1162651425623801707
 GameObject:
@@ -1076,7 +1076,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\u30B2\u30FC\u30E0\u8A2D\u5B9A\u3001\u64CD\u4F5C\u30DE\u30CB\u30E5\u30A2\u30EB"
+  m_text: "\u64CD\u4F5C\u30DE\u30CB\u30E5\u30A2\u30EB"
   m_TextDirection: 0
   m_fontAsset: {fileID: 11400000, guid: 2ddc4150b1de6ca4194beefc2f7f53ad, type: 2}
   m_sharedMaterial: {fileID: 3148051159025348249, guid: 2ddc4150b1de6ca4194beefc2f7f53ad, type: 2}
@@ -1265,7 +1265,7 @@ MonoBehaviour:
     m_PressedTrigger: Pressed
     m_SelectedTrigger: Selected
     m_DisabledTrigger: Disabled
-  m_Interactable: 0
+  m_Interactable: 1
   m_TargetGraphic: {fileID: 8094942478052934722}
   m_OnClick:
     m_PersistentCalls:
@@ -2740,7 +2740,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &4515488524532227815
 RectTransform:
   m_ObjectHideFlags: 0
@@ -2879,7 +2879,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1916912006233670493
 RectTransform:
   m_ObjectHideFlags: 0
