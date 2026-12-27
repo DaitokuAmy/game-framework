@@ -7,6 +7,9 @@ namespace SampleGame.Battle.DomainService {
     public sealed class BattleDomainService {
         private readonly ModelStore _modelStore;
 
+        /// <summary>バトルに参加中のプレイヤー ID。バトルが未初期化ならnull</summary>
+        public string PlayerId => _modelStore.Player?.Master.Id;
+
         /// <summary>
         /// Battle セッションのモデルストアを受け取る
         /// </summary>

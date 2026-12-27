@@ -11,10 +11,16 @@ namespace SampleGameEngine {
     /// バトルキャラクターの移動表示とモーション再生を担当する
     /// </summary>
     public sealed partial class BattleCharacterActorView : GameFramework.ActorSystem.ActorView {
-        private static readonly int SpeedXId = Animator.StringToHash("speed.x");
-        private static readonly int SpeedZId = Animator.StringToHash("speed.z");
-        private static readonly int SpeedId = Animator.StringToHash("speed");
-        private static readonly int IsFallingId = Animator.StringToHash("is_falling");
+        /// <summary>走行クリップの基準速度</summary>
+        private const float ReferenceStrideSpeed = 4.0f;
+        /// <summary>衝突時の微小な変位を除外する水平速度</summary>
+        private const float MinimumActualSpeed = 0.05f;
+
+        private static readonly int MoveXId = Animator.StringToHash("MoveX");
+        private static readonly int MoveZId = Animator.StringToHash("MoveZ");
+        private static readonly int StrideRateId = Animator.StringToHash("StrideRate");
+        private static readonly int IsMovingId = Animator.StringToHash("IsMoving");
+        private static readonly int IsFallingId = Animator.StringToHash("IsFalling");
 
         /// <summary>
         /// バトルキャラクターの表示に使う読み取り専用状態
@@ -60,14 +66,14 @@ namespace SampleGameEngine {
             var bindingScope = new DisposableScope().RegisterTo(scope);
             _bindingScope = bindingScope;
             viewModel.IsAirborne.Subscribe(SetAirborne).RegisterTo(bindingScope);
-            viewModel.IsBodyActive.Subscribe(Body.SetActive).RegisterTo(bindingScope);
+            viewModel.IsBodyActive.Subscribe(SetBodyActive).RegisterTo(bindingScope);
         }
 
         /// <summary>
-        /// 次の更新以降に使用するローカル水平移動入力を設定する
+        /// 次の更新以降に使用するワールド座標での水平移動入力を設定する
         /// </summary>
-        /// <param name="input">右方向と前方向の入力。ゼロで停止する</param>
-        public void SetMoveInput(Vector2 input) {
+        /// <param name="input">ワールド座標での水平入力。ゼロで減速して停止する</param>
+        public void SetMoveInput(Vector3 input) {
             _movementComponent.SetMoveInput(input, _data.MoveSpeed);
         }
 
@@ -117,7 +123,7 @@ namespace SampleGameEngine {
         /// <inheritdoc/>
         protected override void DetachInternal() {
             ClearBinding();
-            _movementComponent?.SetMoveInput(Vector2.zero, 0.0f);
+            _movementComponent?.ResetMoveInput();
             if (_motionComponent != null && _motionComponent.Animator != null) {
                 _motionComponent.Animator.applyRootMotion = _previousApplyRootMotion;
             }
@@ -141,7 +147,7 @@ namespace SampleGameEngine {
         /// <inheritdoc/>
         protected override void DeactivateInternal() {
             ClearBinding();
-            _movementComponent?.SetMoveInput(Vector2.zero, 0.0f);
+            _movementComponent?.ResetMoveInput();
             _returnBlend = 0.0f;
             var player = _actionPlayer;
             _actionPlayer = null;
@@ -191,6 +197,18 @@ namespace SampleGameEngine {
         }
 
         /// <summary>
+        /// Bodyの有効状態を反映し、無効化時に移動入力を初期化する
+        /// </summary>
+        /// <param name="active">Bodyを有効にする場合はtrue</param>
+        private void SetBodyActive(bool active) {
+            if (!active) {
+                _movementComponent?.ResetMoveInput();
+            }
+
+            Body.SetActive(active);
+        }
+
+        /// <summary>
         /// ゲーム側の空中状態を表示へ反映する
         /// </summary>
         /// <param name="isAirborne">ゲーム側が確定した空中状態</param>
@@ -206,9 +224,17 @@ namespace SampleGameEngine {
         /// </summary>
         private void ApplyLocomotionParameters() {
             var localVelocity = _movementComponent.LocalHorizontalVelocity;
-            _locomotion.SetFloat(SpeedXId, localVelocity.x);
-            _locomotion.SetFloat(SpeedZId, localVelocity.z);
-            _locomotion.SetFloat(SpeedId, localVelocity.magnitude);
+            var planarVelocity = new Vector2(localVelocity.x, localVelocity.z);
+            var isMoving = planarVelocity.sqrMagnitude >= MinimumActualSpeed * MinimumActualSpeed;
+            var directionalSpeed = isMoving ? Mathf.Abs(planarVelocity.x) + Mathf.Abs(planarVelocity.y) : 0.0f;
+            if (isMoving) {
+                var blendDirection = planarVelocity / directionalSpeed;
+                _locomotion.SetFloat(MoveXId, blendDirection.x);
+                _locomotion.SetFloat(MoveZId, blendDirection.y);
+            }
+
+            _locomotion.SetFloat(StrideRateId, directionalSpeed / ReferenceStrideSpeed);
+            _locomotion.SetBool(IsMovingId, isMoving);
             _locomotion.SetBool(IsFallingId, _isAirborne);
         }
     }

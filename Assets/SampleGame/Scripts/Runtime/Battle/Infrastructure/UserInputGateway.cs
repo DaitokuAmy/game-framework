@@ -1,5 +1,6 @@
-using System;
+using GameFramework;
 using SampleGame.Battle.Application;
+using UnityEngine;
 using VContainer;
 
 namespace SampleGame.Battle.Infrastructure {
@@ -10,8 +11,10 @@ namespace SampleGame.Battle.Infrastructure {
         private readonly UnityUserInputSource _inputSource;
 
         [Inject]
-        private SessionUseCase _useCase;
-        private IDisposable _backSubscription;
+        private SessionUseCase _sessionUseCase;
+        [Inject]
+        private PlayerUseCase _playerUseCase;
+        private DisposableScope _inputScope;
 
         /// <summary>
         /// ユーザー入力の通知元を設定する
@@ -23,24 +26,33 @@ namespace SampleGame.Battle.Infrastructure {
 
         /// <inheritdoc/>
         public void Enable() {
-            if (_backSubscription != null) {
+            if (_inputScope != null) {
                 return;
             }
 
+            var scope = new DisposableScope();
+            _inputScope = scope;
+            _inputSource.BackRequestedEvent.Subscribe(OnBackRequested).RegisterTo(scope);
+            _inputSource.MoveChangedEvent.Subscribe(OnMoveChanged).RegisterTo(scope);
             _inputSource.Enable();
-            _backSubscription = _inputSource.BackRequestedEvent.Subscribe(OnBackRequested);
         }
 
         /// <inheritdoc/>
         public void Disable() {
-            _backSubscription?.Dispose();
-            _backSubscription = null;
             _inputSource.Disable();
+            _inputScope?.Dispose();
+            _inputScope = null;
         }
 
         /// <summary>
         /// 戻る入力を UseCase に渡す
         /// </summary>
-        private void OnBackRequested() => _useCase.Back();
+        private void OnBackRequested() => _sessionUseCase.Back();
+
+        /// <summary>
+        /// 移動入力を UseCase に渡す
+        /// </summary>
+        /// <param name="input">カメラ基準の右方向と前方向の入力</param>
+        private void OnMoveChanged(Vector2 input) => _playerUseCase.Move(input);
     }
 }

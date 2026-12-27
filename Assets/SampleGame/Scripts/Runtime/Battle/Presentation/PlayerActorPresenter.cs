@@ -28,6 +28,9 @@ namespace SampleGame.Battle.Presentation {
         public Transform GetCameraTarget() => _view.Transform;
 
         /// <inheritdoc/>
+        public void SetMoveInput(Vector3 input) => _view.SetMoveInput(input);
+
+        /// <inheritdoc/>
         void IActorLifecycle.Activate() => _view.Bind(_viewModel, _bindingScope);
 
         /// <inheritdoc/>

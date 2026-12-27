@@ -12,6 +12,7 @@ namespace SampleGame.Battle.Presentation {
         private readonly CameraActorView _view;
 
         private Transform _followTarget;
+        private Quaternion _followRotation;
 
         /// <summary>
         /// 追従対象を反映する View を受け取る
@@ -22,7 +23,15 @@ namespace SampleGame.Battle.Presentation {
         }
 
         /// <inheritdoc/>
-        public void SetFollowTarget(Transform target) => _followTarget = target;
+        public void SetFollowTarget(Transform target) {
+            _followTarget = target;
+            if (target != null) {
+                _followRotation = target.rotation;
+            }
+        }
+
+        /// <inheritdoc/>
+        public Vector3 GetForward() => _view.CameraBody.OutputCamera.transform.forward;
 
         /// <inheritdoc/>
         void IActorLifecycle.Activate() {
@@ -42,8 +51,7 @@ namespace SampleGame.Battle.Presentation {
                 return;
             }
 
-            _followTarget.GetPositionAndRotation(out var position, out var rotation);
-            _view.SetTargetTransform(position, rotation);
+            _view.SetTargetTransform(_followTarget.position, _followRotation);
         }
 
         /// <inheritdoc/>

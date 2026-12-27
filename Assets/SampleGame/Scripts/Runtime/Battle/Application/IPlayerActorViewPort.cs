@@ -9,5 +9,11 @@ namespace SampleGame.Battle.Application {
         /// カメラが追従するプレイヤーの Transform を取得する
         /// </summary>
         Transform GetCameraTarget();
+
+        /// <summary>
+        /// プレイヤーの移動入力を設定する
+        /// </summary>
+        /// <param name="input">ワールド座標での水平入力。ゼロで減速して停止する</param>
+        void SetMoveInput(Vector3 input);
     }
 }

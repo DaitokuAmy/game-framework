@@ -11,9 +11,18 @@ namespace SampleGameEngine {
     public sealed class CharacterMovementBodyComponent : SerializedActorBodyComponent {
         [SerializeField, Min(0.0f), Tooltip("下向きの初期重力加速度")]
         private float _initialGravity = 9.81f;
+        [SerializeField, Min(0.0f), Tooltip("停止とみなす水平速度")]
+        private float _minimumMoveSpeed = 0.5f;
+        [SerializeField, Min(0.01f), Tooltip("移動中の加速度")]
+        private float _acceleration = 100.0f;
+        [SerializeField, Min(0.01f), Tooltip("入力を離したときの減速度")]
+        private float _brakingDeceleration = 10.0f;
+        [SerializeField, Min(0.0f), Tooltip("移動方向への旋回速度")]
+        private float _turnSpeed = 270.0f;
 
         private CharacterController _characterController;
-        private Vector2 _moveInput;
+        private Vector3 _moveInput;
+        private Vector3 _horizontalVelocity;
         private float _moveSpeed;
         private float _gravity;
         private float _gravityScale = 1.0f;
@@ -50,11 +59,20 @@ namespace SampleGameEngine {
         /// <summary>
         /// 継続水平移動に使用する入力と最大速度を設定する
         /// </summary>
-        /// <param name="input">右方向と前方向の入力</param>
+        /// <param name="input">ワールド座標での水平入力</param>
         /// <param name="moveSpeed">最大水平移動速度</param>
-        public void SetMoveInput(Vector2 input, float moveSpeed) {
-            _moveInput = Vector2.ClampMagnitude(input, 1.0f);
+        public void SetMoveInput(Vector3 input, float moveSpeed) {
+            _moveInput = Vector3.ClampMagnitude(Vector3.ProjectOnPlane(input, Vector3.up), 1.0f);
             _moveSpeed = moveSpeed;
+        }
+
+        /// <summary>
+        /// 水平入力と移動速度を初期化する
+        /// </summary>
+        public void ResetMoveInput() {
+            _moveInput = Vector3.zero;
+            _horizontalVelocity = Vector3.zero;
+            LocalHorizontalVelocity = Vector3.zero;
         }
 
         /// <summary>
@@ -85,9 +103,21 @@ namespace SampleGameEngine {
                 return;
             }
 
-            var direction = transform.TransformDirection(new Vector3(_moveInput.x, 0.0f, _moveInput.y));
-            direction.y = 0.0f;
-            var displacement = direction.normalized * (_moveInput.magnitude * _moveSpeed * deltaTime);
+            var targetVelocity = _moveInput * _moveSpeed;
+            var minimumSpeedSquared = _minimumMoveSpeed * _minimumMoveSpeed;
+            var isBraking = targetVelocity.sqrMagnitude <= minimumSpeedSquared;
+            var speedChangeRate = isBraking ? _brakingDeceleration : _acceleration;
+            _horizontalVelocity = Vector3.MoveTowards(_horizontalVelocity, isBraking ? Vector3.zero : targetVelocity, speedChangeRate * deltaTime);
+            if (isBraking && _horizontalVelocity.sqrMagnitude <= minimumSpeedSquared) {
+                _horizontalVelocity = Vector3.zero;
+            }
+
+            if (!isBraking) {
+                var targetRotation = Quaternion.LookRotation(_moveInput);
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, targetRotation, _turnSpeed * deltaTime);
+            }
+
+            var displacement = _horizontalVelocity * deltaTime;
             var acceleration = IsGravityEnabled ? -_gravity * _gravityScale : 0.0f;
             displacement.y = (VerticalVelocity + 0.5f * acceleration * deltaTime) * deltaTime;
             VerticalVelocity += acceleration * deltaTime;

@@ -44,6 +44,7 @@ namespace SampleGame.Battle.Lifecycle {
             builder.Register<ModelStore>(Lifetime.Scoped);
             builder.Register<BattleDomainService>(Lifetime.Scoped);
             builder.Register<SessionUseCase>(Lifetime.Scoped);
+            builder.Register<PlayerUseCase>(Lifetime.Scoped);
             builder.Register<IUserInputGateway>(resolver => new UserInputGateway(resolver.Resolve<UnityUserInputSource>()), Lifetime.Scoped);
             builder.RegisterBuildCallback(resolver => resolver.Inject(resolver.Resolve<IUserInputGateway>()));
         }

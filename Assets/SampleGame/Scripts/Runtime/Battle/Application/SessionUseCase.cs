@@ -15,7 +15,7 @@ namespace SampleGame.Battle.Application {
         /// <summary>プレイヤーのスポーン地点を示すステージ Locator キー</summary>
         private const string PlayerSpawnLocatorKey = "player_spawn";
         /// <summary>バトルで使用するカメラ Actor の ID</summary>
-        private const string BattleCameraId = "battle";
+        internal const string BattleCameraId = "battle";
         /// <summary>バトルで使用するカメラのアセットキー</summary>
         private const string BattleCameraAssetKey = "battle";
 

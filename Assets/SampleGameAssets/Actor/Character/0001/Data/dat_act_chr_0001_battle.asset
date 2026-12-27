@@ -12,8 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b13f5db90fbd413dbbf0c7383e95e5da, type: 3}
   m_Name: dat_act_chr_0001_battle
   m_EditorClassIdentifier: SampleGameEngine::SampleGameEngine.BattleCharacterActorData
-  _locomotionController: {fileID: 9100000, guid: 184e6a78923498e45a0ef4478a297b7e, type: 2}
-  _moveSpeed: 10
+  _locomotionController: {fileID: 9100000, guid: 1f73e4f88c755444e968e5c0e0438ab4, type: 2}
+  _moveSpeed: 4
   _jumpAction:
     _clip: {fileID: -203655887218126122, guid: cdce0448a0bed2148b7b3cb695b2edfa, type: 3}
     _inBlend: 0.2

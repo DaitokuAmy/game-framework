@@ -30,7 +30,7 @@ namespace SampleGameEngine {
         [SerializeField, Tooltip("移動用AnimatorController")]
         private RuntimeAnimatorController _locomotionController;
         [SerializeField, Tooltip("最大水平移動速度")]
-        private float _moveSpeed = 10.0f;
+        private float _moveSpeed = 4.0f;
         [SerializeField, Tooltip("ジャンプの表示設定")]
         private ClipActionInfo _jumpAction = new();
         [SerializeField, Tooltip("射撃の表示設定")]
