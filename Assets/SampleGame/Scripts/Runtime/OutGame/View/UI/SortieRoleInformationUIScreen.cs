@@ -2,7 +2,6 @@ using System;
 using GameFramework;
 using GameFramework.UISystem;
 using R3;
-using SampleGame.Core;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -16,7 +15,7 @@ namespace SampleGame.OutGame.View {
         [Serializable]
         private sealed class RoleProfile {
             [SerializeField, Tooltip("対象の兵科")]
-            private SortieRole _role;
+            private SortieRoleKey _role;
             [SerializeField, Tooltip("表示名")]
             private string _name;
             [SerializeField, Tooltip("兵科のアイコン")]
@@ -27,7 +26,7 @@ namespace SampleGame.OutGame.View {
             private string _description;
 
             /// <summary>対象の兵科</summary>
-            public SortieRole Role => _role;
+            public SortieRoleKey Role => _role;
             /// <summary>兵科の表示名</summary>
             public string Name => _name;
             /// <summary>兵科のアイコン</summary>
@@ -63,7 +62,7 @@ namespace SampleGame.OutGame.View {
         /// 指定された兵科のプロフィールを更新する
         /// </summary>
         /// <param name="role">表示する兵科</param>
-        public void ShowRole(SortieRole role) {
+        public void ShowRole(SortieRoleKey role) {
             var profile = Array.Find(_profiles, candidate => candidate.Role == role);
             _roleName.text = profile?.Name ?? "兵科情報";
             _roleIcon.sprite = profile?.Icon;

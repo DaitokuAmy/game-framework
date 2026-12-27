@@ -1,5 +1,7 @@
+using System;
 using GameFramework;
 using GameFramework.UISystem;
+using SampleGame.Core;
 using SampleGame.OutGame.Application;
 using SampleGame.OutGame.View;
 using VContainer;
@@ -18,7 +20,19 @@ namespace SampleGame.OutGame.Presentation {
         /// <inheritdoc/>
         protected override void Activate(IScope scope) {
             View.SetDefaultItemFocus();
-            View.SelectedRoleEvent.Subscribe(_sortieUseCase.ConfirmRole).RegisterTo(scope);
+            View.SelectedRoleEvent.Subscribe(key => _sortieUseCase.ConfirmRole(ToRole(key))).RegisterTo(scope);
         }
+
+        /// <summary>
+        /// 選択したボタンの表示キーを兵科に変換する
+        /// </summary>
+        /// <param name="key">選択した表示キー</param>
+        private static SortieRole ToRole(SortieRoleKey key) => key switch {
+            SortieRoleKey.Ranger => SortieRole.Ranger,
+            SortieRoleKey.WingDiver => SortieRole.WingDiver,
+            SortieRoleKey.AirRaider => SortieRole.AirRaider,
+            SortieRoleKey.Fencer => SortieRole.Fencer,
+            _ => throw new ArgumentOutOfRangeException(nameof(key), key, null)
+        };
     }
 }

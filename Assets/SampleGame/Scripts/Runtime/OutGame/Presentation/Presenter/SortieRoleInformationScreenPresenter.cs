@@ -1,5 +1,7 @@
+using System;
 using GameFramework;
 using GameFramework.UISystem;
+using SampleGame.Core;
 using SampleGame.OutGame.Application;
 using SampleGame.OutGame.View;
 using SampleGame.Presentation;
@@ -20,7 +22,7 @@ namespace SampleGame.OutGame.Presentation {
 
         /// <inheritdoc/>
         protected override void PreShow(IScope scope) {
-            View.ShowRole(_sortieUseCase.SelectedRole);
+            View.ShowRole(ToRoleKey(_sortieUseCase.SelectedRole));
             _backdrop.ShowBehind(View.SortingOrder).RegisterTo(scope);
         }
 
@@ -28,5 +30,17 @@ namespace SampleGame.OutGame.Presentation {
         protected override void Activate(IScope scope) {
             View.CloseEvent.Subscribe(_sortieUseCase.Back).RegisterTo(scope);
         }
+
+        /// <summary>
+        /// 選択した兵科をプロフィールの表示キーに変換する
+        /// </summary>
+        /// <param name="role">情報を表示する兵科</param>
+        private static SortieRoleKey ToRoleKey(SortieRole role) => role switch {
+            SortieRole.Ranger => SortieRoleKey.Ranger,
+            SortieRole.WingDiver => SortieRoleKey.WingDiver,
+            SortieRole.AirRaider => SortieRoleKey.AirRaider,
+            SortieRole.Fencer => SortieRoleKey.Fencer,
+            _ => throw new ArgumentOutOfRangeException(nameof(role), role, null)
+        };
     }
 }

@@ -2,7 +2,6 @@ using System;
 using GameFramework;
 using GameFramework.UISystem;
 using R3;
-using SampleGame.Core;
 using SampleGameEngine;
 using UnityEngine;
 using UnityEngine.UI;
@@ -16,12 +15,12 @@ namespace SampleGame.OutGame.View {
         [Serializable]
         private sealed class RoleOption {
             [SerializeField, Tooltip("選択する兵科")]
-            private SortieRole _role;
+            private SortieRoleKey _role;
             [SerializeField, Tooltip("兵科のボタン")]
             private ButtonUIView _button;
 
             /// <summary>対象の兵科</summary>
-            public SortieRole Role => _role;
+            public SortieRoleKey Role => _role;
             /// <summary>兵科のボタン</summary>
             public ButtonUIView Button => _button;
         }
@@ -29,10 +28,10 @@ namespace SampleGame.OutGame.View {
         [SerializeField, Tooltip("表示する兵科とボタン")]
         private RoleOption[] _options;
 
-        private readonly ObservableEvent<SortieRole> _selectedRoleEvent = new();
+        private readonly ObservableEvent<SortieRoleKey> _selectedRoleEvent = new();
 
         /// <summary>決定した兵科の通知</summary>
-        public IReadOnlyObservableEvent<SortieRole> SelectedRoleEvent => _selectedRoleEvent;
+        public IReadOnlyObservableEvent<SortieRoleKey> SelectedRoleEvent => _selectedRoleEvent;
 
         /// <summary>
         /// 最初の兵科を初期選択先にする
