@@ -113,6 +113,15 @@ namespace GameFramework.ActorSystem {
         }
 
         /// <summary>
+        /// 現在登録されている Actor の識別子一覧を取得する
+        /// </summary>
+        public TKey[] GetActorIds() {
+            var ids = new TKey[_actorMap.Count];
+            _actorMap.Keys.CopyTo(ids, 0);
+            return ids;
+        }
+
+        /// <summary>
         /// 管理中のプレゼンター更新
         /// </summary>
         /// <param name="deltaTime">経過時間</param>
