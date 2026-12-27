@@ -1,6 +1,6 @@
 # SampleGame マスターデータ定義ルール
 
-SampleGame のマスターデータを新しく定義するときの共通ルール。個別テーブルの項目や条件は、テーブルごとのスキーマに記載する。編集元や具体的なアセット配置など、未合意の項目は案として示す。
+SampleGame のマスターデータを新しく定義するときの共通ルール。個別テーブルの項目や条件は、テーブルごとのスキーマに記載する。[SampleGame の責務分担](../README.md) と [素材と Actor のアセット](../assets.md) も参照する。
 
 ## テーブルとレコード
 
@@ -20,9 +20,11 @@ SampleGame のマスターデータを新しく定義するときの共通ルー
 
 ## マスターへのアクセス
 
-- ゲーム本体の TableData 型は `SampleGame.Infrastructure` に置く。Core にはアプリケーションや画面が使う読み取り専用のマスターインターフェースを置く。
+- ゲーム本体の TableData 型は `SampleGame.Infrastructure` に置く。Core には Application やドメインが使う読み取り専用のマスターインターフェースを置く。View は Core を参照せず、画面には表示に必要な値を ViewModel などを通して渡す。
 - リレーションの解決が不要なら、TableData の `Record` がマスターインターフェースを直接実装できる。別テーブルの参照を解決する必要がある場合は、リポジトリで解決した結果をマスターインターフェースとして公開する。
-- OutGame のマスター取得は `SampleGame.OutGame.Application.IMasterRepository` にまとめる。セッション初期化時に `LoadAsync()` で必要なテーブルを読み込み、画面からはロード済みのマスターを同期的に参照する。サムネイルなどの UI アセットは `IUIAssetRepository` が必要になった時点で取得する。それぞれが自分の Storage を所有し、OutGame セッション終了時にリポジトリとともに解放する。
+- [OutGame の MasterRepository](../../../Assets/SampleGame/Scripts/Runtime/OutGame/Infrastructure/Repository/MasterRepository.cs) は `BattleMissions` を公開する。SessionUseCase がロード後に DomainService へ渡し、表示に必要な値を ViewModelPort へ渡す。サムネイルは `IUIAssetRepository` が必要な時点で取得する。
+- [Battle の MasterRepository](../../../Assets/SampleGame/Scripts/Runtime/Battle/Infrastructure/Repository/MasterRepository.cs) は Mission、Stage、Player をまとめてロードする。SessionUseCase が各マスターを ID で取得し、生成に必要なキーを Coordinator へ、モデル初期化に必要なマスターを DomainService へ渡す。
+- 各セッションの Application に `IMasterRepository` を定義する。Repository は自分の Storage を所有し、セッション終了時に解放する。セッションをまたぐ選択結果は ID で渡し、遷移先で必要な定義を取得する。
 
 ## 命名と ID
 
@@ -58,7 +60,8 @@ Unity がロードする形式は TableData の `.asset` とする。テーブ�
 
 テーブルごとに `definitions/` に Markdown ファイルを1つ置く。ファイル名はテーブル名に合わせる（例: `BattleMission` は `battle-mission.md`）。
 
-- [BattleMission マスター設計案](definitions/battle-mission.md)
-- [BattleStage マスター設計案](definitions/battle-stage.md)
+- [BattleMission](definitions/battle-mission.md) — 出撃準備で選ぶミッションと出撃先の Stage
+- [BattleStage](definitions/battle-stage.md) — Stage シーンの選択
+- [BattlePlayer](definitions/battle-player.md) — Player に使う Character Prefab と ActorData の組み合わせ
 
 関連資料 [SampleGame の UI アセット構成](../ui-assets.md)

@@ -1,0 +1,4 @@
+interface:
+  display_name: "SampleGame のバトル進行"
+  short_description: "入力や接触の観測をゲームの判定とプレイヤー操作につなぐ"
+  default_prompt: "$sample-game-battle を使って、壁を検出したときに壁キックできるように、観測から成立判定と表示まで実装してください。"

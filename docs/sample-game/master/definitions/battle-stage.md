@@ -12,4 +12,4 @@
 
 テーブル型は `SampleGame.Infrastructure.BattleStageTableData`。テーブルアセットは [dat_gameplay_battle_stage_table.asset](../../../../Assets/SampleGame/Gameplay/Table/dat_gameplay_battle_stage_table.asset) に配置する。Battle Session の `IMasterRepository` がミッションテーブルとともにロードし、`SessionUseCase` が確定したミッション ID からステージのアセットキーを解決する。
 
-Stage Actor のシーンは `Assets/SampleGameAssets/Actor/Stage/<AssetKey>/Scenes/` に配置する。ステージ内の Locator はシーン側に置く。
+Stage Actor のシーンは `Assets/SampleGameAssets/Actor/Stage/<AssetKey>/Scenes/` に配置する。ステージ内の Locator はシーン側に置く。[Field と Stage の組み立て](../../assets.md) を参照する。

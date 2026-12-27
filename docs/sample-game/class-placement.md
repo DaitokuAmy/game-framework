@@ -1,0 +1,90 @@
+# サフィックスから引くクラスの配置と公開範囲
+
+[実装ルール](README.md) · [アセンブリ設計と参照表](assembly-design.md)
+
+**型の責務から置き場所を決め、型名を直接使うアセンブリから公開範囲を決める。** 表には SampleGame の Runtime にある実例と現在の宣言を載せた。新規の型は、同じサフィックスでも利用者が違えば公開範囲を選び直す。
+
+## Lifecycle・Presentation・View のどこに書くか
+
+| 判断すること | [ミッション選択画面](../architecture/references/mission-selection.md) | [プレイヤーのジャンプ](../architecture/references/player-jump.md) |
+| --- | --- | --- |
+| **Lifecycle** が何を組み合わせ、いつ解放するか | `SortieMissionSelectScreenNode` が画面型と Presenter 型を指定し、基底の ScreenNode が開閉と解放を管理する | `PlayerActorCoordinator` が Actor に Body、View、ViewModel、Presenter を組み付け、ID ごとに管理する |
+| **Presentation** がどの通知や操作をどこへつなぐか | `SortieMissionSelectScreenPresenter` が選択・確定の通知を購読し、`SortieUseCase` に渡す | `PlayerActorPresenter` が ViewModel を View に Bind し、ジャンプ指示を `SetVerticalVelocity` と `PlayJumpAsync` に分けて呼ぶ |
+| **View** が何を表示し、何を通知するか | `SortieMissionSelectUIScreen` が行を生成し、選択した行の番号を通知する | `BattleCharacterActorView` が空中状態を表示に反映し、Body の移動コンポーネントに初速を渡して Clip を再生する |
+
+`SortieUseCase` は画面遷移中の確定操作を抑止し、選択したミッションの記録を DomainService に依頼する。ジャンプの成立条件は `PlayerModel` が判定し、`PlayerUseCase` は DomainService から結果を受けて表示側に伝える。
+
+## internal にできるか
+
+| 型を直接使う範囲 | 新規の型で選ぶ公開範囲 | 例 |
+| --- | --- | --- |
+| 一つのクラスの中で完結する | ネスト型の `private` | `BattleCharacterActorView.JumpState`。ファイルは State ごとに partial で分けられる |
+| 同一アセンブリ内で完結する | トップレベルの `internal` | `PlayerGroundContactQuery` を Infrastructure の Gateway で使う |
+| 契約は複数層で使う。具象型の生成と登録は実装層で完結する | 契約は `public`、具象型は `internal` にできる | Application の `IDialogNavigator` と Lifecycle の `DialogNavigator` |
+| 別アセンブリが具象型を生成・登録する、継承する、型引数に渡す | 具象型も `public` | Lifecycle の Node が Infrastructure の `UserInputGateway` を生成する |
+| 既存のフレンドアセンブリから DI 登録する | [DomainService の例外](assembly-design.md) に従う | `internal` の `ModelStore` と、`public` の DomainService の `internal` コンストラクタ |
+
+型とメンバーは別々に判断する。例えば `public` の `UIScreenManager` でも、Lifecycle からだけ呼ぶ `Tick` と `LateTick` は `internal`。既存の `public` 型を狭める場合は、他の Runtime、Editor、テスト、派生型、公開 API の引数や戻り値での利用も調べる。
+
+## サフィックス別の配置
+
+### ゲームの定義・状態・操作
+
+| 名前の目印 | 配置先 | 現行の例と公開範囲 | 責務 |
+| --- | --- | --- | --- |
+| `I…Master` | Core | public `IBattleStageMaster` | 複数層が読むゲーム定義の項目を公開する |
+| `…TableData`、`Record` | Infrastructure | public `BattleStageTableData` とネスト型 `Record` | テーブルの保存形式を扱う。Record が Master の契約を実装する |
+| `…Model` | Domain | public `PlayerModel`、`SortieModel` | ゲーム上の状態と、操作が成立する条件を持つ |
+| `ModelStore` | DomainService | internal `ModelStore`。Battle と OutGame に各一つの型 | モデルを内部で生成し、保持・取得・解放する |
+| `…DomainService` | DomainService | public `BattleDomainService`、`SortieDomainService` | Store から対象を取得し、モデルを操作して結果を返す |
+| `…UseCase` | Application | public `PlayerUseCase`、`SortieUseCase` | 一連の操作を実行し、判定結果を各 Port や遷移先へ伝える。イベントの購読は入力元に応じて Presenter や Gateway に置く |
+| `SessionUseCase` | Application | public `SessionUseCase` | 入場準備、有効化、終了処理など、セッション全体の進行を扱う。個別操作は該当する UseCase に置く |
+
+### 入力・ロード・外界の観測
+
+| 名前の目印 | 配置先 | 現行の例と公開範囲 | 責務 |
+| --- | --- | --- | --- |
+| `I…Repository`、`I…Gateway` | Application | public `IMasterRepository`、`IUserInputGateway` | UseCase が要求する取得操作や、入力・観測の開始と終了を定義する |
+| `…Repository` | Infrastructure | public `ActorAssetRepository`、`MasterRepository` | キーからアセットやマスターを取得する。ロードした資産の解放手順を扱う |
+| `…InputSource` | Infrastructure | public `UnityUserInputSource` | シーンに配置し、入力アセットから操作を取得する |
+| `…Gateway` | Infrastructure | public `UserInputGateway`、`PlayerContactSensorGateway` | 入力の購読やセンサーの更新を管理し、必要な情報を UseCase に渡す |
+| `…Query` | Infrastructure | internal `PlayerGroundContactQuery` | Gateway が使う個別の検出方法を実装する |
+| `…Request`、`…Loader` | Infrastructure または SampleGameEngine | public `TableDataRequest<TAsset>`、`UIScreenPrefabLoader`、`BattleCharacterActorDataRequest` | 読み込み方法やアセットの指定を表す。素材と共有する ActorData の Request は Engine 側にある |
+
+### View・Presentation・Application の境界
+
+| 名前の目印 | 配置先 | 現行の例と公開範囲 | 責務 |
+| --- | --- | --- | --- |
+| `…UIScreen` | View または SampleGameEngine | public `SortieMissionSelectUIScreen`、`BackdropUIScreen` | 表示を組み立て、UI の操作を通知する。素材と共有する画面は Engine 側にもある |
+| `…Key`（画面の表示キー） | View | public [SortieRoleKey](../../Assets/SampleGame/Scripts/Runtime/OutGame/View/UI/SortieRoleKey.cs) | 画面同士で共有する表示項目を識別する。View は Core を参照せず、Presenter がゲーム側の型と対応付ける |
+| `…ActorView`、`…ActorData`、`…BodyComponent` | SampleGameEngine | public `BattleCharacterActorView`、`BattleCharacterActorData`、`CharacterMovementBodyComponent` | Actor の表示・再生、表示用アセット、Body の移動処理を分担する |
+| `…State` | 所有する ActorView の内部 | private `LocomotionState`、`JumpState` | 基礎状態やアクションの再生と後始末を扱う。[成立判定と割り込みの分担](../architecture/actor-actions.md) |
+| `…ScreenPresenter`、`…DialogPresenter`、`…ActorPresenter` | Presentation | public `SortieMissionSelectScreenPresenter`、`MessageDialogPresenter`、`PlayerActorPresenter` | View の Bind・購読を管理し、操作通知を UseCase へ渡す。表示の指示を View の操作に変換する |
+| `I…ViewPort`、`I…Presenter` | Application | public `IPlayerActorViewPort`、`IStageActorPresenter` | 特定の View に対する操作を定義する。`IStageActorPresenter` は `IStageActorViewPort` を継承し、Player の Presenter は ViewPort を直接実装する |
+| `I…ViewModelPort` | Application | public `ISortieViewModelPort`、`IPlayerActorViewModelPort` | UseCase が表示用の状態を更新するための操作を定義する |
+| `I…ViewModel`、`IViewModel` | View または SampleGameEngine | public `ISortieMissionSelectViewModel`、`BattleCharacterActorView.IViewModel` | Bind する側が読み取る値と変更通知を定義する |
+| `…ViewModel` | Presentation または SampleGameEngine | public `SortieViewModel`、`PlayerActorViewModel`、`BattleStageActorViewModel` | 更新用と読み取り用の契約をつなぐ型は Presentation。Stage のように Engine 内の表示用に閉じる型は Engine に置ける |
+
+### Lifecycle と、その依存先
+
+| 名前の目印 | 配置先 | 現行の例と公開範囲 | 責務 |
+| --- | --- | --- | --- |
+| `…Bootstrap`、`…SessionNode`、`…ScreenNode` | Lifecycle | public `SampleGameBootstrap`、`BattleSessionNode`、`SortieMissionSelectScreenNode` | 遷移経路、DI 登録、生成と解放の時期を管理する。ゲーム操作は UseCase に依頼する |
+| `…ServiceInstaller` | 登録するシーン参照の所属先 | public `BattleServiceInstaller` は Infrastructure、`MainServiceInstaller` は Lifecycle | Inspector で受け取る MonoBehaviour を登録する。Gateway などの組み立ては SessionNode に置く |
+| `I…ActorCoordinator` | Application | public `IPlayerActorCoordinator` | Actor の生成・削除と、生成済みの Actor の Port を取得する契約 |
+| `…ActorCoordinator` | Lifecycle | public `StageActorCoordinator`、`PlayerActorCoordinator` | 専用の ActorManager を持ち、Actor を組み立てて解放する。表示操作は取得した Port に依頼する |
+| `I…Navigator`、`…Navigator` | 契約は Application、実装は Lifecycle | public `IAppNavigator` と `AppNavigator`、public `IDialogNavigator` と internal `DialogNavigator` | UseCase からの遷移要求を Node やダイアログの操作につなぐ |
+| `I…Service`、`…Service` | 表示側が使う契約は Presentation、寿命を管理する実装は Lifecycle | public `ILoadingScreenService` と internal `LoadingScreenService` | ローディング画面など、常駐 UI の操作を提供する。ゲームのルールを扱う `…DomainService` は上表を参照 |
+| `…Manager`、`…Root` | Lifecycle | public `UIScreenManager`、`UIScreenRoot` | 画面の管理と、シーン上の配置先を扱う。パッケージが提供する `ActorManager` などは利用側の層とは別に定義される |
+
+既存の Node や Coordinator は `public` だが、Application が利用するのは Navigator や Coordinator の契約。新規の具象型を Lifecycle で生成・登録し、他層が契約だけを使うなら `internal` にできる。`public` の基底型や公開メソッドにその型が現れる場合は、公開範囲の整合も確認する。
+
+## 配置を判断する実例
+
+**ミッション選択画面に表示項目を足す場合**
+
+[SortieViewModel](../../Assets/SampleGame/Scripts/Runtime/OutGame/Presentation/ViewModel/SortieViewModel.cs) は [更新用の Port](../../Assets/SampleGame/Scripts/Runtime/OutGame/Application/Interface/ISortieViewModelPort.cs) と [画面が読む契約](../../Assets/SampleGame/Scripts/Runtime/OutGame/View/Interface/ISortieMissionSelectViewModel.cs) を実装する。[OutGameSessionNode](../../Assets/SampleGame/Scripts/Runtime/OutGame/Lifecycle/Node/OutGameSessionNode.cs) が一つのインスタンスを両方の契約で登録する。画面が読む値を追加するときは読み取り側の契約を確認し、UseCase からの更新が必要なら Port にも操作を追加する。
+
+**プレイヤーの表示に操作を足す場合**
+
+[PlayerActorCoordinator](../../Assets/SampleGame/Scripts/Runtime/Battle/Lifecycle/PlayerActorCoordinator.cs) は ID から ViewPort を返す。[PlayerActorPresenter](../../Assets/SampleGame/Scripts/Runtime/Battle/Presentation/PlayerActorPresenter.cs) が [IPlayerActorViewPort](../../Assets/SampleGame/Scripts/Runtime/Battle/Application/IPlayerActorViewPort.cs) の操作を [BattleCharacterActorView](../../Assets/SampleGameEngine/Scripts/Runtime/Actor/BattleCharacterActorView.cs) に反映する。ジャンプのような再生指示はこの経路を使う。再 Bind 時にも必要な空中状態は [PlayerActorViewModel](../../Assets/SampleGame/Scripts/Runtime/Battle/Presentation/PlayerActorViewModel.cs) に渡す。

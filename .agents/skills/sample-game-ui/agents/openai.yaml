@@ -1,0 +1,4 @@
+interface:
+  display_name: "SampleGame の画面と遷移"
+  short_description: "画面の表示、フォーカス、決定と戻る操作を遷移先までつなぐ"
+  default_prompt: "$sample-game-ui を使って、出撃準備に新しい選択画面を追加し、決定と戻る操作をつないでください。"

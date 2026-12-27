@@ -415,8 +415,7 @@ _engine.Back();
 
 ## ドキュメント方針
 
-README では導入手順と全体像を中心に扱います。  
-各機能の詳細説明は、今後 `docs/overview/` 以下に順次まとめていく想定です。
+設計と実装の参照先は [アーキテクチャ索引](docs/architecture/README.md) にまとめています。[SampleGame の実装ルール](docs/sample-game/README.md) から、出撃画面、バトル、Actor、アセットの具体例をたどれます。
 
 現時点で参照できる overview ドキュメントは次のとおりです。
 

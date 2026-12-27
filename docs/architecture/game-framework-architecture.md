@@ -1,12 +1,12 @@
 # GameFramework アーキテクチャ概要
 
 ## 対象範囲
-本ドキュメントの対象は `Packages/com.daitokuamy.gameframework` に含まれる `GameFramework` パッケージ本体のみとする。
+本ドキュメントは [GameFramework パッケージ](../../Packages/com.daitokuamy.gameframework) の設計方針を扱う。利用側の責務分担と実装例は [アーキテクチャ索引](README.md) から参照する。
 
 ## 全体構造
 GameFramework は、Unity 上で動作する機能群をそのまま 1 つのレイヤーに詰め込むのではなく、用途ごとに責務を分けながら構成している。
 
-大きな構造は次の 4 層で整理される。
+アセンブリを用途ごとに次の 4 群に分ける。
 
 - `GameFramework`
   - Unity ランタイム上で利用する本体
@@ -65,8 +65,7 @@ Unity 非依存のコードは `NoEngine` フォルダ配下だけに限定さ�
 
 その場合は `AssemblyReference` を使って `GameFramework.NoEngine` に含める。
 
-実例:
-- `Scripts/Runtime/ActorSystem/NoEngine/AssemblyReference.asmref`
+例として [ActorSystem](../../Packages/com.daitokuamy.gameframework/Scripts/Runtime/ActorSystem/NoEngine/AssemblyReference.asmref) と [CollisionSystem](../../Packages/com.daitokuamy.gameframework/Scripts/Runtime/CollisionSystem/NoEngine/AssemblyReference.asmref) がある。後者では `ContactSensor<TDetails>` が観測履歴と検出の開始・終了を保持し、具体的な観測方法を `IContactSensorQuery<TDetails>` に委ねる。これにより同じ履歴管理を Unity の物理判定にもグリッドの探索にも使える。
 
 この構成により、機能ごとのまとまりを保ったまま、Unity 非依存コードだけを `GameFramework.NoEngine` 側へ参加させることができる。
 
@@ -90,7 +89,7 @@ UI、VFX、Tween、Asset などの各システムは独立した責務を持つ�
 - Unity 依存部分と制御ロジックを分ける
 
 ### 6. Runtime 直下の機能は基本的に `*System` として整理する
-`Runtime` 直下に置く主要な機能フォルダは、原則として `BootSystem`、`ActorSystem`、`UiSystem` のように `System` 接尾辞を持つ単位として定義する。
+`Runtime` 直下に置く主要な機能フォルダは、原則として `BootSystem`、`ActorSystem`、`UISystem` のように `System` 接尾辞を持つ単位として定義する。
 
 名前空間も基本的にはそのフォルダ名に合わせ、機能のまとまりとコード上の境界が対応する状態を維持する。
 
@@ -107,17 +106,17 @@ UI、VFX、Tween、Asset などの各システムは独立した責務を持つ�
 
 ## ActorSystem の更新と寿命
 
-- セッションや Coordinator は、通常更新で `TickPresenter`、`TickBody`、`TickView`、後更新で `LateTickPresenter`、`LateTickView`、`LateTickBody` を ActorManager に委ねる。Presenter に経過時間を渡し、引数なしの Body と View の各更新は ActorBody の LayeredTime を使う。Manager を破棄する前に登録を解除する。
-- Actor は Presenter、View、ViewModel を保持する。ViewModel は View の生成前にも `SetViewModel` と `GetViewModel<T>` で扱える。ViewModel の差し替え、Actor の削除、Manager の破棄で Actor が ViewModel を解放する。
-- ゲーム固有の状態はドメインが管理し、入力やヒット検知は対象 ID を添えてユースケースに伝える。
+- [ActorManager](../../Packages/com.daitokuamy.gameframework/Scripts/Runtime/ActorSystem/Actor/ActorManager.cs) は ID ごとの生成・取得・削除、プール、一括更新を担う。Presenter、View、Body にそれぞれ通常更新と後更新の入口がある。利用側が必要な更新と順序を選び、Manager の破棄前に更新登録を解除する。
+- [Actor](../../Packages/com.daitokuamy.gameframework/Scripts/Runtime/ActorSystem/Actor/Actor.cs) は Presenter、View、ViewModel を管理し、所有元から ActorBody を借りる。View の生成前にも `SetViewModel` と `GetViewModel<T>` を使える。ViewModel は Tick を持たず、差し替え、Actor の削除、Manager の破棄で解放される。
+- Presenter は呼び出し側が渡す経過時間を使う。ActorBody と標準の ActorView は `LayeredTime` から経過時間を得る。実際の登録例は [SampleGame の Battle](../sample-game/battle.md) を参照する。
 
 ### ActorBody の更新と構成
 
 Actor に `SetBody` で ActorBody を関連付けてから `SetView` を呼ぶ。View の着脱は Actor が管理し、ActorBody の破棄は所有元が担当する。ActorBody は一度に一つの Actor に関連付けられる。ActorBody を変更する場合は先に View を取り外す。
 
-ActorManager は、Actor と GameObject が有効な間、View の有無にかかわらず ActorBody を更新する。通常更新は Body から View の順に呼び、後更新は Attachment などが View の処理後の姿勢を参照できるように View から Body の順に呼ぶ。
+ActorManager は、Actor と GameObject が有効な間、View の有無にかかわらず ActorBody を更新する。例えば、Attachment が View の処理後の姿勢を参照するなら、`LateTickView` の後に `LateTickBody` を呼ぶ。
 
-Mesh と、階層に応じた 3D Collider や Rig を使う場合は、`new ActorBody(gameObject, new ActorBody3DBuilder())` で構築する。個別の構成には `IActorBodyBuilder` を実装する。Prefab に含まれる ActorBodyComponent は生成時に読み込まれる。
+[ActorBody](../../Packages/com.daitokuamy.gameframework/Scripts/Runtime/ActorSystem/Actor/ActorBody/ActorBody.cs) は生成時に配下の `IActorBodyComponent` を取り込み、Locator、Property、Material、Attachment、Gimmick を追加する。標準の 3D 構成には `new ActorBody(gameObject, new ActorBody3DBuilder())` を使う。[ActorBody3DBuilder](../../Packages/com.daitokuamy.gameframework/Scripts/Runtime/ActorSystem/Actor/ActorBody/ActorBody3DBuilder.cs) が Mesh と、構成に応じた 3D Collider や Rig を追加する。標準構成への追加は `BuildInternal` をオーバーライドし、独自の構成には `IActorBodyBuilder` を実装する。
 
 ActorBody 配下のオブジェクトや Parts を直接変更した処理は、変更完了後に `NotifyCompositionChanged()` を呼ぶ。MeshComponent によるパーツの追加・削除は処理内で通知する。購読側は `ChangedCompositionEvent.Subscribe(...)` が返すハンドルを保持し、購読の寿命が終わったら破棄する。
 

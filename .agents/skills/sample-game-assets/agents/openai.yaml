@@ -1,0 +1,4 @@
+interface:
+  display_name: "SampleGame のアセット管理"
+  short_description: "素材の配置とキーの解決からロード、再利用、解放までを扱う"
+  default_prompt: "$sample-game-assets を使って、既存の Field を再利用して Stage を追加し、加算ロードと解放を確認してください。"

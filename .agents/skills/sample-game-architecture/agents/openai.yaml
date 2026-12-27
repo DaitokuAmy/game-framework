@@ -1,0 +1,4 @@
+interface:
+  display_name: "SampleGame の層とセッション"
+  short_description: "責務、アセンブリの参照、型の公開範囲とセッションの寿命を整理"
+  default_prompt: "$sample-game-architecture を使って、新しい機能のクラス配置と DI 登録先を決め、依存方向を確認してください。"
