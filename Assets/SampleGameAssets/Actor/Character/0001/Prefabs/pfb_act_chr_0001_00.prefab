@@ -83,5 +83,70 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: e5628f1d8ca0d5046a85c831896a1b46, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4041613672477556718}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: e5628f1d8ca0d5046a85c831896a1b46, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2551867687545215413}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: e5628f1d8ca0d5046a85c831896a1b46, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2859873620517833155}
   m_SourcePrefab: {fileID: 100100000, guid: e5628f1d8ca0d5046a85c831896a1b46, type: 3}
+--- !u!1 &6776040019096419018 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: e5628f1d8ca0d5046a85c831896a1b46, type: 3}
+  m_PrefabInstance: {fileID: 5965085528115087259}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &4041613672477556718
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6776040019096419018}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c5b7a0bca2faa5646ac4edc894b51270, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: GameFramework::GameFramework.ActorSystem.MotionComponent
+  _updateMode: 1
+--- !u!143 &2551867687545215413
+CharacterController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6776040019096419018}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Height: 1.76
+  m_Radius: 0.3
+  m_SlopeLimit: 45
+  m_StepOffset: 0.3
+  m_SkinWidth: 0.08
+  m_MinMoveDistance: 0.001
+  m_Center: {x: 0, y: 0.88, z: 0}
+--- !u!114 &2859873620517833155
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6776040019096419018}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1d34bdaa5a8a4f0e98145181e0ca0838, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: SampleGameEngine::SampleGameEngine.CharacterMovementBodyComponent
+  _initialGravity: 9.81
