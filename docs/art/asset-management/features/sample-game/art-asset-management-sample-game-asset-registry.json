@@ -1,0 +1,184 @@
+{
+  "records": [
+    {
+      "category": "character",
+      "id": "0001",
+      "name": "バトル用兵士",
+      "description": "プレイヤーとして使う兵士。本体と背負い装備の原本を持つ。Unity 側にはバトル用 Prefab、ActorData、装填・回避・被弾のシーケンスを配置",
+      "status": "integrated",
+      "assets": [
+        {
+          "kind": "art",
+          "label": "本体・装備の多視点画像",
+          "path": "art-source/sample-game/character/0001/turnaround",
+          "note": ""
+        },
+        {
+          "kind": "model",
+          "label": "本体・装備の3D制作データ",
+          "path": "art-source/sample-game/character/0001/blender",
+          "note": "Blend、FBX、外部TGA"
+        },
+        {
+          "kind": "unity",
+          "label": "キャラクターの組み込み一式",
+          "path": "Assets/SampleGameAssets/Actor/Character/0001",
+          "note": "Prefab、メッシュ、マテリアル、テクスチャ"
+        }
+      ],
+      "details": {
+        "equipment": "本体・背負い装備"
+      }
+    },
+    {
+      "category": "character",
+      "id": "0002",
+      "name": "装備差し替え用キャラクター",
+      "description": "素体に、バックパック、胸部装備、ヘッドセット、スカートを組み合わせる。素体、装備付き、装備単体をそれぞれ取り込む",
+      "status": "integrated",
+      "assets": [
+        {
+          "kind": "art",
+          "label": "本体・装備の多視点画像",
+          "path": "art-source/sample-game/character/0002/turnaround",
+          "note": ""
+        },
+        {
+          "kind": "model",
+          "label": "本体・装備の3D制作データ",
+          "path": "art-source/sample-game/character/0002/blender",
+          "note": "Blend、FBX、外部TGA"
+        },
+        {
+          "kind": "unity",
+          "label": "キャラクターの組み込み一式",
+          "path": "Assets/SampleGameAssets/Actor/Character/0002",
+          "note": "Prefab、メッシュ、マテリアル、テクスチャ"
+        }
+      ],
+      "details": {
+        "equipment": "素体・バックパック・胸部装備・ヘッドセット・スカート"
+      }
+    },
+    {
+      "category": "enemy",
+      "id": "0001",
+      "name": "防衛戦の飛行機体",
+      "description": "機体モデルとテクスチャを共用。突撃機・狙撃機・指揮機は、装甲の色やサイズで見分ける Prefab バリエーション",
+      "status": "integrated",
+      "assets": [
+        {
+          "kind": "model",
+          "label": "3D制作データ",
+          "path": "art-source/sample-game/enemy/0001/blender",
+          "note": "FBX"
+        },
+        {
+          "kind": "unity",
+          "label": "Unity組み込み一式",
+          "path": "Assets/SampleGameAssets/Actor/Enemy/0001",
+          "note": "共通メッシュ・マテリアル・テクスチャ。Prefabバリエーションは 00 突撃機（橙の装甲）、01 狙撃機（紫の装甲）、02 指揮機（赤の大型機）"
+        }
+      ],
+      "details": {
+        "variants": "00 突撃機 / 01 狙撃機 / 02 指揮機"
+      }
+    },
+    {
+      "category": "weapon",
+      "id": "0001",
+      "name": "共通ライフル",
+      "description": "4種の主武器で共有する見た目。武器モデル、銃口位置を持つ Prefab、武器の ActorData と射撃シーケンスを管理",
+      "status": "integrated",
+      "assets": [
+        {
+          "kind": "model",
+          "label": "3D制作データ",
+          "path": "art-source/sample-game/weapon/0001/blender",
+          "note": "FBX"
+        },
+        {
+          "kind": "unity",
+          "label": "Unity組み込み一式",
+          "path": "Assets/SampleGameAssets/Actor/Weapon/0001",
+          "note": "銃口付きPrefab、メッシュ、マテリアル、テクスチャ、武器ActorData・射撃設定"
+        }
+      ],
+      "details": {
+        "usage": "4種の主武器で共有"
+      }
+    },
+    {
+      "category": "mission-thumbnail",
+      "id": "0001",
+      "name": "初動迎撃",
+      "description": "ミッション選択のプレビュー画像",
+      "status": "integrated",
+      "assets": [
+        {
+          "kind": "unity",
+          "label": "組み込み用サムネイル 0001",
+          "path": "Assets/SampleGameAssets/UI/Mission/0001/Textures/tex_ui_mis_0001_thumb.png",
+          "note": ""
+        }
+      ],
+      "details": {
+        "purpose": "ミッション選択の詳細欄"
+      }
+    },
+    {
+      "category": "mission-thumbnail",
+      "id": "0002",
+      "name": "包囲を破れ",
+      "description": "ミッション選択のプレビュー画像",
+      "status": "integrated",
+      "assets": [
+        {
+          "kind": "unity",
+          "label": "組み込み用サムネイル 0002",
+          "path": "Assets/SampleGameAssets/UI/Mission/0002/Textures/tex_ui_mis_0002_thumb.png",
+          "note": ""
+        }
+      ],
+      "details": {
+        "purpose": "ミッション選択の詳細欄"
+      }
+    },
+    {
+      "category": "mission-thumbnail",
+      "id": "0003",
+      "name": "紫電の雨",
+      "description": "ミッション選択のプレビュー画像",
+      "status": "integrated",
+      "assets": [
+        {
+          "kind": "unity",
+          "label": "組み込み用サムネイル 0003",
+          "path": "Assets/SampleGameAssets/UI/Mission/0003/Textures/tex_ui_mis_0003_thumb.png",
+          "note": ""
+        }
+      ],
+      "details": {
+        "purpose": "ミッション選択の詳細欄"
+      }
+    },
+    {
+      "category": "mission-thumbnail",
+      "id": "0004",
+      "name": "最後の通信",
+      "description": "ミッション選択のプレビュー画像",
+      "status": "integrated",
+      "assets": [
+        {
+          "kind": "unity",
+          "label": "組み込み用サムネイル 0004",
+          "path": "Assets/SampleGameAssets/UI/Mission/0004/Textures/tex_ui_mis_0004_thumb.png",
+          "note": ""
+        }
+      ],
+      "details": {
+        "purpose": "ミッション選択の詳細欄"
+      }
+    }
+  ]
+}

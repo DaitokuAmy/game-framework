@@ -12,6 +12,9 @@ from tempfile import NamedTemporaryFile
 import bpy
 from bpy_extras.io_utils import axis_conversion
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from fbx_relative_paths import portable_fbx_paths
+
 
 def parse_arguments():
     """Read exporter arguments after Blender's argument separator."""
@@ -64,21 +67,23 @@ def export_fbx(output):
     with NamedTemporaryFile(suffix=".fbx", prefix=".export-", dir=output.parent, delete=False) as file:
         temporary = Path(file.name)
     try:
-        result = bpy.ops.export_scene.fbx(
-            filepath=str(temporary),
-            use_selection=True,
-            object_types={"EMPTY", "MESH"},
-            axis_forward="-Z",
-            axis_up="Y",
-            apply_unit_scale=True,
-            apply_scale_options="FBX_SCALE_ALL",
-            bake_space_transform=True,
-            bake_anim=False,
-            use_triangles=True,
-            use_tspace=True,
-            path_mode="RELATIVE",
-            mesh_smooth_type="OFF",
-        )
+        with portable_fbx_paths(output):
+            result = bpy.ops.export_scene.fbx(
+                filepath=str(temporary),
+                use_selection=True,
+                object_types={"EMPTY", "MESH"},
+                axis_forward="-Z",
+                axis_up="Y",
+                apply_unit_scale=True,
+                apply_scale_options="FBX_SCALE_ALL",
+                bake_space_transform=True,
+                bake_anim=False,
+                use_triangles=True,
+                use_tspace=True,
+                path_mode="RELATIVE",
+                embed_textures=False,
+                mesh_smooth_type="OFF",
+            )
         if "FINISHED" not in result or temporary.stat().st_size == 0:
             raise RuntimeError(f"FBX export failed: {output}")
         temporary.replace(output)

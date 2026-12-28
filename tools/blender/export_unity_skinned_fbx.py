@@ -8,6 +8,9 @@ from tempfile import NamedTemporaryFile
 
 import bpy
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from fbx_relative_paths import portable_fbx_paths
+
 
 def parse_arguments():
     """Read export arguments after Blender's argument separator."""
@@ -61,22 +64,24 @@ def export_fbx(output):
     with NamedTemporaryFile(suffix=".fbx", prefix=".export-skinned-", dir=output.parent, delete=False) as file:
         temporary = Path(file.name)
     try:
-        result = bpy.ops.export_scene.fbx(
-            filepath=str(temporary),
-            use_selection=True,
-            object_types={"EMPTY", "MESH", "ARMATURE"},
-            # Keep the bind data in Blender axes and let Unity bake the axis conversion.
-            axis_forward="Y",
-            axis_up="Z",
-            apply_unit_scale=True,
-            apply_scale_options="FBX_SCALE_ALL",
-            bake_space_transform=False,
-            add_leaf_bones=False,
-            bake_anim=False,
-            use_triangles=True,
-            use_tspace=True,
-            path_mode="RELATIVE",
-        )
+        with portable_fbx_paths(output):
+            result = bpy.ops.export_scene.fbx(
+                filepath=str(temporary),
+                use_selection=True,
+                object_types={"EMPTY", "MESH", "ARMATURE"},
+                # Keep the bind data in Blender axes and let Unity bake the axis conversion.
+                axis_forward="Y",
+                axis_up="Z",
+                apply_unit_scale=True,
+                apply_scale_options="FBX_SCALE_ALL",
+                bake_space_transform=False,
+                add_leaf_bones=False,
+                bake_anim=False,
+                use_triangles=True,
+                use_tspace=True,
+                path_mode="RELATIVE",
+                embed_textures=False,
+            )
         if "FINISHED" not in result or temporary.stat().st_size == 0:
             raise RuntimeError(f"Skinned FBX export failed: {output}")
         temporary.replace(output)
