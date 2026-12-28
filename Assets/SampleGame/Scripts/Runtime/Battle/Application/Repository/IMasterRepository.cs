@@ -44,6 +44,12 @@ namespace SampleGame.Battle.Application {
         IBattleWeaponMaster FindBattleWeapon(string id);
 
         /// <summary>
+        /// 武器 ID に対応する未強化の装備を取得する
+        /// </summary>
+        /// <param name="id">武器マスターの ID</param>
+        EquipmentSnapshot FindBaseEquipment(string id);
+
+        /// <summary>
         /// 敵機のマスターを取得する
         /// </summary>
         /// <param name="id">敵機マスターの ID</param>

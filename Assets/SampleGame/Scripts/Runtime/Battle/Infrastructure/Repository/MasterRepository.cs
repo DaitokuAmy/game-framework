@@ -5,6 +5,7 @@ using GameFramework;
 using GameFramework.AssetSystem;
 using SampleGame.Battle.Application;
 using SampleGame.Core;
+using SampleGame.Game.Infrastructure;
 using SampleGame.Infrastructure;
 using UnityEngine;
 
@@ -72,6 +73,17 @@ namespace SampleGame.Battle.Infrastructure {
             var gun = _battleMachineGunTable?.FindById(id);
             var laser = _battleLaserTable?.FindById(id);
             return gun != null && laser != null ? null : (IBattleWeaponMaster)gun ?? laser;
+        }
+
+        /// <inheritdoc/>
+        EquipmentSnapshot IMasterRepository.FindBaseEquipment(string id) {
+            var weapon = ((IMasterRepository)this).FindBattleWeapon(id);
+            if (weapon == null) {
+                return null;
+            }
+
+            var catalog = new[] { weapon }.CreateCatalog();
+            return catalog.TryApplyProgress(id, default, out var equipment) ? equipment : null;
         }
 
         /// <inheritdoc/>

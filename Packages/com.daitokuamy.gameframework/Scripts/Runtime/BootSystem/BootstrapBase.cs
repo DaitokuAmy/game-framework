@@ -67,12 +67,21 @@ namespace GameFramework.BootSystem {
         protected virtual IEnumerator StartRoutineInternal(int nodeId, Action<ScreenNode> setupAction, object[] customArguments) {
             BuildNavigation();
             yield return PrepareForStartRoutine(customArguments);
-            var transition = Navigation.TransitionTo(nodeId, setupAction);
+            var transition = TransitionToStartNode(nodeId, setupAction, customArguments);
             yield return transition;
             if (transition.Exception is { } exception) {
                 throw exception;
             }
         }
+        /// <summary>
+        /// アプリの開始ノードへ遷移する
+        /// </summary>
+        /// <param name="nodeId">開始ノード ID</param>
+        /// <param name="setupAction">開始画面のセットアップ処理</param>
+        /// <param name="customArguments">ゲーム固有の起動引数</param>
+        protected virtual TransitionHandle<INavNode> TransitionToStartNode(int nodeId, Action<ScreenNode> setupAction, object[] customArguments) =>
+            Navigation.TransitionTo(nodeId, setupAction);
+
         /// <summary>
         /// 初回遷移の完了後に処理を実行
         /// </summary>

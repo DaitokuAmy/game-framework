@@ -35,7 +35,8 @@ namespace SampleGame.Battle.Application {
         /// <summary>
         /// 決着した瞬間に一度だけ戦績と演出を反映する
         /// </summary>
-        public void Start() {
+        /// <param name="recordBattle">通常プレイの戦績として記録するか</param>
+        public void Start(bool recordBattle) {
             var state = _battleProgressDomainService.State;
             if (state?.Finished != true) {
                 return;
@@ -49,7 +50,9 @@ namespace SampleGame.Battle.Application {
             _battleDomainService.SetPlayerMoveInput(System.Numerics.Vector2.Zero);
             player.SetMoveInput(Vector3.zero);
             player.ShowResult(state.Won);
-            _battleRecordRepository.Record(state.Won, state.Kills, state.Score);
+            if (recordBattle) {
+                _battleRecordRepository.Record(state.Won, state.Kills, state.Score);
+            }
             _battleEffectViewPort.EndMusic(state.Won);
             if (!state.Won) {
                 var point = state.Integrity == 0 ? new Vector3(state.Relay.X, state.Relay.Y, state.Relay.Z) : player.GetBodyTransform().position;

@@ -30,6 +30,7 @@ namespace SampleGame.Battle.Lifecycle {
         private UIScreenManager _screenManager;
 
         private SortiePlan _plan;
+        private BattleDirectPlayDto? _directPlay;
 
         /// <inheritdoc/>
         protected override string ScenePath => "Assets/SampleGame/Scenes/battle.unity";
@@ -44,6 +45,7 @@ namespace SampleGame.Battle.Lifecycle {
             }
 
             _plan = plan;
+            _directPlay = null;
         }
 
         /// <inheritdoc/>
@@ -87,7 +89,7 @@ namespace SampleGame.Battle.Lifecycle {
             yield return base.LoadRoutine(handle, scope);
 
             scope.ExpiredEvent += _screenManager.Unload<HudScreenPresenter>;
-            yield return _sessionUseCase.LoadAsync(_plan, scope.Token).ToCoroutine(exceptionHandler: error => throw error);
+            yield return _sessionUseCase.LoadAsync(_plan, _directPlay, scope.Token).ToCoroutine(exceptionHandler: error => throw error);
             yield return _screenManager.LoadAsync<HudUIScreen, HudScreenPresenter>(Resolver, scope.Token).ToCoroutine(exceptionHandler: error => throw error);
             yield return _screenManager.ShowAsync<HudScreenPresenter>(true, scope.Token).ToCoroutine(exceptionHandler: error => throw error);
         }
@@ -123,6 +125,14 @@ namespace SampleGame.Battle.Lifecycle {
         }
 
         /// <summary>
+        /// シーンの直接再生で使う出撃条件を指定する
+        /// </summary>
+        /// <param name="directPlay">直接再生の設定</param>
+        internal void SetDirectPlay(BattleDirectPlayDto directPlay) {
+            _directPlay = directPlay;
+        }
+
+        /// <summary>
         /// 戦闘の更新と決着後の更新を切り替える
         /// </summary>
         private void Tick() {
@@ -133,7 +143,7 @@ namespace SampleGame.Battle.Lifecycle {
             }
 
             if (_battleFlowUseCase.Tick(seconds)) {
-                _resultUseCase.Start();
+                _resultUseCase.Start(recordBattle: !_directPlay.HasValue);
             }
         }
     }

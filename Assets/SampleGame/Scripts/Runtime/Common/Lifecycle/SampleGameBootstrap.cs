@@ -1,8 +1,10 @@
+using System;
 using System.Collections;
 using GameFramework.BootSystem;
 using GameFramework.NavigationSystem;
 using GameFramework;
 using SampleGame.Application;
+using SampleGame.Battle.Application;
 using SampleGame.Battle.Lifecycle;
 using SampleGame.Game.Lifecycle;
 using SampleGame.Introduction.Lifecycle;
@@ -64,6 +66,16 @@ namespace SampleGame.Lifecycle {
             });
 
             builder.SetRouter(BuildRouter());
+        }
+
+        /// <inheritdoc/>
+        protected override TransitionHandle<INavNode> TransitionToStartNode(int nodeId,
+            Action<GameFramework.NavigationSystem.ScreenNode> setupAction, object[] customArguments) {
+            if (nodeId == AppNavigator.Id.Battle && customArguments.Length == 1 && customArguments[0] is BattleDirectPlayDto directPlay) {
+                return Navigation.TransitionTo<BattleSessionNode>(nodeId, node => node.SetDirectPlay(directPlay));
+            }
+
+            return base.TransitionToStartNode(nodeId, setupAction, customArguments);
         }
 
         /// <summary>

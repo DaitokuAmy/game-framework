@@ -70,8 +70,9 @@ namespace SampleGame.Battle.Application {
         /// 確定したミッションのステージ、プレイヤー、カメラ、中継機を読み込む
         /// </summary>
         /// <param name="plan">確定した出撃条件</param>
+        /// <param name="directPlay">シーンを直接再生するときの出撃条件</param>
         /// <param name="cancellationToken">読み込みを中止するトークン</param>
-        public async UniTask LoadAsync(SortiePlan plan, CancellationToken cancellationToken) {
+        public async UniTask LoadAsync(SortiePlan plan, BattleDirectPlayDto? directPlay, CancellationToken cancellationToken) {
             _battleDomainService.ClearBattle();
             await _battleConfigRepository.LoadAsync(cancellationToken);
             var config = _battleConfigRepository.Config;
@@ -81,6 +82,10 @@ namespace SampleGame.Battle.Application {
             }
             _battleEffectViewPort.Prepare(config);
             await _masterRepository.LoadAsync(cancellationToken);
+
+            if (directPlay is { } settings) {
+                plan = CreateDirectPlayPlan(settings);
+            }
 
             var mission = _masterRepository.FindBattleMission(plan.MissionId);
             if (mission == null || string.IsNullOrWhiteSpace(mission.BattleStageId)) {
@@ -92,7 +97,9 @@ namespace SampleGame.Battle.Application {
                 throw new InvalidOperationException($"ステージのアセットキーが設定されていません: {mission.BattleStageId}");
             }
 
-            _battlePlayerId = _masterRepository.FindBattleLoadout(plan.BattleLoadoutId).BattlePlayerId;
+            var loadout = _masterRepository.FindBattleLoadout(plan.BattleLoadoutId)
+                ?? throw new InvalidOperationException($"兵科が見つかりません: {plan.BattleLoadoutId}");
+            _battlePlayerId = loadout.BattlePlayerId;
             var player = _masterRepository.FindBattlePlayer(_battlePlayerId);
             if (player == null || string.IsNullOrWhiteSpace(player.AssetKey) || string.IsNullOrWhiteSpace(player.DataKey)) {
                 throw new InvalidOperationException($"プレイヤーのアセットキーまたはデータキーが設定されていません: {_battlePlayerId}");
@@ -185,6 +192,19 @@ namespace SampleGame.Battle.Application {
                 _cueSheetRegistry.Unregister(key);
             }
             _registeredCueSheetKeys.Clear();
+        }
+
+        /// <summary>
+        /// 直接再生の設定から未強化の装備を解決する
+        /// </summary>
+        /// <param name="settings">シーンに設定された出撃条件</param>
+        private SortiePlan CreateDirectPlayPlan(BattleDirectPlayDto settings) {
+            var weapon = _masterRepository.FindBaseEquipment(settings.WeaponId);
+            if (weapon == null || weapon.RoleId != settings.BattleLoadoutId) {
+                throw new InvalidOperationException($"兵科 {settings.BattleLoadoutId} に装備できない武器です: {settings.WeaponId}");
+            }
+
+            return new SortiePlan(settings.MissionId, settings.BattleLoadoutId, settings.Difficulty, weapon);
         }
 
         /// <summary>

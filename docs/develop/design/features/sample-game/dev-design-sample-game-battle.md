@@ -17,6 +17,12 @@
 
 セッションの前後に必要な処理をここに集める。操作ごとの進行は [PlayerUseCase](../../../../../Assets/SampleGame/Scripts/Runtime/Battle/Application/UseCase/PlayerUseCase.cs) や [CameraUseCase](../../../../../Assets/SampleGame/Scripts/Runtime/Battle/Application/UseCase/CameraUseCase.cs) に置く。複数のモデルは [ModelStore](../../../../../Assets/SampleGame/Scripts/Runtime/Battle/DomainService/ModelStore/ModelStore.cs) が作り、[BattleDomainService](../../../../../Assets/SampleGame/Scripts/Runtime/Battle/DomainService/BattleDomainService.cs) が操作を提供する。
 
+## Battle シーンの直接再生
+
+Unity Editor で `Assets/SampleGame/Scenes/battle.unity` を開いて Play を押す。Starter の `BattleBootstrapStarter` で、ミッション ID、兵科 ID、武器 ID、難易度を切り替えられる。既定は `mission_001`、兵科 `0001`、武器 `0001`、難易度インデックス `0`。レーザーを試す場合は兵科と武器を両方 `0002` にする。
+
+Starter は entry シーンを起動し、Battle のマスターから未強化の装備を解決する。出撃条件を `SortiePlan` に揃えてから、通常出撃と同じステージ、Actor、HUD の初期化を実行する。直接再生で出撃したバトルの戦績は保存しない。
+
 ## 入力と継続移動
 
 [入力アセット](../../../../../Assets/SampleGame/Gameplay/Input/dat_gameplay_input_action_battle.inputactions) の Action を [UnityUserInputSource](../../../../../Assets/SampleGame/Scripts/Runtime/Battle/Infrastructure/UnityUserInputSource.cs) が解決し、入力値と通知を公開する。[UserInputGateway](../../../../../Assets/SampleGame/Scripts/Runtime/Battle/Infrastructure/Gateway/UserInputGateway.cs) は有効期間中に購読と Tick を登録し、操作に応じて UseCase を呼ぶ。
