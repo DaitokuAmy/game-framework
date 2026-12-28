@@ -27,6 +27,12 @@ namespace SampleGame.Lifecycle {
         }
 
         /// <inheritdoc/>
+        async UniTask IAppNavigator.TransitionToSortieWeaponSelectAsync() {
+            var (transition, effects) = GetDefaultTransitionInfo<OutGameSessionNode>();
+            await _engine.TransitionTo<SortieWeaponSelectScreenNode>(Id.SortieWeaponSelect, null, transition: transition, effects: effects);
+        }
+
+        /// <inheritdoc/>
         async UniTask IAppNavigator.TransitionToSortieMissionSelectAsync() {
             var (transition, effects) = GetDefaultTransitionInfo<OutGameSessionNode>();
             await _engine.TransitionTo<SortieMissionSelectScreenNode>(Id.SortieMissionSelect, null, transition: transition, effects: effects);

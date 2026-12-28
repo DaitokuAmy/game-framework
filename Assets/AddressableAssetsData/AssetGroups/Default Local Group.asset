@@ -15,6 +15,24 @@ MonoBehaviour:
   m_GroupName: Default Local Group
   m_GUID: 8def2611f049b7145a6b63603d6050eb
   m_SerializeEntries:
+  - m_GUID: 2d2361b7ccd7418fb5942c662a9e7d5a
+    m_Address: Assets/SampleGame/UI/OutGame/Prefabs/Screen/pfb_ui_out_game_sortie_background_screen.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid:
+  - m_GUID: 62f8eb23800647728336b4b65724a42d
+    m_Address: Assets/SampleGame/UI/OutGame/Prefabs/Screen/pfb_ui_out_game_sortie_weapon_select_screen.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid:
+  - m_GUID: 8d1bdd56691545f41ba6df7bc9c9d524
+    m_Address: Assets/SampleGameAssets/Actor/Camera/sortie/Prefabs/pfb_act_cam_sortie.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid:
   - m_GUID: 044cccd760104c1eb3bd5358d3e57bfc
     m_Address: Assets/SampleGame/Gameplay/Table/dat_gameplay_battle_stage_table.gftable
     m_ReadOnly: 0

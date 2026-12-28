@@ -25,8 +25,11 @@ namespace SampleGame.OutGame.View {
         private RawImage _character;
         [SerializeField, Tooltip("兵科順の装備付き全身像")]
         private Texture2D[] _previews;
+        [SerializeField, Tooltip("確定兵装の要約パネル")]
+        private GameObject _equipmentSummary;
         
         private readonly ObservableEvent _clickedBackButtonEvent = new();
+        private bool _useCharacterFallback;
 
         /// <summary>戻るボタン押下通知</summary>
         public IReadOnlyObservableEvent ClickedBackButtonEvent => _clickedBackButtonEvent;
@@ -47,12 +50,27 @@ namespace SampleGame.OutGame.View {
         /// <param name="capacity">装弾数またはエネルギー容量の表示</param>
         /// <param name="power">一発または一秒あたりの威力の表示</param>
         public void ShowEquipment(SortieRoleKey? role, string weapon, int armor, string capacity, string power) {
-            _character.enabled = role.HasValue;
             _character.texture = role.HasValue ? _previews[(int)role.Value] : null;
+            _character.enabled = _useCharacterFallback && _character.texture != null;
             _weapon.text = weapon;
             _armor.text = role.HasValue ? $"ARMOR　{armor}" : string.Empty;
             _magazine.text = capacity;
             _power.text = power;
+        }
+
+        /// <summary>
+        /// 画面に合わせて確定兵装の要約を表示する
+        /// </summary>
+        /// <param name="visible">パネルを表示するか</param>
+        public void SetEquipmentSummaryVisible(bool visible) => _equipmentSummary.SetActive(visible);
+
+        /// <summary>
+        /// 3D が使えない間に確定兵科の静止画を表示する
+        /// </summary>
+        /// <param name="visible">静止画を表示するか</param>
+        public void SetCharacterFallback(bool visible) {
+            _useCharacterFallback = visible;
+            _character.enabled = visible && _character.texture != null;
         }
 
         /// <inheritdoc/>

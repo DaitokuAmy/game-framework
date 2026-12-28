@@ -20,6 +20,11 @@ namespace SampleGame.OutGame.Presentation {
 
         /// <inheritdoc/>
         protected override void Activate(IScope scope) {
+            _viewModel.RoleInformationCovered.Subscribe(covered => View.SetEquipmentSummaryVisible(!covered)).RegisterTo(scope);
+            _viewModel.TopPortrait.Subscribe(visible => {
+                View.SetCharacterFallback(visible);
+                ShowEquipment(_viewModel.Role.Value);
+            }).RegisterTo(scope);
             _viewModel.Role.Subscribe(ShowEquipment).RegisterTo(scope);
             View.ClickedBackButtonEvent.Subscribe(() => _sortieUseCase.Back()).RegisterTo(scope);
         }

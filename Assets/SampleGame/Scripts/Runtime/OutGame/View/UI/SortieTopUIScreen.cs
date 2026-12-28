@@ -29,7 +29,10 @@ namespace SampleGame.OutGame.View {
         /// <summary>
         /// 最初の操作項目を初期選択先にする
         /// </summary>
-        public void SetDefaultItemFocus() => DefaultFocus = _buttonViews[0].GetComponentInChildren<Button>(true);
+        public void SetDefaultItemFocus() {
+            _buttonViews[1].Text = "兵装変更";
+            DefaultFocus = _buttonViews[0].GetComponentInChildren<Button>(true);
+        }
 
         /// <summary>
         /// 保存中は操作を止め、初期保存の失敗時は再試行とタイトル復帰だけを許可する

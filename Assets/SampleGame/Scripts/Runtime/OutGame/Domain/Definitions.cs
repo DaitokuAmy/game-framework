@@ -1,4 +1,4 @@
-namespace SampleGame.Game.Domain {
+namespace SampleGame.OutGame.Domain {
     /// <summary>
     /// 新規開始時の兵科と初期装備
     /// </summary>

@@ -54,7 +54,7 @@ namespace SampleGame.Lifecycle {
                         outGame.AddScreen<SortieScreenNode>(AppNavigator.Id.Sortie, sortie => {
                             sortie.AddScreen<SortieTopScreenNode>(AppNavigator.Id.SortieTop)
                                 .AddScreen<SortieRoleSelectScreenNode>(AppNavigator.Id.SortieRoleSelectTop, roleSelect => {
-                                    roleSelect.AddScreen<SortieRoleInformationScreenNode>(AppNavigator.Id.SortieRoleInformation);
+                                    roleSelect.AddScreen<SortieWeaponSelectScreenNode>(AppNavigator.Id.SortieWeaponSelect);
                                 })
                                 .AddScreen<SortieMissionSelectScreenNode>(AppNavigator.Id.SortieMissionSelect, missionSelect => {
                                     missionSelect.AddScreen<SortieDifficultySelectScreenNode>(AppNavigator.Id.SortieDifficultySelect);
@@ -87,7 +87,7 @@ namespace SampleGame.Lifecycle {
                     titleTop.Connect(AppNavigator.Id.TitleOption)
                         .Connect(AppNavigator.Id.SortieTop, sortieTop => {
                             sortieTop.Connect(AppNavigator.Id.SortieRoleSelectTop, roleSelect => {
-                                    roleSelect.Connect(AppNavigator.Id.SortieRoleInformation);
+                                    roleSelect.Connect(AppNavigator.Id.SortieWeaponSelect);
                                 })
                                 .Connect(AppNavigator.Id.SortieMissionSelect, missionSelect => {
                                     missionSelect.Connect(AppNavigator.Id.SortieDifficultySelect, difficultySelect => {

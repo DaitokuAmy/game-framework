@@ -19,6 +19,7 @@ namespace SampleGame.OutGame.Infrastructure {
     public sealed class MasterRepository : IMasterRepository, IDisposable {
         private readonly SimpleAssetStorage _storage = new(AssetUtility.CreateAssetLoaders());
         private BattleMissionTableData _battleMissionTable;
+        private BattlePlayerTableData _battlePlayerTable;
         private BattleLoadoutTableData _battleLoadoutTable;
         private BattleLaserTableData _battleLaserTable;
         private BattleMachineGunTableData _battleMachineGunTable;
@@ -30,6 +31,7 @@ namespace SampleGame.OutGame.Infrastructure {
         /// <inheritdoc/>
         void IDisposable.Dispose() {
             _battleMissionTable = null;
+            _battlePlayerTable = null;
             _battleLoadoutTable = null;
             _battleLaserTable = null;
             _battleMachineGunTable = null;
@@ -40,12 +42,16 @@ namespace SampleGame.OutGame.Infrastructure {
         UniTask IMasterRepository.LoadAsync(CancellationToken cancellationToken) =>
             UniTask.WhenAll(
                 LoadTableAsync<BattleMissionTableData>("battle_mission", table => _battleMissionTable = table, cancellationToken),
+                LoadTableAsync<BattlePlayerTableData>("battle_player", table => _battlePlayerTable = table, cancellationToken),
                 LoadTableAsync<BattleLoadoutTableData>("battle_loadout", table => _battleLoadoutTable = table, cancellationToken),
                 LoadTableAsync<BattleMachineGunTableData>("battle_machine_gun", table => _battleMachineGunTable = table, cancellationToken),
                 LoadTableAsync<BattleLaserTableData>("battle_laser", table => _battleLaserTable = table, cancellationToken));
 
         /// <inheritdoc/>
         IBattleLoadoutMaster IMasterRepository.FindBattleLoadout(SortieRole role) => _battleLoadoutTable?.FindByRole(role);
+
+        /// <inheritdoc/>
+        IBattlePlayerMaster IMasterRepository.FindBattlePlayer(string id) => _battlePlayerTable?.FindById(id);
 
         /// <inheritdoc/>
         EquipmentCatalog IMasterRepository.GetEquipmentCatalog() =>

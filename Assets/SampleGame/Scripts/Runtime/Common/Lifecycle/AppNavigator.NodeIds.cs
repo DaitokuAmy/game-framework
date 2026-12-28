@@ -32,6 +32,7 @@ namespace SampleGame.Lifecycle {
             public const int SortieRoleInformation = 205;
             public const int SortieMissionSelect = 206;
             public const int SortieDifficultySelect = 207;
+            public const int SortieWeaponSelect = 208;
 
             public const int Battle = 300;
             public const int BattlePause = 302;

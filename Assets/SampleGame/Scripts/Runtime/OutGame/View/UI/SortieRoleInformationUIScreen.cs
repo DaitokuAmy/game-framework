@@ -52,8 +52,24 @@ namespace SampleGame.OutGame.View {
         [SerializeField, Tooltip("閲覧中の兵科を確定するボタン")]
         private Button _confirmButton;
 
+        private Button _weaponButton;
+
+        private readonly ObservableEvent _weaponEvent = new();
         private readonly ObservableEvent _closeEvent = new();
         private readonly ObservableEvent _confirmEvent = new();
+
+        /// <summary>武器一覧を開く要求</summary>
+        public IReadOnlyObservableEvent WeaponEvent => _weaponEvent;
+        /// <summary>決定ボタンの表示要素</summary>
+        protected Button ConfirmButton => _confirmButton;
+        /// <summary>戻るボタンの表示要素</summary>
+        protected Button CloseButton => _closeButton;
+        /// <summary>情報画面の見出し</summary>
+        protected TextMeshProUGUI RoleNameText => _roleName;
+        /// <summary>操作状態を表示するテキスト</summary>
+        protected TextMeshProUGUI StatusText => _tagline;
+        /// <summary>説明欄の表示要素</summary>
+        protected TextMeshProUGUI DescriptionText => _description;
 
         /// <summary>兵科情報を閉じる操作の通知</summary>
         public IReadOnlyObservableEvent CloseEvent => _closeEvent;
@@ -73,7 +89,7 @@ namespace SampleGame.OutGame.View {
             _roleIcon.sprite = profile?.Icon;
             _roleIcon.enabled = _roleIcon.sprite != null;
             _tagline.text = profile?.Tagline ?? string.Empty;
-            _description.text = profile?.Description ?? string.Empty;
+            _description.text = string.Empty;
         }
 
         /// <summary>
@@ -86,7 +102,37 @@ namespace SampleGame.OutGame.View {
             _tagline.text = message;
             _confirmButton.interactable = !saving && valid;
             _closeButton.interactable = !saving;
-            DefaultFocus = valid ? _confirmButton : _closeButton;
+            if (_weaponButton != null) {
+                _weaponButton.interactable = !saving;
+                ConfigureActionNavigation(valid);
+            }
+            DefaultFocus = _closeButton;
+        }
+
+        /// <summary>
+        /// 武器一覧の背後では兵科情報を描画しない
+        /// </summary>
+        /// <param name="visible">兵科情報を表示するか</param>
+        public void SetPanelVisible(bool visible) {
+            CanvasGroup.alpha = visible ? 1 : 0;
+            Interactable = visible;
+            BlocksRaycasts = visible;
+        }
+
+        /// <summary>
+        /// 兵科情報に武器一覧への操作を表示する
+        /// </summary>
+        public void ShowWeaponAction() {
+            if (_weaponButton != null) {
+                return;
+            }
+            _weaponButton = Instantiate(_confirmButton, _confirmButton.transform.parent);
+            _weaponButton.name = "Weapon Select Button";
+            var rect = (RectTransform)_weaponButton.transform;
+            rect.anchoredPosition -= new Vector2(rect.rect.width + 14, 0);
+            _weaponButton.GetComponentInChildren<TMP_Text>().text = "武器変更";
+            _confirmButton.GetComponentInChildren<TMP_Text>().text = "兵科を確定";
+            ConfigureActionNavigation(_confirmButton.interactable);
         }
 
         /// <inheritdoc/>
@@ -94,6 +140,33 @@ namespace SampleGame.OutGame.View {
             base.ActivateInternal(scope);
             _confirmButton.OnClickAsObservable().TakeUntil(scope).Subscribe(_ => _confirmEvent.Invoke());
             _closeButton.OnClickAsObservable().TakeUntil(scope).Subscribe(_ => _closeEvent.Invoke());
+            if (_weaponButton != null) {
+                _weaponButton.OnClickAsObservable().TakeUntil(scope).Subscribe(_ => _weaponEvent.Invoke());
+            }
+        }
+
+        /// <summary>
+        /// 兵科情報の各操作を方向入力で選択できるようにする
+        /// </summary>
+        /// <param name="canConfirm">兵科を確定できるか</param>
+        private void ConfigureActionNavigation(bool canConfirm) {
+            _closeButton.navigation = new Navigation {
+                mode = Navigation.Mode.Explicit,
+                selectOnDown = _weaponButton,
+                selectOnLeft = _weaponButton,
+                selectOnRight = canConfirm ? _confirmButton : _weaponButton
+            };
+            _weaponButton.navigation = new Navigation {
+                mode = Navigation.Mode.Explicit,
+                selectOnUp = _closeButton,
+                selectOnRight = canConfirm ? _confirmButton : _closeButton,
+                selectOnDown = canConfirm ? _confirmButton : _closeButton
+            };
+            _confirmButton.navigation = new Navigation {
+                mode = Navigation.Mode.Explicit,
+                selectOnUp = _closeButton,
+                selectOnLeft = _weaponButton
+            };
         }
     }
 }

@@ -1,6 +1,6 @@
 using SampleGame.Core;
 
-namespace SampleGame.Game.DomainService {
+namespace SampleGame.OutGame.DomainService {
     /// <summary>
     /// 兵科の装備解決結果
     /// </summary>

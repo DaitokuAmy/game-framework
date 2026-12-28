@@ -7,7 +7,6 @@ using SampleGameEngine;
 using VContainer;
 using SampleGame.Game.Application;
 using SampleGame.Game.Core;
-using SampleGame.Game.DomainService;
 
 namespace SampleGame.OutGame.Application {
     /// <summary>
@@ -31,11 +30,14 @@ namespace SampleGame.OutGame.Application {
         [Inject]
         private LoadoutDomainService _loadout;
         [Inject]
-        private LoadoutProcessor _processor;
+        private ISignalBreakSaveRepository _saveRepository;
+        [Inject]
+        private ISortiePreviewCoordinator _preview;
 
         private CancellationTokenSource _confirmation;
         private IBattleMissionMaster _previewMissionMaster;
         private int _previewVersion;
+        private bool _weaponSelectionOpen;
 
         /// <summary>情報を表示する兵科</summary>
         public SortieRole SelectedRole => _domainService.Candidate ?? _loadout.Confirmed ?? SortieRole.Ranger;
@@ -51,10 +53,36 @@ namespace SampleGame.OutGame.Application {
         /// </summary>
         /// <param name="role">選択した兵科</param>
         public SortieEquipmentDto GetEquipment(SortieRole role) {
-            var loadout = _masterRepository.FindBattleLoadout(role) ?? throw new System.InvalidOperationException($"標準装備がありません: {role}");
-            var equipment = _loadout.ResolveEquipment(loadout.Id);
-            return new SortieEquipmentDto(loadout, equipment.Weapon);
+            return FindEquipment(role) ?? throw new System.InvalidOperationException($"標準装備がありません: {role}");
         }
+
+        /// <summary>
+        /// マスターが利用できるときに兵科の表示用装備を取得する
+        /// </summary>
+        /// <param name="role">選択した兵科</param>
+        public SortieEquipmentDto? FindEquipment(SortieRole role) {
+            var loadout = _masterRepository.FindBattleLoadout(role);
+            return loadout == null ? null : new SortieEquipmentDto(loadout, _loadout.ResolveEquipment(loadout.Id).Weapon);
+        }
+
+        /// <summary>
+        /// 兵科と現在の武器を出撃用のカメラへ渡す
+        /// </summary>
+        /// <param name="role">表示対象の兵科</param>
+        /// <param name="shot">画面の構図</param>
+        /// <param name="token">画面の有効期間</param>
+        public UniTask<bool> ShowPreviewAsync(SortieRole role, SortieCameraShot shot, CancellationToken token) {
+            if (token.IsCancellationRequested || FindEquipment(role) is not { } equipment) {
+                return UniTask.FromResult(false);
+            }
+            var player = _masterRepository.FindBattlePlayer(equipment.Loadout.BattlePlayerId);
+            return _preview.ShowAsync(shot, player, equipment.Weapon, token);
+        }
+
+        /// <summary>
+        /// 一覧を優先する画面でキャラを隠す
+        /// </summary>
+        public void HidePreview() => _preview.Hide();
 
         /// <summary>
         /// 保存された防衛戦の成績を表示する
@@ -125,7 +153,61 @@ namespace SampleGame.OutGame.Application {
             }
 
             _domainService.SelectRole(role);
-            _appNavigator.TransitionToSortieRoleInformationAsync().Forget();
+            _appNavigator.TransitionToSortieWeaponSelectAsync().Forget();
+        }
+
+        /// <summary>
+        /// 閲覧中の兵科に対応する武器一覧を開く
+        /// </summary>
+        public void OpenWeaponSelection() {
+            if (_appNavigator.IsTransitioning || Initial || Saving) {
+                return;
+            }
+            _appNavigator.TransitionToSortieWeaponSelectAsync().Forget();
+        }
+
+        /// <summary>
+        /// 武器一覧の表示を開始し、候補の兵科を戻るまで保持する
+        /// </summary>
+        public void EnterWeaponSelection() {
+            _weaponSelectionOpen = true;
+        }
+
+        /// <summary>
+        /// 武器一覧に対応する中央の構図で兵科と武器を表示する
+        /// </summary>
+        /// <param name="weapon">一覧で閲覧している武器</param>
+        /// <param name="token">一覧の有効期間</param>
+        public UniTask<bool> ShowWeaponPreviewAsync(EquipmentSnapshot weapon, CancellationToken token) {
+            if (token.IsCancellationRequested || FindEquipment(SelectedRole) is not { } equipment) {
+                return UniTask.FromResult(false);
+            }
+            var player = _masterRepository.FindBattlePlayer(equipment.Loadout.BattlePlayerId);
+            return _preview.ShowAsync(SortieCameraShot.WeaponSelection, player, weapon, token);
+        }
+
+        /// <summary>
+        /// 閲覧中の兵科に適合する所持武器を取得する
+        /// </summary>
+        public EquipmentSnapshot[] GetAvailableWeapons() =>
+            _loadout.GetAvailableWeapons(_masterRepository.FindBattleLoadout(SelectedRole).Id);
+
+        /// <summary>
+        /// 閲覧中の兵科に武器を装備し、保存できたら兵科選択に戻る
+        /// </summary>
+        /// <param name="weaponId">選択した武器 ID</param>
+        /// <param name="token">画面の有効期間</param>
+        public async UniTask<SaveOutcome> ConfirmWeaponAsync(string weaponId, CancellationToken token) {
+            var roleId = _masterRepository.FindBattleLoadout(SelectedRole).Id;
+            if (!_loadout.TryBeginEquipmentSave(roleId, weaponId, out var data, confirmRole: true)) {
+                return SaveOutcome.Failed;
+            }
+
+            var outcome = await SaveLoadoutAsync(data, token);
+            if (outcome == SaveOutcome.Succeeded && _weaponSelectionOpen && !token.IsCancellationRequested) {
+                Back();
+            }
+            return outcome;
         }
 
         /// <summary>
@@ -135,7 +217,9 @@ namespace SampleGame.OutGame.Application {
         public UniTask<SaveOutcome> ConfirmRoleAsync(CancellationToken token) {
             var role = Initial ? SortieRole.Ranger : SelectedRole;
             var loadout = _masterRepository.FindBattleLoadout(role);
-            return _processor.SaveAsync(loadout.Id, token);
+            return _loadout.TryBeginSave(loadout.Id, out var data)
+                ? SaveLoadoutAsync(data, token)
+                : UniTask.FromResult(SaveOutcome.Failed);
         }
 
         /// <summary>
@@ -173,6 +257,14 @@ namespace SampleGame.OutGame.Application {
         /// </summary>
         public void Back() {
             if (Saving) {
+                return;
+            }
+            if (_weaponSelectionOpen) {
+                if (!_appNavigator.IsTransitioning) {
+                    _weaponSelectionOpen = false;
+                    _domainService.ClearRole();
+                    _appNavigator.Back();
+                }
                 return;
             }
             if (_domainService.Candidate.HasValue) {
@@ -229,6 +321,20 @@ namespace SampleGame.OutGame.Application {
             if (!isCanceled && version == _previewVersion) {
                 _viewModelPort.SetMissionPreview(master.Name, master.Description, thumbnail);
             }
+        }
+
+        /// <summary>
+        /// セーブの置換結果をドメインと画面へ通知する
+        /// </summary>
+        /// <param name="data">保存候補</param>
+        /// <param name="token">画面の有効期間</param>
+        private async UniTask<SaveOutcome> SaveLoadoutAsync(LoadoutSaveData data, CancellationToken token) {
+            var outcome = await _saveRepository.SaveAsync(data, token);
+            _loadout.CompleteSave(outcome);
+            if (outcome == SaveOutcome.Succeeded && !token.IsCancellationRequested) {
+                _viewModelPort.SetRole(_loadout.Confirmed);
+            }
+            return outcome;
         }
     }
 }

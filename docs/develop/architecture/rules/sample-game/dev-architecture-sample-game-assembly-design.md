@@ -12,7 +12,7 @@
 | --- | --- |
 | Common | 下表の SampleGame 8 層。各 `.asmdef` と同じフォルダに共有実装を置く |
 | Main | Lifecycle、Presentation |
-| Game | Core、Domain、DomainService、Application、Infrastructure、Lifecycle |
+| Game | Core、Application、Infrastructure、Lifecycle |
 | Introduction | Application、Lifecycle、Presentation、View |
 | OutGame | Domain、DomainService、Application、Infrastructure、Lifecycle、Presentation、View |
 | Battle | Domain、DomainService、Application、Infrastructure、Lifecycle、Presentation、View |

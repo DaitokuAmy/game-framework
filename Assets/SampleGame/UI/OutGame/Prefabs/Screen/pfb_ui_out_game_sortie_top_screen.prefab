@@ -440,7 +440,7 @@ RectTransform:
   m_Father: {fileID: 5426946229830729229}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 1, y: 0.604}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: -78}
   m_SizeDelta: {x: -44, y: -104}
   m_Pivot: {x: 0.5, y: 1}
@@ -465,7 +465,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 0}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -1982,8 +1982,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 5426946229830729229}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0.604}
-  m_AnchorMax: {x: 1, y: 0.604}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: -14}
   m_SizeDelta: {x: -44, y: 58}
   m_Pivot: {x: 0.5, y: 1}
@@ -2121,8 +2121,8 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 5426946229830729229}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0.604}
-  m_AnchorMax: {x: 1, y: 0.604}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: -3}
   m_SizeDelta: {x: -24, y: 2}
   m_Pivot: {x: 0.5, y: 1}
@@ -3187,10 +3187,10 @@ RectTransform:
   - {fileID: 5426946229830729229}
   m_Father: {fileID: 7412775862916746360}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.237, y: 0.085}
-  m_AnchorMax: {x: 0.686, y: 1}
-  m_AnchoredPosition: {x: 0, y: -132}
-  m_SizeDelta: {x: 0, y: -132}
+  m_AnchorMin: {x: 0.028, y: 0.19}
+  m_AnchorMax: {x: 0.222, y: 0.46}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!1 &3270071407153792473
 GameObject:
@@ -3304,7 +3304,7 @@ MonoBehaviour:
   m_Name:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.RawImage
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 0}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1

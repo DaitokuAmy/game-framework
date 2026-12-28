@@ -28,5 +28,11 @@ namespace SampleGame.OutGame.Application {
         /// 所持と装備を検査する武器一覧を構築する
         /// </summary>
         EquipmentCatalog GetEquipmentCatalog();
+
+        /// <summary>
+        /// 出撃プレビューに使うキャラクター定義を探す
+        /// </summary>
+        /// <param name="id">プレイヤー ID</param>
+        IBattlePlayerMaster FindBattlePlayer(string id);
     }
 }

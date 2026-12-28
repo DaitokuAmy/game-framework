@@ -6,7 +6,7 @@ using SampleGame.Infrastructure;
 using UnityEditor;
 using UnityEngine;
 using SampleGame.Game.Core;
-using SampleGame.Game.Domain;
+using SampleGame.OutGame.Domain;
 
 namespace SampleGame.Tests {
     /// <summary>
@@ -68,6 +68,37 @@ namespace SampleGame.Tests {
             Assert.That(weapon.Power, Is.EqualTo(31));
             _model.CompleteSave(SaveOutcome.Succeeded);
             Assert.That(_model.Confirmed, Is.EqualTo(SortieRole.Ranger));
+        }
+
+        /// <summary>
+        /// 対応兵科の所持武器だけを候補にし、保存成功時だけ装備を替える
+        /// </summary>
+        [Test]
+        public void EquipmentChangePreservesConfirmedRole() {
+            var definition = new BattleMachineGunTableData.Record {
+                id = "0101", roleId = "0001", assetKey = "wpn_0001_00", dataKey = "0001", initiallyOwned = true
+            };
+            var alternative = EquipmentSnapshot.Create(definition, 16, 42, 0.2f, null, 1.5f, 90);
+            _catalog.Add(alternative, new[] { 0 }, new[] { 0 }, new[] { 0f }, new[] { 0f });
+            _model.Restore(_catalog, LoadStatus.Missing, null);
+            Assert.That(_model.TryBeginSave("0001", out _), Is.True);
+            _model.CompleteSave(SaveOutcome.Succeeded);
+            Assert.That(_model.TryBeginSave("0002", out _), Is.True);
+            _model.CompleteSave(SaveOutcome.Succeeded);
+
+            Assert.That(_model.GetAvailableWeapons("0001").Select(weapon => weapon.Id), Is.EquivalentTo(new[] { "0001", "0101" }));
+            Assert.That(_model.TryBeginEquipmentSave("0001", "0002", out _), Is.False);
+            Assert.That(_model.TryBeginEquipmentSave("0001", "0101", out _), Is.True);
+            _model.CompleteSave(SaveOutcome.Failed);
+            Assert.That(_model.TryResolve("0001", out var original), Is.True);
+            Assert.That(original.Id, Is.EqualTo("0001"));
+
+            Assert.That(_model.TryBeginEquipmentSave("0001", "0101", out var saved), Is.True);
+            _model.CompleteSave(SaveOutcome.Succeeded);
+            _model.Restore(_catalog, LoadStatus.Loaded, saved);
+            Assert.That(_model.Confirmed, Is.EqualTo(SortieRole.WingDiver));
+            Assert.That(_model.TryResolve("0001", out var equipped), Is.True);
+            Assert.That(equipped.Id, Is.EqualTo("0101"));
         }
 
         /// <summary>

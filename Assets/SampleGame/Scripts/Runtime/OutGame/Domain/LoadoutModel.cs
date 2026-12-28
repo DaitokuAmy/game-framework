@@ -1,10 +1,10 @@
 using System;
 using System.Linq;
 using SampleGame.Core;
-using static SampleGame.Game.Domain.LoadoutConstants;
+using static SampleGame.OutGame.Domain.LoadoutConstants;
 using SampleGame.Game.Core;
 
-namespace SampleGame.Game.Domain {
+namespace SampleGame.OutGame.Domain {
     /// <summary>
     /// 所持品と装備の適合を確認し、保存できた兵科だけを確定する
     /// </summary>
@@ -59,13 +59,41 @@ namespace SampleGame.Game.Domain {
                 return false;
             }
 
-            var id = matches[0].weaponId;
-            var progress = _data.progress.Where(item => item.weaponId == id).ToArray();
-            if (progress.Length > 1 || !_catalog.TryApplyProgress(id, progress.FirstOrDefault(), out var resolved) ||
-                resolved.RoleId != roleId) {
+            return TryResolveOwnedWeapon(roleId, matches[0].weaponId, out weapon);
+        }
+
+        /// <summary>
+        /// 所持済みで選択した兵科に適合する武器を取得する
+        /// </summary>
+        /// <param name="roleId">兵科 ID</param>
+        public EquipmentSnapshot[] GetAvailableWeapons(string roleId) {
+            if (_data == null || roleId != RangerId && roleId != WingDiverId) {
+                return Array.Empty<EquipmentSnapshot>();
+            }
+
+            return _data.ownedWeaponIds.Distinct().Select(id =>
+                TryResolveOwnedWeapon(roleId, id, out var weapon) ? weapon : null).Where(weapon => weapon != null).ToArray();
+        }
+
+        /// <summary>
+        /// 選択した武器と任意の兵科を確定する保存候補を作る
+        /// </summary>
+        /// <param name="roleId">対象の兵科 ID</param>
+        /// <param name="weaponId">選んだ武器 ID</param>
+        /// <param name="data">保存候補</param>
+        /// <param name="confirmRole">兵科も出撃用に確定するか</param>
+        public bool TryBeginEquipmentSave(string roleId, string weaponId, out LoadoutSaveData data, bool confirmRole = false) {
+            data = null;
+            if (Initial || Saving || _data == null || roleId != RangerId && roleId != WingDiverId ||
+                !TryResolveOwnedWeapon(roleId, weaponId, out _)) {
                 return false;
             }
-            weapon = resolved;
+
+            var candidate = _data.WithRole(confirmRole ? roleId : _data.confirmedRoleId);
+            candidate.equipment = candidate.equipment.Where(item => item.roleId != roleId)
+                .Append(new LoadoutSaveData.Equipment { roleId = roleId, weaponId = weaponId }).ToArray();
+            _pending = candidate;
+            data = candidate;
             return true;
         }
 
@@ -96,6 +124,27 @@ namespace SampleGame.Game.Domain {
                 Initial = false;
             }
             _pending = null;
+        }
+
+        /// <summary>
+        /// 所持済み武器の強化性能と装備可能な兵科を照合する
+        /// </summary>
+        /// <param name="roleId">兵科 ID</param>
+        /// <param name="id">武器 ID</param>
+        /// <param name="weapon">解決した武器</param>
+        private bool TryResolveOwnedWeapon(string roleId, string id, out EquipmentSnapshot weapon) {
+            weapon = null;
+            if (!_data.ownedWeaponIds.Contains(id)) {
+                return false;
+            }
+
+            var progress = _data.progress.Where(item => item.weaponId == id).ToArray();
+            if (progress.Length > 1 || !_catalog.TryApplyProgress(id, progress.FirstOrDefault(), out var resolved) ||
+                resolved.RoleId != roleId) {
+                return false;
+            }
+            weapon = resolved;
+            return true;
         }
     }
 }

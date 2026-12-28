@@ -3,7 +3,6 @@ using GameFramework.NavigationSystem;
 using GameFramework;
 using VContainer;
 using SampleGame.Game.Application;
-using SampleGame.Game.DomainService;
 using SampleGame.Game.Infrastructure;
 
 namespace SampleGame.Game.Lifecycle {
@@ -15,7 +14,6 @@ namespace SampleGame.Game.Lifecycle {
         protected override void Configure(IContainerBuilder builder) {
             base.Configure(builder);
             builder.Register<SignalBreakSaveRepository>(Lifetime.Singleton).As<ISignalBreakSaveRepository>().As<IBattleRecordRepository>();
-            builder.Register<LoadoutDomainService>(Lifetime.Singleton);
         }
 
         /// <inheritdoc/>

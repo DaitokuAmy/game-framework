@@ -16,6 +16,9 @@ namespace SampleGame.Lifecycle {
         [Inject]
         private UIScreenManager _screenManager;
 
+        /// <summary>画面の生成と表示を管理する共有インスタンス</summary>
+        protected UIScreenManager ScreenManager => _screenManager;
+
         /// <inheritdoc/>
         protected override IEnumerator LoadRoutine(TransitionHandle<INavNode> handle, IScope scope) {
             yield return Wait(_screenManager.LoadAsync<TScreen, TPresenter>(Resolver, scope.Token));

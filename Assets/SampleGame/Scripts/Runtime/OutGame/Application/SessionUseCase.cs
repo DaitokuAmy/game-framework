@@ -2,9 +2,9 @@ using System.Linq;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using SampleGame.Application;
+using SampleGame.Game.Application;
 using SampleGame.OutGame.DomainService;
 using VContainer;
-using SampleGame.Game.DomainService;
 
 namespace SampleGame.OutGame.Application {
     /// <summary>
@@ -16,7 +16,7 @@ namespace SampleGame.OutGame.Application {
         [Inject]
         private LoadoutDomainService _loadout;
         [Inject]
-        private LoadoutProcessor _processor;
+        private ISignalBreakSaveRepository _saveRepository;
         [Inject]
         private IDialogNavigator _dialogNavigator;
         [Inject]
@@ -32,7 +32,9 @@ namespace SampleGame.OutGame.Application {
         /// <param name="cancellationToken">ロードを中止するトークン</param>
         public async UniTask LoadAsync(CancellationToken cancellationToken) {
             await _masterRepository.LoadAsync(cancellationToken);
-            await _processor.RestoreAsync(_masterRepository, cancellationToken);
+            await UniTask.WaitUntil(() => !_loadout.Saving, cancellationToken: cancellationToken);
+            var result = await _saveRepository.LoadAsync(cancellationToken);
+            _loadout.Restore(_masterRepository.GetEquipmentCatalog(), result.Status, result.Data);
         }
 
         /// <summary>

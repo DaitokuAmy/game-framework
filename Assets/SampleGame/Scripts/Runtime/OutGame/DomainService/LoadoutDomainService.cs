@@ -1,10 +1,10 @@
 using SampleGame.Core;
 using SampleGame.Game.Core;
-using SampleGame.Game.Domain;
+using SampleGame.OutGame.Domain;
 
-namespace SampleGame.Game.DomainService {
+namespace SampleGame.OutGame.DomainService {
     /// <summary>
-    /// ゲームセッションの兵装と保存状態を管理する
+    /// 出撃準備中の兵装と保存状態を管理する
     /// </summary>
     public sealed class LoadoutDomainService {
         private readonly LoadoutModel _model = new();
@@ -40,6 +40,22 @@ namespace SampleGame.Game.DomainService {
         /// <param name="roleId">兵科 ID</param>
         /// <param name="data">保存候補</param>
         public bool TryBeginSave(string roleId, out LoadoutSaveData data) => _model.TryBeginSave(roleId, out data);
+
+        /// <summary>
+        /// 対象兵科が装備できる所持武器を取得する
+        /// </summary>
+        /// <param name="roleId">兵科 ID</param>
+        public EquipmentSnapshot[] GetAvailableWeapons(string roleId) => _model.GetAvailableWeapons(roleId);
+
+        /// <summary>
+        /// 武器変更の保存候補を作る
+        /// </summary>
+        /// <param name="roleId">兵科 ID</param>
+        /// <param name="weaponId">武器 ID</param>
+        /// <param name="data">保存候補</param>
+        /// <param name="confirmRole">兵科も出撃用に確定するか</param>
+        public bool TryBeginEquipmentSave(string roleId, string weaponId, out LoadoutSaveData data, bool confirmRole) =>
+            _model.TryBeginEquipmentSave(roleId, weaponId, out data, confirmRole);
 
         /// <summary>
         /// 保存の成否を確定状態に反映する

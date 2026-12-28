@@ -19,6 +19,7 @@ namespace SampleGame.OutGame.Presentation {
 
         /// <inheritdoc/>
         protected override void Activate(IScope scope) {
+            _sortieUseCase.HidePreview();
             View.Bind(_viewModel, scope);
             View.FocusedIndexEvent
                 .Subscribe(_sortieUseCase.SelectMission)

@@ -22,6 +22,11 @@ namespace SampleGame.Application {
         UniTask TransitionToSortieRoleInformationAsync();
         
         /// <summary>
+        /// 出撃武器一覧への遷移
+        /// </summary>
+        UniTask TransitionToSortieWeaponSelectAsync();
+
+        /// <summary>
         /// 出撃ミッション選択への遷移
         /// </summary>
         UniTask TransitionToSortieMissionSelectAsync();

@@ -10,6 +10,7 @@ using SampleGame.OutGame.Infrastructure;
 using SampleGame.OutGame.Presentation;
 using SampleGame.OutGame.View;
 using VContainer;
+using SampleGame.Lifecycle;
 using SceneSessionNode = SampleGame.Lifecycle.SceneSessionNode;
 
 namespace SampleGame.OutGame.Lifecycle {
@@ -28,10 +29,11 @@ namespace SampleGame.OutGame.Lifecycle {
             base.Configure(builder);
             builder.Register<IMasterRepository, MasterRepository>(Lifetime.Singleton);
             builder.Register<IUIAssetRepository, UIAssetRepository>(Lifetime.Singleton);
+            builder.Register<ISortiePreviewCoordinator, SortiePreviewCoordinator>(Lifetime.Scoped).WithParameter(LoadedScene);
 
             builder.Register<ModelStore>(Lifetime.Singleton);
             builder.Register<SortieDomainService>(Lifetime.Singleton);
-            builder.Register<LoadoutProcessor>(Lifetime.Singleton);
+            builder.Register<LoadoutDomainService>(Lifetime.Singleton);
 
             builder.Register<SessionUseCase>(Lifetime.Singleton);
             builder.Register<IUserInputGateway>(resolver => new UserInputGateway(resolver.Resolve<UnityUserInputSource>()), Lifetime.Singleton);
