@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine;
@@ -104,6 +105,36 @@ namespace GameFramework.Tests {
             }
             finally {
                 UnityEngine.Object.DestroyImmediate(table);
+            }
+        }
+
+        /// <summary>
+        /// インポートと再インポートで入れ子の配列とメインアセットの参照を保持する
+        /// </summary>
+        [Test]
+        public void JsonImport_PreservesNestedArraysAndAssetIdentity() {
+            var path = $"Assets/{Guid.NewGuid():N}.gftable";
+            const string json = "{\"schema\":\"game-framework-test-nested-table\",\"records\":[" +
+                                "{\"_id\":\"0001\",\"_batches\":[{\"_values\":[3,5]},{\"_values\":[8]}]}]}";
+            try {
+                File.WriteAllText(path, json);
+                AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
+                var table = AssetDatabase.LoadAssetAtPath<JsonImportTestTable>(path);
+                Assert.That(table, Is.Not.Null);
+                Assert.That(table.FindById("0001").Batches[0].Values, Is.EqualTo(new[] { 3, 5 }));
+                Assert.That(table.FindById("0001").Batches[1].Values, Is.EqualTo(new[] { 8 }));
+                Assert.That(AssetDatabase.TryGetGUIDAndLocalFileIdentifier(table, out var guid, out long fileId), Is.True);
+
+                File.WriteAllText(path, json.Replace("[3,5]", "[13,21]"));
+                AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
+                table = AssetDatabase.LoadAssetAtPath<JsonImportTestTable>(path);
+                Assert.That(table.FindById("0001").Batches[0].Values, Is.EqualTo(new[] { 13, 21 }));
+                Assert.That(AssetDatabase.TryGetGUIDAndLocalFileIdentifier(table, out var nextGuid, out long nextFileId), Is.True);
+                Assert.That(nextGuid, Is.EqualTo(guid));
+                Assert.That(nextFileId, Is.EqualTo(fileId));
+            }
+            finally {
+                AssetDatabase.DeleteAsset(path);
             }
         }
 

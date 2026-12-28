@@ -46,7 +46,7 @@ Actor/Stage/0001/
 
 | 入力の例 | 解決先 |
 | --- | --- |
-| `BattleMission.BattleStageId` → `stage_001` | [Stage テーブル](../../../../../Assets/SampleGame/Gameplay/Table/dat_gameplay_battle_stage_table.asset) の `AssetKey` → `0001` |
+| `BattleMission.BattleStageId` → `stage_001` | [Stage テーブル](../../../../../Assets/SampleGame/Gameplay/Table/dat_gameplay_battle_stage_table.gftable) の `AssetKey` → `0001` |
 | `BattlePlayer.AssetKey` → `chr_0001_00` | [Character の Prefab](../../../../../Assets/SampleGameAssets/Actor/Character/0001/Prefabs/pfb_act_chr_0001_00.prefab) |
 | `BattlePlayer.DataKey` → `0001` | [BattleCharacterActorData](../../../../../Assets/SampleGameAssets/Actor/Character/0001/Data/dat_act_chr_0001_battle.asset) |
 | Camera の `battle` | [Camera の Prefab](../../../../../Assets/SampleGameAssets/Actor/Camera/battle/Prefabs/pfb_act_cam_battle.prefab) |

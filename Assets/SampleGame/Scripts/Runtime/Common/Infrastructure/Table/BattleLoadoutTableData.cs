@@ -7,30 +7,34 @@ namespace SampleGame.Infrastructure {
     /// <summary>
     /// 兵科別の標準装備のマスターテーブル
     /// </summary>
-    [CreateAssetMenu(fileName = "dat_gameplay_battle_loadout_table", menuName = "SampleGame/Table/Battle Loadout")]
+    [TableSchema("battle-loadout")]
     public sealed class BattleLoadoutTableData : ScriptableTableData<string, BattleLoadoutTableData.Record> {
         /// <summary>
         /// 兵科別の標準装備の定義
         /// </summary>
         [Serializable]
         public sealed class Record : ITableRecord<string>, IBattleLoadoutMaster {
-            [SerializeField, Tooltip("兵科別の標準装備マスターの ID")]
-            private string _id;
-            [SerializeField, Tooltip("装備を使う兵科")]
-            private SortieRole _role;
-            [SerializeField, Tooltip("装甲の上限")]
-            private int _armor;
-            [SerializeField, Tooltip("主武器の BattleWeapon ID")]
-            private string _battleWeaponId;
+            /// <summary>兵科別の標準装備マスターの ID</summary>
+            [Tooltip("兵科別の標準装備マスターの ID")]
+            public string id;
+            /// <summary>装備を使う兵科</summary>
+            [Tooltip("装備を使う兵科")]
+            public SortieRole role;
+            /// <summary>装甲の上限</summary>
+            [Tooltip("装甲の上限")]
+            public int armor;
+            /// <summary>主武器の BattleWeapon ID</summary>
+            [Tooltip("主武器の BattleWeapon ID")]
+            public string battleWeaponId;
 
             /// <inheritdoc/>
-            public string Id => _id;
+            public string Id => id;
             /// <inheritdoc/>
-            public SortieRole Role => _role;
+            public SortieRole Role => role;
             /// <inheritdoc/>
-            public int Armor => _armor;
+            public int Armor => armor;
             /// <inheritdoc/>
-            public string BattleWeaponId => _battleWeaponId;
+            public string BattleWeaponId => battleWeaponId;
         }
 
         /// <summary>

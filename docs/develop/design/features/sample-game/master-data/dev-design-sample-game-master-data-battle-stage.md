@@ -1,6 +1,6 @@
 # BattleStage（出撃先ステージ）
 
-[テーブル](../../../../../../Assets/SampleGame/Gameplay/Table/dat_gameplay_battle_stage_table.asset) · [読み取り契約](../../../../../../Assets/SampleGame/Scripts/Runtime/Common/Core/IBattleStageMaster.cs)
+[テーブル](../../../../../../Assets/SampleGame/Gameplay/Table/dat_gameplay_battle_stage_table.gftable) · [読み取り契約](../../../../../../Assets/SampleGame/Scripts/Runtime/Common/Core/IBattleStageMaster.cs)
 
 | 項目 | 型 | 内容 |
 | --- | --- | --- |

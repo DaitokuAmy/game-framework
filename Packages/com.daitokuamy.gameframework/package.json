@@ -5,7 +5,8 @@
     "unity": "6000.0",
     "license" : "MIT",
     "dependencies": {
-        "com.cysharp.unitask": "2.5.11"
+        "com.cysharp.unitask": "2.5.11",
+        "com.unity.nuget.newtonsoft-json": "3.2.2"
     },
     "author": {
         "name": "Hironori Ito",

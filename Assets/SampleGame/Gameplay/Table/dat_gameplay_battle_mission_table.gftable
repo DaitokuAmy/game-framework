@@ -1,0 +1,57 @@
+{
+  "schema": "battle-mission",
+  "records": [
+    {
+      "id": "mission_001",
+      "name": "初動迎撃",
+      "description": "中継機を狙う橙の機体を迎撃せよ。敵が接近したらパルスで一掃。",
+      "thumbnailAssetKey": "0001",
+      "battleStageId": "stage_001",
+      "strikerBattleEnemyId": "0001",
+      "sniperBattleEnemyId": "0002",
+      "commanderBattleEnemyId": "0003",
+      "initialCount": 8,
+      "sniperInterval": 5,
+      "approachHeight": 0.0
+    },
+    {
+      "id": "mission_002",
+      "name": "包囲を破れ",
+      "description": "左右からの増援に注意。レーダーで敵の位置を確認し、中継機を守れ。",
+      "thumbnailAssetKey": "0002",
+      "battleStageId": "stage_002",
+      "strikerBattleEnemyId": "0001",
+      "sniperBattleEnemyId": "0002",
+      "commanderBattleEnemyId": "0003",
+      "initialCount": 12,
+      "sniperInterval": 5,
+      "approachHeight": 4.0
+    },
+    {
+      "id": "mission_003",
+      "name": "紫電の雨",
+      "description": "紫の狙撃機が多数出現。足元に予告円が見えたら走って離れろ。",
+      "thumbnailAssetKey": "0003",
+      "battleStageId": "stage_003",
+      "strikerBattleEnemyId": "0001",
+      "sniperBattleEnemyId": "0002",
+      "commanderBattleEnemyId": "0003",
+      "initialCount": 15,
+      "sniperInterval": 3,
+      "approachHeight": 2.0
+    },
+    {
+      "id": "mission_004",
+      "name": "最後の通信",
+      "description": "最大規模の群れが接近中。最終波の赤い指揮機を撃破し、通信を復旧せよ。",
+      "thumbnailAssetKey": "0004",
+      "battleStageId": "stage_003",
+      "strikerBattleEnemyId": "0001",
+      "sniperBattleEnemyId": "0002",
+      "commanderBattleEnemyId": "0003",
+      "initialCount": 20,
+      "sniperInterval": 5,
+      "approachHeight": 1.0
+    }
+  ]
+}

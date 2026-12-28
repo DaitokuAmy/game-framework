@@ -42,7 +42,8 @@
       "depth": 0,
       "source": "embedded",
       "dependencies": {
-        "com.cysharp.unitask": "2.5.11"
+        "com.cysharp.unitask": "2.5.11",
+        "com.unity.nuget.newtonsoft-json": "3.2.2"
       }
     },
     "com.daitokuamy.unitydebugmenu": {

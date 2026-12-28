@@ -7,26 +7,29 @@ namespace SampleGame.Infrastructure {
     /// <summary>
     /// バトルで使用するプレイヤーキャラクターのマスターテーブル
     /// </summary>
-    [CreateAssetMenu(fileName = "dat_gameplay_battle_player_table", menuName = "SampleGame/Table/Battle Player")]
+    [TableSchema("battle-player")]
     public sealed class BattlePlayerTableData : ScriptableTableData<string, BattlePlayerTableData.Record> {
         /// <summary>
         /// プレイヤー ID と表示に使用するアセットの対応
         /// </summary>
         [Serializable]
         public sealed class Record : ITableRecord<string>, IBattlePlayerMaster {
-            [SerializeField, Tooltip("プレイヤーマスターの ID")]
-            private string _id;
-            [SerializeField, Tooltip("キャラクター Prefab のアセットキー")]
-            private string _assetKey;
-            [SerializeField, Tooltip("キャラクター ActorData のデータキー")]
-            private string _dataKey;
+            /// <summary>プレイヤーマスターの ID</summary>
+            [Tooltip("プレイヤーマスターの ID")]
+            public string id;
+            /// <summary>キャラクター Prefab のアセットキー</summary>
+            [Tooltip("キャラクター Prefab のアセットキー")]
+            public string assetKey;
+            /// <summary>キャラクター ActorData のデータキー</summary>
+            [Tooltip("キャラクター ActorData のデータキー")]
+            public string dataKey;
 
             /// <inheritdoc/>
-            public string Id => _id;
+            public string Id => id;
             /// <inheritdoc/>
-            public string AssetKey => _assetKey;
+            public string AssetKey => assetKey;
             /// <inheritdoc/>
-            public string DataKey => _dataKey;
+            public string DataKey => dataKey;
         }
     }
 }

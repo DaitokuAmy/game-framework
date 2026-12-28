@@ -40,7 +40,7 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid:
   - m_GUID: 044cccd760104c1eb3bd5358d3e57bfc
-    m_Address: Assets/SampleGame/Gameplay/Table/dat_gameplay_battle_stage_table.asset
+    m_Address: Assets/SampleGame/Gameplay/Table/dat_gameplay_battle_stage_table.gftable
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -58,7 +58,7 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid:
   - m_GUID: 16899240bbab08047a01a85516206b96
-    m_Address: Assets/SampleGame/Gameplay/Table/dat_gameplay_battle_player_table.asset
+    m_Address: Assets/SampleGame/Gameplay/Table/dat_gameplay_battle_player_table.gftable
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -82,7 +82,7 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
   - m_GUID: 3901bc8b3d5a4ebc96124496c17aae2c
-    m_Address: Assets/SampleGame/Gameplay/Table/dat_gameplay_battle_weapon_table.asset
+    m_Address: Assets/SampleGame/Gameplay/Table/dat_gameplay_battle_weapon_table.gftable
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -142,7 +142,7 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
   - m_GUID: 699de77b20924376999c871c38e9397f
-    m_Address: Assets/SampleGame/Gameplay/Table/dat_gameplay_battle_enemy_table.asset
+    m_Address: Assets/SampleGame/Gameplay/Table/dat_gameplay_battle_enemy_table.gftable
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -220,7 +220,7 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
   - m_GUID: acb0786b950db5a4b8a805fc707b17e1
-    m_Address: Assets/SampleGame/Gameplay/Table/dat_gameplay_battle_mission_table.asset
+    m_Address: Assets/SampleGame/Gameplay/Table/dat_gameplay_battle_mission_table.gftable
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -250,7 +250,7 @@ MonoBehaviour:
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid:
   - m_GUID: da29f4bacbbe412698d6f8d0941a73ce
-    m_Address: Assets/SampleGame/Gameplay/Table/dat_gameplay_battle_loadout_table.asset
+    m_Address: Assets/SampleGame/Gameplay/Table/dat_gameplay_battle_loadout_table.gftable
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

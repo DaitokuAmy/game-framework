@@ -1,6 +1,6 @@
 # BattleLoadout（兵科別の標準装備）
 
-[テーブル](../../../../../../Assets/SampleGame/Gameplay/Table/dat_gameplay_battle_loadout_table.asset) · [読み取り契約](../../../../../../Assets/SampleGame/Scripts/Runtime/Common/Core/IBattleLoadoutMaster.cs)
+[テーブル](../../../../../../Assets/SampleGame/Gameplay/Table/dat_gameplay_battle_loadout_table.gftable) · [読み取り契約](../../../../../../Assets/SampleGame/Scripts/Runtime/Common/Core/IBattleLoadoutMaster.cs)
 
 | 項目 | 型 | 内容 |
 | --- | --- | --- |

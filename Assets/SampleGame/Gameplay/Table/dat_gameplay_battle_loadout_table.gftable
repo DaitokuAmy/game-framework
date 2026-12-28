@@ -1,0 +1,29 @@
+{
+  "schema": "battle-loadout",
+  "records": [
+    {
+      "id": "0001",
+      "role": 0,
+      "armor": 130,
+      "battleWeaponId": "0001"
+    },
+    {
+      "id": "0002",
+      "role": 1,
+      "armor": 85,
+      "battleWeaponId": "0002"
+    },
+    {
+      "id": "0003",
+      "role": 2,
+      "armor": 110,
+      "battleWeaponId": "0003"
+    },
+    {
+      "id": "0004",
+      "role": 3,
+      "armor": 180,
+      "battleWeaponId": "0004"
+    }
+  ]
+}

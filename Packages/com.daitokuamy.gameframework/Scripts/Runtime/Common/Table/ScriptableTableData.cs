@@ -7,8 +7,20 @@ namespace GameFramework {
     /// <summary>
     /// レコードを一意な ID で検索できるテーブル
     /// </summary>
-    public class ScriptableTableData<TKey, TRecord> : ScriptableObject
+    public class ScriptableTableData<TKey, TRecord> : ScriptableObject, IJsonTableData
         where TRecord : ITableRecord<TKey> {
+        /// <summary>
+        /// JSON テーブルのレコード一覧
+        /// </summary>
+        [Serializable]
+        private sealed class JsonRecords {
+            [SerializeField]
+            private TRecord[] records = null;
+
+            /// <summary>JSON から読み込んだレコード一覧</summary>
+            public TRecord[] Records => records;
+        }
+
         [SerializeField, Tooltip("レコード一覧")]
         private TRecord[] _records;
 
@@ -17,6 +29,10 @@ namespace GameFramework {
 
         /// <summary>テーブルに格納された順序で並ぶレコード一覧</summary>
         public IReadOnlyList<TRecord> Records => _records == null ? Array.Empty<TRecord>() : _recordView ??= Array.AsReadOnly(_records);
+
+        private void OnValidate() {
+            RefreshRecordMap();
+        }
 
         /// <summary>
         /// レコードを置き換え、検索用キャッシュを更新する
@@ -84,8 +100,32 @@ namespace GameFramework {
             }
         }
 
-        private void OnValidate() {
-            RefreshRecordMap();
+        /// <inheritdoc/>
+        bool IJsonTableData.TryReadJson(string json, out string error) {
+            var records = JsonUtility.FromJson<JsonRecords>(json)?.Records;
+            if (records == null) {
+                error = "テーブルの records に配列を指定してください。";
+                return false;
+            }
+
+            var rowsById = new Dictionary<TKey, int>();
+            for (var i = 0; i < records.Length; i++) {
+                var record = records[i];
+                var row = i + 1;
+                if (record is null || !IsValidId(record.Id)) {
+                    error = $"{row} 行目にレコードまたは有効な ID がありません。";
+                    return false;
+                }
+
+                if (!rowsById.TryAdd(record.Id, row)) {
+                    error = $"{rowsById[record.Id]} 行目と {row} 行目の ID が重複しています: {record.Id}";
+                    return false;
+                }
+            }
+
+            SetRecords(records);
+            error = null;
+            return true;
         }
 
         private static bool IsValidId(TKey id) => id is not null && (id is not string text || !string.IsNullOrWhiteSpace(text));

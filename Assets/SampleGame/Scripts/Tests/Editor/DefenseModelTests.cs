@@ -357,10 +357,10 @@ namespace SampleGame.Tests {
         /// <param name="approaches">進入口の座標一覧</param>
         private DefenseDomainService Create(string missionId, SortieRole role, int difficulty, Vector3 relay, Vector3[] approaches) {
             const string directory = "Assets/SampleGame/Gameplay/Table/";
-            var mission = (IBattleMissionMaster)AssetDatabase.LoadAssetAtPath<BattleMissionTableData>(directory + "dat_gameplay_battle_mission_table.asset").FindById(missionId);
-            var loadout = AssetDatabase.LoadAssetAtPath<BattleLoadoutTableData>(directory + "dat_gameplay_battle_loadout_table.asset").FindByRole(role);
-            var weapon = AssetDatabase.LoadAssetAtPath<BattleWeaponTableData>(directory + "dat_gameplay_battle_weapon_table.asset").FindById(loadout.BattleWeaponId);
-            var enemyTable = AssetDatabase.LoadAssetAtPath<BattleEnemyTableData>(directory + "dat_gameplay_battle_enemy_table.asset");
+            var mission = (IBattleMissionMaster)AssetDatabase.LoadAssetAtPath<BattleMissionTableData>(directory + "dat_gameplay_battle_mission_table.gftable").FindById(missionId);
+            var loadout = AssetDatabase.LoadAssetAtPath<BattleLoadoutTableData>(directory + "dat_gameplay_battle_loadout_table.gftable").FindByRole(role);
+            var weapon = AssetDatabase.LoadAssetAtPath<BattleWeaponTableData>(directory + "dat_gameplay_battle_weapon_table.gftable").FindById(loadout.BattleWeaponId);
+            var enemyTable = AssetDatabase.LoadAssetAtPath<BattleEnemyTableData>(directory + "dat_gameplay_battle_enemy_table.gftable");
             var roster = new DefenseRoster(loadout, weapon, enemyTable.FindById(mission.StrikerBattleEnemyId), enemyTable.FindById(mission.SniperBattleEnemyId), enemyTable.FindById(mission.CommanderBattleEnemyId));
             _store = new ModelStore();
             _store.CreateBattle(mission, null, null);

@@ -1,0 +1,10 @@
+{
+  "schema": "battle-player",
+  "records": [
+    {
+      "id": "player_001",
+      "assetKey": "chr_0001_00",
+      "dataKey": "0001"
+    }
+  ]
+}

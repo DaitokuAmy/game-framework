@@ -1,6 +1,6 @@
 # BattlePlayer（操作プレイヤー）
 
-[テーブル](../../../../../../Assets/SampleGame/Gameplay/Table/dat_gameplay_battle_player_table.asset) · [読み取り契約](../../../../../../Assets/SampleGame/Scripts/Runtime/Common/Core/IBattlePlayerMaster.cs)
+[テーブル](../../../../../../Assets/SampleGame/Gameplay/Table/dat_gameplay_battle_player_table.gftable) · [読み取り契約](../../../../../../Assets/SampleGame/Scripts/Runtime/Common/Core/IBattlePlayerMaster.cs)
 
 | 項目 | 型 | 内容 |
 | --- | --- | --- |

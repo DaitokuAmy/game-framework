@@ -6,7 +6,7 @@ SampleGame のマスターデータを新しく定義するときの共通ルー
 
 - 固定の定義データをマスターとして扱う。プレイヤーの進行、解放状況、選択中の項目など、実行中に変化する値はゲーム状態側で扱う。
 - 一意な ID で1件を取得するテーブルは [`ScriptableTableData<TKey, TRecord>`](../../../../../Packages/com.daitokuamy.gameframework/Scripts/Runtime/Common/Table/ScriptableTableData.cs) を使い、レコードは [`ITableRecord<TKey>`](../../../../../Packages/com.daitokuamy.gameframework/Scripts/Runtime/Common/Table/ITableRecord.cs) を実装する。同じグループ ID から複数行を取得する場合は [`ScriptableGroupedTableData<TKey, TRecord>`](../../../../../Packages/com.daitokuamy.gameframework/Scripts/Runtime/Common/Table/ScriptableGroupedTableData.cs) を使う。
-- Unity 上の型名は `<テーブル名>TableData` を基本とし、テーブル固有の行は `Record` とする。レコードの保存対象は private のシリアライズフィールドとし、利用側には読み取り用プロパティを公開する。テーブル全体の更新には `SetRecords(...)`、読み取りには `Records` と検索 API を使う。
+- Unity 上の型名は `<テーブル名>TableData` を基本とし、テーブル固有の行は `Record` とする。JSON から取り込むレコードでは、JSON キーと C# のシリアライズ対象フィールド名を揃える。ゲーム側は読み取り用プロパティ、`Records`、検索 API を使う。
 
 ## 所属と責務
 
@@ -16,7 +16,7 @@ SampleGame のマスターデータを新しく定義するときの共通ルー
 | `SampleGameAssets` | ゲーム本体から独立して扱うステージデータやフィールド、マスターが参照する画像などの素材 |
 | `SampleGame` | ゲーム本体のマスターテーブル型・アセット、利用側のリポジトリ、画面表示とゲーム進行への適用 |
 
-ゲーム本体のマスターテーブルは [`Assets/SampleGame/Gameplay/Table/`](../../../../../Assets/SampleGame/Gameplay/Table) に置く。ファイル名は `dat_gameplay_<テーブル名の snake_case>_table.asset` とする。`SampleGameEngine` と `SampleGameAssets` だけのビューアでは、個別のステージデータ、フィールド、画像を扱えることを前提とする。ゲーム本体のマスターテーブルも編集する場合は `SampleGame/Gameplay/Table` の対象アセットを読み込む。
+ゲーム本体のマスターテーブルは [`Assets/SampleGame/Gameplay/Table/`](../../../../../Assets/SampleGame/Gameplay/Table) に置く。ファイル名は `dat_gameplay_<テーブル名の snake_case>_table.gftable` とする。`SampleGameEngine` と `SampleGameAssets` だけのビューアでは、個別のステージデータ、フィールド、画像を扱えることを前提とする。ゲーム本体のマスターテーブルも編集する場合は `SampleGame/Gameplay/Table` の対象アセットを読み込む。
 
 ## マスターへのアクセス
 
@@ -53,7 +53,7 @@ SampleGame のマスターデータを新しく定義するときの共通ルー
 3. 内容の理解に役立つ場合は、初期レコードの主要な値を表で示す。参照先の欠落時の扱いや、テーブル固有の注意点は必要に応じて補足する。
 4. 取得手順や画面・バトルの処理、素材の配置に詳細資料がある場合はリンクする。
 
-Unity がロードする形式は TableData の `.asset` とする。テーブルの制作時の編集元を Inspector、CSV、専用ツールのどれにするかはテーブルごとに決める。
+編集元は JSON 形式の `.gftable` とする。ルートの `schema` にテーブル型の `[TableSchema]` で定義した名前を、`records` に行の配列を指定する。共通 Importer が型付きの TableData アセットを生成する。フィールド名を変更するときは、同じ変更で JSON のキーも更新する。テーブルのフィールド名の移行には `FormerlySerializedAs` を使用しない。
 
 ## 個別のマスター定義
 

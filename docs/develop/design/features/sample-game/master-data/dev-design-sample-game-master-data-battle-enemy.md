@@ -1,6 +1,6 @@
 # BattleEnemy（敵機）
 
-[テーブル](../../../../../../Assets/SampleGame/Gameplay/Table/dat_gameplay_battle_enemy_table.asset) · [読み取り契約](../../../../../../Assets/SampleGame/Scripts/Runtime/Common/Core/IBattleEnemyMaster.cs)
+[テーブル](../../../../../../Assets/SampleGame/Gameplay/Table/dat_gameplay_battle_enemy_table.gftable) · [読み取り契約](../../../../../../Assets/SampleGame/Scripts/Runtime/Common/Core/IBattleEnemyMaster.cs)
 
 | 項目 | 型 | 内容 |
 | --- | --- | --- |

@@ -7,30 +7,34 @@ namespace SampleGame.Infrastructure {
     /// <summary>
     /// 敵機のマスターテーブル
     /// </summary>
-    [CreateAssetMenu(fileName = "dat_gameplay_battle_enemy_table", menuName = "SampleGame/Table/Battle Enemy")]
+    [TableSchema("battle-enemy")]
     public sealed class BattleEnemyTableData : ScriptableTableData<string, BattleEnemyTableData.Record> {
         /// <summary>
         /// 敵機の定義
         /// </summary>
         [Serializable]
         public sealed class Record : ITableRecord<string>, IBattleEnemyMaster {
-            [SerializeField, Tooltip("敵機マスターの ID")]
-            private string _id;
-            [SerializeField, Tooltip("敵機 Prefab のアセットキー")]
-            private string _assetKey;
-            [SerializeField, Tooltip("補正前の耐久値")]
-            private int _health;
-            [SerializeField, Tooltip("補正前の撃破点")]
-            private int _score;
+            /// <summary>敵機マスターの ID</summary>
+            [Tooltip("敵機マスターの ID")]
+            public string id;
+            /// <summary>敵機 Prefab のアセットキー</summary>
+            [Tooltip("敵機 Prefab のアセットキー")]
+            public string assetKey;
+            /// <summary>補正前の耐久値</summary>
+            [Tooltip("補正前の耐久値")]
+            public int health;
+            /// <summary>補正前の撃破点</summary>
+            [Tooltip("補正前の撃破点")]
+            public int score;
 
             /// <inheritdoc/>
-            public string Id => _id;
+            public string Id => id;
             /// <inheritdoc/>
-            public string AssetKey => _assetKey;
+            public string AssetKey => assetKey;
             /// <inheritdoc/>
-            public int Health => _health;
+            public int Health => health;
             /// <inheritdoc/>
-            public int Score => _score;
+            public int Score => score;
         }
     }
 }

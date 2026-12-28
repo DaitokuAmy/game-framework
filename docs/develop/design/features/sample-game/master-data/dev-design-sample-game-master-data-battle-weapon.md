@@ -1,6 +1,6 @@
 # BattleWeapon（主武器）
 
-[テーブル](../../../../../../Assets/SampleGame/Gameplay/Table/dat_gameplay_battle_weapon_table.asset) · [読み取り契約](../../../../../../Assets/SampleGame/Scripts/Runtime/Common/Core/IBattleWeaponMaster.cs)
+[テーブル](../../../../../../Assets/SampleGame/Gameplay/Table/dat_gameplay_battle_weapon_table.gftable) · [読み取り契約](../../../../../../Assets/SampleGame/Scripts/Runtime/Common/Core/IBattleWeaponMaster.cs)
 
 | 項目 | 型 | 内容 |
 | --- | --- | --- |

@@ -7,60 +7,71 @@ namespace SampleGame.Infrastructure {
     /// <summary>
     /// 出撃準備で選択できるミッションの定義
     /// </summary>
-    [CreateAssetMenu(fileName = "dat_gameplay_battle_mission_table", menuName = "SampleGame/Table/Battle Mission")]
+    [TableSchema("battle-mission")]
     public sealed class BattleMissionTableData : ScriptableTableData<string, BattleMissionTableData.Record> {
         /// <summary>
         /// ミッション選択に表示する情報
         /// </summary>
         [Serializable]
         public sealed class Record : ITableRecord<string>, IBattleMissionMaster {
-            [SerializeField, Tooltip("ミッションの固定 ID")]
-            private string _id;
-            [SerializeField, Tooltip("ミッションの表示名")]
-            private string _name;
-            [SerializeField, TextArea, Tooltip("作戦の説明")]
-            private string _description;
-            [SerializeField, Tooltip("サムネイルのアセットキー")]
-            private string _thumbnailAssetKey;
-            [SerializeField, Tooltip("出撃先の BattleStage マスター ID")]
-            private string _battleStageId;
-            [SerializeField, Tooltip("突撃機の BattleEnemy ID")]
-            private string _strikerBattleEnemyId;
-            [SerializeField, Tooltip("狙撃機の BattleEnemy ID")]
-            private string _sniperBattleEnemyId;
-            [SerializeField, Tooltip("指揮機の BattleEnemy ID")]
-            private string _commanderBattleEnemyId;
-            [SerializeField, Min(1), Tooltip("第一波の機数")]
-            private int _initialCount = 8;
-            [SerializeField, Min(2), Tooltip("狙撃機を投入する間隔（機数）")]
-            private int _sniperInterval = 5;
-            [SerializeField, Min(0.0f), Tooltip("接近時に上乗せする飛行高度")]
-            private float _approachHeight;
+            /// <summary>ミッションの固定 ID</summary>
+            [Tooltip("ミッションの固定 ID")]
+            public string id;
+            /// <summary>ミッションの表示名</summary>
+            [Tooltip("ミッションの表示名")]
+            public string name;
+            /// <summary>作戦の説明</summary>
+            [TextArea, Tooltip("作戦の説明")]
+            public string description;
+            /// <summary>サムネイルのアセットキー</summary>
+            [Tooltip("サムネイルのアセットキー")]
+            public string thumbnailAssetKey;
+            /// <summary>出撃先の BattleStage マスター ID</summary>
+            [Tooltip("出撃先の BattleStage マスター ID")]
+            public string battleStageId;
+            /// <summary>突撃機の BattleEnemy ID</summary>
+            [Tooltip("突撃機の BattleEnemy ID")]
+            public string strikerBattleEnemyId;
+            /// <summary>狙撃機の BattleEnemy ID</summary>
+            [Tooltip("狙撃機の BattleEnemy ID")]
+            public string sniperBattleEnemyId;
+            /// <summary>指揮機の BattleEnemy ID</summary>
+            [Tooltip("指揮機の BattleEnemy ID")]
+            public string commanderBattleEnemyId;
+            /// <summary>第一波の機数</summary>
+            [Min(1), Tooltip("第一波の機数")]
+            public int initialCount = 8;
+            /// <summary>狙撃機を投入する間隔（機数）</summary>
+            [Min(2), Tooltip("狙撃機を投入する間隔（機数）")]
+            public int sniperInterval = 5;
+            /// <summary>接近時に上乗せする飛行高度</summary>
+            [Min(0.0f), Tooltip("接近時に上乗せする飛行高度")]
+            public float approachHeight;
 
             /// <inheritdoc/>
-            string ITableRecord<string>.Id => _id;
+            string ITableRecord<string>.Id => id;
             /// <inheritdoc/>
-            string IBattleMissionMaster.Id => _id;
+            string IBattleMissionMaster.Id => id;
             /// <inheritdoc/>
-            string IBattleMissionMaster.Name => _name;
+            string IBattleMissionMaster.Name => name;
             /// <inheritdoc/>
-            string IBattleMissionMaster.Description => _description;
+            string IBattleMissionMaster.Description => description;
             /// <inheritdoc/>
-            string IBattleMissionMaster.ThumbnailAssetKey => _thumbnailAssetKey;
+            string IBattleMissionMaster.ThumbnailAssetKey => thumbnailAssetKey;
             /// <inheritdoc/>
-            string IBattleMissionMaster.BattleStageId => _battleStageId;
+            string IBattleMissionMaster.BattleStageId => battleStageId;
             /// <inheritdoc/>
-            string IBattleMissionMaster.StrikerBattleEnemyId => _strikerBattleEnemyId;
+            string IBattleMissionMaster.StrikerBattleEnemyId => strikerBattleEnemyId;
             /// <inheritdoc/>
-            string IBattleMissionMaster.SniperBattleEnemyId => _sniperBattleEnemyId;
+            string IBattleMissionMaster.SniperBattleEnemyId => sniperBattleEnemyId;
             /// <inheritdoc/>
-            string IBattleMissionMaster.CommanderBattleEnemyId => _commanderBattleEnemyId;
+            string IBattleMissionMaster.CommanderBattleEnemyId => commanderBattleEnemyId;
             /// <inheritdoc/>
-            int IBattleMissionMaster.InitialCount => _initialCount;
+            int IBattleMissionMaster.InitialCount => initialCount;
             /// <inheritdoc/>
-            int IBattleMissionMaster.SniperInterval => _sniperInterval;
+            int IBattleMissionMaster.SniperInterval => sniperInterval;
             /// <inheritdoc/>
-            float IBattleMissionMaster.ApproachHeight => _approachHeight;
+            float IBattleMissionMaster.ApproachHeight => approachHeight;
         }
     }
 }
