@@ -1065,7 +1065,21 @@ table {
     color: var(--accent);
 }
 .story .row {
+    align-items: flex-start;
     font-size: 13px;
+    color: var(--sub);
+}
+.story .task-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px 10px;
+    margin-bottom: 4px;
+    color: var(--text);
+}
+.task-meta strong {
+    color: var(--accent);
+}
+.task-support {
     color: var(--sub);
 }
 @media (min-width: 901px) {

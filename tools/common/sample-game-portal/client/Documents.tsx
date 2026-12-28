@@ -14,7 +14,7 @@ import {
     Folder,
     FolderOpen,
 } from 'lucide-react'
-import type { Catalog, Page } from '../shared/model'
+import { taskSections, type Catalog, type Page, type StoryTask } from '../shared/model'
 import { areas, area, docs, artUrl, Filter, CopyPath, DocIcon, matches } from './ui'
 
 const DocumentEditor = lazy(() => import('./DocumentEditor'))
@@ -306,6 +306,37 @@ export function Documents({ data, path, pins, pin, busy, dirty, loading, update 
         </div>
     )
 }
+const taskLabels = new Map([
+    ['todo', '未着手'],
+    ['inProgress', '進行中'],
+    ['blocked', '保留'],
+    ['done', '完了'],
+])
+
+function TaskRow({ task }: { task: StoryTask }) {
+    const { id, status, section, supportSections } = task
+    return (
+        <div className="row">
+            {task.done ? <CheckCircle2 className="accent" /> : <Circle />}
+            <div>
+                {(id || section) && (
+                    <small className="task-meta">
+                        <span>
+                            {id && `#${id} · `}
+                            {taskLabels.get(status) ?? status}
+                        </span>
+                        {section && <strong>担当 {taskSections[section]}</strong>}
+                        {!!supportSections?.length && (
+                            <span className="task-support">協力 {supportSections.map((key) => taskSections[key]).join('・')}</span>
+                        )}
+                    </small>
+                )}
+                {task.title}
+            </div>
+        </div>
+    )
+}
+
 export function Backlog({ data }: { data: Catalog }) {
     const { stories } = data
     const states = Array.from(new Set(['未着手', '進行中', '保留', '完了', ...stories.map((s) => s.status)]))
@@ -322,7 +353,7 @@ export function Backlog({ data }: { data: Catalog }) {
                 <section className="panel empty">
                     <Columns3 size={40} />
                     <h2>登録済みの PBI はありません</h2>
-                    <p>backlog/sample-game/ に登録した PBI と tasks.md の進捗がここに表示されます。</p>
+                    <p>backlog/sample-game/ に登録した PBI とタスクの進捗がここに表示されます。</p>
                     <a href="#docs/backlog/sample-game/README.md">バックログを開く</a>
                 </section>
             ) : (
@@ -340,16 +371,14 @@ export function Backlog({ data }: { data: Catalog }) {
                                             PBI-{s.id}　優先度 {s.priority}
                                         </small>
                                         <a href={'#docs/' + s.path}>{s.title}</a>
+                                        {s.taskError && <p role="alert">{s.taskError}</p>}
                                         {!!s.tasks.length && (
                                             <>
                                                 <strong>
                                                     タスク {s.tasks.filter((t) => t.done).length} / {s.tasks.length}
                                                 </strong>
-                                                {s.tasks.map((t, i) => (
-                                                    <div className="row" key={i}>
-                                                        {t.done ? <CheckCircle2 className="accent" /> : <Circle />}
-                                                        {t.title}
-                                                    </div>
+                                                {s.tasks.map((task, i) => (
+                                                    <TaskRow key={task.id ?? i} task={task} />
                                                 ))}
                                             </>
                                         )}

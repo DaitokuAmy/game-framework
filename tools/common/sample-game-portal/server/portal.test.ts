@@ -85,6 +85,29 @@ test('ワークフローの最新状態と tasks.md のチェック状況を集�
     )
 })
 
+test('PBI の tasks を優先し、空配列、旧形式、重複 ID、構文エラーを区別する', () => {
+    const dir = 'backlog/sample-game/pbi-0001-demo/'
+    const page = { path: dir + 'README.md', modified: 0, revision: '', title: 'PBI', body: '' }
+    const read = (body: string) => readStories([page], new Map([[dir + 'pbi.json', body]]))[0]
+    const kickoff = { tasks: [{ title: '以前のタスク', status: 'todo' }] }
+    const tasks = [
+        { id: '0002', title: '照射', status: 'inProgress', section: 'art3d', supportSections: ['engineer', 'sound'] },
+        { id: '0001', title: '切り替え', status: 'done' },
+    ]
+    const story = read(JSON.stringify({ kickoff, tasks }))
+    assert.deepEqual(story.tasks, [
+        { ...tasks[0], done: false },
+        { ...tasks[1], done: true },
+    ])
+    assert.deepEqual(read(JSON.stringify({ kickoff, tasks: [] })).tasks, [])
+    assert.equal(read(JSON.stringify({ kickoff })).tasks[0].title, '以前のタスク')
+    assert.ok(read(JSON.stringify({ tasks: [tasks[0], tasks[0]] })).taskError)
+    for (const section of ['unknown', 'engineer']) {
+        assert.ok(read(JSON.stringify({ tasks: [{ ...tasks[0], section }] })).taskError)
+    }
+    assert.ok(read('{').taskError)
+})
+
 test('gftable の変更セルだけを書き換え、JSON の型と先頭ゼロを保つ', () => {
     const text =
         '{"schema":"battle-weapon","records":[{"id":"0001","name":"old","power":2,"blastRadius":0.0,"extra":[{"id":"0002"}]}]}'

@@ -39,7 +39,9 @@ Workspace の「アセットリスト」またはアートソース画面から�
 
 ## バックログ
 
-[登録規約](../../../backlog/README.md) に沿って `backlog/sample-game/pbi-0001-example/README.md` などを配置する。先頭の見出しを件名にし、`- 状態: 進行中`、`- 優先順位: 高` のように記載する。状態はワークフローが追記した最新の値を優先する。同じフォルダの `tasks.md` に書かれた `- [ ]` と `- [x]` の件数を集計する。
+[登録規約](../../../backlog/README.md) に沿って `backlog/sample-game/pbi-0001-example/` などに `README.md` と `pbi.json` を置く。件名、優先順位、ワークフローが追記した最新の状態は `README.md` から取得する。
+
+「PBI・タスク」では `pbi.json` のトップレベルの `tasks` から ID、件名、進捗、担当（`section`）と協力（`supportSections`）のセクションを表示し、`done` の件数を集計する。旧形式の `kickoff.tasks` も読み込める。`pbi.json` がない場合は `tasks.md` のチェックリストを集計する。
 
 ## ローカル API と検証
 

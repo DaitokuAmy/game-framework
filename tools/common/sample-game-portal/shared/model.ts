@@ -16,13 +16,32 @@ export interface Artwork extends Entry {
     format: string
     category: string
 }
+export const taskSections = {
+    planner: 'プランナー',
+    uiDesigner: 'UIデザイナー',
+    art2d: '2Dアート',
+    art3d: '3Dアート',
+    engineer: 'エンジニア',
+    sound: 'サウンド',
+} as const
+type TaskSection = keyof typeof taskSections
+
+export interface StoryTask {
+    id?: string
+    title: string
+    status: string
+    done: boolean
+    section?: TaskSection
+    supportSections?: TaskSection[]
+}
 export interface Story {
     id: string
     title: string
     path: string
     status: string
     priority: string
-    tasks: { title: string; done: boolean }[]
+    tasks: StoryTask[]
+    taskError?: string
 }
 export type Cell = string | SubRow | Cell[]
 export interface SubRow {
