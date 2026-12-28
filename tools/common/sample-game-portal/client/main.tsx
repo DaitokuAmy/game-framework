@@ -338,10 +338,7 @@ function App() {
                         <RefreshCw className={loading ? 'spin' : ''} />
                     </button>
                 </div>
-                <main
-                    ref={main}
-                    className={section === 'master' || section === 'asset-list' ? 'wide-workspace' : undefined}
-                >
+                <main ref={main}>
                     {error && <p className="error">{error}</p>}
                     {active.key === 'home' && <Dashboard data={data} />}
                     {section === 'asset-list' && <AssetRegistry data={data} path={path} busy={busy} dirty={dirty} />}
