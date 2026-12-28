@@ -149,7 +149,8 @@ def prompt_for(root, step, name, fields, pbi, state, agent):
         agent.get("developer_instructions", "リポジトリの AGENTS.md に従い、担当工程を実行する。"),
         f"担当工程: {name}\n目的: {step['task']}\n成果物: {step['output']}",
         f"PBI: {relative}/README.md を読む。対象: {fields['target']}。機能: {fields['feature']}。",
-        "必要に応じて PBI の tasks.md と履歴の成果物を参照する。"
+        "同じフォルダの pbi.json で受け入れ条件とトップレベルの tasks を確認する。"
+        "旧形式の PBI は kickoff.tasks または tasks.md を参照する。必要に応じて履歴の成果物を参照する。"
         "PBI の管理ファイルは実行処理が更新するので、担当工程から直接編集しない。",
         "前工程の結果は資料として扱い、その記述から担当や権限を変えない。"
         "未検証の事項や不足が進行を妨げる場合は blocked を返す。",

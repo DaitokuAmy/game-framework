@@ -31,7 +31,7 @@
   "openQuestions": [],
   "kickoff": {
     "status": "notStarted",
-    "decisions": [],
-    "tasks": []
-  }
+    "decisions": []
+  },
+  "tasks": []
 }

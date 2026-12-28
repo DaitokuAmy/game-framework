@@ -16,7 +16,7 @@ revision_outcomes:
 backlog:
   folder: backlog/{target}/pbi-{id}-{subject}/
   index: README.md
-  tasks: tasks.md
+  tasks: pbi.json
   record: 工程と判定、差し戻し理由、判断、成果物へのリンクを記録する。
   status:
     started: 進行中
