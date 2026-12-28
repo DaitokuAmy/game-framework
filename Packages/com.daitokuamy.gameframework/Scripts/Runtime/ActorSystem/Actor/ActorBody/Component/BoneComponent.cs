@@ -76,6 +76,7 @@ namespace GameFramework.ActorSystem {
         // 骨の参照カウンタ保持用
         private readonly Dictionary<GameObject, Transform[]> _mergedBones = new();
         private readonly Dictionary<Transform, int> _boneReferenceCounts = new();
+        private readonly Dictionary<Transform, Transform> _originalBones = new();
 
         /// <summary>骨の検索元</summary>
         public Transform BoneRoot => _boneRoot;
@@ -116,11 +117,10 @@ namespace GameFramework.ActorSystem {
             }
 
             // 既に存在する骨の列挙
-            var currentBones = BoneRoot.GetComponentsInChildren<Transform>()
-                .ToDictionary(x => x.name, x => x);
+            var currentBones = BoneRoot.GetComponentsInChildren<Transform>(true)
+                .ToLookup(x => x.name);
 
             // 対象の情報取得
-            var rootName = root.name;
             var renderers = target.GetComponentsInChildren<SkinnedMeshRenderer>(true);
 
             // Mergeできない
@@ -130,10 +130,39 @@ namespace GameFramework.ActorSystem {
 
             var bones = root.GetComponentsInChildren<Transform>(true);
 
-            // ユニーク骨を他のMerge対象と被らせないようにするために置き換え
-            if (meshParts != null) {
-                ConvertUniqueBoneName(meshParts.uniqueBoneInfos.SelectMany(x => x.targetBones).ToArray(),
-                    prefix);
+            var uniqueBones = meshParts == null
+                ? new HashSet<Transform>()
+                : meshParts.uniqueBoneInfos.SelectMany(x => x.targetBones).Where(x => x != null).ToHashSet();
+            var mappedBones = new Dictionary<Transform, Transform>();
+            var originalBones = new Dictionary<Transform, Transform>();
+            foreach (var bone in bones) {
+                Transform parent = null;
+                if (bone.parent != null) {
+                    mappedBones.TryGetValue(bone.parent, out parent);
+                    if (originalBones.TryGetValue(bone.parent, out var originalParent) && originalParent != null) {
+                        parent = originalParent;
+                    }
+                }
+
+                var candidates = currentBones[bone.name];
+                var siblings = candidates.Where(x => parent != null && x.parent == parent).ToArray();
+                var match = siblings.Length == 1 ? siblings[0] : candidates.Count() == 1 ? candidates.First() : null;
+                if (match == null && candidates.Any()) {
+                    throw new System.InvalidOperationException($"Ambiguous bone '{bone.name}' in '{name}'.");
+                }
+
+                if (uniqueBones.Contains(bone)) {
+                    originalBones.Add(bone, match);
+                    mappedBones.Add(bone, bone);
+                }
+                else {
+                    mappedBones.Add(bone, match != null ? match : bone);
+                }
+            }
+
+            foreach (var pair in originalBones) {
+                _originalBones.Add(pair.Key, pair.Value);
+                pair.Key.name = $"{prefix}-{pair.Key.name}";
             }
 
             // 関節を列挙
@@ -149,7 +178,8 @@ namespace GameFramework.ActorSystem {
                     continue;
                 }
 
-                if (currentBones.TryGetValue(bone.name, out var currentBone)) {
+                var currentBone = mappedBones[bone];
+                if (currentBone != bone) {
                     deletableBones.Add(bone);
 
                     // 別で追加された骨の場合は覚えておく(参照カウンタUP用)
@@ -164,20 +194,13 @@ namespace GameFramework.ActorSystem {
 
             // 骨の追加
             foreach (var addBone in addableBones) {
-                var parentName = addBone.parent.name;
-
-                // Root骨直下だった場合、自身の名前をベースに親を探す
-                if (parentName == rootName) {
-                    var originalBone = GetOriginalBone(addBone);
-                    if (originalBone != null) {
-                        addBone.SetParent(originalBone.parent, false);
-                    }
-                }
-                // 通常時は親の名前をベースに探す
-                else {
-                    if (currentBones.TryGetValue(addBone.parent.name, out var parentBone)) {
+                if (addBone.parent != null && mappedBones.TryGetValue(addBone.parent, out var parentBone)) {
+                    if (parentBone != addBone.parent) {
                         addBone.SetParent(parentBone, false);
                     }
+                }
+                else if (_originalBones.TryGetValue(addBone, out var originalBone) && originalBone != null) {
+                    addBone.SetParent(originalBone.parent, false);
                 }
             }
 
@@ -190,29 +213,7 @@ namespace GameFramework.ActorSystem {
                     return null;
                 }
 
-                // Root骨だった場合、直下の骨名の親を置き換え対象にする
-                if (targetBone.name == rootName) {
-                    if (targetBone.childCount > 0) {
-                        var childBone = targetBone.GetChild(0);
-                        var bone = GetCurrentBone(childBone);
-
-                        if (bone != null && bone.parent != null) {
-                            return bone;
-                        }
-                    }
-                }
-
-                // 既存骨リストに追加されている場合
-                if (currentBones.TryGetValue(targetBone.name, out var currentBone)) {
-                    return currentBone;
-                }
-
-                // 今回追加した骨の場合
-                if (addableBones.Contains(targetBone)) {
-                    return targetBone;
-                }
-
-                return null;
+                return mappedBones.TryGetValue(targetBone, out var currentBone) ? currentBone : targetBone;
             }
 
             foreach (var skinnedMeshRenderer in renderers) {
@@ -245,7 +246,16 @@ namespace GameFramework.ActorSystem {
                 DestroyImmediate(deleteBone.gameObject);
             }
 
-            var additiveBones = addableBones.Concat(addedBones).ToArray();
+            var referencedBones = new HashSet<Transform>(addableBones.Concat(addedBones));
+            foreach (var bone in referencedBones.ToArray()) {
+                for (var parent = bone.parent; parent != null; parent = parent.parent) {
+                    if (_boneReferenceCounts.ContainsKey(parent)) {
+                        referencedBones.Add(parent);
+                    }
+                }
+            }
+
+            var additiveBones = referencedBones.ToArray();
 
             // 骨参照カウントの更新
             foreach (var bone in additiveBones) {
@@ -266,19 +276,24 @@ namespace GameFramework.ActorSystem {
                 return;
             }
 
-            // 追加した骨を削除
+            var unusedBones = new List<Transform>();
             foreach (var additiveBone in additiveBones) {
                 // 参照カウンタが無くなったら削除する
                 _boneReferenceCounts.TryGetValue(additiveBone, out var referenceCount);
 
                 if (referenceCount <= 1) {
                     _boneReferenceCounts.Remove(additiveBone);
-                    if (additiveBone != null) {
-                        DestroyImmediate(additiveBone.gameObject);
-                    }
+                    _originalBones.Remove(additiveBone);
+                    unusedBones.Add(additiveBone);
                 }
                 else {
                     _boneReferenceCounts[additiveBone] = referenceCount - 1;
+                }
+            }
+
+            foreach (var bone in unusedBones) {
+                if (bone != null) {
+                    DestroyImmediate(bone.gameObject);
                 }
             }
 
@@ -395,15 +410,6 @@ namespace GameFramework.ActorSystem {
         }
 
         /// <summary>
-        /// ユニークな骨名に変換する
-        /// </summary>
-        private void ConvertUniqueBoneName(Transform[] bones, string prefix) {
-            foreach (var target in bones) {
-                target.name = $"{prefix}-{target.name}";
-            }
-        }
-
-        /// <summary>
         /// 再帰的にTransformを探す
         /// </summary>
         private Transform FindTransform(Transform parent, string targetName) {
@@ -425,19 +431,7 @@ namespace GameFramework.ActorSystem {
         /// 骨のオリジナルを取得
         /// </summary>
         private Transform GetOriginalBone(Transform bone) {
-            if (BoneRoot == null) {
-                return null;
-            }
-
-            if (bone == null) {
-                return null;
-            }
-
-            // 対象の骨を探す
-            var boneName = bone.name;
-            var names = boneName.Split('-');
-            var originalBoneName = string.Join("-", names, Mathf.Min(1, names.Length - 1), names.Length - 1);
-            return FindTransform(BoneRoot, originalBoneName);
+            return bone != null && _originalBones.TryGetValue(bone, out var originalBone) ? originalBone : null;
         }
     }
 }

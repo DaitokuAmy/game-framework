@@ -29,7 +29,6 @@ namespace GameFramework.ActorSystem {
         private BoneComponent _boneComponent;
 
         // メッシュを追加する場所
-        private Transform _additiveMeshRoot;
         // 追加したメッシュの情報
         private Dictionary<GameObject, MergedInfo> _mergedInfos = new();
 
@@ -54,10 +53,6 @@ namespace GameFramework.ActorSystem {
             _animator = Body.GetComponent<Animator>();
             _boneComponent = Body.GetBodyComponent<BoneComponent>();
 
-            // 追加Mesh用の箱を作る
-            _additiveMeshRoot = new GameObject("AdditiveMeshRoot").transform;
-            _additiveMeshRoot.gameObject.layer = Body.GameObject.layer;
-            _additiveMeshRoot.SetParent(Body.Transform, false);
 }
 
         /// <summary>
@@ -65,7 +60,7 @@ namespace GameFramework.ActorSystem {
         /// </summary>
         /// <param name="target">Meshを含むGameObject</param>
         /// <param name="prefix">骨をマージする際につけるPrefix</param>
-        /// <param name="overrideParent">上書き用結合先のTransform親</param>
+        /// <param name="overrideParent">結合先の親。未指定の場合は素体直下</param>
         public void MergeMeshes(GameObject target, string prefix, Transform overrideParent = null) {
             // 追加済み
             if (_mergedInfos.ContainsKey(target)) {
@@ -74,7 +69,8 @@ namespace GameFramework.ActorSystem {
             }
 
             // Layerを同じにする
-            GameObjectUtility.SetLayer(target, _additiveMeshRoot.gameObject.layer);
+            var parent = overrideParent != null ? overrideParent : Body.Transform;
+            GameObjectUtility.SetLayer(target, parent.gameObject.layer);
 
             // 骨のマージ
             if (_boneComponent != null) {
@@ -82,7 +78,7 @@ namespace GameFramework.ActorSystem {
             }
 
             // ターゲットを移動させる
-            target.transform.SetParent(overrideParent != null ? overrideParent : _additiveMeshRoot, false);
+            target.transform.SetParent(parent, false);
             target.transform.localPosition = Vector3.zero;
             target.transform.localRotation = Quaternion.identity;
             target.transform.localScale = Vector3.one;

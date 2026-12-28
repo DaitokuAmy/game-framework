@@ -4,7 +4,7 @@ namespace GameFramework.ActorSystem {
     /// <summary>
     /// Mesh結合用のAvatarResolver
     /// </summary>
-    public sealed class MeshAvatarResolver : AvatarComponent.IResolver {
+    public sealed class MeshAvatarResolver : AvatarComponent.IResolver<GameObject>, IAvatarPreviewResolver {
         private string _key;
         private GameObject _prefab;
         private string _parentLocatorName;
@@ -12,17 +12,33 @@ namespace GameFramework.ActorSystem {
 
         /// <inheritdoc/>
         string AvatarComponent.IResolver.Key => _key;
+        /// <inheritdoc/>
+        GameObject IAvatarPreviewResolver.Prefab => _prefab;
+        /// <inheritdoc/>
+        string IAvatarPreviewResolver.ParentLocatorName => _parentLocatorName;
 
         /// <summary>
-        /// コンストラクタ
+        /// 型付きの変更時に初期化するResolverを生成する
+        /// </summary>
+        public MeshAvatarResolver() {
+        }
+
+        /// <summary>
+        /// 結合するPrefabと親ロケーターを指定する
         /// </summary>
         /// <param name="key">識別キー</param>
         /// <param name="prefab">パーツのPrefab</param>
-        /// <param name="parentLocatorName">結合親のロケーター名(未指定でデフォルト)</param>
+        /// <param name="parentLocatorName">結合先を上書きするロケーター名。未指定の場合はスロット直下</param>
         public MeshAvatarResolver(string key, GameObject prefab, string parentLocatorName = null) {
             _key = key;
             _prefab = prefab;
             _parentLocatorName = parentLocatorName;
+        }
+
+        /// <inheritdoc/>
+        void AvatarComponent.IResolver<GameObject>.Initialize(string key, GameObject value) {
+            _key = key;
+            _prefab = value;
         }
 
         /// <inheritdoc/>
@@ -31,9 +47,18 @@ namespace GameFramework.ActorSystem {
                 return;
             }
 
-            _partObject = Object.Instantiate(_prefab);
+            var slot = owner.GetBodyComponent<AvatarComponent>()?.GetSlot(_key);
+            var parent = string.IsNullOrEmpty(_parentLocatorName) ? slot?.transform : owner.Locators[_parentLocatorName];
             var meshController = owner.GetBodyComponent<MeshComponent>();
-            meshController.MergeMeshes(_partObject, _key, string.IsNullOrEmpty(_parentLocatorName) ? null : owner.Locators[_parentLocatorName]);
+            var partObject = Object.Instantiate(_prefab, parent, false);
+            try {
+                meshController.MergeMeshes(partObject, _key, parent);
+                _partObject = partObject;
+            }
+            catch {
+                Object.DestroyImmediate(partObject);
+                throw;
+            }
         }
 
         /// <inheritdoc/>

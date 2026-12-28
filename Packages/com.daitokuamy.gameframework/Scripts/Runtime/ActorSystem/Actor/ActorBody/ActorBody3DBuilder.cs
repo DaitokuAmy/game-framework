@@ -5,13 +5,17 @@ using UnityEngine.Animations.Rigging;
 
 namespace GameFramework.ActorSystem {
     /// <summary>
-    /// Meshと、GameObjectの構成に応じた3D ColliderとRigを追加するBuilder
+    /// MeshとAvatar、GameObjectの構成に応じた3D ColliderとRigを追加するBuilder
     /// </summary>
     public class ActorBody3DBuilder : IActorBodyBuilder {
         /// <inheritdoc/>
         public void Build(ActorBody body, GameObject gameObject) {
             if (!body.ContainsBodyComponent<MeshComponent>()) {
                 body.AddBodyComponent(new MeshComponent());
+            }
+
+            if (!body.ContainsBodyComponent<AvatarComponent>()) {
+                body.AddBodyComponent(new AvatarComponent());
             }
 
 #if USE_ANIMATION_RIGGING

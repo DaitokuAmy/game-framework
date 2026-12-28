@@ -265,8 +265,9 @@ namespace GameFramework.ActorSystem {
 
             _disposed = true;
 
-            foreach (var component in _components) {
-                component.Dispose();
+            // 初期化時に参照したComponentが有効なうちに依存側から解放する
+            for (var i = _components.Count - 1; i >= 0; i--) {
+                _components[i].Dispose();
             }
 
             _components.Clear();
