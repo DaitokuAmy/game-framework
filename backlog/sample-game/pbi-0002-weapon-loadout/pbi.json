@@ -1,0 +1,37 @@
+{
+  "id": "0002",
+  "target": "sample-game",
+  "title": "兵科ごとに武器を変更する",
+  "priority": 2,
+  "status": "todo",
+  "userStory": "プレイヤーとして、出撃前に選んだ兵科が扱える武器から装備を選び、戦い方を変えたい。",
+  "scope": [],
+  "acceptanceCriteriaDraft": [
+    "アウトゲームの兵科編集画面で、選んだ兵科が装備できる所持武器を確認し、装備を変更できる。",
+    "対象兵科が扱えない武器は装備できない。",
+    "装備を変更して出撃すると、選んだ武器で戦闘を開始する。",
+    "戦闘中の武器の見た目は、装備した武器に応じて切り替わる。"
+  ],
+  "dependencies": [
+    {
+      "target": "sample-game",
+      "id": "0001"
+    }
+  ],
+  "references": [
+    {
+      "title": "出撃準備の画面遷移",
+      "path": "../../../docs/planning/specification/features/sample-game/planning-specification-sample-game-ui-flow.md"
+    },
+    {
+      "title": "戦闘設定",
+      "path": "../../../docs/planning/specification/features/sample-game/planning-specification-sample-game-battle-settings.md"
+    }
+  ],
+  "openQuestions": [],
+  "kickoff": {
+    "status": "notStarted",
+    "decisions": [],
+    "tasks": []
+  }
+}
