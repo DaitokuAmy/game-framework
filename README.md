@@ -20,7 +20,7 @@ Unity の `Window > Package Manager` を開き、`Add package from git URL...` �
 https://github.com/DaitokuAmy/game-framework.git?path=/Packages/com.daitokuamy.gameframework
 ```
 
-![Package Manager から git URL を追加する例](docs/img/package_manager_git_url.png)
+![Package Manager から git URL を追加する例](docs/develop/design/features/game-framework/img/package_manager_git_url.png)
 
 特定のバージョンに固定したい場合は、URL の末尾に `#<revision>` を付けます。  
 `<revision>` にはタグ名、ブランチ名、コミットハッシュを指定できます。
@@ -79,19 +79,19 @@ UniTask（`com.cysharp.unitask`）は必須依存です。GameFramework のパ�
 - `State / Transition`
   - `FiniteStateMachine`, `EnumFiniteStateMachine`
   - 状態とその遷移の管理
-- [`NavigationSystem`](docs/overview/navigation-system.md)
+- [`NavigationSystem`](docs/develop/design/features/game-framework/dev-design-game-framework-navigation-system.md)
   - `NavigationEngineBuilder`, `NavigationEngine`
   - `SessionNode` / `ScreenNode` ベースの画面遷移
-- [`AssetSystem`](docs/overview/asset-system.md)
+- [`AssetSystem`](docs/develop/design/features/game-framework/dev-design-game-framework-asset-system.md)
   - `AssetStorage`, `SceneStorage`, `IAssetRequest<TAsset>`, `SceneRequest`
   - `Resources`, `Addressables`, `AssetDatabase` 向けの Loader
-- [`UISystem`](docs/overview/ui-system.md)
+- [`UISystem`](docs/develop/design/features/game-framework/dev-design-game-framework-ui-system.md)
   - `UIScreenEngine`, `UIDialogEngine`, `UIScreen`, `AnimatableUIScreen`, `UIAnimationPlayer`
   - プレハブやシーンから UI をロードして管理
 - `TweenSystem`
   - `TweenPlayer`, `Tween`, `Sequence`, `TweenHandle`
   - `MonoBehaviour` に依存しない Tick 駆動の Tween
-- [`PlayableSystem`](docs/overview/playable-system.md)
+- [`PlayableSystem`](docs/develop/design/features/game-framework/dev-design-game-framework-playable-system.md)
   - `MotionPlayer`, `TimelinePlayer`, `AnimationJobConnector`
   - Animator / Timeline / Animation Job の制御
 - `ProjectileSystem`
@@ -101,7 +101,7 @@ UniTask（`com.cysharp.unitask`）は必須依存です。GameFramework のパ�
   - `VfxManager`, `VfxContext`, 各種 `IVfxComponent`
   - エフェクトの再生、Lod、LayeredTime 連携
 - その他のゲーム向けシステム
-  - `ActorSystem`, `CameraSystem`, [`CutsceneSystem`](docs/overview/cutscene-system.md), `GimmickSystem`, `CollisionSystem`, `AttachmentSystem`
+  - `ActorSystem`, `CameraSystem`, [`CutsceneSystem`](docs/develop/design/features/game-framework/dev-design-game-framework-cutscene-system.md), `GimmickSystem`, `CollisionSystem`, `AttachmentSystem`
   - 永続化とユーティリティ
   - `LocalSave`, Pooling, Table, Math, Debug 補助など
 
@@ -180,7 +180,7 @@ public sealed class ExampleBootstrapStarter : BootstrapStarter {
 `BootstrapStarter` 側では Inspector から Boot シーン名を指定します。
 `BootManager` 側では Inspector から `BootstrapBase` 派生コンポーネントを参照させます。
 
-![BootstrapStarter と BootManager の設定例](docs/img/boot_manager_entry_scene.png)
+![BootstrapStarter と BootManager の設定例](docs/develop/design/features/game-framework/img/boot_manager_entry_scene.png)
 
 ## 画面遷移
 
@@ -415,15 +415,15 @@ _engine.Back();
 
 ## ドキュメント方針
 
-設計と実装の参照先は [アーキテクチャ索引](docs/architecture/README.md) にまとめています。[SampleGame の実装ルール](docs/sample-game/README.md) から、出撃画面、バトル、Actor、アセットの具体例をたどれます。
+企画・開発・アートの文書は [ドキュメント索引](docs/README.md) を参照してください。設計と実装の参照先は [アーキテクチャ索引](docs/develop/architecture/README.md) にまとめています。[SampleGame の実装ルール](docs/develop/architecture/rules/sample-game/README.md) から、出撃画面、バトル、Actor、アセットの具体例をたどれます。
 
 現時点で参照できる overview ドキュメントは次のとおりです。
 
-- [AssetSystem 概要](docs/overview/asset-system.md)
-- [NavigationSystem Overview](docs/overview/navigation-system.md)
-- [UISystem Overview](docs/overview/ui-system.md)
-- [PlayableSystem 概要](docs/overview/playable-system.md)
-- [CutsceneSystem](docs/overview/cutscene-system.md)
+- [AssetSystem 概要](docs/develop/design/features/game-framework/dev-design-game-framework-asset-system.md)
+- [NavigationSystem Overview](docs/develop/design/features/game-framework/dev-design-game-framework-navigation-system.md)
+- [UISystem Overview](docs/develop/design/features/game-framework/dev-design-game-framework-ui-system.md)
+- [PlayableSystem 概要](docs/develop/design/features/game-framework/dev-design-game-framework-playable-system.md)
+- [CutsceneSystem](docs/develop/design/features/game-framework/dev-design-game-framework-cutscene-system.md)
 
 現時点で具体的な実装を追う場合は、次のファイルが入口になります。
 

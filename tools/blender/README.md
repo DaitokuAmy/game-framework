@@ -22,7 +22,7 @@ Game Asset
 
 ```powershell
 $blender = 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe'
-$folder = 'design/sample_game/character/0002/blender'
+$folder = 'art-source/sample-game/character/0002/blender'
 $source = Join-Path $folder 'mdl_act_chr_0002_00.blend'
 $output = Join-Path $folder 'mdl_act_chr_0002_00_prepared.blend'
 
@@ -51,7 +51,7 @@ $output = Join-Path $folder 'mdl_act_chr_0002_00_prepared.blend'
 
 ```powershell
 $blender = 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe'
-$blend = 'design/sample_game/character/0002/blender/mdl_act_chr_0002_chest_01.blend'
+$blend = 'art-source/sample-game/character/0002/blender/mdl_act_chr_0002_chest_01.blend'
 $exporter = 'tools/blender/export_unity_fbx.py'
 
 & $blender --background --factory-startup $blend --python-exit-code 1 --python $exporter
@@ -80,7 +80,7 @@ $exporter = 'tools/blender/export_unity_fbx.py'
 
 ```powershell
 $blender = 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe'
-$blend = 'design/sample_game/character/0002/blender/mdl_act_chr_0002_00.blend'
+$blend = 'art-source/sample-game/character/0002/blender/mdl_act_chr_0002_00.blend'
 $exporter = 'tools/blender/export_unity_skinned_fbx.py'
 
 & $blender --background --factory-startup $blend --python-exit-code 1 --python $exporter
@@ -94,7 +94,7 @@ $exporter = 'tools/blender/export_unity_skinned_fbx.py'
 
 ```powershell
 $blender = 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe'
-$folder = 'design/sample_game/character/0002/blender'
+$folder = 'art-source/sample-game/character/0002/blender'
 $source = Join-Path $folder 'mdl_act_chr_0002_00.blend'
 $output = Join-Path $folder 'mdl_act_chr_0002_00_symmetry_test.blend'
 
@@ -115,7 +115,7 @@ $output = Join-Path $folder 'mdl_act_chr_0002_00_symmetry_test.blend'
 
 ```powershell
 $blender = 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe'
-$folder = 'design/sample_game/character/0002/blender'
+$folder = 'art-source/sample-game/character/0002/blender'
 $source = Join-Path $folder 'mdl_act_chr_0002_00.blend'
 
 & $blender --background --factory-startup $source --python-exit-code 1 `

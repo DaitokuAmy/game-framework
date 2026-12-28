@@ -5,14 +5,14 @@ description: SampleGame の OutGame や常駐 UI で、画面・ダイアログ�
 
 # SampleGame の画面と遷移
 
-[画面の実装手順](../../../docs/sample-game/out-game.md) から対象に近い画面を選び、Prefab と UIScreen、Presenter、遷移元をたどる。見た目だけの変更なら [UI デザイン](../../../docs/sample-game/ui-design-guidelines.md) と [UI アセット](../../../docs/sample-game/ui-assets.md) を参照して既存の Bind と操作を維持する。
+[画面の実装手順](../../../docs/develop/design/features/sample-game/dev-design-sample-game-out-game.md) から対象に近い画面を選び、Prefab と UIScreen、Presenter、遷移元をたどる。見た目だけの変更なら [UI デザイン](../../../docs/art/direction/rules/sample-game/art-direction-sample-game-ui-design-guidelines.md) と [UI アセット](../../../docs/art/direction/features/sample-game/art-direction-sample-game-ui-assets.md) を参照して既存の Bind と操作を維持する。
 
 ## 操作と状態をつなぐ
 
 1. 一覧ならフォーカス中の候補、確定済みの選択、遷移先に渡す ID を区別する。画面を閉じて戻ったときに何を復元するかを決める。
 2. UIScreen で表示を Bind し、操作を `…Event` で公開する。View は Core を含む他の `SampleGame.*` に依存しない。画面で使う値は読み取り用の契約で受け取り、兵科のようなゲーム側の型との変換は Presenter に置く。
 3. Presenter の有効期間に購読して UseCase に渡す。入力アセットからの Back は InputSource → Gateway から同じ操作を呼ぶ。UseCase は遷移可否、ドメインの更新、ViewModelPort への反映、Navigator の呼び出しをまとめる。
-4. 状態を共有する場合は、書き込み用 Port と View の読み取り用契約が同じ ViewModel を参照するよう登録する。[ミッション選択の実例](../../../docs/architecture/references/mission-selection.md) で非同期のプレビューと行の購読の寿命を確認する。
+4. 状態を共有する場合は、書き込み用 Port と View の読み取り用契約が同じ ViewModel を参照するよう登録する。[ミッション選択の実例](../../../docs/develop/design/features/sample-game/examples/dev-design-sample-game-mission-selection.md) で非同期のプレビューと行の購読の寿命を確認する。
 
 ## 遷移経路と見た目を確認する
 

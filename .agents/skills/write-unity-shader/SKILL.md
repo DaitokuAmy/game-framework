@@ -7,7 +7,7 @@ description: Unity の ShaderLab と HLSL を使い、.shader と .hlsl のシ�
 
 ## 対象を確認する
 
-- 適用されるリポジトリの指示と `docs/overview/shader-guidelines.md` を読む。ガイドが未展開で toolkit のチェックアウトを参照できる場合は、そちらの `distribution/docs/overview/shader-guidelines.md` を読む。どちらも参照できなければ、対象リポジトリの規則と近くにあるシェーダーに合わせる。
+- 適用されるリポジトリの指示と `docs/art/direction/rules/art-direction-shader-guidelines.md` を読む。ガイドが未展開で toolkit のチェックアウトを参照できる場合は、そちらの `distribution/docs/overview/shader-guidelines.md` を読む。どちらも参照できなければ、対象リポジトリの規則と近くにあるシェーダーに合わせる。
 - 求められる見た目、Unity バージョン、使用するレンダーパイプライン、対応ビルドターゲットを確認する。パッケージ自体に Unity プロジェクトがなければ、手順にある検証用プロジェクトやサンプルを探す。パイプラインが不明な場合は、プロジェクト設定やパッケージの要件を確認する。
 - 用途の近い既存シェーダーか、導入済みのパイプラインに付属する標準シェーダーを調べる。既存シェーダーでプロパティ名・型、キーワード、パス名を変更する前に、依存するマテリアル、C# の呼び出し元、描画パスを確認する。
 

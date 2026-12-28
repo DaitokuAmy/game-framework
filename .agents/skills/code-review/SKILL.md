@@ -7,6 +7,12 @@ description: ソースコードをレビューし、finding 番号を固定し�
 
 まず不具合検知を最優先でレビューします。回帰、所有権や寿命管理の破綻、命名の不適切さ、クラス関係の複雑化、リポジトリのガイドライン違反を重点的に見ます。
 
+## チェックリストの選び方
+
+- Unity の C# コードをレビューするときは [C# コーディングチェックリスト](../../../docs/develop/coding/checklists/dev-coding-csharp.md) を使う。
+- SampleGame で、UseCase への入力や外界・表示への処理経路を変更したときは [クラス間連携](../../../docs/develop/architecture/checklists/sample-game/dev-architecture-sample-game-class-interactions.md) も使う。
+- 別の種類の変更を含む場合は [文書索引](../../../docs/README.md) から該当カテゴリのチェックリストを探す。選んだチェックリストの適用条件を確かめ、確認できなかった項目は報告する。
+
 ## 必須ルール
 
 - finding はレビュー結果に出した順で固定します。`Finding 1`, `Finding 2` ... を出したら、その後の会話でも同じ番号を使い続けます。
