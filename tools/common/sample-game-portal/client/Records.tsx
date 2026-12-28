@@ -16,6 +16,8 @@ import {
 import type { Catalog, RowChanges, Table } from '../shared/model'
 import {
     fieldNames,
+    isWeaponBonusField,
+    isWeaponTable,
     recordDefaults,
     relations,
     sortieRoles,
@@ -33,8 +35,9 @@ export const recordEditors = [
         icon: Crosshair,
     },
     { key: 'enemies', kind: 'enemy', title: '敵機', description: '機体の素材・耐久値・撃破点', icon: Target },
-    { key: 'weapons', kind: 'weapon', title: '武器', description: '素材・装弾数・威力・発射間隔', icon: Zap },
-    { key: 'loadouts', kind: 'loadout', title: '標準装備', description: '兵科ごとの装甲と主武器', icon: Shield },
+    { key: 'machine-guns', kind: 'machine-gun', title: 'マシンガン', description: '装弾数・威力・連射間隔', icon: Zap },
+    { key: 'lasers', kind: 'laser', title: 'レーザー', description: 'エネルギー容量・消費量・照射性能', icon: Zap },
+    { key: 'loadouts', kind: 'loadout', title: '標準装備', description: '兵科ごとの装甲とプレイヤー', icon: Shield },
     {
         key: 'players',
         kind: 'player',
@@ -86,19 +89,38 @@ const missionGroups = [
 ]
 const enemyGroups = [{ title: '敵機の設定', fields: ['_id', '_assetKey', '_health', '_score'] }]
 
+const weaponIdentity = {
+    title: '武器の基本情報',
+    fields: ['_id', '_name', '_roleId', '_initiallyOwned', '_assetKey', '_dataKey'],
+}
+const weaponPerformance = ['_range', '_reloadDuration', '_blastRadius']
+const weaponBonuses = {
+    title: '段階別補正',
+    fields: ['_powerBonuses', '_capacityBonuses', '_reloadBonuses', '_rangeBonuses'],
+}
+
 const configurations: Record<RecordEditorKind, { groups: typeof missionGroups; columns: string[] }> = {
     mission: { groups: missionGroups, columns: ['_name', '_battleStageId'] },
     enemy: { groups: enemyGroups, columns: ['_assetKey', '_health', '_score'] },
-    weapon: {
+    'machine-gun': {
         groups: [
-            { title: '武器の基本情報', fields: ['_id', '_name', '_assetKey', '_dataKey'] },
-            { title: '性能', fields: ['_magazine', '_power', '_interval', '_reloadDuration', '_blastRadius'] },
+            weaponIdentity,
+            { title: '性能', fields: ['_magazine', '_power', '_interval', ...weaponPerformance] },
+            weaponBonuses,
         ],
-        columns: ['_name', '_magazine', '_power'],
+        columns: ['_name', '_roleId', '_magazine', '_power'],
+    },
+    laser: {
+        groups: [
+            weaponIdentity,
+            { title: '性能', fields: ['_capacity', '_consumption', '_damagePerSecond', '_interval', ...weaponPerformance] },
+            weaponBonuses,
+        ],
+        columns: ['_name', '_roleId', '_capacity', '_damagePerSecond'],
     },
     loadout: {
-        groups: [{ title: '兵科の標準装備', fields: ['_id', '_role', '_armor', '_battleWeaponId'] }],
-        columns: ['_role', '_armor', '_battleWeaponId'],
+        groups: [{ title: '兵科の標準装備', fields: ['_id', '_role', '_armor', '_battlePlayerId'] }],
+        columns: ['_role', '_armor', '_battlePlayerId'],
     },
     player: {
         groups: [{ title: 'プレイヤーの設定', fields: ['_id', '_assetKey', '_dataKey'] }],
@@ -186,7 +208,7 @@ export function Records({ data, path, kind, dirty, busy, update }: Props) {
         const relatedEditor = recordEditors.find((item) => item.kind === target)
         const choices = references.find((item) => item.key === target)?.rows ?? []
         const value = values[field]
-        const label = fieldNames[field] ?? field
+        const label = field === '_interval' && kind === 'laser' ? '命中間隔 (秒)' : fieldNames[field] ?? field
         const props = {
             value,
             'aria-label': label.replace(/ ID$/, ''),
@@ -213,6 +235,11 @@ export function Records({ data, path, kind, dirty, busy, update }: Props) {
                                 </option>
                             ))}
                         </select>
+                    ) : field === '_initiallyOwned' ? (
+                        <select {...props}>
+                            <option value="false">なし</option>
+                            <option value="true">あり</option>
+                        </select>
                     ) : field === '_role' ? (
                         <select {...props}>
                             <option value="">選択してください</option>
@@ -236,7 +263,7 @@ export function Records({ data, path, kind, dirty, busy, update }: Props) {
                                     ? ['mission', 'stage', 'player'].includes(kind)
                                         ? kind + '_001'
                                         : '0001'
-                                    : undefined
+                                    : isWeaponTable(kind) && isWeaponBonusField(field) ? '0, 2, 4' : undefined
                             }
                         />
                     )}

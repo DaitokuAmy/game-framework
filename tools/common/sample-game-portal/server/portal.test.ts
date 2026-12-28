@@ -4,7 +4,7 @@ import { mkdtemp, mkdir, writeFile, readFile, rm, readdir } from 'node:fs/promis
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { loadTables, patchTable, checkEdits } from './tables.ts'
+import { applyEdits, loadTables, patchTable, checkEdits, prepareRows } from './tables.ts'
 import { documentRevision, saveDocument } from './documents.ts'
 import { readStories } from './catalog.ts'
 
@@ -24,7 +24,7 @@ test('Unity のメタデータ・ID・子テーブル・改行を維持して指
         '',
     ].join('\r\n')
     const value = '日本語: "test"\n次の行'
-    const next = patchTable('weapon', source, [
+    const next = patchTable('machine-gun', source, [
         { id: '0001', field: '_name', value },
         { id: '0001', field: '_power', value: '42' },
     ])
@@ -41,6 +41,32 @@ test('実テーブルの参照・範囲・固定項目・重複編集を検証�
     assert.ok(checkEdits(tables, mission, [{ id, field: '_sniperInterval', value: '1' }]))
     assert.ok(checkEdits(tables, mission, [{ id, field: '_id', value: 'test' }]))
     assert.ok(checkEdits(tables, mission, [reference, reference]))
+})
+
+test('種別別の武器と標準装備の参照を検証し、補正と初期所持の型を保つ', async (t) => {
+    const source = fileURLToPath(new URL('../../../../', import.meta.url))
+    const tables = await loadTables(source)
+    const laser = tables.find((table) => table.key === 'laser')!
+    const gun = tables.find((table) => table.key === 'machine-gun')!
+    const loadout = tables.find((table) => table.key === 'loadout')!
+    assert.equal(checkEdits(tables, loadout, []), '')
+    const values = Object.fromEntries(Object.entries(laser.rows[0]).map(([field, value]) => [field, String(value)]))
+    const duplicate = prepareRows(laser, { additions: [], create: { ...values, _id: gun.rows[0]._id } }, tables)
+    assert.match(checkEdits(tables, duplicate, []), /武器 ID/)
+    assert.throws(() => prepareRows(laser, {
+        additions: [], replace: true, create: { ...values, _interval: '100000' },
+    }, tables), /有効な命中/)
+
+    const root = await mkdtemp(resolve(tmpdir(), 'sample-game-portal-'))
+    t.after(() => rm(root, { recursive: true, force: true }))
+    await mkdir(resolve(root, laser.path, '..'), { recursive: true })
+    await writeFile(resolve(root, laser.path), await readFile(resolve(source, laser.path)))
+    const changes = { additions: [], replace: true, create: { ...values, _initiallyOwned: 'false', _powerBonuses: '0, 3' } }
+    assert.equal(checkEdits(tables, prepareRows(laser, changes, tables), []), '')
+    assert.equal(await applyEdits(root, laser, [], changes), '')
+    const saved = JSON.parse(await readFile(resolve(root, laser.path), 'utf8')).records[0]
+    assert.equal(saved.initiallyOwned, false)
+    assert.deepEqual(saved.powerBonuses, [0, 3])
 })
 
 test('画像付き文書の競合時に外部編集と既存画像を保護する', async (t) => {
@@ -110,8 +136,8 @@ test('PBI の tasks を優先し、空配列、旧形式、重複 ID、構文エ
 
 test('gftable の変更セルだけを書き換え、JSON の型と先頭ゼロを保つ', () => {
     const text =
-        '{"schema":"battle-weapon","records":[{"id":"0001","name":"old","power":2,"blastRadius":0.0,"extra":[{"id":"0002"}]}]}'
-    const result = patchTable('weapon', text, [
+        '{"schema":"battle-machine-gun","records":[{"id":"0001","name":"old","power":2,"blastRadius":0.0,"extra":[{"id":"0002"}]}]}'
+    const result = patchTable('machine-gun', text, [
         { id: '0001', field: '_power', value: '42' },
         { id: '0001', field: '_name', value: '日本語\n説明' },
     ])

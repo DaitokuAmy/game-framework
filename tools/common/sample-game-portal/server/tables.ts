@@ -4,7 +4,7 @@ import { resolve } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import { parseDocument, isScalar } from 'yaml'
 import type { Cell, Edit, RowChanges, Table } from '../shared/model.ts'
-import { fieldType, tableNames, validate, relations, validateRecord } from '../shared/schema.ts'
+import { fieldType, tableNames, validate, relations, validateRecord, isWeaponTable, isWeaponBonusField } from '../shared/schema.ts'
 
 const tableDirectory = 'Assets/SampleGame/Gameplay/Table'
 
@@ -62,6 +62,9 @@ export function checkEdits(tables: Table[], table: Table, edits: Edit[]) {
         if (ids.some((id) => !id) || new Set(ids).size !== ids.length)
             return source.title + ' の ID が未設定または重複しています'
     }
+    const weaponIds = tables.filter((source) => isWeaponTable(source.key))
+        .flatMap((source) => (source.key === table.key ? table : source).rows.map((row) => row._id))
+    if (new Set(weaponIds).size !== weaponIds.length) return '武器 ID は武器種別をまたいで一意にしてください'
     const rows = structuredClone(table.rows)
     const seen = new Set<string>()
     for (const edit of edits) {
@@ -250,7 +253,9 @@ export async function applyEdits(root: string, table: Table, edits: Edit[], chan
                     const kind = fieldType(table.key, field)
                     return [
                         field.slice(1),
-                        kind === 'int' || kind === 'float' || field === '_role' ? Number(value) : value,
+                        isWeaponTable(table.key) && isWeaponBonusField(field) ? value.split(',').map(Number)
+                            : kind === 'boolean' ? value === 'true'
+                            : kind === 'int' || kind === 'float' || field === '_role' ? Number(value) : value,
                     ]
                 }),
             )

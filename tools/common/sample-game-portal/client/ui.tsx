@@ -47,7 +47,8 @@ export const area = (path: string) => (path.startsWith('docs/') ? path.split('/'
 export const docs = (data: Catalog) => data.pages.filter((p) => /^(docs|notes)\//.test(p.path))
 export const assets = (data: Catalog) => data.art.filter((a) => a.path.startsWith('art-source/'))
 export const tableName = (key: string) =>
-    ['mission', 'enemy', 'stage', 'player', 'weapon', 'loadout'].includes(key)
+    key === 'machine-gun' ? 'BattleMachineGun' : key === 'laser' ? 'BattleLaser' :
+    ['mission', 'enemy', 'stage', 'player', 'loadout'].includes(key)
         ? 'Battle' + key[0].toUpperCase() + key.slice(1)
         : key
 export const artUrl = (item: Artwork, small = false) =>
