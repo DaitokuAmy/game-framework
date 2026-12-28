@@ -73,7 +73,9 @@ namespace SampleGame.Battle.Application {
 
             var body = player.GetBodyTransform();
             var aim = camera.GetAimRay();
-            player.SetAimDirection(aim.direction);
+            if (!_battleDomainService.IsPlayerInRestraintAction) {
+                player.SetAimDirection(aim.direction);
+            }
             var previousArmor = _battleProgressDomainService.State.Armor;
             var wasReloading = _battleProgressDomainService.State.Reload > 0.0f;
             var laser = _battleProgressDomainService.State.Roster.Laser;
@@ -83,13 +85,14 @@ namespace SampleGame.Battle.Application {
             _battleProgressDomainService.Tick(seconds, Convert(body.position), targetId);
             var state = _battleProgressDomainService.State;
             if (state.Finished) {
+                _battleDomainService.EndPlayerRestraint();
                 _weaponActorProcessor.Hide(_battleDomainService.PlayerId);
                 _battleEffectViewPort.Clear();
                 _enemyActorProcessor.Hide();
                 return true;
             }
 
-            if (state.Armor < previousArmor) {
+            if (state.Armor < previousArmor && !_battleDomainService.IsPlayerInRestraintAction) {
                 player.ReactToHit();
             }
 

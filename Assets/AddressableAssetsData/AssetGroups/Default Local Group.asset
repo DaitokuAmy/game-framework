@@ -15,42 +15,24 @@ MonoBehaviour:
   m_GroupName: Default Local Group
   m_GUID: 8def2611f049b7145a6b63603d6050eb
   m_SerializeEntries:
-  - m_GUID: 2d2361b7ccd7418fb5942c662a9e7d5a
-    m_Address: Assets/SampleGame/UI/OutGame/Prefabs/Screen/pfb_ui_out_game_sortie_background_screen.prefab
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-    m_FolderGuid:
-  - m_GUID: 62f8eb23800647728336b4b65724a42d
-    m_Address: Assets/SampleGame/UI/OutGame/Prefabs/Screen/pfb_ui_out_game_sortie_weapon_select_screen.prefab
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-    m_FolderGuid:
-  - m_GUID: 8d1bdd56691545f41ba6df7bc9c9d524
-    m_Address: Assets/SampleGameAssets/Actor/Camera/sortie/Prefabs/pfb_act_cam_sortie.prefab
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-    m_FolderGuid:
   - m_GUID: 044cccd760104c1eb3bd5358d3e57bfc
     m_Address: Assets/SampleGame/Gameplay/Table/dat_gameplay_battle_stage_table.gftable
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-    m_FolderGuid:
+    m_FolderGuid: 
   - m_GUID: 0dcb9b1a4603b8f4ba38d55dc7da2f35
     m_Address: Assets/SampleGameAssets/Actor/Stage/0002/Scenes/scn_act_stg_0002_battle.unity
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-    m_FolderGuid:
+    m_FolderGuid: 
   - m_GUID: 0f8ddbc99a73bc34395735cd13b40e7f
     m_Address: Assets/SampleGameAssets/Actor/Character/0001/Prefabs/pfb_act_chr_0001_00.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-    m_FolderGuid:
+    m_FolderGuid: 
   - m_GUID: 16899240bbab08047a01a85516206b96
     m_Address: Assets/SampleGame/Gameplay/Table/dat_gameplay_battle_player_table.gftable
     m_ReadOnly: 0
@@ -68,9 +50,21 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-    m_FolderGuid:
+    m_FolderGuid: 
   - m_GUID: 2bf4e2f706f7434aaed88698338ef939
     m_Address: Assets/SampleGame/UI/Resident/Prefabs/Screen/pfb_ui_resident_backdrop_screen.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 2d2361b7ccd7418fb5942c662a9e7d5a
+    m_Address: Assets/SampleGame/UI/OutGame/Prefabs/Screen/pfb_ui_out_game_sortie_background_screen.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
+  - m_GUID: 3091d36727e9d6145ae3c1582f6d3c93
+    m_Address: Assets/SampleGame/UI/Battle/Prefabs/Screen/pfb_ui_battle_pause_screen.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -86,25 +80,25 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-    m_FolderGuid:
+    m_FolderGuid: 
   - m_GUID: 40b9acbc2ffa17c479c02756a1015810
     m_Address: Assets/SampleGameAssets/Audio/SE/Battle/dat_aud_se_battle.asset
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-    m_FolderGuid:
+    m_FolderGuid: 
   - m_GUID: 40ef193f9ace0a52c4dc750458bfe3a6
     m_Address: Assets/SampleGame/Gameplay/Table/dat_gameplay_battle_laser_table.gftable
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-    m_FolderGuid:
+    m_FolderGuid: 
   - m_GUID: 422e8e61560fee74d92d5a06f96cea1f
     m_Address: Assets/SampleGame/UI/Resident/Prefabs/Screen/pfb_ui_resident_notification_screen.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-    m_FolderGuid:
+    m_FolderGuid: 
   - m_GUID: 46a8c1e9b5504c2598ad576537585158
     m_Address: Assets/SampleGameAssets/Actor/Enemy/0001/Prefabs/pfb_act_enm_0001_01.prefab
     m_ReadOnly: 0
@@ -128,19 +122,25 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-    m_FolderGuid:
+    m_FolderGuid: 
+  - m_GUID: 62f8eb23800647728336b4b65724a42d
+    m_Address: Assets/SampleGame/UI/OutGame/Prefabs/Screen/pfb_ui_out_game_sortie_weapon_select_screen.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: 63130eba35f969945ac8327de27981b7
     m_Address: Assets/SampleGame/UI/Introduction/Prefabs/Screen/pfb_ui_introduction_title_top_screen.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-    m_FolderGuid:
+    m_FolderGuid: 
   - m_GUID: 64df33d8d56cac14db3c66f345d63698
     m_Address: Assets/SampleGameAssets/Actor/Weapon/0002/Prefabs/pfb_act_wpn_0002_00.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-    m_FolderGuid:
+    m_FolderGuid: 
   - m_GUID: 65c93dd4a2d547aeafcbc30bf25d0b4b
     m_Address: Assets/SampleGameAssets/Actor/Enemy/0001/Prefabs/pfb_act_enm_0001_02.prefab
     m_ReadOnly: 0
@@ -158,19 +158,19 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-    m_FolderGuid:
+    m_FolderGuid: 
   - m_GUID: 6cdbe0dfdd58a2c45a2b2f6dab373590
     m_Address: Assets/SampleGameAssets/Actor/Weapon/0001/Data/dat_act_wpn_0001_battle.asset
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-    m_FolderGuid:
+    m_FolderGuid: 
   - m_GUID: 6d107913cc7728f4aa297fd310955ef1
     m_Address: Assets/SampleGameAssets/Actor/Stage/0003/Data/dat_act_stg_0003_battle.asset
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-    m_FolderGuid:
+    m_FolderGuid: 
   - m_GUID: 78fc67f9313ef4463abf3c4b748c0cb4
     m_Address: Assets/SampleGameAssets/Actor/Stage/0003/Scenes/scn_act_stg_0003_battle.unity
     m_ReadOnly: 0
@@ -194,31 +194,31 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-    m_FolderGuid:
+    m_FolderGuid: 
   - m_GUID: 87b4ca695f6a4a6586ae1e7408bbadfb
     m_Address: Assets/SampleGame/Gameplay/Config/dat_gameplay_battle_config.asset
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-    m_FolderGuid:
+    m_FolderGuid: 
   - m_GUID: 8873d3521c9ad7042adbf857753801b8
     m_Address: Assets/SampleGameAssets/Actor/Enemy/0001/Prefabs/pfb_act_enm_0001_00.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-    m_FolderGuid:
+    m_FolderGuid: 
   - m_GUID: 8bed81a880c95bd4d97038569d9a60a7
     m_Address: Assets/SampleGameAssets/Audio/Bgm/dat_aud_bgm_battle_relay.asset
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-    m_FolderGuid:
-  - m_GUID: 9221042b9bf023e47a4e982e432cf050
-    m_Address: Assets/SampleGameAssets/Actor/Character/0002/Prefabs/pfb_act_chr_0002_01.prefab
+    m_FolderGuid: 
+  - m_GUID: 8d1bdd56691545f41ba6df7bc9c9d524
+    m_Address: Assets/SampleGameAssets/Actor/Camera/sortie/Prefabs/pfb_act_cam_sortie.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-    m_FolderGuid:
+    m_FolderGuid: 
   - m_GUID: 934b07095ace73d48af0e2feb558b9fa
     m_Address: Assets/SampleGameAssets/Actor/Weapon/0001/Prefabs/pfb_act_wpn_0001_00.prefab
     m_ReadOnly: 0
@@ -242,7 +242,7 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-    m_FolderGuid:
+    m_FolderGuid: 
   - m_GUID: a40c418c178a6274a892517f43100047
     m_Address: Assets/SampleGame/UI/OutGame/Prefabs/Screen/pfb_ui_out_game_sortie_difficulty_select_screen.prefab
     m_ReadOnly: 0
@@ -266,7 +266,7 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-    m_FolderGuid:
+    m_FolderGuid: 
   - m_GUID: c485c29131aef9b4983061b57c9bb1a1
     m_Address: Assets/SampleGameAssets/UI/Mission/0002/Textures/tex_ui_mis_0002_thumb.png
     m_ReadOnly: 0
@@ -278,31 +278,37 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-    m_FolderGuid:
+    m_FolderGuid: 
   - m_GUID: c6ff5a61c8fbd554d9a8c6f0b9d33d49
     m_Address: Assets/SampleGameAssets/Actor/Stage/0002/Data/dat_act_stg_0002_battle.asset
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-    m_FolderGuid:
+    m_FolderGuid: 
   - m_GUID: cbba153aa41821a45b0750a0810655aa
     m_Address: Assets/SampleGameAssets/Audio/dat_aud_conductor_settings.asset
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-    m_FolderGuid:
+    m_FolderGuid: 
   - m_GUID: ccd1eeb59c51490fb76f73e34a2360cf
     m_Address: Assets/SampleGame/Gameplay/Installer/Main/pfb_main_installer.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-    m_FolderGuid:
+    m_FolderGuid: 
+  - m_GUID: d76d3f36d51a95d49a9edfe3fbcd36c4
+    m_Address: Assets/SampleGameAssets/Actor/Character/0002/Prefabs/pfb_act_chr_0002_00.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid: 
   - m_GUID: da29f4bacbbe412698d6f8d0941a73ce
     m_Address: Assets/SampleGame/Gameplay/Table/dat_gameplay_battle_loadout_table.gftable
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-    m_FolderGuid:
+    m_FolderGuid: 
   - m_GUID: da313beddcd99174fa6a1aba66a1fc87
     m_Address: Assets/SampleGame/UI/OutGame/Prefabs/Screen/pfb_ui_out_game_sortie_base_screen.prefab
     m_ReadOnly: 0
@@ -320,7 +326,7 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-    m_FolderGuid:
+    m_FolderGuid: 
   - m_GUID: eabc328819bef264682f7878101d60c3
     m_Address: Assets/SampleGame/UI/OutGame/Prefabs/Screen/pfb_ui_out_game_sortie_role_select_screen.prefab
     m_ReadOnly: 0
@@ -332,7 +338,7 @@ MonoBehaviour:
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-    m_FolderGuid:
+    m_FolderGuid: 
   m_ReadOnly: 0
   m_Settings: {fileID: 11400000, guid: ccde74308c09be146ace406d5c88cfe8, type: 2}
   m_SchemaSet:

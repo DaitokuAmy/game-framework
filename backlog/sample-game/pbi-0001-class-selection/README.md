@@ -165,7 +165,7 @@
   - [dat_gameplay_battle_weapon_table.gftable](../../../Assets/SampleGame/Gameplay/Table/dat_gameplay_battle_weapon_table.gftable)
   - [dat_gameplay_battle_laser_table.gftable](../../../Assets/SampleGame/Gameplay/Table/dat_gameplay_battle_laser_table.gftable)
   - [dat_gameplay_battle_machine_gun_table.gftable](../../../Assets/SampleGame/Gameplay/Table/dat_gameplay_battle_machine_gun_table.gftable)
-  - [pfb_act_chr_0002_01.prefab](../../../Assets/SampleGameAssets/Actor/Character/0002/Prefabs/pfb_act_chr_0002_01.prefab)
+  - [pfb_act_chr_0002_00.prefab](../../../Assets/SampleGameAssets/Actor/Character/0002/Prefabs/pfb_act_chr_0002_00.prefab)
   - [pfb_act_wpn_0002_00.prefab](../../../Assets/SampleGameAssets/Actor/Weapon/0002/Prefabs/pfb_act_wpn_0002_00.prefab)
   - [LoadoutModelTests.cs](../../../Assets/SampleGame/Scripts/Tests/Editor/LoadoutModelTests.cs)
   - [WeaponModelTests.cs](../../../Assets/SampleGame/Scripts/Tests/Editor/WeaponModelTests.cs)

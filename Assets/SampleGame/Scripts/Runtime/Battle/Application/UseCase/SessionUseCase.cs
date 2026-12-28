@@ -50,8 +50,6 @@ namespace SampleGame.Battle.Application {
         private IUserInputGateway _userInputGateway;
         [Inject]
         private IPlayerContactSensorGateway _playerContactSensorGateway;
-        [Inject]
-        private IAppNavigator _appNavigator;
 
         /// <summary>
         /// 敵機と主武器の表示、接触判定に使う操作先を受け取る
@@ -175,15 +173,6 @@ namespace SampleGame.Battle.Application {
             }
             _stageActorCoordinator.Delete();
             _battleDomainService.ClearBattle();
-        }
-
-        /// <summary>
-        /// 遷移中であれば入力を無視し、それ以外は出撃トップに戻る
-        /// </summary>
-        public void Back() {
-            if (!_appNavigator.IsTransitioning) {
-                _appNavigator.TransitionToSortieTopAsync().Forget();
-            }
         }
 
         /// <inheritdoc/>

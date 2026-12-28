@@ -11,8 +11,10 @@ using SampleGame.Battle.Presentation;
 using SampleGame.Battle.View;
 using SampleGame.Core;
 using SampleGame.Lifecycle;
+using SampleGame.View;
 using SampleGameEngine;
 using UnityEngine;
+using UnityDebugMenu;
 using VContainer;
 
 namespace SampleGame.Battle.Lifecycle {
@@ -28,6 +30,10 @@ namespace SampleGame.Battle.Lifecycle {
         private ResultUseCase _resultUseCase;
         [Inject]
         private UIScreenManager _screenManager;
+        [Inject]
+        private UIDialogManager _dialogManager;
+        [Inject]
+        private PauseUseCase _pauseUseCase;
 
         private SortiePlan _plan;
         private BattleDirectPlayDto? _directPlay;
@@ -77,6 +83,8 @@ namespace SampleGame.Battle.Lifecycle {
             builder.Register<BattleFlowUseCase>(Lifetime.Scoped);
             builder.Register<ResultUseCase>(Lifetime.Scoped);
             builder.Register<SessionUseCase>(Lifetime.Scoped);
+            builder.Register<PauseUseCase>(Lifetime.Scoped);
+            builder.Register<IPauseDialogNavigator, PauseDialogNavigator>(Lifetime.Scoped);
             builder.Register<PlayerUseCase>(Lifetime.Scoped);
             builder.Register<CameraUseCase>(Lifetime.Scoped);
             builder.Register<IPlayerContactSensorGateway, PlayerContactSensorGateway>(Lifetime.Scoped);
@@ -89,8 +97,10 @@ namespace SampleGame.Battle.Lifecycle {
             yield return base.LoadRoutine(handle, scope);
 
             scope.ExpiredEvent += _screenManager.Unload<HudScreenPresenter>;
+            scope.ExpiredEvent += _dialogManager.Unload<PauseDialogPresenter>;
             yield return _sessionUseCase.LoadAsync(_plan, _directPlay, scope.Token).ToCoroutine(exceptionHandler: error => throw error);
             yield return _screenManager.LoadAsync<HudUIScreen, HudScreenPresenter>(Resolver, scope.Token).ToCoroutine(exceptionHandler: error => throw error);
+            yield return _dialogManager.LoadAsync<MessageUIScreen, PauseDialogPresenter>(Resolver, scope.Token).ToCoroutine(exceptionHandler: error => throw error);
             yield return _screenManager.ShowAsync<HudScreenPresenter>(true, scope.Token).ToCoroutine(exceptionHandler: error => throw error);
         }
 
@@ -99,6 +109,10 @@ namespace SampleGame.Battle.Lifecycle {
             base.Activate(handle, scope);
 
             _sessionUseCase.Activate();
+            var inputGateway = Resolver.Resolve<IUserInputGateway>();
+            DebugMenu.OnVisibilityChanged += inputGateway.SetDebugMenuVisible;
+            scope.ExpiredEvent += () => DebugMenu.OnVisibilityChanged -= inputGateway.SetDebugMenuVisible;
+            inputGateway.SetDebugMenuVisible(DebugMenu.IsVisible);
             var scheduler = Resolver.Resolve<UpdateScheduler>();
             scheduler.RegisterUpdate(UpdateOrder.Logic, Tick).RegisterTo(scope);
         }
@@ -117,6 +131,8 @@ namespace SampleGame.Battle.Lifecycle {
 
         /// <inheritdoc/>
         protected override void Release() {
+            _pauseUseCase = null;
+            _dialogManager = null;
             _screenManager = null;
             _resultUseCase = null;
             _battleFlowUseCase = null;
@@ -136,6 +152,10 @@ namespace SampleGame.Battle.Lifecycle {
         /// 戦闘の更新と決着後の更新を切り替える
         /// </summary>
         private void Tick() {
+            if (_pauseUseCase.IsPaused) {
+                return;
+            }
+
             var seconds = Time.deltaTime;
             if (_battleFlowUseCase.Finished) {
                 _resultUseCase.Tick(seconds);

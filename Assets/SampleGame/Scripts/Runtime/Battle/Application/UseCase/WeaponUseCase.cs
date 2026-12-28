@@ -9,6 +9,8 @@ namespace SampleGame.Battle.Application {
     public sealed class WeaponUseCase {
         [Inject]
         private BattleProgressDomainService _battleProgressDomainService;
+        [Inject]
+        private BattleDomainService _battleDomainService;
 
         /// <summary>
         /// 次のロジック更新に対する武器入力を設定する
@@ -17,7 +19,8 @@ namespace SampleGame.Battle.Application {
         /// <param name="pulse">パルス要求</param>
         /// <param name="reload">手動装填要求</param>
         public void SetFireInput(bool shoot, bool pulse, bool reload) {
-            _battleProgressDomainService.SetWeaponInput(new WeaponInput(shoot, pulse, reload));
+            var canOperate = !_battleDomainService.IsPlayerInRestraintAction;
+            _battleProgressDomainService.SetWeaponInput(new WeaponInput(canOperate && shoot, canOperate && pulse, canOperate && reload));
         }
     }
 }

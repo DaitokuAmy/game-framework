@@ -16,6 +16,8 @@ namespace SampleGame.Battle.DomainService {
         public string PlayerId => _modelStore.Player?.Master.Id;
         /// <summary>プレイヤーの継続移動入力</summary>
         public Vector2 PlayerMoveInput => _modelStore.Player?.MoveInput ?? Vector2.Zero;
+        /// <summary>プレイヤーが拘束または起き上がり中か</summary>
+        public bool IsPlayerInRestraintAction => _modelStore.Player?.IsInRestraintAction == true;
 
         /// <summary>
         /// Battle セッションのモデルストアを受け取る
@@ -40,6 +42,21 @@ namespace SampleGame.Battle.DomainService {
         /// </summary>
         /// <param name="input">カメラ基準の移動入力</param>
         public void SetPlayerMoveInput(Vector2 input) => _modelStore.Player?.SetMoveInput(input);
+
+        /// <summary>
+        /// プレイヤーの拘束を開始する
+        /// </summary>
+        public bool TryStartPlayerRestraint() => _modelStore.Player?.TryStartRestraint() == true;
+
+        /// <summary>
+        /// プレイヤーを起き上がりに進める
+        /// </summary>
+        public bool TryReleasePlayerRestraint() => _modelStore.Player?.TryReleaseRestraint() == true;
+
+        /// <summary>
+        /// プレイヤーの拘束と起き上がりを終了する
+        /// </summary>
+        public void EndPlayerRestraint() => _modelStore.Player?.EndRestraint();
 
         /// <summary>
         /// 現在のプレイヤーの接地状態を更新する

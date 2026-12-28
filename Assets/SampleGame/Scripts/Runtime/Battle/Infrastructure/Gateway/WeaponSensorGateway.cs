@@ -229,7 +229,7 @@ namespace SampleGame.Battle.Infrastructure {
         /// 最終区間まで検査し、判定の列挙が完了してから接触を通知する
         /// </summary>
         private void Detect() {
-            if (_bullets.Count == 0 && _blastIds.Count == 0) {
+            if (Time.timeScale == 0.0f || (_bullets.Count == 0 && _blastIds.Count == 0)) {
                 return;
             }
 

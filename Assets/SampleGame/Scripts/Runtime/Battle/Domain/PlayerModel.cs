@@ -26,6 +26,12 @@ namespace SampleGame.Battle.Domain {
         public int Armor { get; private set; }
         /// <summary>接地観測と上昇状態から確定した接地状態</summary>
         public bool IsGrounded { get; private set; }
+        /// <summary>拘束中か</summary>
+        public bool IsRestrained { get; private set; }
+        /// <summary>起き上がり中か</summary>
+        public bool IsGettingUp { get; private set; }
+        /// <summary>拘束または起き上がり中か</summary>
+        public bool IsInRestraintAction => IsRestrained || IsGettingUp;
         /// <summary>プレイヤーのマスター</summary>
         public IBattlePlayerMaster Master { get; }
 
@@ -42,6 +48,40 @@ namespace SampleGame.Battle.Domain {
         /// </summary>
         /// <param name="input">右方向と前方向の入力値</param>
         public void SetMoveInput(Vector2 input) => MoveInput = input;
+
+        /// <summary>
+        /// 成立した拘束を開始する
+        /// </summary>
+        public bool TryStartRestraint() {
+            if (!IsGrounded || IsEvading || IsInRestraintAction || Armor <= 0) {
+                return false;
+            }
+
+            IsRestrained = true;
+            _dodgeRollElapsed = DodgeRollInterval;
+            return true;
+        }
+
+        /// <summary>
+        /// 拘束を解除して起き上がりに移る
+        /// </summary>
+        public bool TryReleaseRestraint() {
+            if (!IsRestrained || Armor <= 0) {
+                return false;
+            }
+
+            IsRestrained = false;
+            IsGettingUp = true;
+            return true;
+        }
+
+        /// <summary>
+        /// 拘束と起き上がりを終了する
+        /// </summary>
+        public void EndRestraint() {
+            IsRestrained = false;
+            IsGettingUp = false;
+        }
 
         /// <summary>
         /// 装備に合わせて装甲を初期化または補充する
@@ -68,7 +108,7 @@ namespace SampleGame.Battle.Domain {
         /// </summary>
         /// <returns>ジャンプが成立した場合はtrue</returns>
         public bool TryStartJump() {
-            if (!IsGrounded || IsDodging) {
+            if (!IsGrounded || IsDodging || IsInRestraintAction) {
                 return false;
             }
 
@@ -80,7 +120,7 @@ namespace SampleGame.Battle.Domain {
         /// 接地中で再使用可能なら回避を開始する
         /// </summary>
         public bool TryStartDodgeRoll() {
-            if (!IsGrounded || _dodgeRollElapsed < DodgeRollInterval || Armor <= 0) {
+            if (!IsGrounded || _dodgeRollElapsed < DodgeRollInterval || Armor <= 0 || IsInRestraintAction) {
                 return false;
             }
 

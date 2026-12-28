@@ -29,7 +29,19 @@ Starter は entry シーンを起動し、Battle のマスターから未強化�
 
 - `Move` は変化した入力を PlayerModel に保持し、入力がゼロになった瞬間にも停止を伝える。移動キーを押し続けたまま視点を回す場合に備え、`TickMove` で毎回カメラの水平前方から移動方向を求める。
 - `LookAt` は Tick で読み、`CameraUseCase.Look` を `TickMove` より先に呼ぶ。ポインターの移動量とスティックの継続入力で時間の扱いを変える。[CameraActorPresenter](../../../../../Assets/SampleGame/Scripts/Runtime/Battle/Presentation/Presenter/CameraActorPresenter.cs) が向きを保持し、後更新で追従対象の位置と合わせて View に反映する。
-- `Jump` は押下通知を `PlayerUseCase.Jump` に渡す。`Back` はセッションを退出する操作なので `SessionUseCase.Back` に渡す。
+- `Jump` は押下通知を `PlayerUseCase.Jump` に渡す。`Back` は `PauseUseCase.Back` に渡し、戦闘中はポーズを開閉する。決着後は出撃準備へ戻る。
+
+## ポーズと撤退
+
+Esc / B でポーズを開く。[ポーズ画面の Prefab](../../../../../Assets/SampleGame/UI/Battle/Prefabs/Screen/pfb_ui_battle_pause_screen.prefab) は共通のメッセージダイアログを元にし、「戦闘再開」を初期選択にする。「撤退する…」を選ぶと、出撃準備へ戻ることと戦績に記録されないことを示す。確認を取り消すとポーズに戻り、撤退を確定すると出撃準備へ遷移する。
+
+`PauseUseCase` はバトル入力の有効期間内でポーズを管理する。戦闘の時間と接触観測を止め、ダイアログはゲーム内時間と独立して開閉する。再開またはセッション退出で元の時間倍率に戻す。ポーズ中はカーソルを解放し、戦闘入力を止める。
+
+## プレイヤーの拘束
+
+拘束の検証はバトル中のデバッグメニュー `Battle/Player Restraint` で行う。接地中に「開始」を選ぶと `PlayerUseCase.TryStartRestraint` が成立を判定し、倒れ込みからじたばたループに進む。「解除」は別の起き上がり Action に切り替え、再生終了後に移動・待機の Base へ戻す。既存の敵 AI への接続時は、のしかかりの命中確定から拘束開始を呼ぶ。
+
+PlayerModel は拘束中と起き上がり中を保持する。どちらも装甲へのダメージは反映し、被弾リアクションとプレイヤー操作を抑える。
 
 ## 接地の観測とジャンプの成立
 

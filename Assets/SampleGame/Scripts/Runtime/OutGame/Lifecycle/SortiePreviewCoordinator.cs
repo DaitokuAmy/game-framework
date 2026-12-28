@@ -2,6 +2,7 @@ using System;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using GameFramework;
+using GameFramework.ActorSystem;
 using GameFramework.AssetSystem;
 using SampleGame.Core;
 using SampleGame.Infrastructure;
@@ -23,7 +24,7 @@ namespace SampleGame.OutGame.Lifecycle {
         private readonly SimpleAssetStorage _assets = new(AssetUtility.CreateAssetLoaders());
 
         private GameObject _root;
-        private GameObject _character;
+        private ActorBody _character;
         private SortieCameraActorView _camera;
         private (string Player, string Weapon) _displayed;
         private int _requestVersion;
@@ -91,13 +92,11 @@ namespace SampleGame.OutGame.Lifecycle {
                 if (_disposed || version != _requestVersion || token.IsCancellationRequested || prefab == null || data == null) {
                     return false;
                 }
-                if (_character != null) {
-                    Object.Destroy(_character);
-                }
-
-                _character = Object.Instantiate(prefab, _root.transform);
-                _character.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.Euler(0, 18, 0));
-                var view = _character.AddComponent<SortieCharacterActorView>();
+                ReleaseCharacter();
+                var instance = Object.Instantiate(prefab, _root.transform);
+                instance.transform.SetLocalPositionAndRotation(Vector3.zero, Quaternion.Euler(0, 18, 0));
+                _character = new ActorBody(instance, new ActorBody3DBuilder());
+                var view = instance.AddComponent<SortieCharacterActorView>();
                 view.Attach(data.LocomotionController, weaponPrefab, weaponData != null ? weaponData.GripOffset : Vector3.zero, layer);
                 view.SetFacing(shot == SortieCameraShot.WeaponSelection);
                 _displayed = requested;
@@ -107,6 +106,7 @@ namespace SampleGame.OutGame.Lifecycle {
                 return false;
             }
             catch (Exception exception) {
+                ReleaseCharacter();
                 DebugLog.Exception(exception);
                 return false;
             }
@@ -123,6 +123,7 @@ namespace SampleGame.OutGame.Lifecycle {
         /// <inheritdoc/>
         public void Release() {
             Hide();
+            ReleaseCharacter();
             if (_root != null) {
                 _screenRoot.SetBackgroundCamera(null);
                 _root.SetActive(false);
@@ -130,7 +131,6 @@ namespace SampleGame.OutGame.Lifecycle {
             }
             _root = null;
             _camera = null;
-            _character = null;
         }
 
         /// <inheritdoc/>
@@ -138,6 +138,20 @@ namespace SampleGame.OutGame.Lifecycle {
             _disposed = true;
             Release();
             _assets.Dispose();
+        }
+
+        /// <summary>
+        /// 表示中の素体を装備とともに解放する
+        /// </summary>
+        private void ReleaseCharacter() {
+            if (_character == null) {
+                return;
+            }
+
+            _character.SetActive(false);
+            _character.Dispose();
+            _character = null;
+            _displayed = default;
         }
 
         /// <summary>

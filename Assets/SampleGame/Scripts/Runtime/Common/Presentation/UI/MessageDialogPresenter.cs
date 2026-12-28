@@ -8,7 +8,7 @@ namespace SampleGame.Presentation {
     /// <summary>
     /// メッセージ Dialog の表示と選択結果を管理する
     /// </summary>
-    public sealed class MessageDialogPresenter : UIDialogPresenter<MessageUIScreen, MessageDialogPresenter.Parameters, MessageDialogPresenter.Result> {
+    public class MessageDialogPresenter : UIDialogPresenter<MessageUIScreen, MessageDialogPresenter.Parameters, MessageDialogPresenter.Result> {
         /// <summary>Dialog Prefab のアセット ID</summary>
         public const string AssetId = "Assets/SampleGame/UI/Resident/Prefabs/Screen/pfb_ui_resident_message_screen.prefab";
 

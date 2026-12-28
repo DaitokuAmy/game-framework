@@ -1,4 +1,5 @@
 using GameFramework;
+using Cysharp.Threading.Tasks;
 using GameFramework.ActorSystem;
 using SampleGame.Battle.Application;
 using SampleGame.Presentation;
@@ -58,6 +59,14 @@ namespace SampleGame.Battle.Presentation {
 
         /// <inheritdoc/>
         public void ReactToHit() => _view.PlayHitReactionAsync();
+
+        /// <inheritdoc/>
+        public void PlayRestraint() => _view.PlayRestraint();
+
+        /// <inheritdoc/>
+        public async UniTask PlayRestraintReleaseAsync() {
+            await _view.PlayRestraintReleaseAsync();
+        }
 
         /// <inheritdoc/>
         public void SetMoveInput(Vector3 input) => _view.SetMoveInput(input);

@@ -1,4 +1,5 @@
 using UnityEngine;
+using Cysharp.Threading.Tasks;
 
 namespace SampleGame.Battle.Application {
     /// <summary>
@@ -59,6 +60,16 @@ namespace SampleGame.Battle.Application {
         /// 武器操作を継続しながら被弾の反動を再生する
         /// </summary>
         void ReactToHit();
+
+        /// <summary>
+        /// 倒れ込みから拘束ループを再生する
+        /// </summary>
+        void PlayRestraint();
+
+        /// <summary>
+        /// 起き上がりの再生が終了するまで待つ
+        /// </summary>
+        UniTask PlayRestraintReleaseAsync();
 
         /// <summary>
         /// プレイヤーの移動入力を設定する

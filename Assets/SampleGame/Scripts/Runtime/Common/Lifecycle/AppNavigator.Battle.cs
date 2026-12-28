@@ -43,11 +43,5 @@ namespace SampleGame.Lifecycle {
             session.Resolver.Resolve<SessionUseCase>().NotifyBattleLoadFailure();
             return BattleEntryResult.ReturnedToTop;
         }
-
-        /// <inheritdoc/>
-        async UniTask IAppNavigator.TransitionToBattlePauseAsync() {
-            // var (transition, effects) = GetDefaultTransitionInfo<BattleSessionNode>();
-            // await _engine.TransitionTo<BattlePauseScreenNode>(transition, effects);
-        }
     }
 }

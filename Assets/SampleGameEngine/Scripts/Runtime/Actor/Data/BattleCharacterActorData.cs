@@ -50,6 +50,12 @@ namespace SampleGameEngine {
         private ClipActionInfo _defeatMotion = new();
         [SerializeField, Tooltip("被弾の表示設定")]
         private ClipActionInfo _hitReactionAction = new();
+        [SerializeField, Tooltip("拘束開始の倒れ込み")]
+        private AnimationClip _restraintEnter;
+        [SerializeField, Tooltip("拘束中のループ")]
+        private AnimationClip _restraintLoop;
+        [SerializeField, Tooltip("拘束解除後の起き上がり")]
+        private ClipActionInfo _restraintReleaseAction = new();
         [SerializeField, Tooltip("武器操作と被弾の加算レイヤーに適用する上半身マスク")]
         [UnityEngine.Serialization.FormerlySerializedAs("_shootMask")]
         private AvatarMask _upperBodyMask;
@@ -72,6 +78,12 @@ namespace SampleGameEngine {
         public ClipActionInfo DefeatMotion => _defeatMotion;
         /// <summary>被弾の表示設定</summary>
         public ClipActionInfo HitReactionAction => _hitReactionAction;
+        /// <summary>拘束開始の倒れ込み</summary>
+        public AnimationClip RestraintEnter => _restraintEnter;
+        /// <summary>拘束中のループ</summary>
+        public AnimationClip RestraintLoop => _restraintLoop;
+        /// <summary>拘束解除後の起き上がり</summary>
+        public ClipActionInfo RestraintReleaseAction => _restraintReleaseAction;
         /// <summary>武器操作と被弾の加算レイヤーに適用する上半身マスク</summary>
         public AvatarMask UpperBodyMask => _upperBodyMask;
     }

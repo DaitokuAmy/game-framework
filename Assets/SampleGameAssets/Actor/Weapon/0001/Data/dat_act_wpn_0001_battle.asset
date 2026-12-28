@@ -12,6 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e485494f20a949a9a9fd1d06600398e0, type: 3}
   m_Name: dat_act_wpn_0001_battle
   m_EditorClassIdentifier: SampleGameEngine::SampleGameEngine.BattleWeaponActorData
-  _gripOffset: {x: 0, y: 0.054, z: 0.14}
+  _gripOffset: {x: 0, y: 0, z: 0}
   _bulletPrefab: {fileID: 7669951153779668873, guid: 3455766816047774ca092cddab10c6b6, type: 3}
   _shotSequence: {fileID: 11400000, guid: df50723bb7abea0439588435961336f5, type: 2}

@@ -34,7 +34,11 @@ namespace SampleGame.Battle.Infrastructure {
 
             var sensor = new ContactSensor<SurfaceHit>(new PlayerGroundContactQuery(controller));
             Observe(sensor);
-            _registration = _scheduler.RegisterLateUpdate(LateUpdateOrder.EventReceiver, () => Observe(sensor));
+            _registration = _scheduler.RegisterLateUpdate(LateUpdateOrder.EventReceiver, () => {
+                if (Time.timeScale > 0.0f) {
+                    Observe(sensor);
+                }
+            });
         }
 
         /// <inheritdoc/>

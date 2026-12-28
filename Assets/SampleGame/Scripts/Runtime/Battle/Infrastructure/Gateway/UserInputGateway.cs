@@ -12,7 +12,7 @@ namespace SampleGame.Battle.Infrastructure {
         private readonly UnityUserInputSource _inputSource;
 
         [Inject]
-        private SessionUseCase _sessionUseCase;
+        private PauseUseCase _pauseUseCase;
         [Inject]
         private PlayerUseCase _playerUseCase;
         [Inject]
@@ -27,7 +27,13 @@ namespace SampleGame.Battle.Infrastructure {
         private CursorLockMode _previousLock;
         private bool _previousVisibility;
         private bool _shootRequested;
+        private bool _gameplayPaused;
+        private bool _debugMenuVisible;
+        private bool _waitForShootRelease;
         private DisposableScope _inputScope;
+
+        /// <summary>ポーズまたはデバッグメニューが戦闘入力を止めているか</summary>
+        private bool IsGameplayBlocked => _gameplayPaused || _debugMenuVisible;
 
         /// <summary>
         /// ユーザー入力の通知元を設定する
@@ -58,6 +64,26 @@ namespace SampleGame.Battle.Infrastructure {
         }
 
         /// <inheritdoc/>
+        public void SetGameplayPaused(bool paused) {
+            if (_inputScope == null) {
+                return;
+            }
+
+            _gameplayPaused = paused;
+            RefreshGameplayInput();
+        }
+
+        /// <inheritdoc/>
+        public void SetDebugMenuVisible(bool visible) {
+            if (_inputScope == null || _debugMenuVisible == visible) {
+                return;
+            }
+
+            _debugMenuVisible = visible;
+            RefreshGameplayInput();
+        }
+
+        /// <inheritdoc/>
         public void ReleaseCursor() {
             if (_inputScope == null) {
                 return;
@@ -76,16 +102,37 @@ namespace SampleGame.Battle.Infrastructure {
             Cursor.lockState = _previousLock;
             Cursor.visible = _previousVisibility;
             _shootRequested = false;
+            _gameplayPaused = false;
+            _debugMenuVisible = false;
+            _waitForShootRelease = false;
             _inputSource.Disable();
             _inputScope?.Dispose();
             _inputScope = null;
         }
 
         /// <summary>
+        /// 現在の画面に合わせてカーソルと戦闘入力を更新する
+        /// </summary>
+        private void RefreshGameplayInput() {
+            _shootRequested = false;
+            if (IsGameplayBlocked || _battleFlowUseCase.Finished) {
+                ReleaseCursor();
+                _playerUseCase.Move(Vector2.zero);
+                _weaponUseCase.SetFireInput(false, false, false);
+                return;
+            }
+
+            Cursor.lockState = CursorLockMode.Locked;
+            Cursor.visible = false;
+            _waitForShootRelease = _inputSource.Shooting;
+            _playerUseCase.Move(_inputSource.ReadMoveInput());
+        }
+
+        /// <summary>
         /// カメラ入力を反映してから継続移動を更新する
         /// </summary>
         private void Tick() {
-            if (_battleFlowUseCase.Finished) {
+            if (IsGameplayBlocked || _battleFlowUseCase.Finished) {
                 return;
             }
 
@@ -96,20 +143,26 @@ namespace SampleGame.Battle.Infrastructure {
                 _playerUseCase.DodgeRoll();
             }
 
-            _weaponUseCase.SetFireInput(_shootRequested || _inputSource.Shooting, _inputSource.PulseRequested, _inputSource.ReloadRequested);
+            var shooting = _inputSource.Shooting;
+            _waitForShootRelease &= shooting;
+            _weaponUseCase.SetFireInput(!_waitForShootRelease && (_shootRequested || shooting), _inputSource.PulseRequested, _inputSource.ReloadRequested);
             _shootRequested = false;
         }
 
         /// <summary>
         /// 短い射撃入力を更新まで保持する
         /// </summary>
-        private void OnShootRequested() => _shootRequested = true;
+        private void OnShootRequested() {
+            if (!IsGameplayBlocked && !_waitForShootRelease) {
+                _shootRequested = true;
+            }
+        }
 
         /// <summary>
         /// 戦闘中のジャンプ要求を渡す
         /// </summary>
         private void OnJumpRequested() {
-            if (!_battleFlowUseCase.Finished) {
+            if (!IsGameplayBlocked && !_battleFlowUseCase.Finished) {
                 _playerUseCase.Jump();
             }
         }
@@ -117,14 +170,18 @@ namespace SampleGame.Battle.Infrastructure {
         /// <summary>
         /// 戻る入力を UseCase に渡す
         /// </summary>
-        private void OnBackRequested() => _sessionUseCase.Back();
+        private void OnBackRequested() {
+            if (!_debugMenuVisible) {
+                _pauseUseCase.Back(_inputScope.Token);
+            }
+        }
 
         /// <summary>
         /// 移動入力を UseCase に渡す
         /// </summary>
         /// <param name="input">カメラ基準の右方向と前方向の入力</param>
         private void OnMoveChanged(Vector2 input) {
-            if (!_battleFlowUseCase.Finished) {
+            if (!IsGameplayBlocked && !_battleFlowUseCase.Finished) {
                 _playerUseCase.Move(input);
             }
         }

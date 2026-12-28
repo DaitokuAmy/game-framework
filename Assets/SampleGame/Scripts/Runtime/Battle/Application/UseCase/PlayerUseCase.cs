@@ -1,4 +1,5 @@
 using SampleGame.Battle.DomainService;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 using VContainer;
 
@@ -13,6 +14,42 @@ namespace SampleGame.Battle.Application {
         private IPlayerActorCoordinator _playerActorCoordinator;
         [Inject]
         private ICameraActorCoordinator _cameraActorCoordinator;
+        [Inject]
+        private BattleFlowUseCase _battleFlowUseCase;
+        [Inject]
+        private WeaponUseCase _weaponUseCase;
+
+        /// <summary>
+        /// 成立した拘束攻撃をプレイヤーに反映する
+        /// </summary>
+        public bool TryStartRestraint() {
+            var playerId = _battleDomainService.PlayerId;
+            if (playerId == null || _battleFlowUseCase.Finished ||
+                !_playerActorCoordinator.TryGetPlayerViewPort(playerId, out var player) ||
+                !_battleDomainService.TryStartPlayerRestraint()) {
+                return false;
+            }
+
+            player.SetMoveInput(Vector3.zero);
+            _weaponUseCase.SetFireInput(false, false, false);
+            player.PlayRestraint();
+            return true;
+        }
+
+        /// <summary>
+        /// 拘束を解除し、起き上がりの終了を待つ
+        /// </summary>
+        public async UniTask ReleaseRestraintAsync() {
+            var playerId = _battleDomainService.PlayerId;
+            if (playerId == null || _battleFlowUseCase.Finished ||
+                !_playerActorCoordinator.TryGetPlayerViewPort(playerId, out var player) ||
+                !_battleDomainService.TryReleasePlayerRestraint()) {
+                return;
+            }
+
+            await player.PlayRestraintReleaseAsync();
+            _battleDomainService.EndPlayerRestraint();
+        }
 
         /// <summary>
         /// 操作対象のプレイヤーの継続移動入力を設定する
@@ -35,7 +72,7 @@ namespace SampleGame.Battle.Application {
             }
 
             var input = _battleDomainService.PlayerMoveInput;
-            if (input == System.Numerics.Vector2.Zero) {
+            if (_battleDomainService.IsPlayerInRestraintAction || input == System.Numerics.Vector2.Zero) {
                 playerViewPort.SetMoveInput(Vector3.zero);
                 return;
             }

@@ -160,6 +160,20 @@ namespace SampleGameEngine {
         public ActionHandle PlayHitReactionAsync() => _reactionPlayer.PlayActionAsync<HitReactionState>();
 
         /// <summary>
+        /// 倒れ込みから拘束中のループを再生する
+        /// </summary>
+        public void PlayRestraint() {
+            _reactionPlayer.CancelAction();
+            _weaponPlayer.CancelAction();
+            _actionPlayer.PlayActionAsync<RestraintState>();
+        }
+
+        /// <summary>
+        /// 拘束を起き上がりに差し替える
+        /// </summary>
+        public ActionHandle PlayRestraintReleaseAsync() => PlayClipAsync<RestraintReleaseState>(_data.RestraintReleaseAction);
+
+        /// <summary>
         /// 武器操作と被弾、ジャンプを終了し、決着時の姿勢に切り替える
         /// </summary>
         /// <param name="won">防衛に成功したか</param>
@@ -209,6 +223,8 @@ namespace SampleGameEngine {
             _actionPlayer.RegisterBaseState(_resultState);
             _actionPlayer.RegisterActionState(new JumpState(this));
             _actionPlayer.RegisterActionState(new DodgeRollState(this));
+            _actionPlayer.RegisterActionState(new RestraintState(this));
+            _actionPlayer.RegisterActionState(new RestraintReleaseState(this));
             _actionPlayer.SetBase<LocomotionState>();
             _weaponPlayer = new ActorActionPlayer();
             _weaponPlayer.RegisterActionState(new ShootState(this));

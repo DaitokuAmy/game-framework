@@ -35,7 +35,7 @@ MonoBehaviour:
     _inBlend: 0.08
     _outBlend: 0.1
   _victoryMotion:
-    _clip: {fileID: -203655887218126122, guid: d72ed8b9a3ea060469bf0d67fad5e5ba, type: 3}
+    _clip: {fileID: 7400000, guid: b1ea62e355646cb48978e990d2f8d38c, type: 2}
     _sequence: {fileID: 0}
     _inBlend: 0.22
     _outBlend: 0
@@ -49,4 +49,11 @@ MonoBehaviour:
     _sequence: {fileID: 11400000, guid: daaf80e53fea0024eb4e22d76b9778d5, type: 2}
     _inBlend: 0.03
     _outBlend: 0.07
+  _restraintEnter: {fileID: -203655887218126122, guid: b3c2216b691f0f14c85d6d8c21e95133, type: 3}
+  _restraintLoop: {fileID: -203655887218126122, guid: fb1b1a14f47bf4f45a5b12edfa5cc35b, type: 3}
+  _restraintReleaseAction:
+    _clip: {fileID: -203655887218126122, guid: 34fdba97d4795334a96eaa6474913de7, type: 3}
+    _sequence: {fileID: 0}
+    _inBlend: 0.2
+    _outBlend: 0.2
   _upperBodyMask: {fileID: 31900000, guid: 111df473c1ada9f44b1070a04f92e9ff, type: 2}

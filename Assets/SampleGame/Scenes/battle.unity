@@ -162,7 +162,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fd31639af2c44a94aa7603dfcba45717, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: SampleGame.Infrastructure::SampleGame.Battle.Infrastructure.BattleServiceInstaller
   _userInputSource: {fileID: 255745381}
   _relayPrefab: {fileID: 961626085922795920, guid: 8beeab0b35fe61343a426499118ab528, type: 3}
@@ -176,7 +176,7 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 8af5503e536b4fd6acd86bfccdc6e0b1, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: SampleGame.Infrastructure::SampleGame.Battle.Infrastructure.UnityUserInputSource
   _inputActionAsset: {fileID: -944628639613478452, guid: 07a18092f70a147498d1aed2b9dd44c9, type: 3}
 --- !u!1 &1190323338
@@ -221,12 +221,12 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 389ec39d11b217d46988b5e938c9a542, type: 3}
-  m_Name:
+  m_Name: 
   m_EditorClassIdentifier: SampleGame.Lifecycle::SampleGame.Lifecycle.BattleBootstrapStarter
   _bootSceneName: entry
   _missionId: mission_001
-  _battleLoadoutId: 0001
-  _weaponId: 0001
+  _battleLoadoutId: 0002
+  _weaponId: 0002
   _difficulty: 0
 --- !u!1660057539 &9223372036854775807
 SceneRoots:

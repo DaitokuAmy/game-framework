@@ -123,13 +123,13 @@
     {
       "category": "weapon",
       "id": "0001",
-      "name": "共通ライフル",
-      "description": "4種の主武器で共有する見た目。武器モデル、銃口位置を持つ Prefab、武器の ActorData と射撃シーケンスを管理",
+      "name": "マシンガン",
+      "description": "マシンガンの武器モデル、銃口位置を持つ Prefab、武器の ActorData と射撃シーケンスを管理",
       "status": "integrated",
       "assets": [
         {
           "kind": "art",
-          "label": "共通ライフルの四面図",
+          "label": "マシンガンの四面図",
           "path": "art-source/sample-game/weapon/0001/turnaround",
           "note": "前端を細く絞ったライフル型マシンガンの改修案。正面・右側面・背面・左側面を各1枚"
         },
@@ -137,7 +137,7 @@
           "kind": "model",
           "label": "3D制作データ",
           "path": "art-source/sample-game/weapon/0001/blender",
-          "note": "FBX"
+          "note": "マシンガンの編集用Blend・FBX（2,856三角形）・ベースカラーTGA（2048×2048）"
         },
         {
           "kind": "unity",
@@ -147,7 +147,7 @@
         }
       ],
       "details": {
-        "usage": "4種の主武器で共有"
+        "usage": "マシンガンの表示用モデル"
       }
     },
     {

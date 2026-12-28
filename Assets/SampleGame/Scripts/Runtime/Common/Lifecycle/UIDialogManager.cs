@@ -71,14 +71,14 @@ namespace SampleGame.Lifecycle {
         internal void Unload<TPresenter>() where TPresenter : UIScreenPresenter => _engine.Unload<TPresenter>();
 
         /// <summary>
-        /// Engine の通常更新を進める
+        /// ゲーム内時間の倍率に依存せず Engine の通常更新を進める
         /// </summary>
-        internal void Tick() => _engine?.Tick(Time.deltaTime);
+        internal void Tick() => _engine?.Tick(Time.unscaledDeltaTime);
 
         /// <summary>
-        /// Engine の後更新を進める
+        /// ゲーム内時間の倍率に依存せず Engine の後更新を進める
         /// </summary>
-        internal void LateTick() => _engine?.LateTick(Time.deltaTime);
+        internal void LateTick() => _engine?.LateTick(Time.unscaledDeltaTime);
 
         /// <summary>
         /// UI ルートの Canvas を親にして Dialog 用 Engine を生成

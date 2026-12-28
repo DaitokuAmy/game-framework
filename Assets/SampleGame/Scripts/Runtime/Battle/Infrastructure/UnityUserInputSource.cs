@@ -144,6 +144,11 @@ namespace SampleGame.Battle.Infrastructure {
         }
 
         /// <summary>
+        /// 現在の移動入力を取得する
+        /// </summary>
+        public Vector2 ReadMoveInput() => _move.ReadValue<Vector2>();
+
+        /// <summary>
         /// Back Action の実行を戻る操作として通知する
         /// </summary>
         /// <param name="context">Input System が通知したアクションの実行情報</param>
