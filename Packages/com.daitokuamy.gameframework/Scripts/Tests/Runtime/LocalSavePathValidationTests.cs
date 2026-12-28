@@ -163,6 +163,52 @@ namespace GameFramework.Tests {
             });
         }
 
+#if UNITY_EDITOR
+        /// <summary>
+        /// 最終検査前と置換直後の取消で、完了結果と保存内容が一致することを確認する
+        /// </summary>
+        [UnityTest]
+        public IEnumerator SaveAsync_CancellationMatchesCommittedFile() {
+            return UniTask.ToCoroutine(async () => {
+                using var localSave = new LocalSave(DefaultEncryptionKey, null, _relativeSaveDirectory);
+                var checkpoint = typeof(LocalSave).GetField("_commitCheckpoint",
+                    System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                foreach (var (typed, existing) in new[] { (true, true), (false, true), (true, false), (false, false) }) {
+                    foreach (var afterCommit in new[] { false, true }) {
+                        using var cancellation = new CancellationTokenSource();
+                        checkpoint.SetValue(localSave, null);
+                        var slot = Guid.NewGuid().ToString("N");
+                        if (existing) {
+                            localSave.Save(new byte[] { 1 }, slot);
+                        }
+                        Action<bool> cancel = committed => {
+                            if (committed == afterCommit) {
+                                cancellation.Cancel();
+                            }
+                        };
+                        checkpoint.SetValue(localSave, cancel);
+                        var operation = typed
+                            ? localSave.SaveAsync(new SavePayload { Value = 2 }, slot, cancellation.Token)
+                            : localSave.SaveAsync(new byte[] { 2 }, slot, cancellation.Token);
+                        var canceled = await operation.SuppressCancellationThrow();
+                        Assert.That(cancellation.IsCancellationRequested, Is.True);
+                        Assert.That(canceled, Is.EqualTo(!afterCommit));
+                        if (!existing && !afterCommit) {
+                            Assert.That(File.Exists(Path.Combine(_fullSaveDirectory, slot + ".sav")), Is.False);
+                        }
+                        else if (typed && afterCommit) {
+                            Assert.That(localSave.Load<SavePayload>(slot).Value, Is.EqualTo(2));
+                        }
+                        else {
+                            Assert.That(localSave.LoadForBytes(slot), Is.EqualTo(new byte[] { afterCommit ? (byte)2 : (byte)1 }));
+                        }
+                        Assert.That(Directory.GetFiles(_fullSaveDirectory, "*.tmp"), Is.Empty);
+                    }
+                }
+            });
+        }
+#endif
+
         /// <summary>
         /// テスト用保存データ
         /// </summary>

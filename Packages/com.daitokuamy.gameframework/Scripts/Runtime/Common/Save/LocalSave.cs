@@ -38,6 +38,9 @@ namespace GameFramework {
         private readonly SemaphoreSlim _fileOperationSemaphore = new(1, 1);
         private volatile bool _isDisposed;
         private int _disposeStarted;
+#if UNITY_EDITOR
+        private Action<bool> _commitCheckpoint = null;
+#endif
 
         /// <summary>
         /// 保存先のパスを取得
@@ -111,7 +114,7 @@ namespace GameFramework {
                         ct.ThrowIfCancellationRequested();
                         var encrypted = Encrypt(bytes);
                         WriteSaveFile(path, encrypted, ct);
-                    }, configureAwait: false, cancellationToken: ct);
+                    }, configureAwait: false, cancellationToken: CancellationToken.None);
                 }
                 finally {
                     _fileOperationSemaphore.Release();
@@ -151,7 +154,7 @@ namespace GameFramework {
                         ct.ThrowIfCancellationRequested();
                         var encrypted = Encrypt(bytes);
                         WriteSaveFile(path, encrypted, ct);
-                    }, configureAwait: false, cancellationToken: ct);
+                    }, configureAwait: false, cancellationToken: CancellationToken.None);
                 }
                 finally {
                     _fileOperationSemaphore.Release();
@@ -400,6 +403,10 @@ namespace GameFramework {
             var temporaryPath = Path.Combine(_saveDirectoryPath, $"{Guid.NewGuid():N}.tmp");
             try {
                 writeTemporaryFile(temporaryPath);
+#if UNITY_EDITOR
+                _commitCheckpoint?.Invoke(false);
+#endif
+                // ここを過ぎたら取消を受け付けず、ファイル操作の成否を呼び出し元へ返す。
                 ct.ThrowIfCancellationRequested();
 
                 if (overwrite && File.Exists(path)) {
@@ -414,6 +421,9 @@ namespace GameFramework {
                     }
                 }
 
+#if UNITY_EDITOR
+                _commitCheckpoint?.Invoke(true);
+#endif
                 return true;
             }
             finally {
