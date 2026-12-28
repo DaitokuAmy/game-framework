@@ -36,7 +36,8 @@ namespace SampleGame.Battle.View {
         public void Bind(IHudViewModel viewModel, IScope scope) {
             viewModel.Weapon.Subscribe(value => {
                 if (value.Capacity > 0) {
-                    ShowWeapon(value.Name, value.Ammo, value.Capacity, value.Reload, value.Duration, value.Pulse);
+                    ShowWeapon(value.Name, value.Ammo, value.Capacity, value.Reload, value.Duration, value.Pulse,
+                        value.Laser, value.RequiresRelease);
                 }
             }).RegisterTo(scope);
         }
@@ -58,15 +59,23 @@ namespace SampleGame.Battle.View {
         /// <param name="reload">装填の残り秒数</param>
         /// <param name="duration">装填時間</param>
         /// <param name="pulse">パルスの再使用までの秒数</param>
-        private void ShowWeapon(string weapon, int ammo, int capacity, float reload, float duration, float pulse) {
+        /// <param name="laser">エネルギー残量を百分率で表示するか</param>
+        /// <param name="requiresRelease">押し直しを案内するか</param>
+        private void ShowWeapon(string weapon, int ammo, int capacity, float reload, float duration, float pulse,
+            bool laser, bool requiresRelease) {
             _weapon.text = weapon;
             _ammo.SetText("{0:00}", ammo);
-            _capacity.SetText("/ {0:00}", capacity);
+            if (laser) {
+                _capacity.text = "% EN";
+            }
+            else {
+                _capacity.SetText("/ {0:00}", capacity);
+            }
             if (reload > 0.0f) {
                 _reload.SetText("装填中    {0:1} s", reload);
             }
             else {
-                _reload.text = "リロード   R / X";
+                _reload.text = requiresRelease ? "発射を押し直す" : ammo < capacity ? "リロード   R / X" : string.Empty;
             }
 
             SetFill(_ammoFill, reload > 0.0f ? 1.0f - reload / duration : (float)ammo / capacity);

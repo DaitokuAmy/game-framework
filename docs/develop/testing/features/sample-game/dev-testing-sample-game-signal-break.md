@@ -30,7 +30,7 @@
 
 ## 検証記録
 
-- Unity 6000.7.0f1 で [DefenseModelTests](../../../../../Assets/SampleGame/Scripts/Tests/Editor/DefenseModelTests.cs) の Edit Mode テスト 14 件が成功。全兵科の勝利、装甲と中継機の敗北、個体別の HP と退場、接触通知の有無、回避の成立と再使用、手動と自動の装填、進入口の切り替えが対象。再実行には `unity command test run --mode editor --filter DefenseModelTests --json` を使う。
+- Unity 6000.7.0f1 で [BattleProgressModelTests](../../../../../Assets/SampleGame/Scripts/Tests/Editor/BattleProgressModelTests.cs) の Edit Mode テスト 14 件が成功。全兵科の勝利、装甲と中継機の敗北、個体別の HP と退場、接触通知の有無、回避の成立と再使用、手動と自動の装填、進入口の切り替えが対象。再実行には `unity command test run --mode editor --filter BattleProgressModelTests --json` を使う。
 - 初動迎撃 NORMAL で仮想ゲームパッドの LB と右入力で右へ 4 m、仮想キーボードの左 Ctrl 単独で前方へ 4 m 回避した。前方 2 m に厚さ 0.25 m の壁を置いた場合は約 1.55 m で停止した。
 - Play Mode の初動迎撃 NORMAL で仮想マウスの射撃と R キーの手動装填を確認。装填中の残り秒数と 27 発から 32 発への復帰、砲撃予告を確認した。仮想ゲームパッドでも RT で射撃し、X で 20 発から満装填に戻ることを確認した。
 - 初動迎撃 NORMAL で照準と発射を自動操作し、SABLE AR と NOVA GL でそれぞれ 36 機撃破、中継機耐久 100 % で勝利を確認。NOVA GL の第 2 波では、敵モデル 4 体の個体 ID が Actor と受け判定の両方に一致した。決着時には受け判定、飛翔中の弾、範囲判定がすべて解除された。装甲損壊時と中継機喪失時も、カメラの切り替え、戦果画面、敗北姿勢、BGM 停止を確認した。

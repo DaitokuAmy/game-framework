@@ -6,20 +6,20 @@ namespace SampleGame.Battle.Application {
     /// 接触した機体と着弾地点を戦闘へ反映する
     /// </summary>
     public sealed class WeaponHitUseCase {
-        private readonly DefenseDomainService _defenseDomainService;
+        private readonly BattleProgressDomainService _battleProgressDomainService;
 
         /// <summary>
         /// 防衛戦の操作先を受け取る
         /// </summary>
-        /// <param name="defenseDomainService">防衛戦のドメインサービス</param>
-        public WeaponHitUseCase(DefenseDomainService defenseDomainService) => _defenseDomainService = defenseDomainService;
+        /// <param name="battleProgressDomainService">防衛戦のドメインサービス</param>
+        public WeaponHitUseCase(BattleProgressDomainService battleProgressDomainService) => _battleProgressDomainService = battleProgressDomainService;
 
         /// <summary>
         /// 受け判定を持つ個体への命中を通知する
         /// </summary>
         /// <param name="enemyId">個体 ID</param>
         /// <param name="pulse">パルスによる接触か</param>
-        public void Hit(int enemyId, bool pulse) => _defenseDomainService.RecordHit(enemyId, pulse);
+        public void Hit(int enemyId, bool pulse) => _battleProgressDomainService.RecordHit(enemyId, pulse);
 
         /// <summary>
         /// 弾を止め、直撃ダメージまたは爆風判定を選択する
@@ -36,7 +36,7 @@ namespace SampleGame.Battle.Application {
                 return 0.0f;
             }
 
-            _defenseDomainService.RecordBlast(new System.Numerics.Vector3(point.x, point.y, point.z));
+            _battleProgressDomainService.RecordBlast(new System.Numerics.Vector3(point.x, point.y, point.z));
             return blastRadius;
         }
     }

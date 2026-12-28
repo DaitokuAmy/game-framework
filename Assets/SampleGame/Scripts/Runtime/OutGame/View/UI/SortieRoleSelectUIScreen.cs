@@ -2,7 +2,9 @@ using System;
 using GameFramework;
 using GameFramework.UISystem;
 using R3;
+using R3.Triggers;
 using SampleGameEngine;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -27,6 +29,18 @@ namespace SampleGame.OutGame.View {
 
         [SerializeField, Tooltip("表示する兵科とボタン")]
         private RoleOption[] _options;
+        [SerializeField, Tooltip("閲覧中の兵科")]
+        private TMP_Text _heading;
+        [SerializeField, Tooltip("閲覧中の武器の説明")]
+        private TMP_Text _description;
+        [SerializeField, Tooltip("装備付き全身像")]
+        private RawImage _character;
+        [SerializeField, Tooltip("武器の外観")]
+        private RawImage _weapon;
+        [SerializeField, Tooltip("兵科順の全身像")]
+        private Texture2D[] _previews;
+        [SerializeField, Tooltip("兵科順の武器画像")]
+        private Texture2D[] _weapons;
 
         private readonly ObservableEvent<SortieRoleKey> _selectedRoleEvent = new();
 
@@ -34,16 +48,52 @@ namespace SampleGame.OutGame.View {
         public IReadOnlyObservableEvent<SortieRoleKey> SelectedRoleEvent => _selectedRoleEvent;
 
         /// <summary>
-        /// 最初の兵科を初期選択先にする
+        /// 対応する兵科だけを表示し、確定中の兵科に印を付ける
         /// </summary>
-        public void SetDefaultItemFocus() => DefaultFocus = _options[0].Button.GetComponentInChildren<Button>(true);
+        /// <param name="confirmed">保存済みの有効な兵科</param>
+        public void SetConfirmedRole(SortieRoleKey? confirmed) {
+            foreach (var option in _options) {
+                var supported = option.Role == SortieRoleKey.Ranger || option.Role == SortieRoleKey.WingDiver;
+                option.Button.gameObject.SetActive(supported);
+                if (!supported) {
+                    continue;
+                }
+                var name = option.Button.Text.Replace("　確定", string.Empty);
+                option.Button.Text = option.Role == confirmed ? name + "　確定" : name;
+                if (option.Role == (confirmed ?? SortieRoleKey.Ranger)) {
+                    DefaultFocus = option.Button.GetComponentInChildren<Button>(true);
+                    ShowPreview(option.Role);
+                }
+            }
+        }
 
         /// <inheritdoc/>
         protected override void ActivateInternal(IScope scope) {
             base.ActivateInternal(scope);
             foreach (var option in _options) {
-                option.Button.ClickedSubject.TakeUntil(scope).Subscribe(_ => _selectedRoleEvent.Invoke(option.Role));
+                if (option.Role != SortieRoleKey.Ranger && option.Role != SortieRoleKey.WingDiver) {
+                    continue;
+                }
+                var button = option.Button.GetComponentInChildren<Button>(true);
+                button.OnSelectAsObservable().TakeUntil(scope).Subscribe(_ => ShowPreview(option.Role));
+                button.OnPointerEnterAsObservable().TakeUntil(scope).Subscribe(_ => ShowPreview(option.Role));
+                option.Button.ClickedSubject.TakeUntil(scope).Subscribe(_ => {
+                    ShowPreview(option.Role);
+                    _selectedRoleEvent.Invoke(option.Role);
+                });
             }
+        }
+
+        /// <summary>
+        /// 確定欄を維持しながら中央の閲覧対象を切り替える
+        /// </summary>
+        /// <param name="role">閲覧対象の兵科</param>
+        private void ShowPreview(SortieRoleKey role) {
+            var ranger = role == SortieRoleKey.Ranger;
+            _heading.text = ranger ? "閲覧中　0001　遊撃兵" : "閲覧中　0002　高速射手";
+            _description.text = ranger ? "マシンガン　連射で敵を撃ち分ける" : "レーザー　同じ敵を狙い続ける";
+            _character.texture = _previews[(int)role];
+            _weapon.texture = _weapons[(int)role];
         }
     }
 }

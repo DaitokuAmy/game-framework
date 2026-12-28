@@ -18,6 +18,8 @@ namespace SampleGame.Battle.Presentation {
 
         /// <inheritdoc/>
         public GameObject BulletPrefab => _view.BulletPrefab;
+        /// <inheritdoc/>
+        public Vector3 Muzzle => _view.Muzzle;
 
         /// <summary>
         /// 武器と発射演出の表示先を受け取る

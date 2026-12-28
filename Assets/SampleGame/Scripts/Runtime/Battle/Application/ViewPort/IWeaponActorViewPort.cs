@@ -7,6 +7,8 @@ namespace SampleGame.Battle.Application {
     public interface IWeaponActorViewPort {
         /// <summary>弾の生成元</summary>
         GameObject BulletPrefab { get; }
+        /// <summary>発射演出を再生せずに参照する銃口位置</summary>
+        Vector3 Muzzle { get; }
 
         /// <summary>
         /// 武器の装備者を設定する

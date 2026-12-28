@@ -27,6 +27,13 @@ namespace SampleGame.Battle.Application {
         (Ray Ray, float Distance) GetShotPath(Vector3 muzzle, Ray aim, Transform owner);
 
         /// <summary>
+        /// 遮蔽物までの区間で最初に接触する敵と接触距離を求める
+        /// </summary>
+        /// <param name="path">銃口からの射線</param>
+        /// <param name="range">射程と遮蔽物で制限した距離</param>
+        (int? TargetId, float Distance) FindBeamTarget(Ray path, float range);
+
+        /// <summary>
         /// 再生中の弾を接触判定に登録する
         /// </summary>
         /// <param name="handle">追跡する弾</param>

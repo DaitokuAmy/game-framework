@@ -13,14 +13,18 @@ namespace SampleGame.OutGame.Presentation {
     public class SortieRoleSelectScreenPresenter : UIScreenPresenter<SortieRoleSelectUIScreen> {
         [Inject]
         private SortieUseCase _sortieUseCase;
+        [Inject]
+        private SortieViewModel _viewModel;
 
         /// <inheritdoc/>
         public override string ScreenAssetId => "Assets/SampleGame/UI/OutGame/Prefabs/Screen/pfb_ui_out_game_sortie_role_select_screen.prefab";
 
         /// <inheritdoc/>
         protected override void Activate(IScope scope) {
-            View.SetDefaultItemFocus();
-            View.SelectedRoleEvent.Subscribe(key => _sortieUseCase.ConfirmRole(ToRole(key))).RegisterTo(scope);
+            _viewModel.Role.Subscribe(_ => View.SetConfirmedRole(_sortieUseCase.ConfirmedRole.HasValue
+                ? _sortieUseCase.ConfirmedRole == SortieRole.Ranger ? SortieRoleKey.Ranger : SortieRoleKey.WingDiver
+                : null)).RegisterTo(scope);
+            View.SelectedRoleEvent.Subscribe(key => _sortieUseCase.SelectRole(ToRole(key))).RegisterTo(scope);
         }
 
         /// <summary>

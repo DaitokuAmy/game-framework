@@ -9,7 +9,7 @@ namespace SampleGame.Core {
         SortieRole Role { get; }
         /// <summary>装甲の上限</summary>
         int Armor { get; }
-        /// <summary>主武器の BattleWeapon ID</summary>
-        string BattleWeaponId { get; }
+        /// <summary>操作キャラクターの BattlePlayer ID</summary>
+        string BattlePlayerId { get; }
     }
 }

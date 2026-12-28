@@ -1,3 +1,5 @@
+using System.Threading;
+using Cysharp.Threading.Tasks;
 using GameFramework;
 using GameFramework.UISystem;
 using SampleGame.OutGame.Application;
@@ -19,9 +21,17 @@ namespace SampleGame.OutGame.Presentation {
         protected override void Activate(IScope scope) {
             View.SetDefaultItemFocus();
             View.SelectedIndexEvent.Subscribe(index => {
+                if (_sortieUseCase.Saving) {
+                    return;
+                }
                 switch (index) {
                     case 0:
-                        _sortieUseCase.OpenMissionSelection();
+                        if (_sortieUseCase.Initial) {
+                            InitializeAsync(scope.Token).Forget();
+                        }
+                        else {
+                            _sortieUseCase.OpenMissionSelection();
+                        }
                         break;
                     case 1:
                         _sortieUseCase.OpenRoleSelection();
@@ -37,6 +47,21 @@ namespace SampleGame.OutGame.Presentation {
                         break;
                 }
             }).RegisterTo(scope);
+            InitializeAsync(scope.Token).Forget();
+        }
+
+        /// <summary>
+        /// 操作購読後に初期保存を開始し、現在の画面にだけ結果を反映する
+        /// </summary>
+        /// <param name="token">トップ画面の有効期間</param>
+        private async UniTask InitializeAsync(CancellationToken token) {
+            if (_sortieUseCase.Initial) {
+                View.SetSaveState(true, false, false);
+                await _sortieUseCase.ConfirmRoleAsync(token);
+            }
+            if (!token.IsCancellationRequested) {
+                View.SetSaveState(false, _sortieUseCase.Initial, _sortieUseCase.ConfirmedRole.HasValue);
+            }
         }
     }
 }

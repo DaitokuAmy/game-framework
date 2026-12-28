@@ -9,6 +9,10 @@ namespace SampleGame.Core {
         public string MissionId { get; }
         /// <summary>選択した標準装備の ID</summary>
         public string BattleLoadoutId { get; }
+        /// <summary>出撃確定時の武器 ID</summary>
+        public string WeaponId => Weapon?.Id;
+        /// <summary>強化補正適用後の性能</summary>
+        public EquipmentSnapshot Weapon { get; }
         /// <summary>難易度。EASY を 0 とする</summary>
         public int Difficulty { get; }
         /// <summary>難易度の表示名</summary>
@@ -20,13 +24,15 @@ namespace SampleGame.Core {
         /// <param name="missionId">ミッション ID</param>
         /// <param name="battleLoadoutId">選択した標準装備の ID</param>
         /// <param name="difficulty">難易度のインデックス</param>
-        public SortiePlan(string missionId, string battleLoadoutId, int difficulty) {
+        /// <param name="weapon">確定済みの武器性能</param>
+        public SortiePlan(string missionId, string battleLoadoutId, int difficulty, EquipmentSnapshot weapon = null) {
             if (difficulty < 0 || difficulty > 4) {
                 throw new ArgumentOutOfRangeException(nameof(difficulty));
             }
 
             MissionId = missionId;
             BattleLoadoutId = battleLoadoutId;
+            Weapon = weapon;
             Difficulty = difficulty;
         }
     }

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using SampleGame.Core;
+using SampleGame.Game.Core;
 
 namespace SampleGame.OutGame.Application {
     /// <summary>
@@ -24,9 +25,8 @@ namespace SampleGame.OutGame.Application {
         IBattleLoadoutMaster FindBattleLoadout(SortieRole role);
 
         /// <summary>
-        /// 武器のマスターを取得する
+        /// 所持と装備を検査する武器一覧を構築する
         /// </summary>
-        /// <param name="id">武器マスターの ID</param>
-        IBattleWeaponMaster FindBattleWeapon(string id);
+        EquipmentCatalog GetEquipmentCatalog();
     }
 }

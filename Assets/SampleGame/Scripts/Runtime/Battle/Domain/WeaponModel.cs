@@ -3,43 +3,44 @@ using SampleGame.Core;
 
 namespace SampleGame.Battle.Domain {
     /// <summary>
-    /// 主武器の残弾、装填と射撃間隔を管理する
+    /// 武器種別に共通する入力、装填とパルスを管理する
     /// </summary>
-    public sealed class WeaponModel {
+    public abstract class WeaponModel {
         private WeaponInput _pendingInput;
-        private float _shotDelay;
 
-        /// <summary>主武器の定義</summary>
+        /// <summary>武器の定義</summary>
         public IBattleWeaponMaster Master { get; }
         /// <summary>残弾数</summary>
-        public int Ammo { get; private set; }
+        public virtual int Ammo => 0;
+        /// <summary>エネルギー残量の割合</summary>
+        public virtual float EnergyRatio => 0;
+        /// <summary>レーザー照射中か</summary>
+        public virtual bool Beaming => false;
+        /// <summary>装填後に発射の押し直しが必要か</summary>
+        public virtual bool RequiresRelease => false;
         /// <summary>装填完了までの残り秒数</summary>
-        public float Reload { get; private set; }
+        public float Reload { get; protected set; }
         /// <summary>パルスの効果半径（m）</summary>
         public float PulseRadius => 16.0f;
         /// <summary>パルスの再使用までの残り秒数</summary>
         public float Pulse { get; private set; }
         /// <summary>この更新で発射したか</summary>
-        public bool Fired { get; private set; }
+        public bool Fired { get; protected set; }
         /// <summary>この更新でパルスを使ったか</summary>
         public bool Discharged { get; private set; }
 
         /// <summary>
-        /// 装填済みの武器を用意する
+        /// 武器の定義を受け取る
         /// </summary>
-        /// <param name="master">主武器の定義</param>
-        public WeaponModel(IBattleWeaponMaster master) {
+        /// <param name="master">武器の定義</param>
+        protected WeaponModel(IBattleWeaponMaster master) {
             Master = master;
-            Refill();
         }
 
         /// <summary>
-        /// ウェーブ終了時に弾を補充する
+        /// ウェーブ終了時に武器を補充する
         /// </summary>
-        public void Refill() {
-            Ammo = Master.Magazine;
-            Reload = 0.0f;
-        }
+        public abstract void Refill();
 
         /// <summary>
         /// 次の更新に使用する武器入力を記録する
@@ -52,42 +53,41 @@ namespace SampleGame.Battle.Domain {
         /// </summary>
         /// <param name="seconds">経過秒数。停止中はゼロ</param>
         /// <param name="allowInput">新たな武器操作を受け付けるか</param>
-        public void Tick(float seconds, bool allowInput) {
+        /// <param name="targetId">ビームが接触した敵の個体 ID</param>
+        /// <param name="applyDamage">レーザーの命中を反映する処理</param>
+        public void Tick(float seconds, bool allowInput, int? targetId, Action<int, int> applyDamage) {
+            var held = _pendingInput.Shoot;
             var input = allowInput ? _pendingInput : default;
             _pendingInput = default;
             Fired = false;
             Discharged = false;
             if (seconds <= 0.0f) {
+                StopFiring();
                 return;
             }
 
             Pulse = Math.Max(0.0f, Pulse - seconds);
-            _shotDelay -= seconds;
-            if (Reload > 0.0f) {
-                Reload = Math.Max(0.0f, Reload - seconds);
-                if (Reload == 0.0f) {
-                    Ammo = Master.Magazine;
-                }
-            }
-
-            if (input.Reload && Ammo < Master.Magazine && Reload <= 0.0f) {
-                Reload = Master.ReloadDuration;
-            }
-
             if (input.Pulse && Pulse <= 0.0f) {
                 Discharged = true;
                 Pulse = 9.0f;
             }
 
-            if (Reload > 0.0f || !input.Shoot || _shotDelay > 0.0f || Ammo == 0) {
-                return;
-            }
-
-            Fired = true;
-            _shotDelay = Master.Interval + Math.Max(-Math.Min(seconds, Master.Interval * 0.5f), _shotDelay);
-            if (--Ammo == 0) {
-                Reload = Master.ReloadDuration;
-            }
+            TickWeapon(seconds, input, held, targetId, applyDamage);
         }
+
+        /// <summary>
+        /// 武器種別ごとに発射を停止する
+        /// </summary>
+        protected virtual void StopFiring() { }
+
+        /// <summary>
+        /// 武器種別ごとの装填と発射を処理する
+        /// </summary>
+        /// <param name="seconds">経過秒数</param>
+        /// <param name="input">許可された入力</param>
+        /// <param name="held">実際の発射保持状態</param>
+        /// <param name="targetId">ビームが接触した敵の個体 ID</param>
+        /// <param name="applyDamage">レーザーの命中を反映する処理</param>
+        protected abstract void TickWeapon(float seconds, WeaponInput input, bool held, int? targetId, Action<int, int> applyDamage);
     }
 }

@@ -31,6 +31,27 @@ namespace SampleGame.OutGame.View {
         /// </summary>
         public void SetDefaultItemFocus() => DefaultFocus = _buttonViews[0].GetComponentInChildren<Button>(true);
 
+        /// <summary>
+        /// 保存中は操作を止め、初期保存の失敗時は再試行とタイトル復帰だけを許可する
+        /// </summary>
+        /// <param name="saving">保存中か</param>
+        /// <param name="retry">初期保存の再試行が必要か</param>
+        /// <param name="valid">出撃可能な装備か</param>
+        public void SetSaveState(bool saving, bool retry, bool valid) {
+            for (var i = 0; i < _buttonViews.Length; i++) {
+                var button = _buttonViews[i].GetComponentInChildren<Button>(true);
+                button.interactable = !saving && (retry ? i == 0 || i == 4 : i != 0 || valid);
+            }
+            _buttonViews[0].Text = saving ? "保存中…" : retry ? "保存を再試行" : "出撃";
+            var index = valid || retry ? 0 : 1;
+            DefaultFocus = _buttonViews[index].GetComponentInChildren<Button>(true);
+            ShowItemInformation(index);
+            if (!valid) {
+                _informationText.text = saving ? "初期装備を保存しています" : retry
+                    ? "初期装備を保存できませんでした" : "装備が無効です。兵科を確認してください";
+            }
+        }
+
         /// <inheritdoc/>
         protected override void ActivateInternal(IScope scope) {
             base.ActivateInternal(scope);

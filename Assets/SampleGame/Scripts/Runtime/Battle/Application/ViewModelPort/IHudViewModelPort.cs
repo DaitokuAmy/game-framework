@@ -12,13 +12,13 @@ namespace SampleGame.Battle.Application {
         /// <param name="state">防衛状況</param>
         /// <param name="player">プレイヤーの位置</param>
         /// <param name="direction">照準方向</param>
-        void SetBattle(IDefenseState state, Vector3 player, Vector3 direction);
+        void SetBattle(IBattleState state, Vector3 player, Vector3 direction);
 
         /// <summary>
         /// 確定済みの戦果と演出の進行率を設定する
         /// </summary>
         /// <param name="state">決着時の防衛状況</param>
         /// <param name="progress">演出の進行率</param>
-        void SetResult(IDefenseState state, float progress);
+        void SetResult(IBattleState state, float progress);
     }
 }

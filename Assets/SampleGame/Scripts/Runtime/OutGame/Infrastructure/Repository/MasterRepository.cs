@@ -1,13 +1,16 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading;
 using Cysharp.Threading.Tasks;
 using GameFramework;
 using GameFramework.AssetSystem;
 using SampleGame.Core;
+using SampleGame.Game.Infrastructure;
 using SampleGame.Infrastructure;
 using SampleGame.OutGame.Application;
 using UnityEngine;
+using SampleGame.Game.Core;
 
 namespace SampleGame.OutGame.Infrastructure {
     /// <summary>
@@ -17,7 +20,8 @@ namespace SampleGame.OutGame.Infrastructure {
         private readonly SimpleAssetStorage _storage = new(AssetUtility.CreateAssetLoaders());
         private BattleMissionTableData _battleMissionTable;
         private BattleLoadoutTableData _battleLoadoutTable;
-        private BattleWeaponTableData _battleWeaponTable;
+        private BattleLaserTableData _battleLaserTable;
+        private BattleMachineGunTableData _battleMachineGunTable;
 
         /// <inheritdoc/>
         IReadOnlyList<IBattleMissionMaster> IMasterRepository.BattleMissions =>
@@ -27,7 +31,8 @@ namespace SampleGame.OutGame.Infrastructure {
         void IDisposable.Dispose() {
             _battleMissionTable = null;
             _battleLoadoutTable = null;
-            _battleWeaponTable = null;
+            _battleLaserTable = null;
+            _battleMachineGunTable = null;
             _storage.Dispose();
         }
 
@@ -36,13 +41,15 @@ namespace SampleGame.OutGame.Infrastructure {
             UniTask.WhenAll(
                 LoadTableAsync<BattleMissionTableData>("battle_mission", table => _battleMissionTable = table, cancellationToken),
                 LoadTableAsync<BattleLoadoutTableData>("battle_loadout", table => _battleLoadoutTable = table, cancellationToken),
-                LoadTableAsync<BattleWeaponTableData>("battle_weapon", table => _battleWeaponTable = table, cancellationToken));
+                LoadTableAsync<BattleMachineGunTableData>("battle_machine_gun", table => _battleMachineGunTable = table, cancellationToken),
+                LoadTableAsync<BattleLaserTableData>("battle_laser", table => _battleLaserTable = table, cancellationToken));
 
         /// <inheritdoc/>
         IBattleLoadoutMaster IMasterRepository.FindBattleLoadout(SortieRole role) => _battleLoadoutTable?.FindByRole(role);
 
         /// <inheritdoc/>
-        IBattleWeaponMaster IMasterRepository.FindBattleWeapon(string id) => _battleWeaponTable?.FindById(id);
+        EquipmentCatalog IMasterRepository.GetEquipmentCatalog() =>
+            _battleMachineGunTable.Records.Concat<IBattleWeaponMaster>(_battleLaserTable.Records).CreateCatalog();
 
         /// <summary>
         /// 指定されたキーのマスターテーブルを読み込み、取得できたテーブルを受け渡す

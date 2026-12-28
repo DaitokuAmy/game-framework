@@ -12,6 +12,9 @@ namespace SampleGame.Battle.Application {
         private readonly IWeaponActorCoordinator _weaponActorCoordinator;
         private readonly IWeaponSensorGateway _weaponSensorGateway;
         private readonly IProjectileViewPort _projectileViewPort;
+        private Ray _beamPath;
+        private float _beamDistance;
+        private int? _targetId;
 
         /// <summary>
         /// 主武器、判定、飛翔体の操作先を受け取る
@@ -42,6 +45,24 @@ namespace SampleGame.Battle.Application {
         }
 
         /// <summary>
+        /// 判定と表示に使う射線を一度だけ求める
+        /// </summary>
+        /// <param name="ownerId">装備者 ID</param>
+        /// <param name="owner">発射元</param>
+        /// <param name="aim">照準</param>
+        /// <param name="range">武器の射程</param>
+        public int? FindBeamTarget(string ownerId, Transform owner, Ray aim, float range) {
+            _targetId = null;
+            _beamDistance = 0;
+            if (_weaponActorCoordinator.TryGetWeaponViewPort(ownerId, out var viewPort)) {
+                var (path, distance) = _weaponSensorGateway.GetShotPath(viewPort.Muzzle, aim, owner);
+                _beamPath = path;
+                (_targetId, _beamDistance) = _weaponSensorGateway.FindBeamTarget(path, Mathf.Min(distance, range));
+            }
+            return _targetId;
+        }
+
+        /// <summary>
         /// 武器の表示と射撃を同じ銃口位置で処理する
         /// </summary>
         /// <param name="ownerId">装備者 ID</param>
@@ -49,7 +70,7 @@ namespace SampleGame.Battle.Application {
         /// <param name="player">発射元</param>
         /// <param name="aim">カメラの照準</param>
         /// <param name="wasReloading">前回の装填状態</param>
-        public void Present(string ownerId, IDefenseState state, IPlayerActorViewPort player, Ray aim, bool wasReloading) {
+        public void Present(string ownerId, IBattleState state, IPlayerActorViewPort player, Ray aim, bool wasReloading) {
             if (!_weaponActorCoordinator.TryGetWeaponViewPort(ownerId, out var viewPort) ||
                 !_weaponActorCoordinator.TryGetWeaponViewModelPort(ownerId, out var viewModelPort)) {
                 return;
@@ -62,6 +83,12 @@ namespace SampleGame.Battle.Application {
             }
 
             viewModelPort.SetBodyActive(!state.IsDodging);
+            if (state.Beaming && _beamDistance > 0) {
+                _projectileViewPort.ShowBeam(ownerId, viewPort.BulletPrefab, _beamPath, _beamDistance, _targetId);
+            }
+            else {
+                _projectileViewPort.HideBeam(ownerId);
+            }
             if (state.IsDodging) {
                 return;
             }
@@ -78,6 +105,7 @@ namespace SampleGame.Battle.Application {
             if (state.Fired) {
                 var muzzle = viewPort.Fire();
                 var (ray, distance) = _weaponSensorGateway.GetShotPath(muzzle, aim, body);
+                distance = Mathf.Min(distance, weapon.Range);
                 if (distance > 0.0f) {
                     var projectile = _projectileViewPort.Play(viewPort.BulletPrefab, ray, distance);
                     _weaponSensorGateway.RegisterProjectile(projectile, weapon.BlastRadius);

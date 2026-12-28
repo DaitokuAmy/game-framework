@@ -14,6 +14,22 @@ namespace SampleGame.Battle.Application {
         IProjectileHandle Play(GameObject prefab, Ray ray, float distance);
 
         /// <summary>
+        /// 装備者の照射表示を開始または更新する
+        /// </summary>
+        /// <param name="ownerId">装備者 ID</param>
+        /// <param name="prefab">ビームの生成元</param>
+        /// <param name="path">銃口からの射線</param>
+        /// <param name="distance">終点までの距離</param>
+        /// <param name="targetId">接触中の敵の個体 ID</param>
+        void ShowBeam(string ownerId, GameObject prefab, Ray path, float distance, int? targetId);
+
+        /// <summary>
+        /// 装備者の照射表示を停止する
+        /// </summary>
+        /// <param name="ownerId">装備者 ID</param>
+        void HideBeam(string ownerId);
+
+        /// <summary>
         /// 飛行中の弾をすべて停止する
         /// </summary>
         void StopAll();

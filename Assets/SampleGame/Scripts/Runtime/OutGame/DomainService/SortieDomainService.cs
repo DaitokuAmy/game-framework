@@ -12,6 +12,8 @@ namespace SampleGame.OutGame.DomainService {
 
         /// <summary>出撃先として決定したミッションの ID</summary>
         public string SelectedMissionId => _modelStore.Sortie.SelectedMission?.Id;
+        /// <summary>兵科情報を閲覧している候補</summary>
+        public SortieRole? Candidate { get; private set; }
 
         /// <summary>
         /// OutGame のモデルストアを受け取る
@@ -20,6 +22,17 @@ namespace SampleGame.OutGame.DomainService {
         internal SortieDomainService(ModelStore modelStore) {
             _modelStore = modelStore;
         }
+
+        /// <summary>
+        /// 閲覧候補を記録する
+        /// </summary>
+        /// <param name="role">閲覧する兵科</param>
+        public void SelectRole(SortieRole role) => Candidate = role;
+
+        /// <summary>
+        /// 閲覧を終了する
+        /// </summary>
+        public void ClearRole() => Candidate = null;
 
         /// <summary>
         /// マスターから出撃準備で選択できるミッションを用意する

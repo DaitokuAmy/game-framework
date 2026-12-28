@@ -12,12 +12,18 @@
 | --- | --- |
 | Common | 下表の SampleGame 8 層。各 `.asmdef` と同じフォルダに共有実装を置く |
 | Main | Lifecycle、Presentation |
-| Game | Lifecycle |
+| Game | Core、Domain、DomainService、Application、Infrastructure、Lifecycle |
 | Introduction | Application、Lifecycle、Presentation、View |
 | OutGame | Domain、DomainService、Application、Infrastructure、Lifecycle、Presentation、View |
 | Battle | Domain、DomainService、Application、Infrastructure、Lifecycle、Presentation、View |
 
 例えば [Battle/Presentation](../../../../../Assets/SampleGame/Scripts/Runtime/Battle/Presentation/SampleGame.Presentation.asmref) と [OutGame/Presentation](../../../../../Assets/SampleGame/Scripts/Runtime/OutGame/Presentation/SampleGame.Presentation.asmref) は同じ `SampleGame.Presentation` を参照する。新しい機能に層を追加するときは、必要なフォルダに対応する `.asmref` を置く。機能間の共有が必要になったら、その責務を持つ `Common/<層>` を候補にする。
+
+## セッション間のサービス利用
+
+- Battle と OutGame は Game の子、Game は Main の子になる。子セッションは自分と親のコンテナに登録されたサービスを利用できる。
+- 子セッションは親のサービスやリポジトリの契約を使う。親が所有するモデルの取得や状態変更は、その親のサービスが担当する。
+- 保存リポジトリのように Game が所有するサービスは、利用先が Battle と OutGame にまたがる場合も `Game/<層>` に定義し、Game のコンテナに登録する。Common は特定のセッションが所有しない定義や実装に使う。
 
 ## コンパイル時の参照
 

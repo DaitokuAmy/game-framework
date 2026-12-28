@@ -12,7 +12,7 @@ namespace SampleGame.Battle.View {
         /// <summary>装甲と中継機の耐久</summary>
         IReadOnlyObservableProperty<(int Armor, int Maximum, int Integrity)> Health { get; }
         /// <summary>武器とパルスの使用状況</summary>
-        IReadOnlyObservableProperty<(string Name, int Ammo, int Capacity, float Reload, float Duration, float Pulse)> Weapon { get; }
+        IReadOnlyObservableProperty<(string Name, int Ammo, int Capacity, float Reload, float Duration, float Pulse, bool Laser, bool RequiresRelease)> Weapon { get; }
         /// <summary>指揮機の耐久率と危険範囲の警告</summary>
         IReadOnlyObservableProperty<(float CommanderHealth, bool Danger)> Warning { get; }
         /// <summary>確定した戦果。戦闘中は未設定</summary>

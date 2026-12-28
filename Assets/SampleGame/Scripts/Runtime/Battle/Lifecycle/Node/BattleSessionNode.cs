@@ -58,7 +58,7 @@ namespace SampleGame.Battle.Lifecycle {
             builder.Register<ICameraActorCoordinator, CameraActorCoordinator>(Lifetime.Scoped).WithParameter(LoadedScene);
             builder.Register<ModelStore>(Lifetime.Scoped);
             builder.Register<BattleDomainService>(Lifetime.Scoped);
-            builder.Register<DefenseDomainService>(Lifetime.Scoped);
+            builder.Register<BattleProgressDomainService>(Lifetime.Scoped);
             builder.Register<IProjectileViewPort, ProjectilePresenter>(Lifetime.Scoped);
             builder.Register<IRelayActorCoordinator, RelayActorCoordinator>(Lifetime.Scoped).WithParameter(LoadedScene);
             builder.Register<VfxManager>(resolver => {

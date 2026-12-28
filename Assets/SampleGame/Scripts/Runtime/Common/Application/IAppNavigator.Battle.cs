@@ -10,7 +10,7 @@ namespace SampleGame.Application {
         /// バトルへの遷移
         /// </summary>
         /// <param name="plan">確定した出撃条件</param>
-        UniTask TransitionToBattleAsync(SortiePlan plan);
+        UniTask<BattleEntryResult> TransitionToBattleAsync(SortiePlan plan);
         
         /// <summary>
         /// バトル中ポーズへの遷移

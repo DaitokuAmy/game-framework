@@ -7,8 +7,8 @@
 | 層 | 担当 |
 | --- | --- |
 | Core | 出撃時の値をまとめる SortiePlan と任務の定義。防衛戦の観測結果を公開する |
-| Domain | EnemyModel は個体の HP、移動と攻撃、WeaponModel は射撃と装填、PlayerModel は装甲、RelayModel は中継機の位置と耐久、DefenseModel はウェーブと戦果を管理する |
-| DomainService | ModelStore が AutoIdModelStorage で敵機を管理し、DefenseDomainService が接触通知の解決、出現と退場を進める |
+| Domain | EnemyModel は個体の HP、移動と攻撃、WeaponModel は射撃と装填、PlayerModel は装甲、RelayModel は中継機の位置と耐久、BattleProgressModel はウェーブと戦果を管理する |
+| DomainService | ModelStore が AutoIdModelStorage で敵機を管理し、BattleProgressDomainService が接触通知の解決、出現と退場を進める |
 | Application | SortieUseCase が選択を確定する。SessionUseCase が出撃準備と終了を担当する。BattleFlowUseCase は戦闘中の更新、ResultUseCase は決着後の処理を担当する。SessionUseCase と BattleFlowUseCase で共通する操作は EnemyActorProcessor と WeaponActorProcessor に置く |
 | Infrastructure | 入力と武器の接触をそれぞれの Gateway から UseCase に渡し、戦績は Repository から保存する |
 | Presentation / View | Presenter が表示に必要な値を渡す。プレイヤーとカメラは既存 Actor を使用する。敵機は個体ごとに Actor を生成し、機種ごとに Body を再利用する。HUD は [uGUI の Screen](../../../../art/direction/features/sample-game/art-direction-sample-game-ui-assets.md#防衛戦の-hud) として表示する |

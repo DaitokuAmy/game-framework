@@ -13,7 +13,7 @@ namespace SampleGame.Battle.Presentation {
     public sealed class HudViewModel : IHudViewModelPort, IHudViewModel {
         private readonly ObservableProperty<(string Rank, int Wave, float Countdown, int Remaining, int Kills, int Score)> _mission = new(default);
         private readonly ObservableProperty<(int Armor, int Maximum, int Integrity)> _health = new(default);
-        private readonly ObservableProperty<(string Name, int Ammo, int Capacity, float Reload, float Duration, float Pulse)> _weapon = new(default);
+        private readonly ObservableProperty<(string Name, int Ammo, int Capacity, float Reload, float Duration, float Pulse, bool Laser, bool RequiresRelease)> _weapon = new(default);
         private readonly ObservableProperty<(float CommanderHealth, bool Danger)> _warning = new(default);
         private readonly ObservableProperty<(bool Won, bool ArmorLost, string Rank, string Weapon, int Wave, int Kills, int Integrity, int Score)?> _result = new(default);
         private readonly ObservableProperty<float> _resultProgress = new(default);
@@ -26,7 +26,7 @@ namespace SampleGame.Battle.Presentation {
         /// <inheritdoc/>
         IReadOnlyObservableProperty<(int Armor, int Maximum, int Integrity)> IHudViewModel.Health => _health;
         /// <inheritdoc/>
-        IReadOnlyObservableProperty<(string Name, int Ammo, int Capacity, float Reload, float Duration, float Pulse)> IHudViewModel.Weapon => _weapon;
+        IReadOnlyObservableProperty<(string Name, int Ammo, int Capacity, float Reload, float Duration, float Pulse, bool Laser, bool RequiresRelease)> IHudViewModel.Weapon => _weapon;
         /// <inheritdoc/>
         IReadOnlyObservableProperty<(float CommanderHealth, bool Danger)> IHudViewModel.Warning => _warning;
         /// <inheritdoc/>
@@ -41,11 +41,14 @@ namespace SampleGame.Battle.Presentation {
         IReadOnlyObservableEvent IHudViewModel.HitEvent => _hitEvent;
 
         /// <inheritdoc/>
-        void IHudViewModelPort.SetBattle(IDefenseState state, Vector3 player, Vector3 direction) {
+        void IHudViewModelPort.SetBattle(IBattleState state, Vector3 player, Vector3 direction) {
             var weapon = state.Roster.Weapon;
             _mission.Value = (state.Plan.Rank, state.Wave, state.Countdown, state.Remaining, state.Kills, state.Score);
             _health.Value = (state.Armor, state.Roster.Loadout.Armor, state.Integrity);
-            _weapon.Value = (weapon.Name, state.Ammo, weapon.Magazine, state.Reload, weapon.ReloadDuration, state.Pulse);
+            var laser = state.Roster.Laser.HasValue;
+            var ammo = laser ? Mathf.FloorToInt(state.EnergyRatio * 100) : state.Ammo;
+            _weapon.Value = (weapon.Name, ammo, laser ? 100 : weapon.Magazine, state.Reload, weapon.ReloadDuration,
+                state.Pulse, laser, state.RequiresRelease);
             if (state.Hit) {
                 _hitEvent.Invoke();
             }
@@ -79,7 +82,7 @@ namespace SampleGame.Battle.Presentation {
         }
 
         /// <inheritdoc/>
-        void IHudViewModelPort.SetResult(IDefenseState state, float progress) {
+        void IHudViewModelPort.SetResult(IBattleState state, float progress) {
             _result.Value ??= (state.Won, state.Armor == 0, state.Plan.Rank, state.Roster.Weapon.Name, state.Wave, state.Kills, state.Integrity, state.Score);
             _resultProgress.Value = progress;
         }

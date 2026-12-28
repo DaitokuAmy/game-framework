@@ -124,6 +124,30 @@ namespace SampleGame.Battle.Infrastructure {
         }
 
         /// <inheritdoc/>
+        public (int? TargetId, float Distance) FindBeamTarget(Ray path, float range) {
+            int? targetId = null;
+            var nearest = range;
+            foreach (var receiver in _receivers.Values) {
+                var offset = receiver.Collider.Center - path.origin;
+                var depth = Vector3.Dot(offset, path.direction);
+                var radius = receiver.Collider.Radius;
+                var discriminant = radius * radius - (offset - depth * path.direction).sqrMagnitude;
+                if (discriminant < 0) {
+                    continue;
+                }
+
+                var halfChord = Mathf.Sqrt(discriminant);
+                var distance = Mathf.Max(0, depth - halfChord);
+                if (depth + halfChord >= 0 && distance < nearest) {
+                    nearest = distance;
+                    targetId = receiver.EnemyId;
+                }
+            }
+
+            return (targetId, nearest);
+        }
+
+        /// <inheritdoc/>
         public void RegisterProjectile(IProjectileHandle handle, float blastRadius) {
             var bullet = new Bullet { Start = handle.Position, Handle = handle, BlastRadius = blastRadius };
             bullet.HitId = _hitDetectionEngine.RegisterHit(bullet, customData: bullet);

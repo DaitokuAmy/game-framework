@@ -11,7 +11,7 @@ namespace SampleGame.OutGame.Application {
         /// 装備欄に表示する兵科を指定する
         /// </summary>
         /// <param name="role">選択中の兵科</param>
-        void SetRole(SortieRole role);
+        void SetRole(SortieRole? role);
 
         /// <summary>
         /// ミッション一覧と初期フォーカスを設定する

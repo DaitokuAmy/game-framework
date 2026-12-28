@@ -13,8 +13,6 @@ namespace SampleGame.Battle.Application {
     /// バトル開始時にミッションを解決し、ステージ、プレイヤー、カメラ、中継機を用意する
     /// </summary>
     public sealed class SessionUseCase : IDisposable {
-        /// <summary>バトル開始時に選択するプレイヤーマスターの ID</summary>
-        private const string BattlePlayerId = "player_001";
         /// <summary>プレイヤーのスポーン地点を示すステージ Locator キー</summary>
         private const string PlayerSpawnLocatorKey = "player_spawn";
         /// <summary>バトルで使用するカメラのアセットキー</summary>
@@ -24,6 +22,7 @@ namespace SampleGame.Battle.Application {
         private readonly WeaponActorProcessor _weaponActorProcessor;
         private readonly IWeaponActorCoordinator _weaponActorCoordinator;
         private readonly List<string> _registeredCueSheetKeys = new();
+        private string _battlePlayerId;
 
         [Inject]
         private IMasterRepository _masterRepository;
@@ -40,7 +39,7 @@ namespace SampleGame.Battle.Application {
         [Inject]
         private BattleDomainService _battleDomainService;
         [Inject]
-        private DefenseDomainService _defenseDomainService;
+        private BattleProgressDomainService _battleProgressDomainService;
         [Inject]
         private IActorAssetRepository _actorAssetRepository;
         [Inject]
@@ -93,9 +92,10 @@ namespace SampleGame.Battle.Application {
                 throw new InvalidOperationException($"ステージのアセットキーが設定されていません: {mission.BattleStageId}");
             }
 
-            var player = _masterRepository.FindBattlePlayer(BattlePlayerId);
+            _battlePlayerId = _masterRepository.FindBattleLoadout(plan.BattleLoadoutId).BattlePlayerId;
+            var player = _masterRepository.FindBattlePlayer(_battlePlayerId);
             if (player == null || string.IsNullOrWhiteSpace(player.AssetKey) || string.IsNullOrWhiteSpace(player.DataKey)) {
-                throw new InvalidOperationException($"プレイヤーのアセットキーまたはデータキーが設定されていません: {BattlePlayerId}");
+                throw new InvalidOperationException($"プレイヤーのアセットキーまたはデータキーが設定されていません: {_battlePlayerId}");
             }
 
             await _stageActorCoordinator.CreateAsync(stage.AssetKey, cancellationToken);
@@ -113,9 +113,9 @@ namespace SampleGame.Battle.Application {
 
             cameraViewPort.SetFollowTarget(playerViewPort.GetCameraTarget());
             _battleDomainService.InitializeBattle(mission, stage, player);
-            await PrepareDefenseAsync(plan, mission, playerViewPort, stageViewPort, cancellationToken);
+            await PrepareBattleProgressAsync(plan, mission, playerViewPort, stageViewPort, cancellationToken);
             cancellationToken.ThrowIfCancellationRequested();
-            var relay = _defenseDomainService.State.Relay;
+            var relay = _battleProgressDomainService.State.Relay;
             _relayActorCoordinator.Create(BattleActorIds.Relay, new UnityEngine.Vector3(relay.X, relay.Y, relay.Z));
         }
 
@@ -124,11 +124,11 @@ namespace SampleGame.Battle.Application {
         /// </summary>
         public void Activate() {
             _stageActorCoordinator.Activate();
-            if (_playerActorCoordinator.TryGetPlayerViewModelPort(BattlePlayerId, out var playerViewModelPort)) {
+            if (_playerActorCoordinator.TryGetPlayerViewModelPort(_battlePlayerId, out var playerViewModelPort)) {
                 playerViewModelPort.SetBodyActive(true);
             }
 
-            if (_playerActorCoordinator.TryGetPlayerViewPort(BattlePlayerId, out var playerViewPort)) {
+            if (_playerActorCoordinator.TryGetPlayerViewPort(_battlePlayerId, out var playerViewPort)) {
                 _playerContactSensorGateway.Enable(playerViewPort.GetBodyTransform());
             }
 
@@ -142,12 +142,12 @@ namespace SampleGame.Battle.Application {
         /// </summary>
         public void Deactivate() {
             _userInputGateway.Disable();
-            _weaponActorProcessor.Hide(BattlePlayerId);
+            _weaponActorProcessor.Hide(_battlePlayerId);
             _battleEffectViewPort.Clear();
             _enemyActorProcessor.Hide();
             _relayActorCoordinator.SetActive(BattleActorIds.Relay, false);
             _playerContactSensorGateway.Disable();
-            if (_playerActorCoordinator.TryGetPlayerViewModelPort(BattlePlayerId, out var playerViewModelPort)) {
+            if (_playerActorCoordinator.TryGetPlayerViewModelPort(_battlePlayerId, out var playerViewModelPort)) {
                 playerViewModelPort.SetBodyActive(false);
             }
 
@@ -160,8 +160,12 @@ namespace SampleGame.Battle.Application {
         public void Unload() {
             _relayActorCoordinator.Delete(BattleActorIds.Relay);
             _cameraActorCoordinator.Delete(BattleActorIds.Camera);
-            _weaponActorCoordinator.Delete(BattlePlayerId);
-            _playerActorCoordinator.Delete(BattlePlayerId);
+            if (_battlePlayerId != null) {
+                _weaponActorProcessor.Hide(_battlePlayerId);
+                _weaponActorCoordinator.Delete(_battlePlayerId);
+                _playerActorCoordinator.Delete(_battlePlayerId);
+                _battlePlayerId = null;
+            }
             _stageActorCoordinator.Delete();
             _battleDomainService.ClearBattle();
         }
@@ -201,21 +205,26 @@ namespace SampleGame.Battle.Application {
         /// <param name="player">装備するプレイヤー</param>
         /// <param name="stage">防衛地点と進入口を提供するステージ</param>
         /// <param name="cancellationToken">セッション終了時の取り消しトークン</param>
-        private async UniTask PrepareDefenseAsync(SortiePlan plan, IBattleMissionMaster mission, IPlayerActorViewPort player, IStageActorViewPort stage, CancellationToken cancellationToken) {
+        private async UniTask PrepareBattleProgressAsync(SortiePlan plan, IBattleMissionMaster mission, IPlayerActorViewPort player, IStageActorViewPort stage, CancellationToken cancellationToken) {
             var loadout = _masterRepository.FindBattleLoadout(plan.BattleLoadoutId) ?? throw new InvalidOperationException($"標準装備がありません: {plan.BattleLoadoutId}");
-            var weapon = _masterRepository.FindBattleWeapon(loadout.BattleWeaponId) ?? throw new InvalidOperationException($"主武器がありません。{loadout.BattleWeaponId}");
+            var weapon = plan.Weapon;
+            var definition = _masterRepository.FindBattleWeapon(plan.WeaponId);
+            if (weapon == null || definition == null || weapon.RoleId != loadout.Id || definition.RoleId != loadout.Id ||
+                weapon.IsLaser != definition.IsLaser || weapon.DataKey != definition.DataKey || weapon.AssetKey != definition.AssetKey) {
+                throw new InvalidOperationException($"兵科 {loadout.Id} に装備できない武器です。{plan.WeaponId}");
+            }
             var striker = GetEnemyMaster(mission.StrikerBattleEnemyId);
             var sniper = GetEnemyMaster(mission.SniperBattleEnemyId);
             var commander = GetEnemyMaster(mission.CommanderBattleEnemyId);
             await UniTask.WhenAll(
-                _weaponActorProcessor.EquipAsync(BattlePlayerId, weapon, player.GetBodyTransform(), cancellationToken),
+                _weaponActorProcessor.EquipAsync(_battlePlayerId, weapon, player.GetBodyTransform(), cancellationToken),
                 _enemyActorProcessor.PrepareAsync(_actorAssetRepository, striker, cancellationToken),
                 _enemyActorProcessor.PrepareAsync(_actorAssetRepository, sniper, cancellationToken),
                 _enemyActorProcessor.PrepareAsync(_actorAssetRepository, commander, cancellationToken));
             cancellationToken.ThrowIfCancellationRequested();
-            var roster = new DefenseRoster(loadout, weapon, striker, sniper, commander);
+            var roster = new BattleRoster(loadout, weapon, striker, sniper, commander, weapon.Laser);
             var approaches = new[] { ReadPosition("approach_front"), ReadPosition("approach_right"), ReadPosition("approach_left") };
-            _defenseDomainService.Start(plan, roster, ReadPosition("relay"), approaches);
+            _battleProgressDomainService.Start(plan, roster, ReadPosition("relay"), approaches);
 
             Position ReadPosition(string key) {
                 if (!stage.TryGetLocatorPose(key, out var pose)) {

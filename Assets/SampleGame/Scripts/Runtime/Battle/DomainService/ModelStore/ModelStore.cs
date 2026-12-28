@@ -25,7 +25,7 @@ namespace SampleGame.Battle.DomainService {
         /// <summary>防衛対象の中継機</summary>
         public RelayModel Relay { get; private set; }
         /// <summary>防衛戦の進行</summary>
-        public DefenseModel Defense { get; private set; }
+        public BattleProgressModel BattleProgress { get; private set; }
 
         /// <inheritdoc/>
         public void Dispose() {
@@ -67,12 +67,14 @@ namespace SampleGame.Battle.DomainService {
         /// <param name="roster">装備と敵編成</param>
         /// <param name="relay">防衛地点</param>
         /// <param name="approaches">敵の進入口の座標一覧</param>
-        public void CreateDefense(SortiePlan plan, DefenseRoster roster, Vector3 relay, Vector3[] approaches) {
+        public void CreateBattleProgress(SortiePlan plan, BattleRoster roster, Vector3 relay, Vector3[] approaches) {
             _enemyModelStorage.Clear();
-            Weapon = new WeaponModel(roster.Weapon);
+            Weapon = roster.Weapon is IBattleLaserMaster laser && roster.Laser is { } spec
+                ? new LaserModel(laser, spec)
+                : new MachineGunModel((IBattleMachineGunMaster)roster.Weapon);
             Player.RestoreArmor(roster.Loadout.Armor, roster.Loadout.Armor);
             Relay = new RelayModel(relay);
-            Defense = new DefenseModel(plan, roster, Mission.Master, Player, Weapon, Enemies, Relay, approaches);
+            BattleProgress = new BattleProgressModel(plan, roster, Mission.Master, Player, Weapon, Enemies, Relay, approaches);
         }
 
         /// <summary>
@@ -80,7 +82,7 @@ namespace SampleGame.Battle.DomainService {
         /// </summary>
         public void ClearBattle() {
             _enemyModelStorage.Clear();
-            (Mission, Stage, Player, Weapon, Relay, Defense) = (null, null, null, null, null, null);
+            (Mission, Stage, Player, Weapon, Relay, BattleProgress) = (null, null, null, null, null, null);
         }
     }
 }

@@ -1,0 +1,36 @@
+{
+  "schema": "battle-laser",
+  "records": [
+    {
+      "id": "0002",
+      "roleId": "0002",
+      "initiallyOwned": true,
+      "range": 55,
+      "name": "ARC LASER",
+      "assetKey": "wpn_0002_00",
+      "dataKey": "0002",
+      "powerBonuses": [
+        0,
+        10
+      ],
+      "capacityBonuses": [
+        0,
+        5
+      ],
+      "reloadBonuses": [
+        0,
+        0.1
+      ],
+      "rangeBonuses": [
+        0,
+        2
+      ],
+      "reloadDuration": 1.7,
+      "blastRadius": 0.0,
+      "capacity": 100,
+      "consumption": 25,
+      "damagePerSecond": 220,
+      "interval": 0.1
+    }
+  ]
+}

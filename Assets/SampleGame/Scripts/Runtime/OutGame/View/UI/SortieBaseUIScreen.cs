@@ -4,6 +4,7 @@ using R3;
 using SampleGameEngine;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace SampleGame.OutGame.View {
     /// <summary>
@@ -20,6 +21,10 @@ namespace SampleGame.OutGame.View {
         private TMP_Text _magazine;
         [SerializeField, Tooltip("威力")]
         private TMP_Text _power;
+        [SerializeField, Tooltip("確定兵科の全身像")]
+        private RawImage _character;
+        [SerializeField, Tooltip("兵科順の装備付き全身像")]
+        private Texture2D[] _previews;
         
         private readonly ObservableEvent _clickedBackButtonEvent = new();
 
@@ -36,15 +41,18 @@ namespace SampleGame.OutGame.View {
         /// <summary>
         /// 兵科選択によって切り替わる装備を表示する
         /// </summary>
+        /// <param name="role">確定兵科の表示キー</param>
         /// <param name="weapon">主兵装</param>
         /// <param name="armor">装甲</param>
-        /// <param name="magazine">装弾数</param>
-        /// <param name="power">威力</param>
-        public void ShowEquipment(string weapon, int armor, int magazine, int power) {
+        /// <param name="capacity">装弾数またはエネルギー容量の表示</param>
+        /// <param name="power">一発または一秒あたりの威力の表示</param>
+        public void ShowEquipment(SortieRoleKey? role, string weapon, int armor, string capacity, string power) {
+            _character.enabled = role.HasValue;
+            _character.texture = role.HasValue ? _previews[(int)role.Value] : null;
             _weapon.text = weapon;
-            _armor.text = $"ARMOR　{armor}";
-            _magazine.text = $"装弾数　{magazine}";
-            _power.text = $"威力　{power}";
+            _armor.text = role.HasValue ? $"ARMOR　{armor}" : string.Empty;
+            _magazine.text = capacity;
+            _power.text = power;
         }
 
         /// <inheritdoc/>

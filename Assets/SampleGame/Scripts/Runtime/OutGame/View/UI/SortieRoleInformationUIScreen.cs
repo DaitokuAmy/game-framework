@@ -49,11 +49,16 @@ namespace SampleGame.OutGame.View {
         private TextMeshProUGUI _description;
         [SerializeField, Tooltip("兵科情報を閉じるボタン")]
         private Button _closeButton;
+        [SerializeField, Tooltip("閲覧中の兵科を確定するボタン")]
+        private Button _confirmButton;
 
         private readonly ObservableEvent _closeEvent = new();
+        private readonly ObservableEvent _confirmEvent = new();
 
         /// <summary>兵科情報を閉じる操作の通知</summary>
         public IReadOnlyObservableEvent CloseEvent => _closeEvent;
+        /// <summary>兵科の確定要求</summary>
+        public IReadOnlyObservableEvent ConfirmEvent => _confirmEvent;
 
         /// <summary>兵科情報を表示する Canvas の描画順</summary>
         public int SortingOrder => GetComponent<Canvas>().sortingOrder;
@@ -71,9 +76,23 @@ namespace SampleGame.OutGame.View {
             _description.text = profile?.Description ?? string.Empty;
         }
 
+        /// <summary>
+        /// 保存中の操作を止め、失敗した場合は同じ兵科の再試行を案内する
+        /// </summary>
+        /// <param name="saving">保存処理中か</param>
+        /// <param name="message">確定状態または失敗理由</param>
+        /// <param name="valid">装備可能か</param>
+        public void SetSaveState(bool saving, string message, bool valid) {
+            _tagline.text = message;
+            _confirmButton.interactable = !saving && valid;
+            _closeButton.interactable = !saving;
+            DefaultFocus = valid ? _confirmButton : _closeButton;
+        }
+
         /// <inheritdoc/>
         protected override void ActivateInternal(IScope scope) {
             base.ActivateInternal(scope);
+            _confirmButton.OnClickAsObservable().TakeUntil(scope).Subscribe(_ => _confirmEvent.Invoke());
             _closeButton.OnClickAsObservable().TakeUntil(scope).Subscribe(_ => _closeEvent.Invoke());
         }
     }

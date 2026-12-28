@@ -3,6 +3,7 @@ using SampleGame.Battle.DomainService;
 using SampleGame.Core;
 using UnityEngine;
 using VContainer;
+using SampleGame.Game.Application;
 
 namespace SampleGame.Battle.Application {
     /// <summary>
@@ -13,9 +14,9 @@ namespace SampleGame.Battle.Application {
         private const float ResultDuration = 3.6f;
 
         [Inject]
-        private IDefenseRecordRepository _defenseRecordRepository;
+        private IBattleRecordRepository _battleRecordRepository;
         [Inject]
-        private DefenseDomainService _defenseDomainService;
+        private BattleProgressDomainService _battleProgressDomainService;
         [Inject]
         private BattleDomainService _battleDomainService;
         [Inject]
@@ -35,7 +36,7 @@ namespace SampleGame.Battle.Application {
         /// 決着した瞬間に一度だけ戦績と演出を反映する
         /// </summary>
         public void Start() {
-            var state = _defenseDomainService.State;
+            var state = _battleProgressDomainService.State;
             if (state?.Finished != true) {
                 return;
             }
@@ -48,7 +49,7 @@ namespace SampleGame.Battle.Application {
             _battleDomainService.SetPlayerMoveInput(System.Numerics.Vector2.Zero);
             player.SetMoveInput(Vector3.zero);
             player.ShowResult(state.Won);
-            _defenseRecordRepository.Record(state.Won, state.Kills, state.Score);
+            _battleRecordRepository.Record(state.Won, state.Kills, state.Score);
             _battleEffectViewPort.EndMusic(state.Won);
             if (!state.Won) {
                 var point = state.Integrity == 0 ? new Vector3(state.Relay.X, state.Relay.Y, state.Relay.Z) : player.GetBodyTransform().position;
@@ -63,13 +64,13 @@ namespace SampleGame.Battle.Application {
         /// </summary>
         /// <param name="seconds">経過秒数</param>
         public void Tick(float seconds) {
-            var state = _defenseDomainService.State;
-            if (state?.Finished != true || _defenseDomainService.ResultElapsed >= ResultDuration || seconds <= 0.0f) {
+            var state = _battleProgressDomainService.State;
+            if (state?.Finished != true || _battleProgressDomainService.ResultElapsed >= ResultDuration || seconds <= 0.0f) {
                 return;
             }
 
-            _defenseDomainService.TickResult(seconds);
-            PresentResult(state, Mathf.Clamp01(_defenseDomainService.ResultElapsed / ResultDuration));
+            _battleProgressDomainService.TickResult(seconds);
+            PresentResult(state, Mathf.Clamp01(_battleProgressDomainService.ResultElapsed / ResultDuration));
         }
 
         /// <summary>
@@ -77,7 +78,7 @@ namespace SampleGame.Battle.Application {
         /// </summary>
         /// <param name="state">確定した防衛結果</param>
         /// <param name="progress">演出の進行率</param>
-        private void PresentResult(IDefenseState state, float progress) {
+        private void PresentResult(IBattleState state, float progress) {
             if (_cameraActorCoordinator.TryGetCameraViewPort(BattleActorIds.Camera, out var camera)) {
                 var destroyedRelay = state.Integrity == 0 ? new Vector3(state.Relay.X, state.Relay.Y, state.Relay.Z) : (Vector3?)null;
                 camera.SetResultShot(state.Won, destroyedRelay, progress);

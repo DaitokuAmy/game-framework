@@ -23,9 +23,9 @@ namespace SampleGame.Infrastructure {
             /// <summary>装甲の上限</summary>
             [Tooltip("装甲の上限")]
             public int armor;
-            /// <summary>主武器の BattleWeapon ID</summary>
-            [Tooltip("主武器の BattleWeapon ID")]
-            public string battleWeaponId;
+            /// <summary>操作キャラクターの BattlePlayer ID</summary>
+            [Tooltip("操作キャラクターの BattlePlayer ID")]
+            public string battlePlayerId;
 
             /// <inheritdoc/>
             public string Id => id;
@@ -34,7 +34,7 @@ namespace SampleGame.Infrastructure {
             /// <inheritdoc/>
             public int Armor => armor;
             /// <inheritdoc/>
-            public string BattleWeaponId => battleWeaponId;
+            public string BattlePlayerId => battlePlayerId;
         }
 
         /// <summary>

@@ -44,7 +44,7 @@ namespace SampleGame.Battle.Application {
         /// </summary>
         /// <param name="state">防衛状況</param>
         /// <param name="player">プレイヤーの位置</param>
-        public void Present(IDefenseState state, Vector3 player) {
+        public void Present(IBattleState state, Vector3 player) {
             for (var i = 0; i < state.RemovedEnemyIds.Count; i++) {
                 var id = state.RemovedEnemyIds[i];
                 _weaponSensorGateway.UnregisterEnemy(id);

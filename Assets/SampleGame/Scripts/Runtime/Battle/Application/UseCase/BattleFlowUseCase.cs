@@ -12,7 +12,7 @@ namespace SampleGame.Battle.Application {
         private readonly WeaponActorProcessor _weaponActorProcessor;
 
         [Inject]
-        private DefenseDomainService _defenseDomainService;
+        private BattleProgressDomainService _battleProgressDomainService;
         [Inject]
         private BattleDomainService _battleDomainService;
         [Inject]
@@ -27,7 +27,7 @@ namespace SampleGame.Battle.Application {
         private IHudViewModelPort _hudViewModelPort;
 
         /// <summary>決着済みか</summary>
-        public bool Finished => _defenseDomainService.State?.Finished == true;
+        public bool Finished => _battleProgressDomainService.State?.Finished == true;
 
         /// <summary>
         /// 敵機と主武器の表示、接触判定に使う操作先を受け取る
@@ -47,6 +47,21 @@ namespace SampleGame.Battle.Application {
         /// <param name="seconds">経過秒数</param>
         /// <returns>この更新で決着した場合はtrue</returns>
         public bool Tick(float seconds) {
+            while (seconds > 0.1f) {
+                if (TickStep(0.1f)) {
+                    return true;
+                }
+                _battleProgressDomainService.ContinueWeaponInput();
+                seconds -= 0.1f;
+            }
+            return TickStep(seconds);
+        }
+
+        /// <summary>
+        /// 分割した時間内の射線判定、戦況と表示を同期する
+        /// </summary>
+        /// <param name="seconds">今回の更新秒数</param>
+        private bool TickStep(float seconds) {
             if (Finished) {
                 return false;
             }
@@ -59,10 +74,14 @@ namespace SampleGame.Battle.Application {
             var body = player.GetBodyTransform();
             var aim = camera.GetAimRay();
             player.SetAimDirection(aim.direction);
-            var previousArmor = _defenseDomainService.State.Armor;
-            var wasReloading = _defenseDomainService.State.Reload > 0.0f;
-            _defenseDomainService.Tick(Mathf.Min(seconds, 0.1f), Convert(body.position));
-            var state = _defenseDomainService.State;
+            var previousArmor = _battleProgressDomainService.State.Armor;
+            var wasReloading = _battleProgressDomainService.State.Reload > 0.0f;
+            var laser = _battleProgressDomainService.State.Roster.Laser;
+            var targetId = laser.HasValue
+                ? _weaponActorProcessor.FindBeamTarget(_battleDomainService.PlayerId, body, aim, laser.Value.Range)
+                : null;
+            _battleProgressDomainService.Tick(seconds, Convert(body.position), targetId);
+            var state = _battleProgressDomainService.State;
             if (state.Finished) {
                 _weaponActorProcessor.Hide(_battleDomainService.PlayerId);
                 _battleEffectViewPort.Clear();

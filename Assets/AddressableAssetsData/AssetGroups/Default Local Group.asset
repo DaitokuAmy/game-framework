@@ -15,30 +15,6 @@ MonoBehaviour:
   m_GroupName: Default Local Group
   m_GUID: 8def2611f049b7145a6b63603d6050eb
   m_SerializeEntries:
-  - m_GUID: 40b9acbc2ffa17c479c02756a1015810
-    m_Address: Assets/SampleGameAssets/Audio/SE/Battle/dat_aud_se_battle.asset
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-    m_FolderGuid:
-  - m_GUID: 8bed81a880c95bd4d97038569d9a60a7
-    m_Address: Assets/SampleGameAssets/Audio/Bgm/dat_aud_bgm_battle_relay.asset
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-    m_FolderGuid:
-  - m_GUID: cbba153aa41821a45b0750a0810655aa
-    m_Address: Assets/SampleGameAssets/Audio/dat_aud_conductor_settings.asset
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-    m_FolderGuid:
-  - m_GUID: 87b4ca695f6a4a6586ae1e7408bbadfb
-    m_Address: Assets/SampleGame/Gameplay/Config/dat_gameplay_battle_config.asset
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-    m_FolderGuid:
   - m_GUID: 044cccd760104c1eb3bd5358d3e57bfc
     m_Address: Assets/SampleGame/Gameplay/Table/dat_gameplay_battle_stage_table.gftable
     m_ReadOnly: 0
@@ -69,6 +45,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: 29598e8856080c49ce147a9d9d0acd8b
+    m_Address: Assets/SampleGame/Gameplay/Table/dat_gameplay_battle_machine_gun_table.gftable
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid:
   - m_GUID: 2bf4e2f706f7434aaed88698338ef939
     m_Address: Assets/SampleGame/UI/Resident/Prefabs/Screen/pfb_ui_resident_backdrop_screen.prefab
     m_ReadOnly: 0
@@ -81,18 +63,24 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
-  - m_GUID: 3901bc8b3d5a4ebc96124496c17aae2c
-    m_Address: Assets/SampleGame/Gameplay/Table/dat_gameplay_battle_weapon_table.gftable
-    m_ReadOnly: 0
-    m_SerializedLabels: []
-    FlaggedDuringContentUpdateRestriction: 0
-    m_FolderGuid:
   - m_GUID: 3dd321b39e7219a45bd8d7a201510125
     m_Address: Assets/SampleGame/UI/OutGame/Prefabs/Screen/pfb_ui_out_game_sortie_role_information_screen.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
-    m_FolderGuid: 
+    m_FolderGuid:
+  - m_GUID: 40b9acbc2ffa17c479c02756a1015810
+    m_Address: Assets/SampleGameAssets/Audio/SE/Battle/dat_aud_se_battle.asset
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid:
+  - m_GUID: 40ef193f9ace0a52c4dc750458bfe3a6
+    m_Address: Assets/SampleGame/Gameplay/Table/dat_gameplay_battle_laser_table.gftable
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid:
   - m_GUID: 422e8e61560fee74d92d5a06f96cea1f
     m_Address: Assets/SampleGame/UI/Resident/Prefabs/Screen/pfb_ui_resident_notification_screen.prefab
     m_ReadOnly: 0
@@ -125,6 +113,12 @@ MonoBehaviour:
     m_FolderGuid:
   - m_GUID: 63130eba35f969945ac8327de27981b7
     m_Address: Assets/SampleGame/UI/Introduction/Prefabs/Screen/pfb_ui_introduction_title_top_screen.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid:
+  - m_GUID: 64df33d8d56cac14db3c66f345d63698
+    m_Address: Assets/SampleGameAssets/Actor/Weapon/0002/Prefabs/pfb_act_wpn_0002_00.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -183,8 +177,26 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid:
+  - m_GUID: 87b4ca695f6a4a6586ae1e7408bbadfb
+    m_Address: Assets/SampleGame/Gameplay/Config/dat_gameplay_battle_config.asset
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid:
   - m_GUID: 8873d3521c9ad7042adbf857753801b8
     m_Address: Assets/SampleGameAssets/Actor/Enemy/0001/Prefabs/pfb_act_enm_0001_00.prefab
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid:
+  - m_GUID: 8bed81a880c95bd4d97038569d9a60a7
+    m_Address: Assets/SampleGameAssets/Audio/Bgm/dat_aud_bgm_battle_relay.asset
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid:
+  - m_GUID: 9221042b9bf023e47a4e982e432cf050
+    m_Address: Assets/SampleGameAssets/Actor/Character/0002/Prefabs/pfb_act_chr_0002_01.prefab
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
@@ -207,6 +219,12 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: a323af1e44dce944383ed5beaa1a4a1f
+    m_Address: Assets/SampleGameAssets/Actor/Weapon/0002/Data/dat_act_wpn_0002_battle.asset
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid:
   - m_GUID: a40c418c178a6274a892517f43100047
     m_Address: Assets/SampleGame/UI/OutGame/Prefabs/Screen/pfb_ui_out_game_sortie_difficulty_select_screen.prefab
     m_ReadOnly: 0
@@ -237,8 +255,20 @@ MonoBehaviour:
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0
     m_FolderGuid: 
+  - m_GUID: c670c01a7fdb31345a6838431752adfc
+    m_Address: Assets/SampleGameAssets/Actor/Character/0002/Data/dat_act_chr_0002_battle.asset
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid:
   - m_GUID: c6ff5a61c8fbd554d9a8c6f0b9d33d49
     m_Address: Assets/SampleGameAssets/Actor/Stage/0002/Data/dat_act_stg_0002_battle.asset
+    m_ReadOnly: 0
+    m_SerializedLabels: []
+    FlaggedDuringContentUpdateRestriction: 0
+    m_FolderGuid:
+  - m_GUID: cbba153aa41821a45b0750a0810655aa
+    m_Address: Assets/SampleGameAssets/Audio/dat_aud_conductor_settings.asset
     m_ReadOnly: 0
     m_SerializedLabels: []
     FlaggedDuringContentUpdateRestriction: 0

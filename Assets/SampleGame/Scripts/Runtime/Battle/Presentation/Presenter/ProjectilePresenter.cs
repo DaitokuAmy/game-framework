@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using GameFramework;
 using GameFramework.ProjectileSystem;
 using SampleGame.Battle.Application;
@@ -38,6 +39,35 @@ namespace SampleGame.Battle.Presentation {
             public void Stop(Vector3 point) => _handle.Stop(point);
         }
 
+        private sealed class BeamController : IBeamProjectileController {
+            public IBeamProjectile Beam;
+
+            /// <inheritdoc/>
+            public Vector3 HeadPosition { get; set; }
+            /// <inheritdoc/>
+            public Vector3 TailPosition { get; set; }
+            /// <inheritdoc/>
+            public Quaternion Rotation { get; set; }
+            /// <inheritdoc/>
+            public float Distance { get; set; }
+            /// <inheritdoc/>
+            public float Thickness => 1;
+            /// <inheritdoc/>
+            public bool IsSolid => true;
+            /// <inheritdoc/>
+            public bool IsHitting { get; set; }
+
+            /// <inheritdoc/>
+            public void Play() { }
+
+            /// <inheritdoc/>
+            public bool Tick(float deltaTime) => true;
+
+            /// <inheritdoc/>
+            public void Stop(Vector3? stopPosition) { }
+        }
+
+        private readonly Dictionary<string, BeamController> _beams = new();
         private readonly ProjectileManager _projectileManager = new();
 
         /// <summary>
@@ -56,9 +86,46 @@ namespace SampleGame.Battle.Presentation {
         }
 
         /// <inheritdoc/>
-        public void StopAll() => _projectileManager.StopAll(true);
+        public void ShowBeam(string ownerId, GameObject prefab, Ray path, float distance, int? targetId) {
+            if (!_beams.TryGetValue(ownerId, out var controller)) {
+                controller = new BeamController { Beam = UnityEngine.Object.Instantiate(prefab).GetComponent<IBeamProjectile>() };
+                _beams.Add(ownerId, controller);
+            }
+
+            controller.HeadPosition = path.GetPoint(distance);
+            controller.TailPosition = path.origin;
+            controller.Rotation = Quaternion.LookRotation(path.direction);
+            controller.Distance = distance;
+            controller.IsHitting = targetId.HasValue;
+            if (!controller.Beam.IsPlaying) {
+                controller.Beam.SetActive(true);
+                controller.Beam.Play(controller);
+            }
+            controller.Beam.Tick(Time.deltaTime);
+        }
 
         /// <inheritdoc/>
-        public void Dispose() => _projectileManager.Dispose();
+        public void HideBeam(string ownerId) {
+            if (_beams.TryGetValue(ownerId, out var controller) && controller.Beam.IsPlaying) {
+                controller.Beam.StopImmediate();
+                controller.Beam.SetActive(false);
+            }
+        }
+
+        /// <inheritdoc/>
+        public void StopAll() {
+            foreach (var controller in _beams.Values) {
+                controller.Beam.StopImmediate();
+                controller.Beam.Dispose();
+            }
+            _beams.Clear();
+            _projectileManager.StopAll(true);
+        }
+
+        /// <inheritdoc/>
+        public void Dispose() {
+            StopAll();
+            _projectileManager.Dispose();
+        }
     }
 }

@@ -4,6 +4,7 @@ using Cysharp.Threading.Tasks;
 using SampleGame.Application;
 using SampleGame.OutGame.DomainService;
 using VContainer;
+using SampleGame.Game.DomainService;
 
 namespace SampleGame.OutGame.Application {
     /// <summary>
@@ -13,7 +14,11 @@ namespace SampleGame.OutGame.Application {
         [Inject]
         private IMasterRepository _masterRepository;
         [Inject]
-        private IDefenseRecordRepository _recordRepository;
+        private LoadoutDomainService _loadout;
+        [Inject]
+        private LoadoutProcessor _processor;
+        [Inject]
+        private IDialogNavigator _dialogNavigator;
         [Inject]
         private SortieDomainService _sortieDomainService;
         [Inject]
@@ -25,7 +30,10 @@ namespace SampleGame.OutGame.Application {
         /// OutGame セッションで使うマスターを読み込む
         /// </summary>
         /// <param name="cancellationToken">ロードを中止するトークン</param>
-        public UniTask LoadAsync(CancellationToken cancellationToken) => _masterRepository.LoadAsync(cancellationToken);
+        public async UniTask LoadAsync(CancellationToken cancellationToken) {
+            await _masterRepository.LoadAsync(cancellationToken);
+            await _processor.RestoreAsync(_masterRepository, cancellationToken);
+        }
 
         /// <summary>
         /// 取得済みのマスターで OutGame のモデルを初期化する
@@ -35,11 +43,21 @@ namespace SampleGame.OutGame.Application {
 
             var missionMasters = _sortieDomainService.GetMissionMasters();
             var names = missionMasters.Select(master => master.Name).ToArray();
-            _sortieViewModelPort.SetRole(_recordRepository.Role);
+            _sortieViewModelPort.SetRole(_loadout.Confirmed);
             _sortieViewModelPort.SetMissionList(names, names.Length > 0 ? 0 : -1);
             if (names.Length == 0) {
                 _sortieViewModelPort.SetMissionPreview("ミッション選択", "選択できるミッションがありません。", null);
             }
+        }
+
+        /// <summary>
+        /// 復帰後の画面に兵装と再出撃の案内を表示する
+        /// </summary>
+        public void NotifyBattleLoadFailure() {
+            _sortieDomainService.ClearMissionSelection();
+            _sortieViewModelPort.SetRole(_loadout.Confirmed);
+            _dialogNavigator.ShowMessageDialogAsync("出撃できませんでした", "戦闘の読み込みに失敗しました。任務を選び直してください。",
+                decideText: "確認", cancelText: "戻る").Forget();
         }
 
         /// <summary>

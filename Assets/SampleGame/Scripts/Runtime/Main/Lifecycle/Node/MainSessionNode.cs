@@ -33,7 +33,6 @@ namespace SampleGame.Main.Lifecycle {
             base.Configure(builder);
             builder.Register<IAudioAssetRepository, AudioAssetRepository>(Lifetime.Singleton);
             builder.Register<AudioManager>(Lifetime.Singleton).AsSelf().As<ICueSheetRegistry>();
-            builder.Register<IDefenseRecordRepository, DefenseRecordRepository>(Lifetime.Singleton);
             builder.Register<UIScreenFocus>(Lifetime.Singleton);
             builder.Register<UIScreenManager>(Lifetime.Singleton);
             builder.Register<UIDialogManager>(Lifetime.Singleton);

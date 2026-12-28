@@ -10,7 +10,7 @@
 | --- | --- |
 | `LoadAsync` | 以前のモデルをクリアし、マスターをロードする。Mission の `BattleStageId` から Stage を、暫定の `player_001` から Player を解決する |
 | 同じロード処理内 | Stage を生成し、Stage の ViewPort から `player_spawn` の Pose を得る。そこに Player を生成し、Camera を生成する。Player の追従先を Camera の ViewPort に渡し、DomainService で Mission・Stage・Player のモデルを初期化する |
-| 防衛戦の準備 | `SessionUseCase.PrepareDefenseAsync` が標準装備 ID から武器を、任務の 3 種の敵機 ID から機種別の定義を取得する。`WeaponActorProcessor` が装備者 ID を指定して `WeaponActorCoordinator` に主武器の生成を依頼し、敵機は EnemyActorProcessor が機種ごとの Prefab を EnemyActorCoordinator に登録する。装備と敵編成は `DefenseRoster` にまとめて DomainService に渡す |
+| 防衛戦の準備 | `SessionUseCase.PrepareBattleProgressAsync` が標準装備 ID から武器を、任務の 3 種の敵機 ID から機種別の定義を取得する。`WeaponActorProcessor` が装備者 ID を指定して `WeaponActorCoordinator` に主武器の生成を依頼し、敵機は EnemyActorProcessor が機種ごとの Prefab を EnemyActorCoordinator に登録する。装備と敵編成は `BattleRoster` にまとめて DomainService に渡す |
 | `Activate` | Stage のシーンをアクティブにし、ViewModelPort で Player の Body を有効化する。接触の初回観測を済ませてからユーザー入力を開始する |
 | `Deactivate` | ユーザー入力、接触観測の順で止め、Player の Body を無効化し、以前のアクティブシーンを復元する |
 | `Unload` | 追従先を参照する Camera から Player、Stage の順に削除し、モデルをクリアする |
@@ -43,7 +43,7 @@
 
 | 操作 | 責務を持つクラス |
 | --- | --- |
-| 入力と射撃 | `UserInputGateway` が射撃、パルス、装填を `WeaponUseCase` に渡す。`DefenseDomainService` を介して `WeaponModel` に入力を記録する。Logic で一度だけ消費し、発射可否、弾数、装填を更新する。発射が成立したら `WeaponActorProcessor` がプレイヤーの加算モーションと武器の表示を指示する |
+| 入力と射撃 | `UserInputGateway` が射撃、パルス、装填を `WeaponUseCase` に渡す。`BattleProgressDomainService` を介して `WeaponModel` に入力を記録する。Logic で一度だけ消費し、発射可否、弾数、装填を更新する。発射が成立したら `WeaponActorProcessor` がプレイヤーの加算モーションと武器の表示を指示する |
 | 飛翔と命中 | `WeaponActorProcessor` が `WeaponSensorGateway` に射線を問い合わせ、`IProjectileViewPort.Play` の戻り値を Gateway に登録する。`ProjectilePresenter` が `ProjectileManager` を所有し、`IProjectileHandle` が弾の位置と停止操作を公開する |
 | 敵機 | `ModelStore` が `AutoIdModelStorage<EnemyModel>` で個体を生成・取得・削除する。`EnemyActorProcessor` は同じ個体 ID を使って Actor を作り、ViewPort から取得したルートを Gateway に登録する。`EnemyActorPresenter` が姿勢、被弾表示、着弾予告を更新する。被弾表示は敵機 Prefab の `MaterialSwapStateGimmick` が装甲を差し替える。退場時は受け判定を解除してから Body を返却する |
 | 中継機と演出 | `RelayActorCoordinator` が中継機の配置と解放、`RelayActorPresenter` が耐久表示と破壊演出を担当する。`BattleEffectPresenter` が爆発と戦闘音の再生を担当する |
@@ -51,9 +51,9 @@
 
 [SessionUseCase](../../../../../Assets/SampleGame/Scripts/Runtime/Battle/Application/UseCase/SessionUseCase.cs) と [BattleFlowUseCase](../../../../../Assets/SampleGame/Scripts/Runtime/Battle/Application/UseCase/BattleFlowUseCase.cs) は、それぞれのコンストラクタで [WeaponActorProcessor](../../../../../Assets/SampleGame/Scripts/Runtime/Battle/Application/Processor/WeaponActorProcessor.cs) と [EnemyActorProcessor](../../../../../Assets/SampleGame/Scripts/Runtime/Battle/Application/Processor/EnemyActorProcessor.cs) を生成する。武器の判定解除や敵の返却は決着時にも途中撤退時にも必要なため、同じ Processor の手順を使う。
 
-UseCase は処理の順序と依存先を示す。更新をまたぐゲームの状態は DomainService 経由で Model に保持する。例えば移動入力は PlayerModel が解除まで保持し、回避中に届いた武器入力は WeaponModel がその更新で破棄する。接触通知の待ち行列と決着後の経過時間は DefenseModel に置く。注入フィールドには `_weaponSensorGateway` や `_defenseDomainService` のように役割を含める。
+UseCase は処理の順序と依存先を示す。更新をまたぐゲームの状態は DomainService 経由で Model に保持する。例えば移動入力は PlayerModel が解除まで保持し、回避中に届いた武器入力は WeaponModel がその更新で破棄する。接触通知の待ち行列と決着後の経過時間は BattleProgressModel に置く。注入フィールドには `_weaponSensorGateway` や `_battleProgressDomainService` のように役割を含める。
 
-弾の移動区間と Prefab の `SphereReceiveCollider` の接触を `HitDetectionEngine` が検出する。Gateway は接触した個体 ID を `WeaponHitUseCase` に渡す。次の Logic で `DefenseDomainService` が ID から個体を引き、`EnemyModel` が HP を更新する。すでに退場した個体への通知は破棄する。`DefenseModel` はウェーブ、中継機の耐久、得点と勝敗を管理する。`IDefenseState` から参照する敵一覧はストアと共有するため、過去のスナップショットとして保持しない。
+弾の移動区間と Prefab の `SphereReceiveCollider` の接触を `HitDetectionEngine` が検出する。Gateway は接触した個体 ID を `WeaponHitUseCase` に渡す。次の Logic で `BattleProgressDomainService` が ID から個体を引き、`EnemyModel` が HP を更新する。すでに退場した個体への通知は破棄する。`BattleProgressModel` はウェーブ、中継機の耐久、得点と勝敗を管理する。`IBattleState` から参照する敵一覧はストアと共有するため、過去のスナップショットとして保持しない。
 
 ## 更新順を変更するとき
 

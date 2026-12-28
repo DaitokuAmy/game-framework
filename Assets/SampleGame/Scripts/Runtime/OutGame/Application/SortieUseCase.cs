@@ -5,6 +5,9 @@ using SampleGame.Core;
 using SampleGame.OutGame.DomainService;
 using SampleGameEngine;
 using VContainer;
+using SampleGame.Game.Application;
+using SampleGame.Game.Core;
+using SampleGame.Game.DomainService;
 
 namespace SampleGame.OutGame.Application {
     /// <summary>
@@ -22,25 +25,35 @@ namespace SampleGame.OutGame.Application {
         [Inject]
         private ISortieViewModelPort _viewModelPort;
         [Inject]
-        private IDefenseRecordRepository _recordRepository;
+        private IBattleRecordRepository _recordRepository;
         [Inject]
         private IMasterRepository _masterRepository;
+        [Inject]
+        private LoadoutDomainService _loadout;
+        [Inject]
+        private LoadoutProcessor _processor;
 
         private CancellationTokenSource _confirmation;
         private IBattleMissionMaster _previewMissionMaster;
         private int _previewVersion;
 
         /// <summary>情報を表示する兵科</summary>
-        public SortieRole SelectedRole => _recordRepository.Role;
+        public SortieRole SelectedRole => _domainService.Candidate ?? _loadout.Confirmed ?? SortieRole.Ranger;
+        /// <summary>保存に成功した兵科</summary>
+        public SortieRole? ConfirmedRole => _loadout.Confirmed;
+        /// <summary>初期保存が必要か</summary>
+        public bool Initial => _loadout.Initial;
+        /// <summary>保存中か</summary>
+        public bool Saving => _loadout.Saving;
 
         /// <summary>
         /// 兵科に設定された標準装備と主武器を取得する
         /// </summary>
         /// <param name="role">選択した兵科</param>
-        public (IBattleLoadoutMaster Loadout, IBattleWeaponMaster Weapon) GetEquipment(SortieRole role) {
+        public SortieEquipmentDto GetEquipment(SortieRole role) {
             var loadout = _masterRepository.FindBattleLoadout(role) ?? throw new System.InvalidOperationException($"標準装備がありません: {role}");
-            var weapon = _masterRepository.FindBattleWeapon(loadout.BattleWeaponId) ?? throw new System.InvalidOperationException($"主武器がありません: {loadout.BattleWeaponId}");
-            return (loadout, weapon);
+            var equipment = _loadout.ResolveEquipment(loadout.Id);
+            return new SortieEquipmentDto(loadout, equipment.Weapon);
         }
 
         /// <summary>
@@ -77,7 +90,7 @@ namespace SampleGame.OutGame.Application {
         /// ミッション選択を開く
         /// </summary>
         public void OpenMissionSelection() {
-            if (_appNavigator.IsTransitioning) {
+            if (_appNavigator.IsTransitioning || Saving || !ConfirmedRole.HasValue) {
                 return;
             }
 
@@ -94,25 +107,35 @@ namespace SampleGame.OutGame.Application {
         /// 兵科選択を開く
         /// </summary>
         public void OpenRoleSelection() {
-            if (_appNavigator.IsTransitioning) {
+            if (_appNavigator.IsTransitioning || Initial || Saving) {
                 return;
             }
 
+            _domainService.ClearRole();
             _appNavigator.TransitionToSortieRoleSelectAsync().Forget();
         }
 
         /// <summary>
-        /// 選択した兵科を確定する
+        /// 閲覧候補を記録して詳細を表示する
         /// </summary>
         /// <param name="role">決定した兵科</param>
-        public void ConfirmRole(SortieRole role) {
-            if (_appNavigator.IsTransitioning) {
+        public void SelectRole(SortieRole role) {
+            if (_appNavigator.IsTransitioning || Saving || Initial) {
                 return;
             }
 
-            _recordRepository.Role = role;
-            _viewModelPort.SetRole(role);
+            _domainService.SelectRole(role);
             _appNavigator.TransitionToSortieRoleInformationAsync().Forget();
+        }
+
+        /// <summary>
+        /// 初期確定または閲覧候補を保存する
+        /// </summary>
+        /// <param name="token">画面の有効期間</param>
+        public UniTask<SaveOutcome> ConfirmRoleAsync(CancellationToken token) {
+            var role = Initial ? SortieRole.Ranger : SelectedRole;
+            var loadout = _masterRepository.FindBattleLoadout(role);
+            return _processor.SaveAsync(loadout.Id, token);
         }
 
         /// <summary>
@@ -135,7 +158,7 @@ namespace SampleGame.OutGame.Application {
         /// </summary>
         /// <param name="difficulty">選択した難易度のインデックス</param>
         public void ConfirmDeparture(int difficulty) {
-            if (_appNavigator.IsTransitioning || _confirmation != null) {
+            if (_appNavigator.IsTransitioning || _confirmation != null || Saving || !ConfirmedRole.HasValue) {
                 return;
             }
 
@@ -149,6 +172,13 @@ namespace SampleGame.OutGame.Application {
         /// 出撃確認を開いている場合は取り消し、それ以外は出撃準備を一つ前の画面に戻す
         /// </summary>
         public void Back() {
+            if (Saving) {
+                return;
+            }
+            if (_domainService.Candidate.HasValue) {
+                _domainService.ClearRole();
+                _viewModelPort.SetRole(ConfirmedRole);
+            }
             if (_confirmation != null) {
                 _confirmation.Cancel();
                 return;
@@ -165,8 +195,10 @@ namespace SampleGame.OutGame.Application {
         /// <param name="missionId">出撃先のミッション ID</param>
         /// <param name="difficulty">選択した難易度</param>
         private async UniTaskVoid ConfirmDepartureAsync(string missionId, int difficulty) {
-            var (loadout, weapon) = GetEquipment(SelectedRole);
-            var plan = new SortiePlan(missionId, loadout.Id, difficulty);
+            var equipment = GetEquipment(ConfirmedRole.Value);
+            var loadout = equipment.Loadout;
+            var weapon = equipment.Weapon;
+            var plan = new SortiePlan(missionId, loadout.Id, difficulty, weapon);
             using var confirmation = new CancellationTokenSource();
             _confirmation = confirmation;
             bool isCanceled;
@@ -179,7 +211,9 @@ namespace SampleGame.OutGame.Application {
                 _confirmation = null;
             }
 
-            if (!isCanceled && confirmed && !confirmation.IsCancellationRequested) {
+            if (!isCanceled && confirmed && !confirmation.IsCancellationRequested && !Saving &&
+                ConfirmedRole == loadout.Role && _loadout.ResolveEquipment(loadout.Id).Weapon is { } current &&
+                current.Id == plan.WeaponId) {
                 await _appNavigator.TransitionToBattleAsync(plan);
             }
         }
