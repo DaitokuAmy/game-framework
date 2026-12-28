@@ -1,4 +1,7 @@
 name: 機能開発
+model_settings:
+  model: gpt-6.2-sol
+  model_reasoning_effort: low
 inputs:
   - 対象の PBI のパス
   - 成果物の対象名と機能名
@@ -56,6 +59,9 @@ steps:
       blocked: blocked
 
   specification_review:
+    model_settings:
+      model: gpt-6.3-astra
+      model_reasoning_effort: high
     agent: planning-specification-reviewer
     skills:
       - name: develop-design-review
@@ -68,6 +74,9 @@ steps:
       blocked: blocked
 
   product_scope:
+    model_settings:
+      model: gpt-6.3-astra
+      model_reasoning_effort: high
     agent: planning-product-owner
     skills: []
     task: レビュー済みの仕様が PBI の目的を満たすか確認し、今回の範囲と後回しにする項目を判断する。画面やユーザー操作の変更がある場合は UI 設計とレビューを必須とする。
@@ -90,6 +99,9 @@ steps:
       blocked: blocked
 
   wireframe_review:
+    model_settings:
+      model: gpt-6.3-astra
+      model_reasoning_effort: high
     agent: art-wireframe-reviewer
     skills:
       - name: art-wireframe-review
@@ -115,6 +127,9 @@ steps:
       blocked: blocked
 
   class_design_review:
+    model_settings:
+      model: gpt-6.3-astra
+      model_reasoning_effort: high
     agent: develop-design-reviewer
     skills:
       - name: develop-design-review
@@ -149,6 +164,9 @@ steps:
       blocked: blocked
 
   review:
+    model_settings:
+      model: gpt-6.3-astra
+      model_reasoning_effort: high
     agent: unity_reviewer
     skills:
       - name: code-review
@@ -182,6 +200,9 @@ steps:
       blocked: blocked
 
   product_acceptance:
+    model_settings:
+      model: gpt-6.3-astra
+      model_reasoning_effort: high
     agent: planning-product-owner
     skills: []
     task: QA 結果とレビュー判定を PBI の目的・必須の受け入れ条件に照合し、達成状況と後回しにした項目を確認する。未通過の必須工程があれば完了にしない。
@@ -199,6 +220,9 @@ end:
   blocked: 未解決の失敗、指摘、未確認事項、またはユーザーの判断が必要な内容と、再開する工程を記録する。
 
 retrospective:
+  model_settings:
+    model: gpt-6.3-astra
+    model_reasoning_effort: high
   run_after: [complete, blocked]
   agent: develop-retrospective-facilitator
   skills: []
