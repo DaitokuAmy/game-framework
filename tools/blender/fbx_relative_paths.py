@@ -3,7 +3,7 @@
 from contextlib import contextmanager
 import ntpath
 import posixpath
-from struct import pack
+from struct import pack, unpack
 
 from io_scene_fbx import data_types, encode_bin
 
@@ -88,13 +88,34 @@ def _clean_paths(root, output):
             _set_string(element, 4, relative)
 
 
+def _normalize_bone_scales(root):
+    """Snap unit-scale LimbNode transforms without changing authored scaling."""
+    unit_scale_tolerance = 1e-6
+    for model in _walk(root):
+        if model.id != b"Model" or len(model.props) < 3 or _string(model, 2) != b"LimbNode":
+            continue
+        properties = next((child for child in model.elems if child.id == b"Properties70"), None)
+        if properties is None:
+            continue
+        for prop in properties.elems:
+            if prop.id != b"P" or len(prop.props) != 7 or _string(prop, 0) != b"Lcl Scaling":
+                continue
+            if not all(kind == data_types.FLOAT64 for kind in prop.props_type[4:7]):
+                continue
+            scales = [unpack("<d", value)[0] for value in prop.props[4:7]]
+            if all(abs(value - 1.0) <= unit_scale_tolerance for value in scales):
+                prop.props[4:7] = [pack("<d", 1.0)] * 3
+
+
 @contextmanager
-def portable_fbx_paths(output):
-    """Normalize path fields in the tree immediately before Blender serializes it."""
+def portable_fbx_paths(output, *, normalize_bone_scales=False):
+    """Normalize export metadata immediately before Blender serializes the tree."""
     write_fbx = encode_bin.write
 
     def write_portable(filepath, root, version):
         _clean_paths(root, output)
+        if normalize_bone_scales:
+            _normalize_bone_scales(root)
         return write_fbx(filepath, root, version)
 
     encode_bin.write = write_portable

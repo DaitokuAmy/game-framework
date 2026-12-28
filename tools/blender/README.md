@@ -9,6 +9,8 @@
 
 ### リグ付きの Source を Game Asset に整理する
 
+複製先では `mixamorig:` を外し、末尾の `_End` を `End` に変換します。対応する頂点グループも同じ名前にし、変換で名前が重複する場合は保存前に停止します。[素体のボーン名](../../docs/art/asset-management/features/sample-game/art-asset-management-sample-game-characters.md#素体のボーン名)
+
 `prepare_skinned_game_asset.py` は、`Source` 配下の指定コレクションから、1つのメッシュと1つのアーマチュアを複製します。複製したメッシュのアーマチュアモディファイアを新しい骨格につなぎ、既存のウェイトを保持します。
 
 ```text

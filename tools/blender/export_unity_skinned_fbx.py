@@ -16,6 +16,10 @@ def parse_arguments():
     """Read export arguments after Blender's argument separator."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, help="Defaults to beside the source .blend.")
+    parser.add_argument(
+        "--axis-forward", choices=("Y", "-Y"), default="Y",
+        help="FBX forward axis. Match the character's existing Unity Avatar and equipment imports.",
+    )
     arguments = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     return parser.parse_args(arguments)
 
@@ -59,18 +63,18 @@ def select_game_asset(output):
     return mesh, rig
 
 
-def export_fbx(output):
+def export_fbx(output, *, axis_forward="Y"):
     """Write to a temporary file before replacing the destination."""
     with NamedTemporaryFile(suffix=".fbx", prefix=".export-skinned-", dir=output.parent, delete=False) as file:
         temporary = Path(file.name)
     try:
-        with portable_fbx_paths(output):
+        with portable_fbx_paths(output, normalize_bone_scales=True):
             result = bpy.ops.export_scene.fbx(
                 filepath=str(temporary),
                 use_selection=True,
                 object_types={"EMPTY", "MESH", "ARMATURE"},
                 # Keep the bind data in Blender axes and let Unity bake the axis conversion.
-                axis_forward="Y",
+                axis_forward=axis_forward,
                 axis_up="Z",
                 apply_unit_scale=True,
                 apply_scale_options="FBX_SCALE_ALL",
@@ -100,7 +104,7 @@ def main():
         raise ValueError("Specify an .fbx output path inside an existing directory.")
     mesh, rig = select_game_asset(output)
     mesh.data.calc_loop_triangles()
-    export_fbx(output)
+    export_fbx(output, axis_forward=args.axis_forward)
     print(json.dumps({
         "output": str(output),
         "triangles": len(mesh.data.loop_triangles),

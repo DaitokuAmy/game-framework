@@ -43,6 +43,31 @@ def copy_object(original, collection, name, parent):
     return result
 
 
+def game_bone_name(name):
+    """Use the character rig's PascalCase names for Mixamo bones."""
+    if not name.startswith("mixamorig:"):
+        return name
+    name = name.removeprefix("mixamorig:")
+    return name.removesuffix("_End") + "End" if name.endswith("_End") else name
+
+
+def normalize_bone_names(rig, mesh):
+    """Rename the copied bones and their weight groups without touching Source."""
+    names = {bone.name: game_bone_name(bone.name) for bone in rig.data.bones}
+    groups = [names.get(group.name, group.name) for group in mesh.vertex_groups]
+    for targets in (list(names.values()), groups):
+        if len(set(targets)) != len(targets) or "" in targets:
+            raise ValueError("Bone name normalization would create duplicate or empty names.")
+
+    for original, target in names.items():
+        if original != target:
+            rig.data.bones[original].name = target
+    # Blender may already have renamed groups bound to the armature.
+    for group, target in zip(mesh.vertex_groups, groups):
+        if group.name != target:
+            group.name = target
+
+
 def main():
     """Prepare a skinned asset for inspection in a separate Blender file."""
     args = parse_arguments()
@@ -103,6 +128,7 @@ def main():
     for modifier in mesh.modifiers:
         if modifier.type == "ARMATURE" and modifier.object == original_rig:
             modifier.object = rig
+    normalize_bone_names(rig, mesh)
 
     source.hide_viewport = True
     source.hide_render = True
