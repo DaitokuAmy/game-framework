@@ -68,6 +68,12 @@
       "status": "integrated",
       "assets": [
         {
+          "kind": "art",
+          "label": "機体の四面図",
+          "path": "art-source/sample-game/enemy/0001/turnaround",
+          "note": "共通機体の改修コンセプト。正面・右側面・背面・左側面を各1枚"
+        },
+        {
           "kind": "model",
           "label": "3D制作データ",
           "path": "art-source/sample-game/enemy/0001/blender",
@@ -85,12 +91,48 @@
       }
     },
     {
+      "category": "enemy",
+      "id": "0002",
+      "name": "防衛戦の指揮機",
+      "description": "最終波に登場する指揮機の専用機体。幅広の低い胴体と左右の大型推進ポッドで通常機と識別する",
+      "status": "in-progress",
+      "assets": [
+        {
+          "kind": "art",
+          "label": "指揮機の四面図",
+          "path": "art-source/sample-game/enemy/0002/turnaround",
+          "note": "専用モデルの制作コンセプト。正面・右側面・背面・左側面を各1枚"
+        }
+      ]
+    },
+    {
+      "category": "enemy",
+      "id": "0003",
+      "name": "クモ型地上機",
+      "description": "人間大の地上機。左右4本ずつの長い脚を折り曲げて関節を胴体より高く構え、正面に円形センサーを持つ",
+      "status": "in-progress",
+      "assets": [
+        {
+          "kind": "art",
+          "label": "クモ型地上機の四面図",
+          "path": "art-source/sample-game/enemy/0003/turnaround",
+          "note": "膝関節を胴体より上に置いた案。正面・右側面・背面・左側面を各1枚"
+        }
+      ]
+    },
+    {
       "category": "weapon",
       "id": "0001",
       "name": "共通ライフル",
       "description": "4種の主武器で共有する見た目。武器モデル、銃口位置を持つ Prefab、武器の ActorData と射撃シーケンスを管理",
       "status": "integrated",
       "assets": [
+        {
+          "kind": "art",
+          "label": "共通ライフルの四面図",
+          "path": "art-source/sample-game/weapon/0001/turnaround",
+          "note": "前端を細く絞ったライフル型マシンガンの改修案。正面・右側面・背面・左側面を各1枚"
+        },
         {
           "kind": "model",
           "label": "3D制作データ",
@@ -107,6 +149,36 @@
       "details": {
         "usage": "4種の主武器で共有"
       }
+    },
+    {
+      "category": "weapon",
+      "id": "0002",
+      "name": "レーザー武器",
+      "description": "青緑色に発光する前部エミッターと肩付け用のストックを備えた両手持ちのレーザー銃",
+      "status": "in-progress",
+      "assets": [
+        {
+          "kind": "art",
+          "label": "レーザー武器の四面図",
+          "path": "art-source/sample-game/weapon/0002/turnaround",
+          "note": "正面・右側面・背面・左側面を各1枚"
+        }
+      ]
+    },
+    {
+      "category": "weapon",
+      "id": "0003",
+      "name": "グレネードランチャー",
+      "description": "大型の前部カバーと箱型の弾倉を備えた携行武器",
+      "status": "in-progress",
+      "assets": [
+        {
+          "kind": "art",
+          "label": "グレネードランチャーの四面図",
+          "path": "art-source/sample-game/weapon/0003/turnaround",
+          "note": "正面・右側面・背面・左側面を各1枚"
+        }
+      ]
     },
     {
       "category": "mission-thumbnail",
