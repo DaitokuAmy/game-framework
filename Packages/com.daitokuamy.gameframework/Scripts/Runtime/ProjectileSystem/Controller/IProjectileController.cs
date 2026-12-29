@@ -14,6 +14,7 @@ namespace GameFramework.ProjectileSystem {
         /// 更新処理
         /// </summary>
         /// <param name="deltaTime">変位時間</param>
+        /// <returns>次の更新でも移動するなら true。false の更新で移動した区間も衝突判定の対象となる</returns>
         bool Tick(float deltaTime);
 
         /// <summary>

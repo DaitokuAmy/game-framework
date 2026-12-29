@@ -237,7 +237,7 @@ namespace GameFramework.ProjectileSystem {
                 var position = shape.position;
                 var index = (int)info.axisType;
                 scale[index] = distance / info.baseScale / transform.localScale.z;
-                position[index] = shape.scale[index] * info.basePosition;
+                position[index] = scale[index] * info.basePosition;
                 shape.scale = scale;
                 shape.position = position;
             }

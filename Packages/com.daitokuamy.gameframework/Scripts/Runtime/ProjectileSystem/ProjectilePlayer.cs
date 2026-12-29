@@ -126,9 +126,15 @@ namespace GameFramework.ProjectileSystem {
         /// </summary>
         internal abstract class PlayingInfo {
             public enum State {
+                /// <summary>再生開始前</summary>
                 Standby,
+                /// <summary>飛翔中</summary>
                 Started,
+                /// <summary>最終移動区間の衝突通知を受け付けている</summary>
+                PendingStop,
+                /// <summary>停止演出の再生中</summary>
                 Stopping,
+                /// <summary>停止完了</summary>
                 Stopped,
             }
 
@@ -210,8 +216,11 @@ namespace GameFramework.ProjectileSystem {
             /// </summary>
             public bool Tick() {
                 var deltaTime = LayeredTime?.DeltaTime ?? Time.deltaTime;
-                if (!ProjectileController.Tick(deltaTime)) {
+                if (CurrentState == State.PendingStop) {
                     Stop(null);
+                }
+                else if (!ProjectileController.Tick(deltaTime) && CurrentState == State.Started) {
+                    CurrentState = State.PendingStop;
                 }
 
                 return TickInternal(deltaTime);
@@ -232,7 +241,7 @@ namespace GameFramework.ProjectileSystem {
             /// 衝突処理
             /// </summary>
             public void Hit(RaycastHit hit) {
-                if (CurrentState != State.Started) {
+                if (CurrentState is not (State.Started or State.PendingStop)) {
                     return;
                 }
 

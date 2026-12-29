@@ -17,6 +17,7 @@ namespace GameFramework.Tests {
             public static int StartCount { get; set; }
             public static int TickCount { get; set; }
             public static int StopCount { get; set; }
+            public static int HitCount { get; set; }
             public static int ExitImmediateCount { get; set; }
 
             public IBulletProjectileController Controller { get; private set; }
@@ -48,6 +49,7 @@ namespace GameFramework.Tests {
 
             void IBulletProjectile.Tick(float deltaTime) {
                 TickCount++;
+                transform.position = Controller.Position;
             }
 
             void IBulletProjectile.Stop() {
@@ -65,6 +67,7 @@ namespace GameFramework.Tests {
             }
 
             void IBulletProjectile.OnHitCollision(RaycastHit hit) {
+                HitCount++;
             }
         }
 
@@ -155,6 +158,7 @@ namespace GameFramework.Tests {
             MockBulletProjectile.StartCount = 0;
             MockBulletProjectile.TickCount = 0;
             MockBulletProjectile.StopCount = 0;
+            MockBulletProjectile.HitCount = 0;
             MockBulletProjectile.ExitImmediateCount = 0;
 
             AutoEndingBulletProjectile.StartCount = 0;
@@ -251,6 +255,40 @@ namespace GameFramework.Tests {
             finally {
                 Object.DestroyImmediate(prefab);
             }
+        }
+
+        /// <summary>
+        /// 射程の最終区間では衝突通知を受け付け、次の更新の移動前に自然停止する
+        /// </summary>
+        /// <param name="hitOnLastSegment">最終移動区間の命中で明示的に停止するか</param>
+        [TestCase(false)]
+        [TestCase(true)]
+        public void RangeLimit_ShouldKeepLastMovementAvailableForHit(bool hitOnLastSegment) {
+            using var time = new LayeredTime(deltaTimeProvider: new FixedDeltaTimeProvider(60));
+            var trajectory = new ShotBulletProjectileController(Vector3.zero, Quaternion.identity, 120f, 0f, 0f, 3f, 0f);
+            using var handle = _manager.Play(_prefab, trajectory, Vector3.one, time);
+            InvokeLateUpdate(_manager);
+            InvokeLateUpdate(_manager);
+
+            var (ray, distance) = handle.GetCollisionRay();
+            Assert.That(ray.origin.z, Is.EqualTo(2f).Within(0.001f));
+            Assert.That(distance, Is.EqualTo(1f).Within(0.001f));
+            Assert.That(MockBulletProjectile.StopCount, Is.Zero);
+
+            if (hitOnLastSegment) {
+                var point = ray.GetPoint(0.5f);
+                handle.Hit(new RaycastHit { point = point });
+                handle.Stop(point);
+                Assert.That(MockBulletProjectile.HitCount, Is.EqualTo(1));
+                Assert.That(MockBulletProjectile.StopCount, Is.EqualTo(1));
+                Assert.That(trajectory.Position.z, Is.EqualTo(2.5f).Within(0.001f));
+            }
+
+            InvokeLateUpdate(_manager);
+
+            Assert.That(MockBulletProjectile.StopCount, Is.EqualTo(1));
+            Assert.That(trajectory.Position.z, Is.EqualTo(hitOnLastSegment ? 2.5f : 3f).Within(0.001f));
+            Assert.That(handle.GetCollisionRay().distance, Is.LessThanOrEqualTo(0.5f));
         }
 
         /// <summary>

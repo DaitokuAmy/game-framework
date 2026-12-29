@@ -42,7 +42,6 @@ namespace GameFramework.ProjectileSystem {
         private float _headDistance;
         private float _tailDistance;
         private Quaternion _tiltRotation;
-        private RaycastHit[] _raycastHits;
 
         /// <summary>先端座標</summary>
         public Vector3 HeadPosition { get; private set; }
@@ -81,8 +80,6 @@ namespace GameFramework.ProjectileSystem {
             _radius = radius;
             _maxDistance = maxDistance;
             _tilt = tilt;
-            
-            _raycastHits = new RaycastHit[1];
         }
 
         /// <summary>
@@ -121,7 +118,7 @@ namespace GameFramework.ProjectileSystem {
                 _tailDistance += _tailSpeed * deltaTime;
             }
             else {
-                _headDistance += _headSpeed * deltaTime;
+                _headDistance = Mathf.Min(_headDistance + _headSpeed * deltaTime, _maxDistance);
             }
 
             var point = CalcBeamPoint(_headDistance);
@@ -130,23 +127,24 @@ namespace GameFramework.ProjectileSystem {
             var end = _headDistance <= _tailDistance + float.Epsilon;
             
             // 当たり判定チェック
-            var hitCount = 0;
+            var hit = default(RaycastHit);
+            var isHitting = false;
             if (!end && vector.sqrMagnitude >= float.Epsilon) {
                 if (_radius > float.Epsilon) {
-                    hitCount = Physics.SphereCastNonAlloc(origin, _radius, vector.normalized, _raycastHits, vector.magnitude, _obstacleLayerMask);
+                    isHitting = Physics.SphereCast(origin, _radius, vector.normalized, out hit, vector.magnitude, _obstacleLayerMask);
                 }
                 else {
-                    hitCount = Physics.RaycastNonAlloc(origin, vector.normalized, _raycastHits, vector.magnitude, _obstacleLayerMask);
+                    isHitting = Physics.Raycast(origin, vector.normalized, out hit, vector.magnitude, _obstacleLayerMask);
                 }
             }
 
-            if (hitCount > 0) {
+            if (isHitting) {
                 // 距離の調整
-                _headDistance = _raycastHits[0].distance + _tailDistance;
+                _headDistance = hit.distance + _tailDistance;
             }
 
             // 衝突状態の更新
-            IsHitting = hitCount > 0 || end;
+            IsHitting = isHitting || end;
             
             // 最大距離の調整
             _headDistance = Mathf.Min(_headDistance, _maxDistance);
