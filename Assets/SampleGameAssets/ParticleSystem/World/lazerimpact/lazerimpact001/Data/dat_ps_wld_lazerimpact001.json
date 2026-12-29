@@ -1,0 +1,39 @@
+{
+  "simulationSpace": "Local",
+  "seed": 37,
+  "emissions": [
+    { "target": "flash", "count": 1 },
+    { "at": 0.016, "target": "spark", "count": 6 },
+    { "at": 0.045, "target": "spark", "count": 3 }
+  ],
+  "elements": {
+    "flash": {
+      "lifetime": { "mode": "finite", "duration": 0.16 },
+      "size": 0.72,
+      "render": { "mode": "Billboard", "material": "flash" },
+      "events": {
+        "onUpdate": [
+          { "op": "sizeOverLifetime", "keys": [{ "time": 0, "value": 0.76 }, { "time": 0.2, "value": 1 }, { "time": 1, "value": 0.68 }] },
+          { "op": "colorOverLifetime", "keys": [{ "time": 0, "value": [0.95, 1, 1, 1] }, { "time": 0.24, "value": [0.35, 0.86, 1, 0.72] }, { "time": 0.66, "value": [0.12, 0.42, 1, 0.17] }, { "time": 1, "value": [0.08, 0.28, 1, 0] }] }
+        ]
+      }
+    },
+    "spark": {
+      "lifetime": { "mode": "finite", "durationRange": [0.19, 0.31] },
+      "size": 0.06,
+      "render": { "mode": "Billboard", "material": "spark", "alignment": "Velocity", "width": 0.85, "length": 4.2 },
+      "events": {
+        "onSpawn": [
+          { "op": "setRadialVelocity", "speedRange": [1.35, 3.2] },
+          { "op": "setSizeRange", "range": [0.045, 0.085] }
+        ],
+        "onUpdate": [
+          { "op": "integrateVelocity" },
+          { "op": "limitSpeedOverLifetime", "keys": [{ "time": 0, "value": 3.2 }, { "time": 1, "value": 0.65 }] },
+          { "op": "sizeOverLifetime", "keys": [{ "time": 0, "value": 1 }, { "time": 0.45, "value": 0.72 }, { "time": 1, "value": 0.12 }] },
+          { "op": "colorOverLifetime", "keys": [{ "time": 0, "value": [0.76, 0.98, 1, 1] }, { "time": 0.45, "value": [0.22, 0.7, 1, 0.68] }, { "time": 1, "value": [0.14, 0.33, 1, 0] }] }
+        ]
+      }
+    }
+  }
+}

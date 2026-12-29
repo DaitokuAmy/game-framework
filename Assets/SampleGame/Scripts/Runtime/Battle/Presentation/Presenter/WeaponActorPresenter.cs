@@ -1,3 +1,4 @@
+using ActionSequencer;
 using GameFramework;
 using GameFramework.ActorSystem;
 using GameFramework.VfxSystem;
@@ -15,6 +16,7 @@ namespace SampleGame.Battle.Presentation {
         private readonly BattleWeaponActorView.IViewModel _viewModel;
         private readonly AudioManager _audioManager;
         private readonly VfxManager _vfxManager;
+        private bool _beaming;
 
         /// <inheritdoc/>
         public GameObject BulletPrefab => _view.BulletPrefab;
@@ -48,11 +50,34 @@ namespace SampleGame.Battle.Presentation {
         }
 
         /// <inheritdoc/>
+        public void SetBeamActive(bool active) {
+            if (_beaming == active) {
+                return;
+            }
+
+            _beaming = active;
+            if (active) {
+                _view.PlayBeamStart();
+            }
+            else {
+                _view.PlayBeamEnd();
+            }
+        }
+
+        /// <inheritdoc/>
         protected override void ActivateInternal(IScope scope) {
             _view.Bind(_viewModel, scope);
             _view.SequencePlayer
                 .BindSE(_audioManager, scope)
                 .BindBodyEffect(_view.Body, _vfxManager, scope);
+            var gimmicks = _view.Body.GetBodyComponent<GimmickComponent>();
+            _view.SequencePlayer.BindSignalEventHandler<BodyStateGimmickSingleEvent, BodyStateGimmickSingleEventHandler>(
+                handler => handler.Setup(gimmicks)).RegisterTo(scope);
+        }
+
+        /// <inheritdoc/>
+        protected override void DeactivateInternal() {
+            _beaming = false;
         }
     }
 }

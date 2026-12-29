@@ -66,7 +66,7 @@ GameSessionNode.Configure で共有 Store、Service、保存実装を一度登�
 | BattleProgressDomainService | void Tick(float seconds, System.Numerics.Vector3 playerPosition, int? targetId) | public | BattleFlowUseCase（Application） | 戦闘時間と接触を渡す。終了後は加算なし |
 | LaserModel | void Advance(double seconds, int? targetId, Action<int, int> applyDamage)、void Stop() | public（型は internal） | WeaponModel（Domain） | 完了間隔ごとに実体 ID と整数威力を通知。停止で連続記録を破棄 |
 | BattleProgressModel | void RecordBeamHit(int enemyId, int damage) | public | BattleProgressDomainService（DomainService）が登録するコールバック | 生存中の同一実体だけに適用。実弾の Power を重ねない |
-| IProjectileViewPort | void ShowBeam(string ownerId, Ray path, float distance, int? targetId)、void HideBeam(string ownerId) | public | WeaponActorProcessor（Application） | 所有者単位で開始・追従・停止。停止は繰り返し可 |
+| IProjectileViewPort | void ShowBeam(string ownerId, GameObject prefab, Ray path, float range)、void HideBeam(string ownerId) | public | WeaponActorProcessor（Application） | 所有者単位で開始・追従・停止。停止は繰り返し可 |
 | IHudViewModelPort | void SetBattle(IBattleState state, UnityEngine.Vector3 player, UnityEngine.Vector3 direction) | public | BattleFlowUseCase（Application） | state.WeaponStatus から全項目を差し替える |
 
 ### データの契約
@@ -126,7 +126,7 @@ GameSessionNode.Configure で共有 Store、Service、保存実装を一度登�
 2. BattleFlowUseCase → BattleProgressDomainService.Tick → WeaponModel.Tick。現行の 0.1 秒上限で時間を捨てず、長い戦闘フレームを分割し押下は最初だけ渡す。実弾は保持中に連射間隔ごとに一発消費し、既存の Fired → ProjectilePresenter.Play → WeaponHitUseCase の経路で一発の威力を適用。レーザーでは実弾を生成しない。
 3. レーザー保持中は外れても残量を消費。LaserModel.Advance に残量で照射できる時間までを渡す。標的変更、離脱、Stop で経過と回数をゼロにする。同一実体への連続時間が n × t に達するたび、floor(D × t × n) − floor(D × t × (n − 1)) を RecordBeamHit に渡す。整数時間単位に揃え境界を比較し、複数回分も順に処理。空と同時の最終回を含めてから停止し、自動装填に入る。余った時間は装填へ渡す。
 4. 両武器とも満タン未満でのみ手動装填でき、装填中は再装填・発射を無視。回避開始で攻撃停止、新規装填を禁止し既存装填は進める。手動・自動とも完了時に満タンへ戻す。レーザーは完了時に保持中なら解除を待ち、次の押下で再開。完了時に離していれば次の押下から使える。
-5. BattleFlowUseCase → WeaponActorProcessor.Present → ShowBeam で銃口と終点を更新。接触中だけ命中演出を出し、間隔未満ではダメージ表示を出さない。解除・回避・装填・終了は HideBeam。BeamProjectile の Play、Tick、StopImmediate で追従と停止を試し、継続表示に適さなければ同じ Port 内で専用表示に替える。衝突通知からの二重加算は禁止。
+5. BattleFlowUseCase → WeaponActorProcessor.Present → ShowBeam で銃口と射線を更新する。照射表示は ProjectileManager と標準の ParticleBeamProjectileController で再生する。Contact は敵の表示用 Collider や地形への接触中に再生する。解除・回避・装填・終了は HideBeam で再生ハンドルを解放する。ダメージは戦闘側で検出した敵 ID と既存のダメージ間隔で処理する。
 6. BattleFlowUseCase → IHudViewModelPort.SetBattle → HudViewModel → IHudViewModel → WeaponStatusUIView。残弾/容量（発）かエネルギー比率、別行に装填進行を描く。装填可能時だけ R/X、完了後の保持中だけ左クリック/RT の押し直しを案内。回避中は操作案内を隠し、終了時に再評価する。
 
 ### 撤収と再入場

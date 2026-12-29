@@ -1,9 +1,8 @@
-using SampleGame.Application;
 using SampleGame.Battle.DomainService;
 using SampleGame.Core;
+using SampleGame.Game.Application;
 using UnityEngine;
 using VContainer;
-using SampleGame.Game.Application;
 
 namespace SampleGame.Battle.Application {
     /// <summary>
@@ -15,6 +14,8 @@ namespace SampleGame.Battle.Application {
 
         [Inject]
         private IBattleRecordRepository _battleRecordRepository;
+        [Inject]
+        private IBattleConfigRepository _battleConfigRepository;
         [Inject]
         private BattleProgressDomainService _battleProgressDomainService;
         [Inject]
@@ -32,8 +33,10 @@ namespace SampleGame.Battle.Application {
         [Inject]
         private IUserInputGateway _userInputGateway;
 
+        private float _resultDelayRemaining;
+
         /// <summary>
-        /// 決着した瞬間に一度だけ戦績と演出を反映する
+        /// 決着時の表示と戦績を反映し、戦果演出までの待機を始める
         /// </summary>
         /// <param name="recordBattle">通常プレイの戦績として記録するか</param>
         public void Start(bool recordBattle) {
@@ -49,21 +52,22 @@ namespace SampleGame.Battle.Application {
 
             _battleDomainService.SetPlayerMoveInput(System.Numerics.Vector2.Zero);
             player.SetMoveInput(Vector3.zero);
-            player.ShowResult(state.Won);
             if (recordBattle) {
                 _battleRecordRepository.Record(state.Won, state.Kills, state.Score);
             }
-            _battleEffectViewPort.EndMusic(state.Won);
             if (!state.Won) {
                 var point = state.Integrity == 0 ? new Vector3(state.Relay.X, state.Relay.Y, state.Relay.Z) : player.GetBodyTransform().position;
                 _battleEffectViewPort.Explode(point + Vector3.up);
             }
 
-            PresentResult(state, 0.0f);
+            _resultDelayRemaining = _battleConfigRepository.Config.ResultDelaySeconds;
+            if (_resultDelayRemaining == 0.0f) {
+                StartPresentation(state);
+            }
         }
 
         /// <summary>
-        /// 戦果画面の演出時間を進める
+        /// 決着後の待ち時間と戦果演出を進める
         /// </summary>
         /// <param name="seconds">経過秒数</param>
         public void Tick(float seconds) {
@@ -72,8 +76,31 @@ namespace SampleGame.Battle.Application {
                 return;
             }
 
+            if (_resultDelayRemaining > 0.0f) {
+                var delayStep = Mathf.Min(seconds, _resultDelayRemaining);
+                _resultDelayRemaining -= delayStep;
+                if (_resultDelayRemaining > 0.0f) {
+                    return;
+                }
+
+                StartPresentation(state);
+                seconds -= delayStep;
+            }
+
             _battleProgressDomainService.TickResult(seconds);
             PresentResult(state, Mathf.Clamp01(_battleProgressDomainService.ResultElapsed / ResultDuration));
+        }
+
+        /// <summary>
+        /// 戦果演出を開始する
+        /// </summary>
+        /// <param name="state">確定した防衛結果</param>
+        private void StartPresentation(IBattleState state) {
+            if (_playerActorCoordinator.TryGetPlayerViewPort(_battleDomainService.PlayerId, out var player)) {
+                player.ShowResult(state.Won);
+            }
+            _battleEffectViewPort.EndMusic(state.Won);
+            PresentResult(state, 0.0f);
         }
 
         /// <summary>

@@ -25,3 +25,5 @@
 - [敵機](art-asset-management-sample-game-enemies.md)
 - [武器](art-asset-management-sample-game-weapons.md)
 - [ミッション用サムネイル](art-asset-management-sample-game-mission-thumbnails.md)
+
+ParticleSystem は、バトルで使う演出単位で登録する。台帳の4桁 ID は管理用で、既存 Prefab の命名に使う3桁 ID とは独立している。現行 Prefab を Unity の成果物として登録し、今後の作業は改修方針に記載する。

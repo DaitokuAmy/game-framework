@@ -27,5 +27,11 @@ namespace SampleGame.Battle.Application {
         /// 発射演出を開始し、弾の出発点となる銃口の位置を返す
         /// </summary>
         Vector3 Fire();
+
+        /// <summary>
+        /// 照射状態を反映し、照射の立ち上がりで演出を再生する
+        /// </summary>
+        /// <param name="active">照射中か</param>
+        void SetBeamActive(bool active);
     }
 }

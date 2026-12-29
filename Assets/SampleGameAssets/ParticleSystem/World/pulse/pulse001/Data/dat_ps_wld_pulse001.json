@@ -1,0 +1,162 @@
+{
+  "simulationSpace": "Local",
+  "seed": 69,
+  "emissions": [
+    {
+      "target": "front",
+      "count": 1
+    },
+    {
+      "target": "echo",
+      "count": 1,
+      "at": 0.07
+    }
+  ],
+  "elements": {
+    "front": {
+      "lifetime": {
+        "mode": "finite",
+        "duration": 0.39
+      },
+      "size": 1,
+      "render": {
+        "mode": "Mesh",
+        "material": "ring",
+        "mesh": "ground"
+      },
+      "events": {
+        "onSpawn": [],
+        "onUpdate": [
+          {
+            "op": "sizeOverLifetime",
+            "keys": [
+              {
+                "time": 0,
+                "value": 0.16
+              },
+              {
+                "time": 0.54,
+                "value": 0.84
+              },
+              {
+                "time": 0.82,
+                "value": 1
+              },
+              {
+                "time": 1,
+                "value": 1
+              }
+            ]
+          },
+          {
+            "op": "colorOverLifetime",
+            "keys": [
+              {
+                "time": 0,
+                "value": [
+                  0.51,
+                  0.95,
+                  1,
+                  0.88
+                ]
+              },
+              {
+                "time": 0.57,
+                "value": [
+                  0.2,
+                  0.81,
+                  1,
+                  0.94
+                ]
+              },
+              {
+                "time": 0.83,
+                "value": [
+                  0.1,
+                  0.65,
+                  1,
+                  0.76
+                ]
+              },
+              {
+                "time": 1,
+                "value": [
+                  0.06,
+                  0.4,
+                  1,
+                  0
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "echo": {
+      "lifetime": {
+        "mode": "finite",
+        "duration": 0.38
+      },
+      "size": 1,
+      "render": {
+        "mode": "Mesh",
+        "material": "ring",
+        "mesh": "ground"
+      },
+      "events": {
+        "onSpawn": [],
+        "onUpdate": [
+          {
+            "op": "sizeOverLifetime",
+            "keys": [
+              {
+                "time": 0,
+                "value": 0.18
+              },
+              {
+                "time": 0.55,
+                "value": 0.71
+              },
+              {
+                "time": 1,
+                "value": 0.92
+              }
+            ]
+          },
+          {
+            "op": "colorOverLifetime",
+            "keys": [
+              {
+                "time": 0,
+                "value": [
+                  0.22,
+                  0.66,
+                  1,
+                  0.32
+                ]
+              },
+              {
+                "time": 0.6,
+                "value": [
+                  0.08,
+                  0.48,
+                  1,
+                  0.48
+                ]
+              },
+              {
+                "time": 1,
+                "value": [
+                  0.04,
+                  0.23,
+                  1,
+                  0
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

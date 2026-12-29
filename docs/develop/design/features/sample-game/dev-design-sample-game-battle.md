@@ -57,7 +57,7 @@ PlayerModel は拘束中と起き上がり中を保持する。どちらも装�
 
 ## 防衛戦の進行
 
-[防衛戦のゲームデザイン](../../../../planning/game-design/features/sample-game/planning-game-design-sample-game-battle.md) と [防衛戦の実装設計](dev-design-sample-game-signal-break.md) を参照。BattleSessionNode が戦闘中に呼ぶ `BattleFlowUseCase.Tick` は、各処理をどの順番で進めるかを決める。操作対象ごとに ViewPort を設け、対応する Presenter と View に表示を任せる。銃口の発光は `BattleWeaponActorView` が射撃シーケンスから再生する。敵機の着弾予告は `EnemyActorPresenter` が [予告 Vfx Prefab](../../../../../Assets/SampleGameAssets/Vfx/Battle/pfb_vfx_battle_impact_warning.prefab) を再生し、予告終了や退場時にハンドルを解放する。中継機の信号と残骸は Relay Prefab の `BattleRelayDisplayGimmick` が ActorBody の後更新で描画する。
+[防衛戦のゲームデザイン](../../../../planning/game-design/features/sample-game/planning-game-design-sample-game-battle.md) と [防衛戦の実装設計](dev-design-sample-game-signal-break.md) を参照。BattleSessionNode が戦闘中に呼ぶ `BattleFlowUseCase.Tick` は、各処理をどの順番で進めるかを決める。操作対象ごとに ViewPort を設け、対応する Presenter と View に表示を任せる。銃口の発光は `BattleWeaponActorView` が射撃シーケンスから再生する。敵機の着弾予告は `EnemyActorPresenter` が [予告 Vfx Prefab](../../../../../Assets/SampleGameAssets/Vfx/Battle/Prefabs/pfb_vfx_battle_impact_warning.prefab) を再生し、予告終了や退場時にハンドルを解放する。中継機の信号と残骸は Relay Prefab の `BattleRelayDisplayGimmick` が ActorBody の後更新で描画する。
 
 | 操作 | 責務を持つクラス |
 | --- | --- |

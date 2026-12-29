@@ -11,13 +11,16 @@ namespace SampleGame.Battle.Presentation {
     /// 防衛戦で発射した弾を再生する
     /// </summary>
     public sealed class ProjectilePresenter : IProjectileViewPort, IDisposable {
+        /// <summary>実弾の初速</summary>
         private const float Speed = 95.0f;
+        /// <summary>照射を開始したときのビーム先端速度</summary>
+        private const float BeamSpeed = 1000.0f;
 
         /// <summary>
         /// プールへ返却した後も発射ごとの移動結果を保持する
         /// </summary>
         private sealed class ProjectileHandle : IProjectileHandle {
-            private readonly ShotBulletProjectileController _controller;
+            private readonly IBulletProjectileController _controller;
             private readonly ProjectilePlayer.Handle _handle;
 
             /// <inheritdoc/>
@@ -30,44 +33,23 @@ namespace SampleGame.Battle.Presentation {
             /// </summary>
             /// <param name="controller">発射ごとの弾道</param>
             /// <param name="handle">再生ハンドル</param>
-            public ProjectileHandle(ShotBulletProjectileController controller, ProjectilePlayer.Handle handle) {
+            public ProjectileHandle(IBulletProjectileController controller, ProjectilePlayer.Handle handle) {
                 _controller = controller;
                 _handle = handle;
             }
 
             /// <inheritdoc/>
-            public void Stop(Vector3 point) => _handle.Stop(point);
+            public void Hit(Vector3 point, Vector3 normal) {
+                if (normal.sqrMagnitude <= Mathf.Epsilon) {
+                    normal = _controller.Rotation * Vector3.back;
+                }
+
+                _handle.Hit(new RaycastHit { point = point, normal = normal });
+                _handle.Stop(point);
+            }
         }
 
-        private sealed class BeamController : IBeamProjectileController {
-            public IBeamProjectile Beam;
-
-            /// <inheritdoc/>
-            public Vector3 HeadPosition { get; set; }
-            /// <inheritdoc/>
-            public Vector3 TailPosition { get; set; }
-            /// <inheritdoc/>
-            public Quaternion Rotation { get; set; }
-            /// <inheritdoc/>
-            public float Distance { get; set; }
-            /// <inheritdoc/>
-            public float Thickness => 1;
-            /// <inheritdoc/>
-            public bool IsSolid => true;
-            /// <inheritdoc/>
-            public bool IsHitting { get; set; }
-
-            /// <inheritdoc/>
-            public void Play() { }
-
-            /// <inheritdoc/>
-            public bool Tick(float deltaTime) => true;
-
-            /// <inheritdoc/>
-            public void Stop(Vector3? stopPosition) { }
-        }
-
-        private readonly Dictionary<string, BeamController> _beams = new();
+        private readonly Dictionary<string, (Transform Origin, ProjectilePlayer.Handle Handle)> _beams = new();
         private readonly ProjectileManager _projectileManager = new();
 
         /// <summary>
@@ -86,37 +68,35 @@ namespace SampleGame.Battle.Presentation {
         }
 
         /// <inheritdoc/>
-        public void ShowBeam(string ownerId, GameObject prefab, Ray path, float distance, int? targetId) {
-            if (!_beams.TryGetValue(ownerId, out var controller)) {
-                controller = new BeamController { Beam = UnityEngine.Object.Instantiate(prefab).GetComponent<IBeamProjectile>() };
-                _beams.Add(ownerId, controller);
+        public void ShowBeam(string ownerId, GameObject prefab, Ray path, float range) {
+            var rotation = Quaternion.LookRotation(path.direction);
+            if (_beams.TryGetValue(ownerId, out var beam)) {
+                beam.Origin.SetPositionAndRotation(path.origin, rotation);
+                return;
             }
 
-            controller.HeadPosition = path.GetPoint(distance);
-            controller.TailPosition = path.origin;
-            controller.Rotation = Quaternion.LookRotation(path.direction);
-            controller.Distance = distance;
-            controller.IsHitting = targetId.HasValue;
-            if (!controller.Beam.IsPlaying) {
-                controller.Beam.SetActive(true);
-                controller.Beam.Play(controller);
-            }
-            controller.Beam.Tick(Time.deltaTime);
+            var origin = new GameObject("Beam Origin").transform;
+            origin.SetPositionAndRotation(path.origin, rotation);
+            var obstacleMask = LayerUtility.GetLayerMask(LayerType.Default, LayerType.Environment, LayerType.BeamTarget);
+            var controller = new ParticleBeamProjectileController(
+                origin, Vector3.zero, Quaternion.identity, BeamSpeed, BeamSpeed, obstacleMask, 0.0f, range, 0.0f);
+            var handle = _projectileManager.Play(prefab, controller, Vector3.one);
+            _beams.Add(ownerId, (origin, handle));
         }
 
         /// <inheritdoc/>
         public void HideBeam(string ownerId) {
-            if (_beams.TryGetValue(ownerId, out var controller) && controller.Beam.IsPlaying) {
-                controller.Beam.StopImmediate();
-                controller.Beam.SetActive(false);
+            if (_beams.Remove(ownerId, out var beam)) {
+                beam.Handle.Dispose();
+                UnityEngine.Object.Destroy(beam.Origin.gameObject);
             }
         }
 
         /// <inheritdoc/>
         public void StopAll() {
-            foreach (var controller in _beams.Values) {
-                controller.Beam.StopImmediate();
-                controller.Beam.Dispose();
+            foreach (var beam in _beams.Values) {
+                beam.Handle.Dispose();
+                UnityEngine.Object.Destroy(beam.Origin.gameObject);
             }
             _beams.Clear();
             _projectileManager.StopAll(true);

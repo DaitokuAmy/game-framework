@@ -13,8 +13,7 @@ namespace SampleGame.Battle.Application {
         private readonly IWeaponSensorGateway _weaponSensorGateway;
         private readonly IProjectileViewPort _projectileViewPort;
         private Ray _beamPath;
-        private float _beamDistance;
-        private int? _targetId;
+        private float _beamRange;
 
         /// <summary>
         /// 主武器、判定、飛翔体の操作先を受け取る
@@ -52,14 +51,15 @@ namespace SampleGame.Battle.Application {
         /// <param name="aim">照準</param>
         /// <param name="range">武器の射程</param>
         public int? FindBeamTarget(string ownerId, Transform owner, Ray aim, float range) {
-            _targetId = null;
-            _beamDistance = 0;
+            _beamRange = 0.0f;
             if (_weaponActorCoordinator.TryGetWeaponViewPort(ownerId, out var viewPort)) {
-                var (path, distance) = _weaponSensorGateway.GetShotPath(viewPort.Muzzle, aim, owner);
+                var (path, distance, _) = _weaponSensorGateway.GetShotPath(viewPort.Muzzle, aim, owner);
                 _beamPath = path;
-                (_targetId, _beamDistance) = _weaponSensorGateway.FindBeamTarget(path, Mathf.Min(distance, range));
+                _beamRange = distance > 0.0f ? range : 0.0f;
+                return _weaponSensorGateway.FindBeamTarget(path, Mathf.Min(distance, range)).TargetId;
             }
-            return _targetId;
+
+            return null;
         }
 
         /// <summary>
@@ -83,13 +83,14 @@ namespace SampleGame.Battle.Application {
             }
 
             viewModelPort.SetBodyActive(!state.IsDodging);
-            if (state.Beaming && _beamDistance > 0) {
-                _projectileViewPort.ShowBeam(ownerId, viewPort.BulletPrefab, _beamPath, _beamDistance, _targetId);
+            if (state.Beaming && _beamRange > 0) {
+                _projectileViewPort.ShowBeam(ownerId, viewPort.BulletPrefab, _beamPath, _beamRange);
             }
             else {
                 _projectileViewPort.HideBeam(ownerId);
             }
             if (state.IsDodging) {
+                viewPort.SetBeamActive(false);
                 return;
             }
 
@@ -102,13 +103,15 @@ namespace SampleGame.Battle.Application {
             }
 
             viewPort.SetAim(aim.direction, state.Reload / weapon.ReloadDuration);
+            viewPort.SetBeamActive(state.Beaming);
             if (state.Fired) {
                 var muzzle = viewPort.Fire();
-                var (ray, distance) = _weaponSensorGateway.GetShotPath(muzzle, aim, body);
+                var (ray, distance, obstacle) = _weaponSensorGateway.GetShotPath(muzzle, aim, body);
                 distance = Mathf.Min(distance, weapon.Range);
                 if (distance > 0.0f) {
                     var projectile = _projectileViewPort.Play(viewPort.BulletPrefab, ray, distance);
-                    _weaponSensorGateway.RegisterProjectile(projectile, weapon.BlastRadius);
+                    var reachableObstacle = obstacle is RaycastHit hit && hit.distance <= distance ? hit : (RaycastHit?)null;
+                    _weaponSensorGateway.RegisterProjectile(projectile, weapon.BlastRadius, reachableObstacle);
                 }
             }
 
@@ -124,6 +127,10 @@ namespace SampleGame.Battle.Application {
         public void Hide(string ownerId) {
             _weaponSensorGateway.ClearAttacks();
             _projectileViewPort.StopAll();
+            if (ownerId != null && _weaponActorCoordinator.TryGetWeaponViewPort(ownerId, out var viewPort)) {
+                viewPort.SetBeamActive(false);
+            }
+
             if (ownerId != null && _weaponActorCoordinator.TryGetWeaponViewModelPort(ownerId, out var viewModelPort)) {
                 viewModelPort.SetBodyActive(false);
             }

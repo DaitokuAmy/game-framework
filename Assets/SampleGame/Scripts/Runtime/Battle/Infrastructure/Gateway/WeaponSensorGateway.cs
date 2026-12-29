@@ -12,6 +12,8 @@ namespace SampleGame.Battle.Infrastructure {
     /// </summary>
     public sealed class WeaponSensorGateway : IWeaponSensorGateway, IDisposable {
         private const float Range = 80.0f;
+        /// <summary>遮蔽物への到達判定で許容する距離誤差の二乗</summary>
+        private const float ObstacleArrivalToleranceSquared = 0.000001f;
 
         /// <summary>
         /// 直前の位置から現在位置までの弾道と、この区間で最初に接触した機体
@@ -20,9 +22,11 @@ namespace SampleGame.Battle.Infrastructure {
             public IProjectileHandle Handle;
             public int HitId;
             public float BlastRadius;
+            public RaycastHit? Obstacle;
             public int? EnemyId;
             public float Distance = float.PositiveInfinity;
             public Vector3 Point;
+            public Vector3 Normal;
 
             /// <inheritdoc/>
             public Vector3 Start { get; set; }
@@ -66,6 +70,7 @@ namespace SampleGame.Battle.Infrastructure {
                     bullet.Distance = distance;
                     bullet.EnemyId = EnemyId;
                     bullet.Point = evt.ContactPoint;
+                    bullet.Normal = evt.ContactNormal;
                 }
             }
 
@@ -116,11 +121,13 @@ namespace SampleGame.Battle.Infrastructure {
         }
 
         /// <inheritdoc/>
-        public (Ray Ray, float Distance) GetShotPath(Vector3 muzzle, Ray aim, Transform owner) {
+        public (Ray Ray, float Distance, RaycastHit? Obstacle) GetShotPath(Vector3 muzzle, Ray aim, Transform owner) {
             var target = FindAimPoint(aim, owner);
             var ray = new Ray(muzzle, target - muzzle);
-            var distance = Vector3.Dot(ray.direction, aim.direction) > 0.0f ? MeasureRange(ray, owner) : 0.0f;
-            return (ray, distance);
+            var (distance, obstacle) = Vector3.Dot(ray.direction, aim.direction) > 0.0f
+                ? MeasureRange(ray, owner)
+                : (0.0f, null);
+            return (ray, distance, obstacle);
         }
 
         /// <inheritdoc/>
@@ -148,8 +155,8 @@ namespace SampleGame.Battle.Infrastructure {
         }
 
         /// <inheritdoc/>
-        public void RegisterProjectile(IProjectileHandle handle, float blastRadius) {
-            var bullet = new Bullet { Start = handle.Position, Handle = handle, BlastRadius = blastRadius };
+        public void RegisterProjectile(IProjectileHandle handle, float blastRadius, RaycastHit? obstacle) {
+            var bullet = new Bullet { Start = handle.Position, Handle = handle, BlastRadius = blastRadius, Obstacle = obstacle };
             bullet.HitId = _hitDetectionEngine.RegisterHit(bullet, customData: bullet);
             _bullets.Add(bullet);
         }
@@ -188,7 +195,7 @@ namespace SampleGame.Battle.Infrastructure {
         /// <param name="aim">照準</param>
         /// <param name="owner">発射元</param>
         private Vector3 FindAimPoint(Ray aim, Transform owner) {
-            var range = MeasureRange(aim, owner);
+            var (range, _) = MeasureRange(aim, owner);
             var target = aim.GetPoint(range);
             var best = float.PositiveInfinity;
             foreach (var receiver in _receivers.Values) {
@@ -213,16 +220,19 @@ namespace SampleGame.Battle.Infrastructure {
         /// </summary>
         /// <param name="ray">照準または銃口からの射線</param>
         /// <param name="owner">発射元</param>
-        private float MeasureRange(Ray ray, Transform owner) {
+        private (float Distance, RaycastHit? Obstacle) MeasureRange(Ray ray, Transform owner) {
             var nearest = Range;
-            var count = Physics.RaycastNonAlloc(ray, _hits, nearest, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            RaycastHit? obstacle = null;
+            var layers = Physics.DefaultRaycastLayers & ~(1 << LayerUtility.GetLayer(LayerType.BeamTarget));
+            var count = Physics.RaycastNonAlloc(ray, _hits, nearest, layers, QueryTriggerInteraction.Ignore);
             for (var i = 0; i < count; i++) {
                 var hit = _hits[i];
                 if (hit.distance < nearest && !hit.collider.transform.IsChildOf(owner)) {
                     nearest = hit.distance;
+                    obstacle = hit;
                 }
             }
-            return nearest;
+            return (nearest, obstacle);
         }
 
         /// <summary>
@@ -237,7 +247,10 @@ namespace SampleGame.Battle.Infrastructure {
             ClearBlasts();
             for (var i = _bullets.Count - 1; i >= 0; i--) {
                 var bullet = _bullets[i];
-                if (!bullet.EnemyId.HasValue && !bullet.Handle.IsDone) {
+                var obstacle = bullet.Obstacle;
+                var reachedObstacle = obstacle.HasValue &&
+                    (bullet.End - obstacle.Value.point).sqrMagnitude <= ObstacleArrivalToleranceSquared;
+                if (!bullet.EnemyId.HasValue && !reachedObstacle && !bullet.Handle.IsDone) {
                     bullet.Start = bullet.End;
                     continue;
                 }
@@ -245,10 +258,15 @@ namespace SampleGame.Battle.Infrastructure {
                 _hitDetectionEngine.UnregisterHit(bullet.HitId);
                 _bullets.RemoveAt(i);
                 if (bullet.EnemyId is not int enemyId) {
+                    if (reachedObstacle) {
+                        var hit = obstacle.Value;
+                        bullet.Handle.Hit(hit.point, hit.normal);
+                    }
+
                     continue;
                 }
 
-                var radius = _weaponHitUseCase.OnProjectileHit(bullet.Handle, enemyId, bullet.Point, bullet.BlastRadius);
+                var radius = _weaponHitUseCase.OnProjectileHit(bullet.Handle, enemyId, bullet.Point, bullet.Normal, bullet.BlastRadius);
                 if (radius > 0.0f) {
                     RegisterBlast(bullet.Point, radius, false);
                 }

@@ -14,4 +14,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: SampleGameEngine::SampleGameEngine.BattleWeaponActorData
   _gripOffset: {x: 0, y: 0, z: 0}
   _bulletPrefab: {fileID: 1068142218427537299, guid: 9dd1418ae49020d42a63e9b96c9baaf6, type: 3}
-  _shotSequence: {fileID: 11400000, guid: df50723bb7abea0439588435961336f5, type: 2}
+  _shotSequence: {fileID: 0}
+  _beamStartSequence: {fileID: 11400000, guid: 2861fd044c9b49343acef3d3ebfc051f, type: 2}
+  _beamEndSequence: {fileID: 11400000, guid: 81614066242e09547afbae1d430a3e72, type: 2}

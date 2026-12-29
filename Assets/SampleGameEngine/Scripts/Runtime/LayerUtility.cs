@@ -16,6 +16,7 @@ namespace SampleGameEngine {
         Cutscene,
         Environment,
         Vfx,
+        BeamTarget,
     }
     
     /// <summary>

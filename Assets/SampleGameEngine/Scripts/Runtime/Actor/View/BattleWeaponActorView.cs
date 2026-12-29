@@ -21,6 +21,7 @@ namespace SampleGameEngine {
         private readonly SequencePlayer _sequencePlayer = new();
 
         private AttachmentComponent _attachmentComponent;
+        private BeamEmissionGimmick _beamEmission;
         private SequenceHandle _shotSequenceHandle;
         private Transform _owner;
         private Transform _weaponRoot;
@@ -89,14 +90,30 @@ namespace SampleGameEngine {
         /// 銃口を基準に発射演出を開始する
         /// </summary>
         public void PlayShot() {
-            _shotSequenceHandle.Stop();
-            _shotSequenceHandle = _sequencePlayer.Play(_data.ShotSequence);
-            _sequencePlayer.Update(0.0f);
+            PlayFireSequence(_data.ShotSequence);
+        }
+
+        /// <summary>
+        /// レーザーの照射開始演出を再生する
+        /// </summary>
+        public void PlayBeamStart() {
+            PlayFireSequence(_data.BeamStartSequence);
+        }
+
+        /// <summary>
+        /// 照射開始の予約を取り消し、照射終了演出を再生する
+        /// </summary>
+        public void PlayBeamEnd() {
+            PlayFireSequence(_data.BeamEndSequence);
+            if (_data.BeamEndSequence == null) {
+                _beamEmission?.Change(BeamEmissionGimmick.IdleState);
+            }
         }
 
         /// <inheritdoc/>
         protected override void AttachInternal() {
             _muzzle = Body.Locators["muzzle"];
+            _beamEmission = Body.GetComponentInChildren<BeamEmissionGimmick>(true);
             _attachmentComponent = Body.GetBodyComponent<AttachmentComponent>();
             _attachmentComponent.RegisterConstraint(this);
         }
@@ -109,12 +126,15 @@ namespace SampleGameEngine {
             _weaponRoot = null;
             _support = null;
             _muzzle = null;
+            _beamEmission?.Change(BeamEmissionGimmick.IdleState);
+            _beamEmission = null;
         }
 
         /// <inheritdoc/>
         protected override void DeactivateInternal() {
             _shotSequenceHandle = default;
             _sequencePlayer.StopAll();
+            _beamEmission?.Change(BeamEmissionGimmick.IdleState);
             base.DeactivateInternal();
         }
 
@@ -131,6 +151,21 @@ namespace SampleGameEngine {
         }
 
         /// <summary>
+        /// 発射演出を差し替え、開始フレームを反映する
+        /// </summary>
+        /// <param name="sequence">再生するシーケンス</param>
+        private void PlayFireSequence(SequenceClip sequence) {
+            _shotSequenceHandle.Stop();
+            _shotSequenceHandle = default;
+            if (sequence == null) {
+                return;
+            }
+
+            _shotSequenceHandle = _sequencePlayer.Play(sequence);
+            _sequencePlayer.Update(0.0f);
+        }
+
+        /// <summary>
         /// 非表示の間に発射演出が残らないようにする
         /// </summary>
         /// <param name="active">表示するか</param>
@@ -138,6 +173,7 @@ namespace SampleGameEngine {
             if (!active) {
                 _shotSequenceHandle.Stop();
                 _shotSequenceHandle = default;
+                _beamEmission?.Change(BeamEmissionGimmick.IdleState);
             }
 
             Body.SetActive(active);

@@ -13,6 +13,10 @@ namespace SampleGameEngine {
         private GameObject _bulletPrefab;
         [SerializeField, Tooltip("射撃時に銃口の発光と発射音を再生するシーケンス")]
         private SequenceClip _shotSequence;
+        [SerializeField, Tooltip("レーザーの照射開始時に再生するシーケンス")]
+        private SequenceClip _beamStartSequence;
+        [SerializeField, Tooltip("レーザーの照射終了時に再生するシーケンス")]
+        private SequenceClip _beamEndSequence;
 
         /// <summary>武器装着点からの武器固有の位置補正</summary>
         public Vector3 GripOffset => _gripOffset;
@@ -20,5 +24,9 @@ namespace SampleGameEngine {
         public GameObject BulletPrefab => _bulletPrefab;
         /// <summary>発射時のシーケンス</summary>
         public SequenceClip ShotSequence => _shotSequence;
+        /// <summary>照射開始時のシーケンス</summary>
+        public SequenceClip BeamStartSequence => _beamStartSequence;
+        /// <summary>照射終了時のシーケンス</summary>
+        public SequenceClip BeamEndSequence => _beamEndSequence;
     }
 }

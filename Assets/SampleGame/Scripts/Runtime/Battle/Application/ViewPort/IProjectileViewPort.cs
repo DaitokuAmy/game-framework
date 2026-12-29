@@ -19,9 +19,8 @@ namespace SampleGame.Battle.Application {
         /// <param name="ownerId">装備者 ID</param>
         /// <param name="prefab">ビームの生成元</param>
         /// <param name="path">銃口からの射線</param>
-        /// <param name="distance">終点までの距離</param>
-        /// <param name="targetId">接触中の敵の個体 ID</param>
-        void ShowBeam(string ownerId, GameObject prefab, Ray path, float distance, int? targetId);
+        /// <param name="range">照射の最大距離</param>
+        void ShowBeam(string ownerId, GameObject prefab, Ray path, float range);
 
         /// <summary>
         /// 装備者の照射表示を停止する

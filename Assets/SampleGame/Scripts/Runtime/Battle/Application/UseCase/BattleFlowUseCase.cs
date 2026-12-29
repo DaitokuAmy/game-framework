@@ -87,17 +87,17 @@ namespace SampleGame.Battle.Application {
             if (state.Finished) {
                 _battleDomainService.EndPlayerRestraint();
                 _weaponActorProcessor.Hide(_battleDomainService.PlayerId);
-                _battleEffectViewPort.Clear();
                 _enemyActorProcessor.Hide();
-                return true;
+            }
+            else {
+                if (state.Armor < previousArmor && !_battleDomainService.IsPlayerInRestraintAction) {
+                    player.ReactToHit();
+                }
+
+                _enemyActorProcessor.Present(state, body.position);
+                _weaponActorProcessor.Present(_battleDomainService.PlayerId, state, player, aim, wasReloading);
             }
 
-            if (state.Armor < previousArmor && !_battleDomainService.IsPlayerInRestraintAction) {
-                player.ReactToHit();
-            }
-
-            _enemyActorProcessor.Present(state, body.position);
-            _weaponActorProcessor.Present(_battleDomainService.PlayerId, state, player, aim, wasReloading);
             if (state.Discharged) {
                 _battleEffectViewPort.Pulse(body.position, state.PulseRadius);
             }
@@ -111,7 +111,7 @@ namespace SampleGame.Battle.Application {
                 _battleEffectViewPort.Explode(new Vector3(point.X, point.Y, point.Z));
             }
             _hudViewModelPort.SetBattle(state, body.position, aim.direction);
-            return false;
+            return state.Finished;
         }
 
         /// <summary>

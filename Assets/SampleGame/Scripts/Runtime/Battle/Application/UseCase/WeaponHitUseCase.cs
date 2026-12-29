@@ -27,10 +27,11 @@ namespace SampleGame.Battle.Application {
         /// <param name="handle">命中した弾</param>
         /// <param name="enemyId">命中した個体 ID</param>
         /// <param name="point">着弾地点</param>
+        /// <param name="normal">接触面の外向き法線</param>
         /// <param name="blastRadius">発射した武器の爆発半径</param>
         /// <returns>追加で検出する爆風半径。直撃のみの場合はゼロ</returns>
-        public float OnProjectileHit(IProjectileHandle handle, int enemyId, Vector3 point, float blastRadius) {
-            handle.Stop(point);
+        public float OnProjectileHit(IProjectileHandle handle, int enemyId, Vector3 point, Vector3 normal, float blastRadius) {
+            handle.Hit(point, normal);
             if (blastRadius <= 0.0f) {
                 Hit(enemyId, false);
                 return 0.0f;

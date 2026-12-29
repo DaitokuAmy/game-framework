@@ -1,0 +1,207 @@
+{
+  "simulationSpace": "Local",
+  "seed": 52,
+  "emissions": [
+    {
+      "target": "flash",
+      "count": 1
+    },
+    {
+      "target": "halo",
+      "count": 1
+    },
+    {
+      "target": "spark",
+      "count": 9,
+      "at": 0.012
+    }
+  ],
+  "elements": {
+    "flash": {
+      "lifetime": {
+        "mode": "finite",
+        "duration": 0.075
+      },
+      "size": 0.86,
+      "render": {
+        "mode": "Billboard",
+        "material": "flash"
+      },
+      "events": {
+        "onSpawn": [],
+        "onUpdate": [
+          {
+            "op": "sizeOverLifetime",
+            "keys": [
+              {
+                "time": 0,
+                "value": 1
+              },
+              {
+                "time": 1,
+                "value": 0.68
+              }
+            ]
+          },
+          {
+            "op": "colorOverLifetime",
+            "keys": [
+              {
+                "time": 0,
+                "value": [
+                  1,
+                  0.91,
+                  0.63,
+                  1
+                ]
+              },
+              {
+                "time": 0.28,
+                "value": [
+                  1,
+                  0.65,
+                  0.2,
+                  0.8
+                ]
+              },
+              {
+                "time": 1,
+                "value": [
+                  1,
+                  0.27,
+                  0.06,
+                  0
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "halo": {
+      "lifetime": {
+        "mode": "finite",
+        "duration": 0.12
+      },
+      "size": 1.13,
+      "render": {
+        "mode": "Billboard",
+        "material": "flash"
+      },
+      "events": {
+        "onSpawn": [],
+        "onUpdate": [
+          {
+            "op": "sizeOverLifetime",
+            "keys": [
+              {
+                "time": 0,
+                "value": 0.72
+              },
+              {
+                "time": 1,
+                "value": 1
+              }
+            ]
+          },
+          {
+            "op": "colorOverLifetime",
+            "keys": [
+              {
+                "time": 0,
+                "value": [
+                  1,
+                  0.45,
+                  0.14,
+                  0.58
+                ]
+              },
+              {
+                "time": 1,
+                "value": [
+                  1,
+                  0.2,
+                  0.025,
+                  0
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "spark": {
+      "lifetime": {
+        "mode": "finite",
+        "duration": 0.17
+      },
+      "size": 0.08,
+      "render": {
+        "mode": "Billboard",
+        "material": "spark",
+        "alignment": "Velocity",
+        "width": 0.85,
+        "length": 3.5
+      },
+      "events": {
+        "onSpawn": [
+          {
+            "op": "setRadialVelocity",
+            "speedRange": [
+              1.5,
+              4
+            ]
+          },
+          {
+            "op": "setSizeRange",
+            "range": [
+              0.045,
+              0.082
+            ]
+          }
+        ],
+        "onUpdate": [
+          {
+            "op": "integrateVelocity"
+          },
+          {
+            "op": "sizeOverLifetime",
+            "keys": [
+              {
+                "time": 0,
+                "value": 1
+              },
+              {
+                "time": 1,
+                "value": 0.18
+              }
+            ]
+          },
+          {
+            "op": "colorOverLifetime",
+            "keys": [
+              {
+                "time": 0,
+                "value": [
+                  1,
+                  0.78,
+                  0.43,
+                  1
+                ]
+              },
+              {
+                "time": 1,
+                "value": [
+                  1,
+                  0.22,
+                  0.05,
+                  0
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

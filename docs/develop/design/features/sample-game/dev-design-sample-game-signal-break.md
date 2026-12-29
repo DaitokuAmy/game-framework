@@ -42,11 +42,11 @@
 - 移動とジャンプの上に、射撃と装填を上半身の加算レイヤーで再生する。装填は `rifle_reload` の 0〜78 フレームを使う。先頭を加算の基準姿勢にして、`ReloadState` がクリップの長さと装填時間から速度を決める。左手が離れている間は銃を右手に追従させる。
 - `WeaponActorProcessor` はモデルの装填残り時間が正になった時に装填を指示し、ゼロに戻った時に解除する。手動装填、空弾倉、ウェーブ間の補給が対象。装填の可否と残弾数はモーションの完了に依存しない。
 - 被弾は別の上半身加算レイヤーで再生する。`hit_reaction_short` の 0〜13 フレームを等速で使う。装甲が減った時に再生し、中継機だけが被弾した時は再生しない。決着時は勝敗の姿勢を優先する。
-- 決着時に `IPlayerActorViewPort.ShowResult` で武器操作を止めて基礎状態を `ResultState` に切り替える。ジャンプ中なら戻り先を設定してからジャンプを中断する。両手を使うので銃を非表示にする。勝利は `victory` の 0〜87 フレーム、敗北は `defeat` の 0〜30 フレームを使い、戦果表示中は最後の姿勢を保つ。
+- 戦果演出の開始時に `IPlayerActorViewPort.ShowResult` で武器操作を止めて基礎状態を `ResultState` に切り替える。ジャンプ中なら戻り先を設定してからジャンプを中断する。両手を使うので銃を非表示にする。勝利は `victory` の 0〜87 フレーム、敗北は `defeat` の 0〜30 フレームを使い、戦果表示中は最後の姿勢を保つ。
 
 ## 決着演出
 
-`ResultUseCase.Start` は決着したフレームにカーソルのロックを解除し、移動を止め、一度だけ戦績を記録する。その後の 3.6 秒は戦闘の判定を進めず、カメラと戦果表示に同じ進行率を渡す。Esc / B による帰還は演出中にも受け付ける。
+決着したフレームに戦闘の進行を止め、最後の撃破や破壊のエフェクトを再生する。`ResultUseCase.Start` はカーソルのロックを解除し、移動を止め、一度だけ戦績を記録する。[Battle Config](../../../../../Assets/SampleGame/Gameplay/Config/dat_gameplay_battle_config.asset) の `Result Delay Seconds` で指定した時間を置いてから戦果演出を始める。初期値は 1.5 秒で、0 秒なら即座に始まる。戦果演出の 3.6 秒間はカメラと戦果表示に同じ進行率を渡す。Esc / B による帰還は演出中にも受け付ける。
 
 - [カメラの Prefab](../../../../../Assets/SampleGameAssets/Actor/Camera/battle/Prefabs/pfb_act_cam_battle.prefab) に `Default` と `Debrief` を登録する。`CameraActorPresenter` は勝利時にプレイヤーの正面へ回り込み、失敗時には倒された対象から上空へ引く。装甲損壊時の被写体はプレイヤー、中継機喪失時は破壊地点。`BattleCameraActorView` が遮蔽物を確認し、Cinemachine の仮想カメラを切り替える。
 - `HudScreenPresenter` が画面に ViewModel をバインドする。`ResultUIView` が戦果と進行率を購読し、スコアを表示する。戦績の保存、勝敗判定、カメラ制御はスコアのカウントアップ完了に依存しない。

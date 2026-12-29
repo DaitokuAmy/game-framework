@@ -70,7 +70,7 @@ namespace SampleGame.Battle.Lifecycle {
             builder.Register<IProjectileViewPort, ProjectilePresenter>(Lifetime.Scoped);
             builder.Register<IRelayActorCoordinator, RelayActorCoordinator>(Lifetime.Scoped).WithParameter(LoadedScene);
             builder.Register<VfxManager>(resolver => {
-                var manager = new VfxManager();
+                var manager = new VfxManager(new[] { new UnityAIParticleVfxConnector() });
                 manager.RegisterLateUpdate(resolver.Resolve<UpdateScheduler>(), (int)LateUpdateOrder.Vfx);
                 return manager;
             }, Lifetime.Scoped);

@@ -1,0 +1,52 @@
+{
+  "simulationSpace": "Local",
+  "seed": 63,
+  "events": {
+    "onPlay": [
+      { "op": "emit", "target": "core", "count": 1 },
+      { "op": "emit", "target": "flare", "count": 1 }
+    ]
+  },
+  "loop": {
+    "duration": 0.14,
+    "emissions": [
+      { "at": 0.060, "target": "flare", "count": 1 }
+    ]
+  },
+  "elements": {
+    "core": {
+      "lifetime": { "mode": "untilStop", "stopDuration": 0.065 },
+      "shape": { "type": "Point", "center": [0, 0, 0.045] },
+      "size": 0.51,
+      "render": { "mode": "Billboard", "material": "flash" },
+      "events": {
+        "onLoop": [
+          { "op": "colorOverLifetime", "from": [0.83, 0.69, 1, 0.82], "to": [0.83, 0.69, 1, 0.82] }
+        ],
+        "onStopping": [
+          { "op": "colorOverLifetime", "from": [0.83, 0.69, 1, 0.82], "to": [0.52, 0.22, 1, 0] }
+        ]
+      }
+    },
+    "flare": {
+      "lifetime": { "mode": "finite", "duration": 0.11 },
+      "shape": { "type": "Point", "center": [0, 0, 0.09] },
+      "size": 0.77,
+      "render": { "mode": "Billboard", "material": "star" },
+      "events": {
+        "onSpawn": [
+          { "op": "setSizeRange", "range": [0.79, 1.06] },
+          { "op": "setRotationRange", "range": [-180, 180] }
+        ],
+        "onUpdate": [
+          { "op": "sizeOverLifetime", "from": 0.86, "to": 1 },
+          { "op": "colorOverLifetime", "keys": [
+            { "time": 0, "value": [0.72, 0.52, 1, 0.48] },
+            { "time": 0.24, "value": [0.75, 0.46, 1, 0.40] },
+            { "time": 1, "value": [0.41, 0.15, 1, 0] }
+          ] }
+        ]
+      }
+    }
+  }
+}

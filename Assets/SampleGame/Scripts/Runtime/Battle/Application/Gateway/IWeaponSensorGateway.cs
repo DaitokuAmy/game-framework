@@ -24,7 +24,7 @@ namespace SampleGame.Battle.Application {
         /// <param name="muzzle">銃口位置</param>
         /// <param name="aim">カメラの照準</param>
         /// <param name="owner">発射元</param>
-        (Ray Ray, float Distance) GetShotPath(Vector3 muzzle, Ray aim, Transform owner);
+        (Ray Ray, float Distance, RaycastHit? Obstacle) GetShotPath(Vector3 muzzle, Ray aim, Transform owner);
 
         /// <summary>
         /// 遮蔽物までの区間で最初に接触する敵と接触距離を求める
@@ -38,7 +38,8 @@ namespace SampleGame.Battle.Application {
         /// </summary>
         /// <param name="handle">追跡する弾</param>
         /// <param name="blastRadius">着弾時の爆発半径</param>
-        void RegisterProjectile(IProjectileHandle handle, float blastRadius);
+        /// <param name="obstacle">射程内で射線を遮る面。遮蔽物がなければ null</param>
+        void RegisterProjectile(IProjectileHandle handle, float blastRadius, RaycastHit? obstacle);
 
         /// <summary>
         /// パルスの範囲に入った敵を検出する

@@ -1,0 +1,393 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0fd3523bd09d4f2688886cb77f8437b9, type: 3}
+  m_Name: dat_ps_wld_bulletimpact001
+  m_EditorClassIdentifier: UnityAIParticleSystem.Runtime::UnityAIParticleSystem.ParticleEffectAsset
+  _bindings:
+  - _key: flash
+    _asset: {fileID: 2100000, guid: 9ac2b4ca16764394e8b676fa5b0891ac, type: 2}
+  - _key: spark
+    _asset: {fileID: 2100000, guid: df65233c99a60874fb123adedb1737ba, type: 2}
+  _compiled:
+    _worldSpace: 1
+    _seed: 67
+    _elements:
+    - _untilStop: 0
+      _duration: 0.095
+      _maximumDuration: 0
+      _hasVelocityCurve: 0
+      _hasVelocityNoise: 0
+      _hasSpeedLimit: 0
+      _hasFlipbookRanges: 0
+      _size: 0.82
+      _meshIndex: -1
+      _materialIndex: 0
+      _textureIndex: -1
+      _shape: 0
+      _shapeCenter: {x: 0, y: 0, z: 0.035}
+      _shapeRadius: 0
+      _shapeMode: 0
+      _shapeSize: {x: 0, y: 0, z: 0}
+      _shapeMeshIndex: -1
+      _inheritVelocity: 0
+      _alignToVelocity: 0
+      _renderWidth: 1
+      _renderLength: 1
+      _onSpawn:
+        _start: 0
+        _count: 0
+      _onLoop:
+        _start: 1
+        _count: 0
+      _onUpdate:
+        _start: 0
+        _count: 1
+      _onStopping:
+        _start: 1
+        _count: 0
+      _collision:
+        _layerMask: 0
+        _radius: 0
+        _restitution: 0
+        _friction: 0
+      _light:
+        _enabled: 0
+        _templateIndex: 0
+        _maxLights: 0
+        _noiseStrength: 0
+        _noiseFrequency: 0
+        _useParticleColor: 0
+        _sizeAffectsRange: 0
+        _alphaAffectsIntensity: 0
+    - _untilStop: 0
+      _duration: 0.085
+      _maximumDuration: 0.17
+      _hasVelocityCurve: 0
+      _hasVelocityNoise: 0
+      _hasSpeedLimit: 0
+      _hasFlipbookRanges: 0
+      _size: 0.2
+      _meshIndex: -1
+      _materialIndex: 1
+      _textureIndex: -1
+      _shape: 0
+      _shapeCenter: {x: 0, y: 0, z: 0.035}
+      _shapeRadius: 0
+      _shapeMode: 0
+      _shapeSize: {x: 0, y: 0, z: 0}
+      _shapeMeshIndex: -1
+      _inheritVelocity: 0
+      _alignToVelocity: 1
+      _renderWidth: 0.95
+      _renderLength: 4.3
+      _onSpawn:
+        _start: 1
+        _count: 2
+      _onLoop:
+        _start: 6
+        _count: 0
+      _onUpdate:
+        _start: 3
+        _count: 3
+      _onStopping:
+        _start: 6
+        _count: 0
+      _collision:
+        _layerMask: 0
+        _radius: 0
+        _restitution: 0
+        _friction: 0
+      _light:
+        _enabled: 0
+        _templateIndex: 0
+        _maxLights: 0
+        _noiseStrength: 0
+        _noiseFrequency: 0
+        _useParticleColor: 0
+        _sizeAffectsRange: 0
+        _alphaAffectsIntensity: 0
+    - _untilStop: 0
+      _duration: 0.125
+      _maximumDuration: 0.24
+      _hasVelocityCurve: 0
+      _hasVelocityNoise: 0
+      _hasSpeedLimit: 0
+      _hasFlipbookRanges: 0
+      _size: 0.13
+      _meshIndex: -1
+      _materialIndex: 1
+      _textureIndex: -1
+      _shape: 0
+      _shapeCenter: {x: 0, y: 0, z: 0.035}
+      _shapeRadius: 0
+      _shapeMode: 0
+      _shapeSize: {x: 0, y: 0, z: 0}
+      _shapeMeshIndex: -1
+      _inheritVelocity: 0
+      _alignToVelocity: 1
+      _renderWidth: 1
+      _renderLength: 1.9
+      _onSpawn:
+        _start: 6
+        _count: 2
+      _onLoop:
+        _start: 11
+        _count: 0
+      _onUpdate:
+        _start: 8
+        _count: 3
+      _onStopping:
+        _start: 11
+        _count: 0
+      _collision:
+        _layerMask: 0
+        _radius: 0
+        _restitution: 0
+        _friction: 0
+      _light:
+        _enabled: 0
+        _templateIndex: 0
+        _maxLights: 0
+        _noiseStrength: 0
+        _noiseFrequency: 0
+        _useParticleColor: 0
+        _sizeAffectsRange: 0
+        _alphaAffectsIntensity: 0
+    _elementKeys:
+    - flash
+    - spark
+    - ember
+    _instructions:
+    - _op: 7
+      _value: {x: 0, y: 0, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 3
+    - _op: 1
+      _value: {x: 5, y: 10, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 10
+      _value: {x: 0.65, y: 1.14, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 2
+      _value: {x: 0, y: 0, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 11
+      _value: {x: 0, y: 0, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 3
+        _count: 2
+    - _op: 7
+      _value: {x: 0, y: 0, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 5
+        _count: 3
+    - _op: 1
+      _value: {x: 1.8, y: 4.9, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 10
+      _value: {x: 0.55, y: 1.15, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 2
+      _value: {x: 0, y: 0, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 11
+      _value: {x: 1, y: 0, z: 0, w: 0}
+      _endValue: {x: 0.38, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 7
+      _value: {x: 0, y: 0, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 8
+        _count: 3
+    - _op: 0
+      _value: {x: 0, y: 0, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 1
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 0
+      _value: {x: 0, y: 0, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 1
+      _count: 20
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 0
+      _value: {x: 0, y: 0, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 2
+      _count: 8
+      _keys:
+        _start: 0
+        _count: 0
+    _onPlay:
+      _start: 11
+      _count: 3
+    _onStop:
+      _start: 14
+      _count: 0
+    _emissions: []
+    _loop:
+      _duration: 0
+      _prewarm: 0
+      _emissions: []
+    _distanceEmissions: []
+    _particleDistanceEmissions: []
+    _curveKeys:
+    - _time: 0
+      _value: {x: 1, y: 0.81, z: 0.46, w: 1}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.3
+      _value: {x: 1, y: 0.6075, z: 0.46, w: 0.94}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 1
+      _value: {x: 1, y: 0.324, z: 0.46, w: 0}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0
+      _value: {x: 1, y: 0, z: 0, w: 0}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 1
+      _value: {x: 0.22, y: 0, z: 0, w: 0}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0
+      _value: {x: 2.8, y: 1.72, z: 0.77, w: 1}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.35
+      _value: {x: 2.3, y: 1.21, z: 0.32, w: 1}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 1
+      _value: {x: 1, y: 0.224, z: 0.096, w: 0}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0
+      _value: {x: 1.7, y: 0.81, z: 0.24, w: 1}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.61
+      _value: {x: 1, y: 0.32, z: 0.07, w: 0.75}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 1
+      _value: {x: 0.88, y: 0.17, z: 0.02, w: 0}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    _teleportDistance: 10
+    _references:
+    - {fileID: 2100000, guid: 9ac2b4ca16764394e8b676fa5b0891ac, type: 2}
+    - {fileID: 2100000, guid: df65233c99a60874fb123adedb1737ba, type: 2}

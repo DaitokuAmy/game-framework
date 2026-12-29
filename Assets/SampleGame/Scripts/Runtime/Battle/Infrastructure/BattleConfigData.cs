@@ -4,10 +4,12 @@ using UnityEngine;
 
 namespace SampleGame.Battle.Infrastructure {
     /// <summary>
-    /// バトルで共有する描画と音声の設定
+    /// バトルで共有する演出の設定
     /// </summary>
     [CreateAssetMenu(fileName = "dat_gameplay_battle_config", menuName = "SampleGame/Config/Battle")]
     public sealed class BattleConfigData : ScriptableObject, IBattleConfig {
+        [SerializeField, Min(0.0f), Tooltip("決着から戦果演出を始めるまでの待ち時間（秒）")]
+        private float _resultDelaySeconds = 1.5f;
         [SerializeField]
         private GameObject _impactWarningPrefab;
         [SerializeField]
@@ -23,6 +25,8 @@ namespace SampleGame.Battle.Infrastructure {
         [SerializeField]
         private SeBattle _pulseCue = SeBattle.Pulse;
 
+        /// <inheritdoc/>
+        float IBattleConfig.ResultDelaySeconds => Mathf.Max(0.0f, _resultDelaySeconds);
         /// <inheritdoc/>
         GameObject IBattleConfig.ImpactWarningPrefab => _impactWarningPrefab;
         /// <inheritdoc/>

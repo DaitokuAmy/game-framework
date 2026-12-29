@@ -177,6 +177,18 @@
           "label": "グレネードランチャーの四面図",
           "path": "art-source/sample-game/weapon/0003/turnaround",
           "note": "正面・右側面・背面・左側面を各1枚"
+        },
+        {
+          "kind": "art",
+          "label": "グレネードランチャーのBlender原本",
+          "path": "art-source/sample-game/weapon/0003/blender",
+          "note": "Blender原本、FBX、512×512のベースカラー"
+        },
+        {
+          "kind": "unity",
+          "label": "グレネードランチャーの表示用Prefab",
+          "path": "Assets/SampleGameAssets/Actor/Weapon/0003/Prefabs/pfb_act_wpn_0003_00.prefab",
+          "note": "モデルFBXのPrefab Variant。バトルの武器マスターには未登録"
         }
       ]
     },
@@ -251,6 +263,156 @@
       "details": {
         "purpose": "ミッション選択の詳細欄"
       }
+    },
+    {
+      "category": "particle-system",
+      "id": "0001",
+      "name": "レーザー照射・命中",
+      "description": "武器 0002 の照射。ビーム本体、先端、命中中のループを表示する。",
+      "status": "integrated",
+      "assets": [
+        {
+          "kind": "unity",
+          "label": "現行 Prefab",
+          "path": "Assets/SampleGameAssets/Projectile/Beam/lazer/lazer001/Prefabs/pfb_prj_beam_lazer001.prefab",
+          "note": "芯のメッシュを照射距離まで伸ばし、Body は発生範囲だけを同じ距離に合わせる。Muzzle は銃口、Head と Contact は照射先に追従する。"
+        },
+        {
+          "kind": "unity",
+          "label": "照射区間の UnityAIParticleSystem Prefab",
+          "path": "Assets/SampleGameAssets/ParticleSystem/World/lazer/lazer001/Prefabs/pfb_ps_wld_lazer001_body.prefab",
+          "note": "照射中に固定サイズ範囲の光粒を繰り返し発生させる。発生 Box のローカル Z 幅 1 を照射距離に合わせて上書きする。"
+        },
+        {
+          "kind": "source",
+          "label": "照射区間の粒子のエフェクト定義",
+          "path": "Assets/SampleGameAssets/ParticleSystem/World/lazer/lazer001/Data/dat_ps_wld_lazer001_body.json",
+          "note": "発生範囲を上書きする要素の既定形状、発生周期、光粒の寿命と色を定義する。"
+        },
+        {
+          "kind": "unity",
+          "label": "先端発光",
+          "path": "Assets/SampleGameAssets/ParticleSystem/World/lazer/lazer001/Prefabs/pfb_ps_wld_lazer001_head.prefab",
+          "note": "照射中のビーム先端を丸く見せるための持続発光。"
+        },
+        {
+          "kind": "unity",
+          "label": "接触中の火花",
+          "path": "Assets/SampleGameAssets/ParticleSystem/World/lazer/lazer001/Prefabs/pfb_ps_wld_lazer001_contact.prefab",
+          "note": "敵や地形への接触中、同じ接触点で初期サイズと初期角度をばらつかせた星形の閃光を繰り返す。"
+        },
+        {
+          "kind": "unity",
+          "label": "レーザーの銃口発光",
+          "path": "Assets/SampleGameAssets/ParticleSystem/World/lazer/lazer001/Prefabs/pfb_ps_wld_lazer001_muzzle.prefab",
+          "note": "銃口位置を追従し、照射中の発光に星形の短い閃光を重ねる。"
+        }
+      ],
+      "details": {
+        "improvement": "長距離照射時と至近距離の命中時で、先端と接触火花の見え方を確認する。"
+      }
+    },
+    {
+      "category": "particle-system",
+      "id": "0002",
+      "name": "マシンガンの銃口炎",
+      "description": "武器 0001 の発射シーケンスで銃口に再生する。",
+      "status": "integrated",
+      "assets": [
+        {
+          "kind": "unity",
+          "label": "現行 Prefab",
+          "path": "Assets/SampleGameAssets/ParticleSystem/World/muzzle/muzzle001/Prefabs/pfb_ps_wld_muzzle001.prefab",
+          "note": "銃口に追従し、暖色の閃光と短い火花を単発で再生する。"
+        },
+        {
+          "kind": "source",
+          "label": "銃口炎のエフェクト定義",
+          "path": "Assets/SampleGameAssets/ParticleSystem/World/muzzle/muzzle001/Data/dat_ps_wld_muzzle001.json",
+          "note": "閃光と火花の発生、寿命、色の変化を定義する。"
+        }
+      ],
+      "details": {
+        "improvement": "発射が伝わる閃光と火花に調整し、連射中の視界を確保する。"
+      }
+    },
+    {
+      "category": "particle-system",
+      "id": "0003",
+      "name": "爆発",
+      "description": "敵機の撃破、自爆、着弾、敗北時に共用する単発の爆発。",
+      "status": "integrated",
+      "assets": [
+        {
+          "kind": "unity",
+          "label": "現行 Prefab",
+          "path": "Assets/SampleGameAssets/ParticleSystem/World/explosion/explosion001/Prefabs/pfb_ps_wld_explosion001.prefab",
+          "note": "バトル設定から参照する UnityAIParticleSystem の Prefab。閃光、火球、飛散する破片、火花、残煙で構成。"
+        },
+        {
+          "kind": "source",
+          "label": "爆発のエフェクト定義",
+          "path": "Assets/SampleGameAssets/ParticleSystem/World/explosion/explosion001/Data/dat_ps_wld_explosion001.json",
+          "note": "各レイヤーの発生時刻、寿命、移動と色の変化を定義する。"
+        }
+      ],
+      "details": {
+        "improvement": "バトルのカメラ距離で火球と飛散する破片の見え方を確認する。"
+      }
+    },
+    {
+      "category": "particle-system",
+      "id": "0004",
+      "name": "プレイヤーのパルス攻撃",
+      "description": "プレイヤーの周囲に広がる範囲攻撃を表示する。",
+      "status": "integrated",
+      "assets": [
+        {
+          "kind": "unity",
+          "label": "現行 Prefab",
+          "path": "Assets/SampleGameAssets/ParticleSystem/World/pulse/pulse001/Prefabs/pfb_ps_wld_pulse001.prefab",
+          "note": "攻撃半径に合わせて、水色の主波と遅れて広がる副波を表示する。"
+        },
+        {
+          "kind": "source",
+          "label": "パルスのエフェクト定義",
+          "path": "Assets/SampleGameAssets/ParticleSystem/World/pulse/pulse001/Data/dat_ps_wld_pulse001.json",
+          "note": "主波と副波の発生間隔、半径、色の変化を定義する。"
+        }
+      ],
+      "details": {
+        "improvement": "リングで実際の攻撃範囲を読み取れるようにする。"
+      }
+    },
+    {
+      "category": "particle-system",
+      "id": "0005",
+      "name": "曳光弾の着弾",
+      "description": "曳光弾が敵や射程内の地形に当たった点で、短い閃光と飛び散る火花を出す。",
+      "status": "integrated",
+      "assets": [
+        {
+          "kind": "unity",
+          "label": "着弾 UnityAIParticleSystem Prefab",
+          "path": "Assets/SampleGameAssets/ParticleSystem/World/bulletimpact/bulletimpact001/Prefabs/pfb_ps_wld_bulletimpact001.prefab",
+          "note": "弾の Projectile Prefab にネストし、衝突通知で再生する。"
+        }
+      ]
+    },
+    {
+      "category": "particle-system",
+      "id": "0006",
+      "name": "曳光弾の先端発光",
+      "description": "曳光弾の先端に、交差した光跡の端を隠す小さな円形ビルボードを表示する。",
+      "status": "integrated",
+      "assets": [
+        {
+          "kind": "unity",
+          "label": "先端発光 Prefab",
+          "path": "Assets/SampleGameAssets/ParticleSystem/World/tracertip/tracertip001/Prefabs/pfb_ps_wld_tracertip001.prefab",
+          "note": "Unity の Particle System で飛翔中に1粒を表示し、停止時に消える。"
+        }
+      ]
     }
   ]
 }

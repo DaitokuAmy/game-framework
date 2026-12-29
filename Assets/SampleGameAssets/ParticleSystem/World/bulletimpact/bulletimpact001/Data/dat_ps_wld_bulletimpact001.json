@@ -1,0 +1,259 @@
+{
+  "seed": 67,
+  "simulationSpace": "World",
+  "events": {
+    "onPlay": [
+      {
+        "op": "emit",
+        "target": "flash",
+        "count": 1
+      },
+      {
+        "op": "emit",
+        "target": "spark",
+        "count": 20
+      },
+      {
+        "op": "emit",
+        "target": "ember",
+        "count": 8
+      }
+    ]
+  },
+  "elements": {
+    "flash": {
+      "lifetime": {
+        "mode": "finite",
+        "duration": 0.095
+      },
+      "size": 0.82,
+      "render": {
+        "mode": "Billboard",
+        "material": "flash"
+      },
+      "events": {
+        "onSpawn": [],
+        "onUpdate": [
+          {
+            "op": "colorOverLifetime",
+            "keys": [
+              {
+                "time": 0,
+                "value": [
+                  1,
+                  0.81,
+                  0.46,
+                  1
+                ]
+              },
+              {
+                "time": 0.3,
+                "value": [
+                  1,
+                  0.6075,
+                  0.46,
+                  0.94
+                ]
+              },
+              {
+                "time": 1,
+                "value": [
+                  1,
+                  0.32400000000000007,
+                  0.46,
+                  0
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "shape": {
+        "center": [
+          0,
+          0,
+          0.035
+        ],
+        "type": "Point"
+      }
+    },
+    "spark": {
+      "lifetime": {
+        "mode": "finite",
+        "durationRange": [
+          0.085,
+          0.17
+        ]
+      },
+      "size": 0.2,
+      "render": {
+        "mode": "Billboard",
+        "material": "spark",
+        "alignment": "Velocity",
+        "width": 0.95,
+        "length": 4.3
+      },
+      "events": {
+        "onSpawn": [
+          {
+            "op": "setRadialVelocity",
+            "speedRange": [
+              5,
+              10
+            ]
+          },
+          {
+            "op": "setSizeRange",
+            "range": [
+              0.65,
+              1.14
+            ]
+          }
+        ],
+        "onUpdate": [
+          {
+            "op": "integrateVelocity"
+          },
+          {
+            "op": "sizeOverLifetime",
+            "keys": [
+              {
+                "time": 0,
+                "value": 1
+              },
+              {
+                "time": 1,
+                "value": 0.22
+              }
+            ]
+          },
+          {
+            "op": "colorOverLifetime",
+            "keys": [
+              {
+                "time": 0,
+                "value": [
+                  2.8,
+                  1.72,
+                  0.77,
+                  1
+                ]
+              },
+              {
+                "time": 0.35,
+                "value": [
+                  2.3,
+                  1.21,
+                  0.32,
+                  1
+                ]
+              },
+              {
+                "time": 1,
+                "value": [
+                  1,
+                  0.22400000000000003,
+                  0.096,
+                  0
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "shape": {
+        "center": [
+          0,
+          0,
+          0.035
+        ],
+        "type": "Point"
+      }
+    },
+    "ember": {
+      "lifetime": {
+        "durationRange": [
+          0.125,
+          0.24
+        ],
+        "mode": "finite"
+      },
+      "size": 0.13,
+      "shape": {
+        "center": [
+          0,
+          0,
+          0.035
+        ],
+        "type": "Point"
+      },
+      "render": {
+        "width": 1.0,
+        "material": "spark",
+        "length": 1.9,
+        "alignment": "Velocity",
+        "mode": "Billboard"
+      },
+      "events": {
+        "onUpdate": [
+          {
+            "op": "integrateVelocity"
+          },
+          {
+            "op": "sizeOverLifetime",
+            "to": 0.38,
+            "from": 1
+          },
+          {
+            "keys": [
+              {
+                "time": 0,
+                "value": [
+                  1.7,
+                  0.81,
+                  0.24,
+                  1
+                ]
+              },
+              {
+                "time": 0.61,
+                "value": [
+                  1,
+                  0.32,
+                  0.07,
+                  0.75
+                ]
+              },
+              {
+                "time": 1,
+                "value": [
+                  0.88,
+                  0.17,
+                  0.02,
+                  0
+                ]
+              }
+            ],
+            "op": "colorOverLifetime"
+          }
+        ],
+        "onSpawn": [
+          {
+            "speedRange": [
+              1.8,
+              4.9
+            ],
+            "op": "setRadialVelocity"
+          },
+          {
+            "range": [
+              0.55,
+              1.15
+            ],
+            "op": "setSizeRange"
+          }
+        ]
+      }
+    }
+  }
+}

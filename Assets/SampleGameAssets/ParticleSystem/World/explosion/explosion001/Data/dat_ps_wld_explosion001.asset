@@ -1,0 +1,2393 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0fd3523bd09d4f2688886cb77f8437b9, type: 3}
+  m_Name: dat_ps_wld_explosion001
+  m_EditorClassIdentifier: UnityAIParticleSystem.Runtime::UnityAIParticleSystem.ParticleEffectAsset
+  _bindings:
+  - _key: smokeCore
+    _asset: {fileID: 2100000, guid: 10241807606934e4b92a2e3a869239ca, type: 2}
+  - _key: flash
+    _asset: {fileID: 2100000, guid: 2f7a9c7fc6c7f28478c4a7128499353b, type: 2}
+  - _key: fireball
+    _asset: {fileID: 2100000, guid: f57f3919e0c4741479752a2efd7f1cbf, type: 2}
+  - _key: debris
+    _asset: {fileID: 2100000, guid: d8844b59ea72a224ab8c8ef9f0163e14, type: 2}
+  - _key: spark
+    _asset: {fileID: 2100000, guid: 3b464f408902a5f4a8028ec00c1d85a3, type: 2}
+  - _key: smoke
+    _asset: {fileID: 2100000, guid: 2fcf0d0e7707825409610bc3161320a1, type: 2}
+  - _key: hotCore
+    _asset: {fileID: 2100000, guid: 7859923d24122b7439034dc2abad84f5, type: 2}
+  - _key: coreSphere
+    _asset: {fileID: 4300000, guid: 471884d1d71354e49915a7053aa5ba09, type: 2}
+  - _key: smokeEntry
+    _asset: {fileID: 2100000, guid: c3162a5364dbb134f9efdf761351a00f, type: 2}
+  - _key: ignition
+    _asset: {fileID: 2100000, guid: 4cec2caaf4414764184042d50ee481d3, type: 2}
+  - _key: fireBody
+    _asset: {fileID: 2100000, guid: 8715474ddc9a0a14881df1b64374d08b, type: 2}
+  - _key: hotCoreSurface
+    _asset: {fileID: 2100000, guid: eafbd8e9e72897041a87eda2ac9b9bbf, type: 2}
+  _compiled:
+    _worldSpace: 1
+    _seed: 89
+    _elements:
+    - _untilStop: 0
+      _duration: 0.05
+      _maximumDuration: 0
+      _hasVelocityCurve: 0
+      _hasVelocityNoise: 0
+      _hasSpeedLimit: 0
+      _hasFlipbookRanges: 0
+      _size: 1.91
+      _meshIndex: -1
+      _materialIndex: 0
+      _textureIndex: -1
+      _shape: 0
+      _shapeCenter: {x: 0, y: 0, z: 0}
+      _shapeRadius: 0
+      _shapeMode: 0
+      _shapeSize: {x: 0, y: 0, z: 0}
+      _shapeMeshIndex: -1
+      _inheritVelocity: 0
+      _alignToVelocity: 0
+      _renderWidth: 1
+      _renderLength: 1
+      _onSpawn:
+        _start: 0
+        _count: 0
+      _onLoop:
+        _start: 1
+        _count: 0
+      _onUpdate:
+        _start: 0
+        _count: 1
+      _onStopping:
+        _start: 1
+        _count: 0
+      _collision:
+        _layerMask: 0
+        _radius: 0
+        _restitution: 0
+        _friction: 0
+      _light:
+        _enabled: 0
+        _templateIndex: 0
+        _maxLights: 0
+        _noiseStrength: 0
+        _noiseFrequency: 0
+        _useParticleColor: 0
+        _sizeAffectsRange: 0
+        _alphaAffectsIntensity: 0
+    - _untilStop: 0
+      _duration: 0.83
+      _maximumDuration: 0
+      _hasVelocityCurve: 0
+      _hasVelocityNoise: 0
+      _hasSpeedLimit: 0
+      _hasFlipbookRanges: 0
+      _size: 2.48
+      _meshIndex: -1
+      _materialIndex: 1
+      _textureIndex: -1
+      _shape: 3
+      _shapeCenter: {x: 0, y: 0.042, z: 0.03}
+      _shapeRadius: 0.08
+      _shapeMode: 0
+      _shapeSize: {x: 0, y: 0, z: 0}
+      _shapeMeshIndex: -1
+      _inheritVelocity: 0
+      _alignToVelocity: 0
+      _renderWidth: 1
+      _renderLength: 1
+      _onSpawn:
+        _start: 1
+        _count: 2
+      _onLoop:
+        _start: 7
+        _count: 0
+      _onUpdate:
+        _start: 3
+        _count: 4
+      _onStopping:
+        _start: 7
+        _count: 0
+      _collision:
+        _layerMask: 0
+        _radius: 0
+        _restitution: 0
+        _friction: 0
+      _light:
+        _enabled: 0
+        _templateIndex: 0
+        _maxLights: 0
+        _noiseStrength: 0
+        _noiseFrequency: 0
+        _useParticleColor: 0
+        _sizeAffectsRange: 0
+        _alphaAffectsIntensity: 0
+    - _untilStop: 0
+      _duration: 0.64
+      _maximumDuration: 1.16
+      _hasVelocityCurve: 0
+      _hasVelocityNoise: 0
+      _hasSpeedLimit: 0
+      _hasFlipbookRanges: 0
+      _size: 0.25
+      _meshIndex: -1
+      _materialIndex: 2
+      _textureIndex: -1
+      _shape: 3
+      _shapeCenter: {x: 0, y: 0.13, z: 0}
+      _shapeRadius: 0.2
+      _shapeMode: 0
+      _shapeSize: {x: 0, y: 0, z: 0}
+      _shapeMeshIndex: -1
+      _inheritVelocity: 0
+      _alignToVelocity: 0
+      _renderWidth: 1
+      _renderLength: 1
+      _onSpawn:
+        _start: 7
+        _count: 3
+      _onLoop:
+        _start: 15
+        _count: 0
+      _onUpdate:
+        _start: 10
+        _count: 5
+      _onStopping:
+        _start: 15
+        _count: 0
+      _collision:
+        _layerMask: 0
+        _radius: 0
+        _restitution: 0
+        _friction: 0
+      _light:
+        _enabled: 0
+        _templateIndex: 0
+        _maxLights: 0
+        _noiseStrength: 0
+        _noiseFrequency: 0
+        _useParticleColor: 0
+        _sizeAffectsRange: 0
+        _alphaAffectsIntensity: 0
+    - _untilStop: 0
+      _duration: 0.34
+      _maximumDuration: 0.68
+      _hasVelocityCurve: 0
+      _hasVelocityNoise: 0
+      _hasSpeedLimit: 0
+      _hasFlipbookRanges: 0
+      _size: 0.22
+      _meshIndex: -1
+      _materialIndex: 3
+      _textureIndex: -1
+      _shape: 3
+      _shapeCenter: {x: 0, y: 0.1, z: 0}
+      _shapeRadius: 0.16
+      _shapeMode: 0
+      _shapeSize: {x: 0, y: 0, z: 0}
+      _shapeMeshIndex: -1
+      _inheritVelocity: 0
+      _alignToVelocity: 1
+      _renderWidth: 1.1
+      _renderLength: 4
+      _onSpawn:
+        _start: 15
+        _count: 2
+      _onLoop:
+        _start: 22
+        _count: 0
+      _onUpdate:
+        _start: 17
+        _count: 5
+      _onStopping:
+        _start: 22
+        _count: 0
+      _collision:
+        _layerMask: 0
+        _radius: 0
+        _restitution: 0
+        _friction: 0
+      _light:
+        _enabled: 0
+        _templateIndex: 0
+        _maxLights: 0
+        _noiseStrength: 0
+        _noiseFrequency: 0
+        _useParticleColor: 0
+        _sizeAffectsRange: 0
+        _alphaAffectsIntensity: 0
+    - _untilStop: 0
+      _duration: 0.48
+      _maximumDuration: 0.73
+      _hasVelocityCurve: 0
+      _hasVelocityNoise: 0
+      _hasSpeedLimit: 0
+      _hasFlipbookRanges: 0
+      _size: 1.3
+      _meshIndex: -1
+      _materialIndex: 4
+      _textureIndex: -1
+      _shape: 3
+      _shapeCenter: {x: 0, y: 0.2, z: 0}
+      _shapeRadius: 0.26
+      _shapeMode: 0
+      _shapeSize: {x: 0, y: 0, z: 0}
+      _shapeMeshIndex: -1
+      _inheritVelocity: 0
+      _alignToVelocity: 0
+      _renderWidth: 1
+      _renderLength: 1
+      _onSpawn:
+        _start: 22
+        _count: 3
+      _onLoop:
+        _start: 30
+        _count: 0
+      _onUpdate:
+        _start: 25
+        _count: 5
+      _onStopping:
+        _start: 30
+        _count: 0
+      _collision:
+        _layerMask: 0
+        _radius: 0
+        _restitution: 0
+        _friction: 0
+      _light:
+        _enabled: 0
+        _templateIndex: 0
+        _maxLights: 0
+        _noiseStrength: 0
+        _noiseFrequency: 0
+        _useParticleColor: 0
+        _sizeAffectsRange: 0
+        _alphaAffectsIntensity: 0
+    - _untilStop: 0
+      _duration: 0.59
+      _maximumDuration: 0.93
+      _hasVelocityCurve: 0
+      _hasVelocityNoise: 0
+      _hasSpeedLimit: 0
+      _hasFlipbookRanges: 0
+      _size: 1.3
+      _meshIndex: -1
+      _materialIndex: 4
+      _textureIndex: -1
+      _shape: 3
+      _shapeCenter: {x: 0.12, y: 0.22, z: 0}
+      _shapeRadius: 0.36
+      _shapeMode: 0
+      _shapeSize: {x: 0, y: 0, z: 0}
+      _shapeMeshIndex: -1
+      _inheritVelocity: 0
+      _alignToVelocity: 0
+      _renderWidth: 1
+      _renderLength: 1
+      _onSpawn:
+        _start: 30
+        _count: 3
+      _onLoop:
+        _start: 38
+        _count: 0
+      _onUpdate:
+        _start: 33
+        _count: 5
+      _onStopping:
+        _start: 38
+        _count: 0
+      _collision:
+        _layerMask: 0
+        _radius: 0
+        _restitution: 0
+        _friction: 0
+      _light:
+        _enabled: 0
+        _templateIndex: 0
+        _maxLights: 0
+        _noiseStrength: 0
+        _noiseFrequency: 0
+        _useParticleColor: 0
+        _sizeAffectsRange: 0
+        _alphaAffectsIntensity: 0
+    - _untilStop: 0
+      _duration: 0.67
+      _maximumDuration: 0
+      _hasVelocityCurve: 1
+      _hasVelocityNoise: 0
+      _hasSpeedLimit: 0
+      _hasFlipbookRanges: 0
+      _size: 1.42
+      _meshIndex: -1
+      _materialIndex: 5
+      _textureIndex: -1
+      _shape: 3
+      _shapeCenter: {x: -0.035, y: 0.14, z: 0}
+      _shapeRadius: 0.43
+      _shapeMode: 0
+      _shapeSize: {x: 0, y: 0, z: 0}
+      _shapeMeshIndex: -1
+      _inheritVelocity: 0
+      _alignToVelocity: 0
+      _renderWidth: 1
+      _renderLength: 1
+      _onSpawn:
+        _start: 38
+        _count: 2
+      _onLoop:
+        _start: 44
+        _count: 0
+      _onUpdate:
+        _start: 40
+        _count: 4
+      _onStopping:
+        _start: 44
+        _count: 0
+      _collision:
+        _layerMask: 0
+        _radius: 0
+        _restitution: 0
+        _friction: 0
+      _light:
+        _enabled: 0
+        _templateIndex: 0
+        _maxLights: 0
+        _noiseStrength: 0
+        _noiseFrequency: 0
+        _useParticleColor: 0
+        _sizeAffectsRange: 0
+        _alphaAffectsIntensity: 0
+    - _untilStop: 0
+      _duration: 0.54
+      _maximumDuration: 0.76
+      _hasVelocityCurve: 0
+      _hasVelocityNoise: 0
+      _hasSpeedLimit: 0
+      _hasFlipbookRanges: 0
+      _size: 1.65
+      _meshIndex: -1
+      _materialIndex: 1
+      _textureIndex: -1
+      _shape: 3
+      _shapeCenter: {x: 0.035, y: 0.075, z: 0.1}
+      _shapeRadius: 0.49
+      _shapeMode: 1
+      _shapeSize: {x: 0, y: 0, z: 0}
+      _shapeMeshIndex: -1
+      _inheritVelocity: 0
+      _alignToVelocity: 0
+      _renderWidth: 1
+      _renderLength: 1
+      _onSpawn:
+        _start: 44
+        _count: 3
+      _onLoop:
+        _start: 51
+        _count: 0
+      _onUpdate:
+        _start: 47
+        _count: 4
+      _onStopping:
+        _start: 51
+        _count: 0
+      _collision:
+        _layerMask: 0
+        _radius: 0
+        _restitution: 0
+        _friction: 0
+      _light:
+        _enabled: 0
+        _templateIndex: 0
+        _maxLights: 0
+        _noiseStrength: 0
+        _noiseFrequency: 0
+        _useParticleColor: 0
+        _sizeAffectsRange: 0
+        _alphaAffectsIntensity: 0
+    - _untilStop: 0
+      _duration: 0.6
+      _maximumDuration: 1
+      _hasVelocityCurve: 0
+      _hasVelocityNoise: 1
+      _hasSpeedLimit: 0
+      _hasFlipbookRanges: 0
+      _size: 1.27
+      _meshIndex: -1
+      _materialIndex: 6
+      _textureIndex: -1
+      _shape: 3
+      _shapeCenter: {x: -0.09, y: 0.24, z: 0}
+      _shapeRadius: 0.43
+      _shapeMode: 0
+      _shapeSize: {x: 0, y: 0, z: 0}
+      _shapeMeshIndex: -1
+      _inheritVelocity: 0
+      _alignToVelocity: 0
+      _renderWidth: 1
+      _renderLength: 1
+      _onSpawn:
+        _start: 51
+        _count: 3
+      _onLoop:
+        _start: 60
+        _count: 0
+      _onUpdate:
+        _start: 54
+        _count: 6
+      _onStopping:
+        _start: 60
+        _count: 0
+      _collision:
+        _layerMask: 0
+        _radius: 0
+        _restitution: 0
+        _friction: 0
+      _light:
+        _enabled: 0
+        _templateIndex: 0
+        _maxLights: 0
+        _noiseStrength: 0
+        _noiseFrequency: 0
+        _useParticleColor: 0
+        _sizeAffectsRange: 0
+        _alphaAffectsIntensity: 0
+    - _untilStop: 0
+      _duration: 0.26
+      _maximumDuration: 0
+      _hasVelocityCurve: 0
+      _hasVelocityNoise: 0
+      _hasSpeedLimit: 0
+      _hasFlipbookRanges: 0
+      _size: 1.7
+      _meshIndex: 7
+      _materialIndex: 8
+      _textureIndex: -1
+      _shape: 0
+      _shapeCenter: {x: 0, y: 0, z: 0}
+      _shapeRadius: 0
+      _shapeMode: 0
+      _shapeSize: {x: 0, y: 0, z: 0}
+      _shapeMeshIndex: -1
+      _inheritVelocity: 0
+      _alignToVelocity: 0
+      _renderWidth: 1
+      _renderLength: 1
+      _onSpawn:
+        _start: 60
+        _count: 0
+      _onLoop:
+        _start: 62
+        _count: 0
+      _onUpdate:
+        _start: 60
+        _count: 2
+      _onStopping:
+        _start: 62
+        _count: 0
+      _collision:
+        _layerMask: 0
+        _radius: 0
+        _restitution: 0
+        _friction: 0
+      _light:
+        _enabled: 0
+        _templateIndex: 0
+        _maxLights: 0
+        _noiseStrength: 0
+        _noiseFrequency: 0
+        _useParticleColor: 0
+        _sizeAffectsRange: 0
+        _alphaAffectsIntensity: 0
+    - _untilStop: 0
+      _duration: 0.33
+      _maximumDuration: 0.51
+      _hasVelocityCurve: 0
+      _hasVelocityNoise: 0
+      _hasSpeedLimit: 0
+      _hasFlipbookRanges: 0
+      _size: 0.96
+      _meshIndex: -1
+      _materialIndex: 1
+      _textureIndex: -1
+      _shape: 3
+      _shapeCenter: {x: -0.04, y: 0.09, z: 0}
+      _shapeRadius: 0.63
+      _shapeMode: 1
+      _shapeSize: {x: 0, y: 0, z: 0}
+      _shapeMeshIndex: -1
+      _inheritVelocity: 0
+      _alignToVelocity: 0
+      _renderWidth: 1
+      _renderLength: 1
+      _onSpawn:
+        _start: 62
+        _count: 3
+      _onLoop:
+        _start: 69
+        _count: 0
+      _onUpdate:
+        _start: 65
+        _count: 4
+      _onStopping:
+        _start: 69
+        _count: 0
+      _collision:
+        _layerMask: 0
+        _radius: 0
+        _restitution: 0
+        _friction: 0
+      _light:
+        _enabled: 0
+        _templateIndex: 0
+        _maxLights: 0
+        _noiseStrength: 0
+        _noiseFrequency: 0
+        _useParticleColor: 0
+        _sizeAffectsRange: 0
+        _alphaAffectsIntensity: 0
+    - _untilStop: 0
+      _duration: 0.49
+      _maximumDuration: 0.73
+      _hasVelocityCurve: 0
+      _hasVelocityNoise: 0
+      _hasSpeedLimit: 0
+      _hasFlipbookRanges: 0
+      _size: 1.32
+      _meshIndex: -1
+      _materialIndex: 1
+      _textureIndex: -1
+      _shape: 3
+      _shapeCenter: {x: -0.04, y: 0.065, z: -0.13}
+      _shapeRadius: 0.34
+      _shapeMode: 0
+      _shapeSize: {x: 0, y: 0, z: 0}
+      _shapeMeshIndex: -1
+      _inheritVelocity: 0
+      _alignToVelocity: 0
+      _renderWidth: 1
+      _renderLength: 1
+      _onSpawn:
+        _start: 69
+        _count: 3
+      _onLoop:
+        _start: 76
+        _count: 0
+      _onUpdate:
+        _start: 72
+        _count: 4
+      _onStopping:
+        _start: 76
+        _count: 0
+      _collision:
+        _layerMask: 0
+        _radius: 0
+        _restitution: 0
+        _friction: 0
+      _light:
+        _enabled: 0
+        _templateIndex: 0
+        _maxLights: 0
+        _noiseStrength: 0
+        _noiseFrequency: 0
+        _useParticleColor: 0
+        _sizeAffectsRange: 0
+        _alphaAffectsIntensity: 0
+    - _untilStop: 0
+      _duration: 0.059
+      _maximumDuration: 0
+      _hasVelocityCurve: 0
+      _hasVelocityNoise: 0
+      _hasSpeedLimit: 0
+      _hasFlipbookRanges: 0
+      _size: 2
+      _meshIndex: -1
+      _materialIndex: 9
+      _textureIndex: -1
+      _shape: 0
+      _shapeCenter: {x: 0, y: 0, z: 0}
+      _shapeRadius: 0
+      _shapeMode: 0
+      _shapeSize: {x: 0, y: 0, z: 0}
+      _shapeMeshIndex: -1
+      _inheritVelocity: 0
+      _alignToVelocity: 0
+      _renderWidth: 1
+      _renderLength: 1
+      _onSpawn:
+        _start: 76
+        _count: 1
+      _onLoop:
+        _start: 78
+        _count: 0
+      _onUpdate:
+        _start: 77
+        _count: 1
+      _onStopping:
+        _start: 78
+        _count: 0
+      _collision:
+        _layerMask: 0
+        _radius: 0
+        _restitution: 0
+        _friction: 0
+      _light:
+        _enabled: 0
+        _templateIndex: 0
+        _maxLights: 0
+        _noiseStrength: 0
+        _noiseFrequency: 0
+        _useParticleColor: 0
+        _sizeAffectsRange: 0
+        _alphaAffectsIntensity: 0
+    - _untilStop: 0
+      _duration: 0.46
+      _maximumDuration: 0.6
+      _hasVelocityCurve: 0
+      _hasVelocityNoise: 0
+      _hasSpeedLimit: 0
+      _hasFlipbookRanges: 0
+      _size: 2.14
+      _meshIndex: -1
+      _materialIndex: 10
+      _textureIndex: -1
+      _shape: 3
+      _shapeCenter: {x: 0, y: 0.065, z: -0.07}
+      _shapeRadius: 0.27
+      _shapeMode: 0
+      _shapeSize: {x: 0, y: 0, z: 0}
+      _shapeMeshIndex: -1
+      _inheritVelocity: 0
+      _alignToVelocity: 0
+      _renderWidth: 1
+      _renderLength: 1
+      _onSpawn:
+        _start: 78
+        _count: 3
+      _onLoop:
+        _start: 85
+        _count: 0
+      _onUpdate:
+        _start: 81
+        _count: 4
+      _onStopping:
+        _start: 85
+        _count: 0
+      _collision:
+        _layerMask: 0
+        _radius: 0
+        _restitution: 0
+        _friction: 0
+      _light:
+        _enabled: 0
+        _templateIndex: 0
+        _maxLights: 0
+        _noiseStrength: 0
+        _noiseFrequency: 0
+        _useParticleColor: 0
+        _sizeAffectsRange: 0
+        _alphaAffectsIntensity: 0
+    - _untilStop: 0
+      _duration: 0.19
+      _maximumDuration: 0
+      _hasVelocityCurve: 0
+      _hasVelocityNoise: 0
+      _hasSpeedLimit: 0
+      _hasFlipbookRanges: 0
+      _size: 1.67
+      _meshIndex: 7
+      _materialIndex: 11
+      _textureIndex: -1
+      _shape: 0
+      _shapeCenter: {x: 0, y: 0, z: 0}
+      _shapeRadius: 0
+      _shapeMode: 0
+      _shapeSize: {x: 0, y: 0, z: 0}
+      _shapeMeshIndex: -1
+      _inheritVelocity: 0
+      _alignToVelocity: 0
+      _renderWidth: 1
+      _renderLength: 1
+      _onSpawn:
+        _start: 85
+        _count: 0
+      _onLoop:
+        _start: 87
+        _count: 0
+      _onUpdate:
+        _start: 85
+        _count: 2
+      _onStopping:
+        _start: 87
+        _count: 0
+      _collision:
+        _layerMask: 0
+        _radius: 0
+        _restitution: 0
+        _friction: 0
+      _light:
+        _enabled: 0
+        _templateIndex: 0
+        _maxLights: 0
+        _noiseStrength: 0
+        _noiseFrequency: 0
+        _useParticleColor: 0
+        _sizeAffectsRange: 0
+        _alphaAffectsIntensity: 0
+    _instructions:
+    - _op: 7
+      _value: {x: 0, y: 0, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 3
+    - _op: 1
+      _value: {x: 0.72, y: 1.21, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 13
+      _value: {x: -25, y: 25, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 7
+      _value: {x: 0, y: 0, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 3
+        _count: 7
+    - _op: 8
+      _value: {x: 0, y: 0, z: 1, w: 1}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 2
+      _count: 2
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 6
+      _value: {x: 2.7, y: 0, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 2
+      _value: {x: 0, y: 0, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 9
+      _value: {x: 5.2, y: 9, z: 0.20791166, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 10
+      _value: {x: 0.42, y: 0.76, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 13
+      _value: {x: -180, y: 180, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 14
+      _value: {x: -475, y: 475, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 5
+      _value: {x: 0, y: -11, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 6
+      _value: {x: 0.65, y: 0, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 2
+      _value: {x: 0, y: 0, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 7
+      _value: {x: 0, y: 0, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 10
+        _count: 4
+    - _op: 1
+      _value: {x: 6.4, y: 11.9, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 10
+      _value: {x: 0.23, y: 0.4, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 5
+      _value: {x: 0, y: -5, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 6
+      _value: {x: 1.72, y: 0, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 2
+      _value: {x: 0, y: 0, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 11
+      _value: {x: 0, y: 0, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 14
+        _count: 3
+    - _op: 7
+      _value: {x: 0, y: 0, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 17
+        _count: 5
+    - _op: 9
+      _value: {x: 0.32, y: 0.75, z: 0.4067366, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 10
+      _value: {x: 0.54, y: 0.92, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 13
+      _value: {x: -180, y: 180, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 14
+      _value: {x: -28, y: 28, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 6
+      _value: {x: 1.35, y: 0, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 2
+      _value: {x: 0, y: 0, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 7
+      _value: {x: 0, y: 0, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 22
+        _count: 7
+    - _op: 8
+      _value: {x: 0, y: 0, z: 1, w: 1}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 2
+      _count: 2
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 9
+      _value: {x: 0.28, y: 0.66, z: 0.37460664, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 10
+      _value: {x: 0.48, y: 0.77, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 13
+      _value: {x: -180, y: 180, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 14
+      _value: {x: -28, y: 28, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 6
+      _value: {x: 1.35, y: 0, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 2
+      _value: {x: 0, y: 0, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 7
+      _value: {x: 0, y: 0, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 29
+        _count: 9
+    - _op: 8
+      _value: {x: 0, y: 0, z: 1, w: 1}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 2
+      _count: 2
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 10
+      _value: {x: 1.17, y: 1.47, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 13
+      _value: {x: -45, y: 45, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 7
+      _value: {x: 0, y: 0, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 38
+        _count: 8
+    - _op: 15
+      _value: {x: 0, y: 1, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 46
+        _count: 4
+    - _op: 2
+      _value: {x: 0, y: 0, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 8
+      _value: {x: 0, y: 0, z: 1, w: 1}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 2
+      _count: 2
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 10
+      _value: {x: 0.9, y: 1.15, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 16
+      _value: {x: 1.2, y: 2.26, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 13
+      _value: {x: -180, y: 180, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 7
+      _value: {x: 0, y: 0, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 50
+        _count: 5
+    - _op: 8
+      _value: {x: 0, y: 0, z: 1, w: 1}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 2
+      _count: 2
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 6
+      _value: {x: 5.15, y: 0, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 2
+      _value: {x: 0, y: 0, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 9
+      _value: {x: 0.29, y: 0.71, z: 0.48480958, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 10
+      _value: {x: 0.54, y: 0.86, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 13
+      _value: {x: -40, y: 40, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 14
+      _value: {x: -23, y: 20, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 6
+      _value: {x: 0.64, y: 0, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 17
+      _value: {x: 0.21, y: 0.075, z: 0.12, w: 1.7}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 2
+      _value: {x: 0, y: 0, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 7
+      _value: {x: 0, y: 0, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 55
+        _count: 9
+    - _op: 8
+      _value: {x: 0, y: 0, z: 1, w: 1}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 2
+      _count: 2
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 3
+      _value: {x: -1.65, y: 0.22, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 7
+      _value: {x: 0, y: 0, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 64
+        _count: 4
+    - _op: 10
+      _value: {x: 0.65, y: 0.98, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 16
+      _value: {x: 0.91, y: 1.84, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 13
+      _value: {x: -180, y: 180, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 7
+      _value: {x: 0, y: 0, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 68
+        _count: 5
+    - _op: 8
+      _value: {x: 0, y: 0, z: 1, w: 1}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 2
+      _count: 2
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 6
+      _value: {x: 4.5, y: 0, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 2
+      _value: {x: 0, y: 0, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 10
+      _value: {x: 0.7, y: 1.09, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 16
+      _value: {x: 1.12, y: 2.1, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 13
+      _value: {x: -125, y: 125, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 7
+      _value: {x: 0, y: 0, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 73
+        _count: 5
+    - _op: 8
+      _value: {x: 0, y: 0, z: 1, w: 1}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 2
+      _count: 2
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 6
+      _value: {x: 4.8, y: 0, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 2
+      _value: {x: 0, y: 0, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 13
+      _value: {x: -24, y: 24, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 7
+      _value: {x: 0, y: 0, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 78
+        _count: 4
+    - _op: 16
+      _value: {x: 0.45, y: 0.95, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 10
+      _value: {x: 0.87, y: 1.15, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 13
+      _value: {x: -135, y: 135, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 7
+      _value: {x: 0, y: 0, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 82
+        _count: 5
+    - _op: 8
+      _value: {x: 0, y: 0, z: 1, w: 1}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 2
+      _count: 2
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 6
+      _value: {x: 2.6, y: 0, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 2
+      _value: {x: 0, y: 0, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 3
+      _value: {x: -1.65, y: 0.22, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 7
+      _value: {x: 0, y: 0, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 87
+        _count: 4
+    _onPlay:
+      _start: 87
+      _count: 0
+    _onStop:
+      _start: 87
+      _count: 0
+    _emissions:
+    - _at: 0
+      _interval: 0
+      _target: 12
+      _count: 1
+    - _at: 0
+      _interval: 0
+      _target: 0
+      _count: 1
+    - _at: 0
+      _interval: 0
+      _target: 1
+      _count: 1
+    - _at: 0
+      _interval: 0
+      _target: 11
+      _count: 5
+    - _at: 0.001
+      _interval: 0
+      _target: 9
+      _count: 1
+    - _at: 0.001
+      _interval: 0
+      _target: 14
+      _count: 1
+    - _at: 0.005
+      _interval: 0
+      _target: 7
+      _count: 4
+    - _at: 0.008
+      _interval: 0
+      _target: 13
+      _count: 2
+    - _at: 0.012
+      _interval: 0
+      _target: 2
+      _count: 8
+    - _at: 0.012
+      _interval: 0
+      _target: 3
+      _count: 20
+    - _at: 0.016
+      _interval: 0
+      _target: 10
+      _count: 4
+    - _at: 0.018
+      _interval: 0
+      _target: 11
+      _count: 2
+    - _at: 0.03
+      _interval: 0
+      _target: 7
+      _count: 3
+    - _at: 0.044
+      _interval: 0
+      _target: 10
+      _count: 4
+    - _at: 0.065
+      _interval: 0
+      _target: 3
+      _count: 5
+    - _at: 0.244
+      _interval: 0
+      _target: 6
+      _count: 1
+    - _at: 0.268
+      _interval: 0
+      _target: 8
+      _count: 1
+    - _at: 0.277
+      _interval: 0
+      _target: 6
+      _count: 1
+    - _at: 0.287
+      _interval: 0
+      _target: 8
+      _count: 1
+    - _at: 0.299
+      _interval: 0
+      _target: 5
+      _count: 1
+    - _at: 0.306
+      _interval: 0
+      _target: 8
+      _count: 1
+    - _at: 0.315
+      _interval: 0
+      _target: 6
+      _count: 1
+    - _at: 0.325
+      _interval: 0
+      _target: 8
+      _count: 1
+    - _at: 0.337
+      _interval: 0
+      _target: 4
+      _count: 1
+    - _at: 0.346
+      _interval: 0
+      _target: 8
+      _count: 1
+    - _at: 0.355
+      _interval: 0
+      _target: 6
+      _count: 1
+    - _at: 0.367
+      _interval: 0
+      _target: 5
+      _count: 1
+    - _at: 0.373
+      _interval: 0
+      _target: 8
+      _count: 1
+    - _at: 0.383
+      _interval: 0
+      _target: 4
+      _count: 1
+    - _at: 0.392
+      _interval: 0
+      _target: 8
+      _count: 1
+    - _at: 0.398
+      _interval: 0
+      _target: 6
+      _count: 1
+    - _at: 0.412
+      _interval: 0
+      _target: 8
+      _count: 1
+    - _at: 0.418
+      _interval: 0
+      _target: 5
+      _count: 1
+    - _at: 0.429
+      _interval: 0
+      _target: 4
+      _count: 1
+    - _at: 0.436
+      _interval: 0
+      _target: 8
+      _count: 1
+    - _at: 0.447
+      _interval: 0
+      _target: 6
+      _count: 1
+    - _at: 0.456
+      _interval: 0
+      _target: 8
+      _count: 1
+    - _at: 0.472
+      _interval: 0
+      _target: 5
+      _count: 1
+    - _at: 0.474
+      _interval: 0
+      _target: 4
+      _count: 1
+    - _at: 0.483
+      _interval: 0
+      _target: 8
+      _count: 1
+    - _at: 0.503
+      _interval: 0
+      _target: 8
+      _count: 1
+    - _at: 0.513
+      _interval: 0
+      _target: 4
+      _count: 1
+    - _at: 0.523
+      _interval: 0
+      _target: 8
+      _count: 1
+    - _at: 0.535
+      _interval: 0
+      _target: 5
+      _count: 1
+    - _at: 0.545
+      _interval: 0
+      _target: 8
+      _count: 1
+    - _at: 0.554
+      _interval: 0
+      _target: 4
+      _count: 1
+    - _at: 0.562
+      _interval: 0
+      _target: 8
+      _count: 1
+    - _at: 0.586
+      _interval: 0
+      _target: 8
+      _count: 1
+    - _at: 0.596
+      _interval: 0
+      _target: 4
+      _count: 1
+    - _at: 0.608
+      _interval: 0
+      _target: 8
+      _count: 1
+    _loop:
+      _duration: 0
+      _prewarm: 0
+      _emissions: []
+    _distanceEmissions: []
+    _particleDistanceEmissions: []
+    _curveKeys:
+    - _time: 0
+      _value: {x: 1, y: 0.68, z: 0.17, w: 0.68}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.24
+      _value: {x: 1, y: 0.36, z: 0.055, w: 0.33}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 1
+      _value: {x: 1, y: 0.12, z: 0.012, w: 0}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0
+      _value: {x: 0.6003, y: 0.1828, z: 0.0152, w: 1}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.08
+      _value: {x: 0.6624, y: 0.1863, z: 0.0117, w: 0.99}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.25
+      _value: {x: 0.621, y: 0.1242, z: 0.0062, w: 0.94}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.48
+      _value: {x: 0.5244, y: 0.0683, z: 0.0048, w: 0.82}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.68
+      _value: {x: 0.4347, y: 0.0435, z: 0.0034, w: 0.65}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.86
+      _value: {x: 0.3243, y: 0.0221, z: 0.0021, w: 0.36}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 1
+      _value: {x: 0.1863, y: 0.0083, z: 0.0014, w: 0}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0
+      _value: {x: 1, y: 0.9, z: 0.75, w: 1}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.52
+      _value: {x: 0.92, y: 0.88, z: 0.82, w: 1}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.83
+      _value: {x: 0.57, y: 0.61, z: 0.68, w: 0.75}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 1
+      _value: {x: 0.45, y: 0.49, z: 0.56, w: 0}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0
+      _value: {x: 1, y: 0, z: 0, w: 0}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.46
+      _value: {x: 0.72, y: 0, z: 0, w: 0}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 1
+      _value: {x: 0.12, y: 0, z: 0, w: 0}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0
+      _value: {x: 1, y: 0.64, z: 0.23, w: 1}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.24
+      _value: {x: 1, y: 0.37, z: 0.073, w: 0.96}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.59
+      _value: {x: 1, y: 0.19, z: 0.028, w: 0.68}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.82
+      _value: {x: 0.87, y: 0.077, z: 0.012, w: 0.3}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 1
+      _value: {x: 0.73, y: 0.038, z: 0.006, w: 0}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0
+      _value: {x: 0.047, y: 0.047, z: 0.049, w: 0}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.09
+      _value: {x: 0.047, y: 0.047, z: 0.049, w: 0.065}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.18
+      _value: {x: 0.047, y: 0.047, z: 0.049, w: 0.16}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.29
+      _value: {x: 0.047, y: 0.047, z: 0.049, w: 0.28}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.5
+      _value: {x: 0.047, y: 0.047, z: 0.049, w: 0.23}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.73
+      _value: {x: 0.047, y: 0.047, z: 0.049, w: 0.11}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 1
+      _value: {x: 0.047, y: 0.047, z: 0.049, w: 0}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0
+      _value: {x: 0.01, y: 0.012, z: 0.014, w: 0}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.065
+      _value: {x: 0.01, y: 0.012, z: 0.014, w: 0.095}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.16
+      _value: {x: 0.01, y: 0.012, z: 0.014, w: 0.31}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.25
+      _value: {x: 0.01, y: 0.012, z: 0.014, w: 0.6}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.34
+      _value: {x: 0.01, y: 0.012, z: 0.014, w: 0.77}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.51
+      _value: {x: 0.01, y: 0.012, z: 0.014, w: 0.61}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.76
+      _value: {x: 0.01, y: 0.012, z: 0.014, w: 0.27}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.91
+      _value: {x: 0.01, y: 0.012, z: 0.014, w: 0.09}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 1
+      _value: {x: 0.01, y: 0.012, z: 0.014, w: 0}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0
+      _value: {x: 0.01, y: 0.011, z: 0.013, w: 0}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.045
+      _value: {x: 0.01, y: 0.011, z: 0.013, w: 0.065}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.115
+      _value: {x: 0.01, y: 0.011, z: 0.013, w: 0.2}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.24
+      _value: {x: 0.01, y: 0.011, z: 0.013, w: 0.41}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.39
+      _value: {x: 0.01, y: 0.011, z: 0.013, w: 0.64}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.53
+      _value: {x: 0.01, y: 0.011, z: 0.013, w: 0.63}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.73
+      _value: {x: 0.01, y: 0.011, z: 0.013, w: 0.26}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 1
+      _value: {x: 0.01, y: 0.011, z: 0.013, w: 0}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0
+      _value: {x: 0.035, y: 0, z: 0, w: 0}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.19
+      _value: {x: 0.14, y: 0, z: 0, w: 0}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.54
+      _value: {x: 0.48, y: 0, z: 0, w: 0}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 1
+      _value: {x: 0.53, y: 0, z: 0, w: 0}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0
+      _value: {x: 0.3286, y: 0.1048, z: 0.0087, w: 0.96}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.23
+      _value: {x: 0.3038, y: 0.0818, z: 0.0062, w: 0.88}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.53
+      _value: {x: 0.2418, y: 0.0446, z: 0.0037, w: 0.65}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.78
+      _value: {x: 0.155, y: 0.0205, z: 0.0025, w: 0.53}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 1
+      _value: {x: 0.0744, y: 0.0068, z: 0.0019, w: 0}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0
+      _value: {x: 0.016, y: 0.018, z: 0.021, w: 0}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.065
+      _value: {x: 0.016, y: 0.018, z: 0.021, w: 0.09}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.16
+      _value: {x: 0.016, y: 0.018, z: 0.021, w: 0.3}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.265
+      _value: {x: 0.016, y: 0.018, z: 0.021, w: 0.6}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.36
+      _value: {x: 0.016, y: 0.018, z: 0.021, w: 0.76}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.53
+      _value: {x: 0.016, y: 0.018, z: 0.021, w: 0.56}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.76
+      _value: {x: 0.016, y: 0.018, z: 0.021, w: 0.23}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.91
+      _value: {x: 0.016, y: 0.018, z: 0.021, w: 0.09}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 1
+      _value: {x: 0.016, y: 0.018, z: 0.021, w: 0}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0
+      _value: {x: 0.79, y: 0.3555, z: 0.1264, w: 0.42}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.21
+      _value: {x: 0.79, y: 0.3239, z: 0.0869, w: 0.58}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.53
+      _value: {x: 0.79, y: 0.1975, z: 0.0435, w: 0.37}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 1
+      _value: {x: 0.79, y: 0.1027, z: 0.0158, w: 0}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0
+      _value: {x: 0.3672, y: 0.1102, z: 0.0086, w: 0.9}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.24
+      _value: {x: 0.3312, y: 0.0785, z: 0.0065, w: 0.81}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.57
+      _value: {x: 0.252, y: 0.0432, z: 0.0036, w: 0.57}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.81
+      _value: {x: 0.1584, y: 0.0194, z: 0.0029, w: 0.33}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 1
+      _value: {x: 0.0792, y: 0.0072, z: 0.0022, w: 0}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0
+      _value: {x: 0.399, y: 0.1311, z: 0.0125, w: 0.98}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.19
+      _value: {x: 0.3363, y: 0.0969, z: 0.008, w: 0.92}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.44
+      _value: {x: 0.2793, y: 0.057, z: 0.0051, w: 0.77}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.78
+      _value: {x: 0.171, y: 0.0262, z: 0.0028, w: 0.53}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 1
+      _value: {x: 0.0855, y: 0.008, z: 0.0017, w: 0}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0
+      _value: {x: 1, y: 1, z: 0.92, w: 1}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.23
+      _value: {x: 1, y: 0.76, z: 0.32, w: 0.91}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.57
+      _value: {x: 1, y: 0.4, z: 0.085, w: 0.26}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 1
+      _value: {x: 1, y: 0.22, z: 0.021, w: 0}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0
+      _value: {x: 0.62, y: 0.103, z: 0.016, w: 1}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.18
+      _value: {x: 0.48, y: 0.077, z: 0.012, w: 0.97}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.43
+      _value: {x: 0.32, y: 0.045, z: 0.007, w: 0.84}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.71
+      _value: {x: 0.22, y: 0.026, z: 0.004, w: 0.53}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 1
+      _value: {x: 0.13, y: 0.011, z: 0.002, w: 0}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0
+      _value: {x: 0.95, y: 0.5, z: 0.18, w: 0.36}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.22
+      _value: {x: 0.88, y: 0.43, z: 0.14, w: 0.54}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.62
+      _value: {x: 0.61, y: 0.24, z: 0.075, w: 0.32}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 1
+      _value: {x: 0.38, y: 0.11, z: 0.027, w: 0}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    _teleportDistance: 10
+    _references:
+    - {fileID: 2100000, guid: 2f7a9c7fc6c7f28478c4a7128499353b, type: 2}
+    - {fileID: 2100000, guid: f57f3919e0c4741479752a2efd7f1cbf, type: 2}
+    - {fileID: 2100000, guid: d8844b59ea72a224ab8c8ef9f0163e14, type: 2}
+    - {fileID: 2100000, guid: 3b464f408902a5f4a8028ec00c1d85a3, type: 2}
+    - {fileID: 2100000, guid: 2fcf0d0e7707825409610bc3161320a1, type: 2}
+    - {fileID: 2100000, guid: c3162a5364dbb134f9efdf761351a00f, type: 2}
+    - {fileID: 2100000, guid: 10241807606934e4b92a2e3a869239ca, type: 2}
+    - {fileID: 4300000, guid: 471884d1d71354e49915a7053aa5ba09, type: 2}
+    - {fileID: 2100000, guid: 7859923d24122b7439034dc2abad84f5, type: 2}
+    - {fileID: 2100000, guid: 4cec2caaf4414764184042d50ee481d3, type: 2}
+    - {fileID: 2100000, guid: 8715474ddc9a0a14881df1b64374d08b, type: 2}
+    - {fileID: 2100000, guid: eafbd8e9e72897041a87eda2ac9b9bbf, type: 2}

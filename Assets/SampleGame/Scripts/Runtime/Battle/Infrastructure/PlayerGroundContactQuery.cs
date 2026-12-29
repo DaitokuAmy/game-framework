@@ -1,4 +1,5 @@
 using GameFramework.CollisionSystem;
+using SampleGameEngine;
 using UnityEngine;
 
 namespace SampleGame.Battle.Infrastructure {
@@ -34,7 +35,8 @@ namespace SampleGame.Battle.Infrastructure {
             var radius = _controller.radius * 0.8f;
             var origin = new Vector3(bounds.center.x, bounds.min.y + radius + StartOffset, bounds.center.z);
             var distance = StartOffset + _controller.skinWidth + ContactTolerance;
-            var count = Physics.SphereCastNonAlloc(origin, radius, Vector3.down, _hits, distance, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            var layers = Physics.DefaultRaycastLayers & ~(1 << LayerUtility.GetLayer(LayerType.BeamTarget));
+            var count = Physics.SphereCastNonAlloc(origin, radius, Vector3.down, _hits, distance, layers, QueryTriggerInteraction.Ignore);
             var nearestDistance = float.PositiveInfinity;
             var surface = default(SurfaceHit);
             for (var i = 0; i < count; i++) {

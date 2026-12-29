@@ -11,9 +11,10 @@ namespace SampleGame.Battle.Application {
         bool IsDone { get; }
 
         /// <summary>
-        /// 着弾位置で再生を停止する
+        /// 着弾演出を再生し、着弾位置で飛行を停止する
         /// </summary>
         /// <param name="point">着弾位置</param>
-        void Stop(Vector3 point);
+        /// <param name="normal">接触面の外向き法線</param>
+        void Hit(Vector3 point, Vector3 normal);
     }
 }

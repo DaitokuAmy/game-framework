@@ -24,6 +24,7 @@
 | 壁を検出して壁キックできるようにする | [$sample-game-battle](../../../../../.agents/skills/sample-game-battle/SKILL.md) | 入力、観測、ドメインの成立判定、更新順 |
 | 新しい Actor を表示する、溜め攻撃を被弾で中断する | [$sample-game-actor](../../../../../.agents/skills/sample-game-actor/SKILL.md) | 生成・削除、Port、Body、基礎状態、割り込み |
 | 既存の Field から別の Stage を組む | [$sample-game-assets](../../../../../.agents/skills/sample-game-assets/SKILL.md) | 配置、素材キー、ロード、キャッシュと解放 |
+| 爆発や着弾の見え方を作る、ゲーム内で描画を確認する | [$sample-game-vfx](../../../../../.agents/skills/sample-game-vfx/SKILL.md) | レイヤー、共用素材、描画順、再生経路 |
 | 既存の Stage を使う Mission を追加する | [$sample-game-master](../../../../../.agents/skills/sample-game-master/SKILL.md) | スキーマ、参照 ID、TableData、Repository |
 
 複数の領域にまたがる場合は、変更する部分だけ組み合わせる。例えば溜め攻撃では、押下・解放と溜め量の判定を Battle、再生の差し替えを Actor で扱う。既存の Stage を選ぶミッションを増やすだけなら、マスターから参照するキーを確認し、Stage の複製は不要。

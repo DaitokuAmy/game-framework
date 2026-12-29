@@ -9,6 +9,7 @@ export const assetCategories = {
     field: 'フィールド',
     'mission-thumbnail': 'ミッション用サムネイル',
     'character-motion': 'キャラクターモーション',
+    'particle-system': 'ParticleSystem',
 }
 
 export const assetColumns: Record<keyof typeof assetCategories, Record<string, string>> = {
@@ -19,6 +20,7 @@ export const assetColumns: Record<keyof typeof assetCategories, Record<string, s
     field: { environment: '環境', usage: '用途' },
     'mission-thumbnail': { purpose: '表示用途' },
     'character-motion': { characterId: 'キャラクター ID', clip: 'クリップ名' },
+    'particle-system': { improvement: '改修方針' },
 }
 
 export const assetStatuses = {
