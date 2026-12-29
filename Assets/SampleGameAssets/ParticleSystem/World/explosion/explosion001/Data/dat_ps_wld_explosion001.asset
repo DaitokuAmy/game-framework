@@ -201,7 +201,7 @@ MonoBehaviour:
       _shapeMeshIndex: -1
       _inheritVelocity: 0
       _alignToVelocity: 1
-      _renderWidth: 1.1
+      _renderWidth: 0.7
       _renderLength: 4
       _onSpawn:
         _start: 15
@@ -746,6 +746,22 @@ MonoBehaviour:
         _useParticleColor: 0
         _sizeAffectsRange: 0
         _alphaAffectsIntensity: 0
+    _elementKeys:
+    - flash
+    - fireball
+    - debris
+    - spark
+    - smoke
+    - blackSmoke
+    - smokeCore
+    - fireballSecondary
+    - risingSmoke
+    - hotCore
+    - fireLobe
+    - fireRoll
+    - ignition
+    - fireBody
+    - hotCoreSurface
     _instructions:
     - _op: 7
       _value: {x: 0, y: 0, z: 0, w: 0}
@@ -2180,31 +2196,31 @@ MonoBehaviour:
       _hasInTangent: 0
       _hasOutTangent: 0
     - _time: 0.265
-      _value: {x: 0.016, y: 0.018, z: 0.021, w: 0.6}
+      _value: {x: 0.026, y: 0.029, z: 0.034, w: 0.52}
       _inTangent: 0
       _outTangent: 0
       _hasInTangent: 0
       _hasOutTangent: 0
     - _time: 0.36
-      _value: {x: 0.016, y: 0.018, z: 0.021, w: 0.76}
+      _value: {x: 0.041, y: 0.047, z: 0.055, w: 0.58}
       _inTangent: 0
       _outTangent: 0
       _hasInTangent: 0
       _hasOutTangent: 0
     - _time: 0.53
-      _value: {x: 0.016, y: 0.018, z: 0.021, w: 0.56}
+      _value: {x: 0.064, y: 0.076, z: 0.092, w: 0.36}
       _inTangent: 0
       _outTangent: 0
       _hasInTangent: 0
       _hasOutTangent: 0
     - _time: 0.76
-      _value: {x: 0.016, y: 0.018, z: 0.021, w: 0.23}
+      _value: {x: 0.093, y: 0.11, z: 0.137, w: 0.14}
       _inTangent: 0
       _outTangent: 0
       _hasInTangent: 0
       _hasOutTangent: 0
     - _time: 0.91
-      _value: {x: 0.016, y: 0.018, z: 0.021, w: 0.09}
+      _value: {x: 0.11, y: 0.13, z: 0.16, w: 0.055}
       _inTangent: 0
       _outTangent: 0
       _hasInTangent: 0
