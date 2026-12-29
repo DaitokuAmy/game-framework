@@ -24,7 +24,7 @@ MonoBehaviour:
     - _untilStop: 0
       _duration: 0.075
       _maximumDuration: 0
-      _hasVelocityCurve: 0
+      _hasVelocityCurve: 1
       _hasVelocityNoise: 0
       _hasSpeedLimit: 0
       _hasFlipbookRanges: 0
@@ -46,13 +46,13 @@ MonoBehaviour:
         _start: 0
         _count: 0
       _onLoop:
-        _start: 2
+        _start: 4
         _count: 0
       _onUpdate:
         _start: 0
-        _count: 2
+        _count: 4
       _onStopping:
-        _start: 2
+        _start: 4
         _count: 0
       _collision:
         _layerMask: 0
@@ -90,16 +90,16 @@ MonoBehaviour:
       _renderWidth: 1
       _renderLength: 1
       _onSpawn:
-        _start: 2
+        _start: 4
         _count: 0
       _onLoop:
-        _start: 4
+        _start: 6
         _count: 0
       _onUpdate:
-        _start: 2
+        _start: 4
         _count: 2
       _onStopping:
-        _start: 4
+        _start: 6
         _count: 0
       _collision:
         _layerMask: 0
@@ -118,7 +118,7 @@ MonoBehaviour:
     - _untilStop: 0
       _duration: 0.17
       _maximumDuration: 0
-      _hasVelocityCurve: 0
+      _hasVelocityCurve: 1
       _hasVelocityNoise: 0
       _hasSpeedLimit: 0
       _hasFlipbookRanges: 0
@@ -137,16 +137,16 @@ MonoBehaviour:
       _renderWidth: 0.85
       _renderLength: 3.5
       _onSpawn:
-        _start: 4
+        _start: 6
         _count: 2
       _onLoop:
-        _start: 9
+        _start: 12
         _count: 0
       _onUpdate:
-        _start: 6
-        _count: 3
+        _start: 8
+        _count: 4
       _onStopping:
-        _start: 9
+        _start: 12
         _count: 0
       _collision:
         _layerMask: 0
@@ -162,9 +162,13 @@ MonoBehaviour:
         _useParticleColor: 0
         _sizeAffectsRange: 0
         _alphaAffectsIntensity: 0
+    _elementKeys:
+    - flash
+    - halo
+    - spark
     _instructions:
-    - _op: 11
-      _value: {x: 0, y: 0, z: 0, w: 0}
+    - _op: 15
+      _value: {x: 0, y: 0, z: 1, w: 0}
       _endValue: {x: 0, y: 0, z: 0, w: 0}
       _middleValue: {x: 0, y: 0, z: 0, w: 0}
       _middleTime: 0
@@ -173,56 +177,6 @@ MonoBehaviour:
       _keys:
         _start: 0
         _count: 2
-    - _op: 7
-      _value: {x: 0, y: 0, z: 0, w: 0}
-      _endValue: {x: 0, y: 0, z: 0, w: 0}
-      _middleValue: {x: 0, y: 0, z: 0, w: 0}
-      _middleTime: 0
-      _target: 0
-      _count: 0
-      _keys:
-        _start: 2
-        _count: 3
-    - _op: 11
-      _value: {x: 0, y: 0, z: 0, w: 0}
-      _endValue: {x: 0, y: 0, z: 0, w: 0}
-      _middleValue: {x: 0, y: 0, z: 0, w: 0}
-      _middleTime: 0
-      _target: 0
-      _count: 0
-      _keys:
-        _start: 5
-        _count: 2
-    - _op: 7
-      _value: {x: 0, y: 0, z: 0, w: 0}
-      _endValue: {x: 0, y: 0, z: 0, w: 0}
-      _middleValue: {x: 0, y: 0, z: 0, w: 0}
-      _middleTime: 0
-      _target: 0
-      _count: 0
-      _keys:
-        _start: 7
-        _count: 2
-    - _op: 1
-      _value: {x: 1.5, y: 4, z: 0, w: 0}
-      _endValue: {x: 0, y: 0, z: 0, w: 0}
-      _middleValue: {x: 0, y: 0, z: 0, w: 0}
-      _middleTime: 0
-      _target: 0
-      _count: 0
-      _keys:
-        _start: 0
-        _count: 0
-    - _op: 10
-      _value: {x: 0.045, y: 0.082, z: 0, w: 0}
-      _endValue: {x: 0, y: 0, z: 0, w: 0}
-      _middleValue: {x: 0, y: 0, z: 0, w: 0}
-      _middleTime: 0
-      _target: 0
-      _count: 0
-      _keys:
-        _start: 0
-        _count: 0
     - _op: 2
       _value: {x: 0, y: 0, z: 0, w: 0}
       _endValue: {x: 0, y: 0, z: 0, w: 0}
@@ -241,7 +195,7 @@ MonoBehaviour:
       _target: 0
       _count: 0
       _keys:
-        _start: 9
+        _start: 2
         _count: 2
     - _op: 7
       _value: {x: 0, y: 0, z: 0, w: 0}
@@ -251,13 +205,93 @@ MonoBehaviour:
       _target: 0
       _count: 0
       _keys:
+        _start: 4
+        _count: 3
+    - _op: 11
+      _value: {x: 0, y: 0, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 7
+        _count: 2
+    - _op: 7
+      _value: {x: 0, y: 0, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 9
+        _count: 2
+    - _op: 1
+      _value: {x: 1.5, y: 4, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 10
+      _value: {x: 0.13, y: 0.23, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 15
+      _value: {x: 0, y: 0, z: 1, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
         _start: 11
+        _count: 3
+    - _op: 2
+      _value: {x: 0, y: 0, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 0
+        _count: 0
+    - _op: 11
+      _value: {x: 0, y: 0, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 14
+        _count: 2
+    - _op: 7
+      _value: {x: 0, y: 0, z: 0, w: 0}
+      _endValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleValue: {x: 0, y: 0, z: 0, w: 0}
+      _middleTime: 0
+      _target: 0
+      _count: 0
+      _keys:
+        _start: 16
         _count: 2
     _onPlay:
-      _start: 9
+      _start: 12
       _count: 0
     _onStop:
-      _start: 9
+      _start: 12
       _count: 0
     _emissions:
     - _at: 0
@@ -279,6 +313,18 @@ MonoBehaviour:
     _distanceEmissions: []
     _particleDistanceEmissions: []
     _curveKeys:
+    - _time: 0
+      _value: {x: 5, y: 0, z: 0, w: 0}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 1
+      _value: {x: 0.3, y: 0, z: 0, w: 0}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
     - _time: 0
       _value: {x: 1, y: 0, z: 0, w: 0}
       _inTangent: 0
@@ -329,6 +375,24 @@ MonoBehaviour:
       _hasOutTangent: 0
     - _time: 1
       _value: {x: 1, y: 0.2, z: 0.025, w: 0}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0
+      _value: {x: 8, y: 0, z: 0, w: 0}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 0.36
+      _value: {x: 3, y: 0, z: 0, w: 0}
+      _inTangent: 0
+      _outTangent: 0
+      _hasInTangent: 0
+      _hasOutTangent: 0
+    - _time: 1
+      _value: {x: 0, y: 0, z: 0, w: 0}
       _inTangent: 0
       _outTangent: 0
       _hasInTangent: 0

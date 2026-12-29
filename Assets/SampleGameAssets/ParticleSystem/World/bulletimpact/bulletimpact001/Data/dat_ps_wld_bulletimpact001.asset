@@ -327,8 +327,8 @@ MonoBehaviour:
       _outTangent: 0
       _hasInTangent: 0
       _hasOutTangent: 0
-    - _time: 0.3
-      _value: {x: 1, y: 0.6075, z: 0.46, w: 0.94}
+    - _time: 0.48
+      _value: {x: 1.35, y: 0.87, z: 0.46, w: 0.97}
       _inTangent: 0
       _outTangent: 0
       _hasInTangent: 0

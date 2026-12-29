@@ -31,6 +31,23 @@
         "onSpawn": [],
         "onUpdate": [
           {
+            "op": "velocityOverLifetime",
+            "axis": "Z",
+            "keys": [
+              {
+                "time": 0,
+                "value": 5
+              },
+              {
+                "time": 1,
+                "value": 0.3
+              }
+            ]
+          },
+          {
+            "op": "integrateVelocity"
+          },
+          {
             "op": "sizeOverLifetime",
             "keys": [
               {
@@ -155,12 +172,30 @@
           {
             "op": "setSizeRange",
             "range": [
-              0.045,
-              0.082
+              0.13,
+              0.23
             ]
           }
         ],
         "onUpdate": [
+          {
+            "op": "velocityOverLifetime",
+            "axis": "Z",
+            "keys": [
+              {
+                "time": 0,
+                "value": 8
+              },
+              {
+                "time": 0.36,
+                "value": 3
+              },
+              {
+                "time": 1,
+                "value": 0
+              }
+            ]
+          },
           {
             "op": "integrateVelocity"
           },
