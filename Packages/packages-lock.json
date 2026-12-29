@@ -47,7 +47,7 @@
       }
     },
     "com.daitokuamy.unityaiparticlesystem": {
-      "version": "file:com.daitokuamy.unityaiparticlesystem-0.1.1.tgz",
+      "version": "file:com.daitokuamy.unityaiparticlesystem-0.1.2.tgz",
       "depth": 0,
       "source": "local-tarball",
       "dependencies": {
