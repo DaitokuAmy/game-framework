@@ -10,6 +10,9 @@ namespace SampleGame.Battle.Presentation {
     /// 戦場の爆発と戦闘曲を制御する
     /// </summary>
     public sealed class BattleEffectPresenter : IBattleEffectViewPort {
+        /// <summary>床との深度競合を避けるパルス表示の高さ（m）</summary>
+        private const float PulseGroundOffset = 0.05f;
+
         private readonly AudioManager _audioManager;
         private readonly VfxManager _vfxManager;
 
@@ -53,7 +56,11 @@ namespace SampleGame.Battle.Presentation {
 
         /// <inheritdoc/>
         public void Pulse(Vector3 point, float radius) {
-            _vfxManager.Play(new VfxContext { prefab = _config.PulsePrefab, relativePosition = point, localScale = Vector3.one * radius });
+            _vfxManager.Play(new VfxContext {
+                prefab = _config.PulsePrefab,
+                relativePosition = point + Vector3.up * PulseGroundOffset,
+                localScale = Vector3.one * radius
+            });
             _audioManager.Play(_config.PulseCue.GetCueSheetName(), (int)_config.PulseCue);
         }
 
