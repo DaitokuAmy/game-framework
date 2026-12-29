@@ -29,7 +29,7 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _Flash: 0.85
+    - _Flash: 0.24
     m_Colors:
     - _BaseColor: {r: 1, g: 0.91764706, b: 0.7019608, a: 1}
   m_BuildTextureStacks: []

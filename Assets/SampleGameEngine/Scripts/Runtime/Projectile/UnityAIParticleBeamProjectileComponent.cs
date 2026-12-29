@@ -141,12 +141,9 @@ namespace SampleGameEngine {
             }
 
             _contactActive = isHitting;
+            _contactPlayer.Stop(ParticleEffectStopBehavior.StopEmittingAndClear);
             if (isHitting) {
-                _contactPlayer.Stop(ParticleEffectStopBehavior.StopEmittingAndClear);
                 _contactPlayer.Play();
-            }
-            else {
-                _contactPlayer.Stop();
             }
         }
 
