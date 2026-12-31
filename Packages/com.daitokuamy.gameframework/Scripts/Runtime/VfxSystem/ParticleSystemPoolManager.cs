@@ -37,17 +37,16 @@ namespace GameFramework.VfxSystem {
         /// 一つの Player の再生要求と貸出状態
         /// </summary>
         private sealed class Playback {
-            private readonly bool _useUnscaledTime;
-
+            private bool _useUnscaledTime;
             private double _clockAnchor;
             private double _elapsedAtAnchor;
 
             /// <summary>配置元の Player</summary>
-            public AutoPooledParticleSystem Player { get; }
+            public AutoPooledParticleSystem Player { get; private set; }
             /// <summary>要求時の Prefab</summary>
-            public ParticleSystem Prefab { get; }
+            public ParticleSystem Prefab { get; private set; }
             /// <summary>同じ Prefab の配置と共有する可視判定状態</summary>
-            public PrefabState PrefabState { get; }
+            public PrefabState PrefabState { get; private set; }
             /// <summary>可視判定の配列位置</summary>
             public int Index { get; set; }
             /// <summary>貸出中のインスタンス</summary>
@@ -69,14 +68,27 @@ namespace GameFramework.VfxSystem {
             /// <param name="player">再生を要求した Player</param>
             /// <param name="prefabState">Prefab の共有可視判定状態</param>
             /// <param name="index">可視判定の配列位置</param>
-            public Playback(AutoPooledParticleSystem player, PrefabState prefabState, int index) {
+            public void Initialize(AutoPooledParticleSystem player, PrefabState prefabState, int index) {
                 Player = player;
                 Prefab = player.Prefab;
                 PrefabState = prefabState;
                 Index = index;
+                CanMeasureBounds = false;
+                LastVisibleTime = 0.0;
                 _useUnscaledTime = Prefab.main.useUnscaledTime;
                 _clockAnchor = Clock;
+                _elapsedAtAnchor = 0.0;
                 Speed = Player.PlaybackSpeed;
+            }
+
+            /// <summary>
+            /// 再生要求の返却時に配置と Prefab への参照を解放する
+            /// </summary>
+            public void Clear() {
+                Player = null;
+                Prefab = null;
+                PrefabState = null;
+                Instance = null;
             }
 
             /// <summary>
@@ -96,6 +108,7 @@ namespace GameFramework.VfxSystem {
         }
 
         private readonly ParticleSystemVisibility _culling = new();
+        private readonly ObjectPool<Playback> _playbackPool = new(() => new Playback(), actionOnRelease: playback => playback.Clear());
         private readonly List<Playback> _playbacks = new();
         private readonly Dictionary<AutoPooledParticleSystem, Playback> _playbacksByPlayer = new();
         private readonly Dictionary<ParticleSystem, PrefabState> _statesByPrefab = new();
@@ -130,6 +143,9 @@ namespace GameFramework.VfxSystem {
         private void OnDestroy() {
             ParticleSystemPlayback.Detach(this);
             _culling.Dispose();
+            _playbacks.Clear();
+            _playbacksByPlayer.Clear();
+            _playbackPool.Dispose();
             _instancePool.Dispose();
         }
 
@@ -163,7 +179,8 @@ namespace GameFramework.VfxSystem {
             }
 
             Stop(player);
-            var playback = new Playback(player, prefabState, _playbacks.Count);
+            var playback = _playbackPool.Get();
+            playback.Initialize(player, prefabState, _playbacks.Count);
             _playbacks.Add(playback);
             _playbacksByPlayer.Add(player, playback);
             _culling.AddSphere();
@@ -314,6 +331,7 @@ namespace GameFramework.VfxSystem {
             _playbacksByPlayer.Remove(playback.Player);
             _culling.RemoveSphere(index);
             ReturnInstance(playback);
+            _playbackPool.Release(playback);
         }
     }
 }
