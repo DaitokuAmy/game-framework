@@ -15,6 +15,7 @@ namespace GameFramework.Tests {
     public sealed class AutoPooledParticleSystemTests {
         private GameObject _source;
         private GameObject _secondSource;
+        private GameObject _thirdSource;
         private GameObject _manager;
         private GameObject _firstCamera;
         private GameObject _secondCamera;
@@ -64,6 +65,7 @@ namespace GameFramework.Tests {
 
             Object.DestroyImmediate(_source);
             Object.DestroyImmediate(_secondSource);
+            Object.DestroyImmediate(_thirdSource);
             Object.DestroyImmediate(_manager);
             Object.DestroyImmediate(_firstCamera);
             Object.DestroyImmediate(_secondCamera);
@@ -103,7 +105,8 @@ namespace GameFramework.Tests {
             yield return WaitUntil(() => manager.childCount == 1 && manager.GetChild(0).gameObject.activeInHierarchy,
                 "The second camera should rent the effect.");
 
-            var instance = manager.GetChild(0).GetComponent<ParticleSystem>();
+            var defaultPool = manager.GetChild(0);
+            var instance = defaultPool.GetChild(0).GetComponent<ParticleSystem>();
             player.PlaybackSpeed = 2.0f;
             Assert.That(instance.main.simulationSpeed, Is.EqualTo(1.0f).Within(0.001f));
             instance.Emit(1);
@@ -124,8 +127,8 @@ namespace GameFramework.Tests {
             _source.transform.position = new Vector3(-100.0f, 0.0f, 0.0f);
             yield return WaitUntil(() => instance.gameObject.activeInHierarchy,
                 "The first camera should rent the same effect.");
-            Assert.That(instance.transform.parent, Is.SameAs(manager));
-            Assert.That(manager.childCount, Is.EqualTo(1));
+            Assert.That(instance.transform.parent, Is.SameAs(defaultPool));
+            Assert.That(defaultPool.childCount, Is.EqualTo(1));
 
             _source.SetActive(false);
             Assert.That(instance.gameObject.activeInHierarchy, Is.False);
@@ -153,7 +156,7 @@ namespace GameFramework.Tests {
             player.PlaybackSpeed = 0.0f;
             first.transform.position = new Vector3(0.0f, 0.0f, -10.0f);
             yield return WaitUntil(() => _manager.transform.childCount == 1, "Auto-play should rent on entering view.");
-            var instance = _manager.transform.GetChild(0).GetComponent<ParticleSystem>();
+            var instance = _manager.transform.GetChild(0).GetChild(0).GetComponent<ParticleSystem>();
             Assert.That(instance.gameObject.activeSelf, Is.True);
             Assert.That(instance.time, Is.GreaterThan(0.08f));
             Assert.That(instance.main.simulationSpeed, Is.Zero);
@@ -181,7 +184,7 @@ namespace GameFramework.Tests {
             yield return WaitUntil(() => _manager.transform.childCount == 1,
                 "The local offset should bring the first rental sphere into view.");
             Assert.That(ParticleSystemPlayback.GetCullingBounds(player.Prefab), Is.EqualTo(fallback));
-            var instance = _manager.transform.GetChild(0).GetComponent<ParticleSystem>();
+            var instance = _manager.transform.GetChild(0).GetChild(0).GetComponent<ParticleSystem>();
             instance.Emit(new ParticleSystem.EmitParams { position = new Vector3(12.0f, 0.0f, 0.0f) }, 1);
             yield return WaitUntil(() => ParticleSystemPlayback.GetCullingBounds(player.Prefab).max.x >= 12.0f,
                 "The visible particle should expand the shared prefab bounds.");
@@ -204,6 +207,66 @@ namespace GameFramework.Tests {
             yield return WaitUntil(() => instance.gameObject.activeSelf,
                 "A placement without an offset should rent using the measured bounds from the same prefab.");
             Assert.That(_manager.transform.childCount, Is.EqualTo(1));
+        }
+
+        /// <summary>
+        /// タグごとの貸出と、タグ指定・全件削除時の返却済みおよび貸出中の扱いを検証する
+        /// </summary>
+        [UnityTest]
+        public IEnumerator PoolTags_IsolateInstancesAndDiscardClearedRentalsOnReturn() {
+            _firstCamera = CreateCamera("Tagged Particle Camera", 0.0f, out _firstTarget).gameObject;
+            _secondSource = Object.Instantiate(_source);
+            _thirdSource = Object.Instantiate(_source);
+            var battle = _source.GetComponent<AutoPooledParticleSystem>();
+            var common = _secondSource.GetComponent<AutoPooledParticleSystem>();
+            var defaultPlayer = _thirdSource.GetComponent<AutoPooledParticleSystem>();
+            battle.PoolTag = "Battle";
+            common.PoolTag = "Common";
+            defaultPlayer.PoolTag = " ";
+            Assert.That(defaultPlayer.PoolTag, Is.Empty);
+
+            _source.SetActive(true);
+            _secondSource.SetActive(true);
+            _thirdSource.SetActive(true);
+            battle.Play();
+            common.Play();
+            defaultPlayer.Play();
+            _manager = GameObject.Find("ParticleSystemPoolManager");
+            var manager = _manager.transform;
+            yield return WaitUntil(() => manager.childCount == 3, "Each tag should rent from a separate Pool Root.");
+
+            var battleRoot = manager.Find("Pool: Battle");
+            var commonRoot = manager.Find("Pool: Common");
+            var defaultRoot = manager.Find("Default Pool");
+            var battleInstance = battleRoot.GetChild(0).GetComponent<ParticleSystem>();
+            var commonInstance = commonRoot.GetChild(0).GetComponent<ParticleSystem>();
+            var defaultInstance = defaultRoot.GetChild(0).GetComponent<ParticleSystem>();
+            battleInstance.Emit(1);
+            defaultInstance.Emit(1);
+
+            common.Stop();
+            Assert.That(commonInstance.gameObject.activeSelf, Is.False);
+            ParticleSystemPlayback.ClearCache("Battle");
+            yield return null;
+            Assert.That(battleInstance != null && battleInstance.gameObject.activeSelf, Is.True);
+            Assert.That(commonInstance != null && !commonInstance.gameObject.activeSelf, Is.True);
+            Assert.That(defaultInstance != null && defaultInstance.gameObject.activeSelf, Is.True);
+
+            battle.Stop();
+            yield return WaitUntil(() => battleRoot == null, "The cleared Pool Root should disappear on the last return.");
+            battle.Play();
+            yield return WaitUntil(() => manager.Find("Pool: Battle") != null, "Renting again should create a new Pool Root.");
+            var replacementRoot = manager.Find("Pool: Battle");
+            var replacement = replacementRoot.GetChild(0).GetComponent<ParticleSystem>();
+            replacement.Emit(1);
+
+            ParticleSystemPlayback.ClearAllCaches();
+            yield return WaitUntil(() => commonRoot == null, "ClearAllCaches should destroy inactive instances.");
+            Assert.That(defaultInstance != null && defaultInstance.gameObject.activeSelf, Is.True);
+            Assert.That(replacement != null && replacement.gameObject.activeSelf, Is.True);
+            defaultPlayer.Stop();
+            battle.Stop();
+            yield return WaitUntil(() => manager.childCount == 0, "All cleared Pool Roots should disappear after return.");
         }
 
         /// <summary>

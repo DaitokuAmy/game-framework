@@ -31,13 +31,13 @@ namespace GameFramework.Tests.Editor {
                 var director = binding.AddComponent<PlayableDirector>();
                 director.SetReferenceValue(new PropertyName("Particle"), source);
 
-                var references = AutoPooledParticleSystemConversionWindow.FindReferences(source);
+                var references = AutoPooledParticleSystemConverter.FindReferences(source);
                 Assert.That(references.Any(reference => reference.Source == director && reference.Target == source), Is.True);
-                Assert.That(AutoPooledParticleSystemConversionWindow.TryConvert(source, path), Is.True);
+                Assert.That(AutoPooledParticleSystemConverter.TryConvert(source, path), Is.True);
 
                 var player = placement.GetComponent<AutoPooledParticleSystem>();
                 Assert.That(player, Is.Not.Null);
-                Assert.That(player.PlayOnEnable, Is.False);
+                Assert.That(player.PlayOnEnable, Is.True);
                 Assert.That(placement.GetComponent<ParticleSystem>(), Is.Null);
                 Assert.That(placement.GetComponent<ParticleSystemRenderer>(), Is.Null);
                 Assert.That(placement.transform.position, Is.EqualTo(new Vector3(5.0f, 4.0f, 3.0f)));

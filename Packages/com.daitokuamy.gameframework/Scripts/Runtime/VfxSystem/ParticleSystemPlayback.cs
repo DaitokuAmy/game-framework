@@ -24,7 +24,37 @@ namespace GameFramework.VfxSystem {
         /// </summary>
         /// <param name="prefab">ルートの ParticleSystem Prefab 参照</param>
         public static Bounds GetCullingBounds(ParticleSystem prefab) {
-            return s_manager != null && prefab != null ? s_manager.GetCullingBounds(prefab) : DefaultCullingBounds;
+            return GetCullingBounds(prefab, null);
+        }
+
+        /// <summary>
+        /// 指定した Pool で計測した Prefab のローカル可視判定範囲を取得する
+        /// </summary>
+        /// <param name="prefab">ルートの ParticleSystem Prefab 参照</param>
+        /// <param name="poolTag">Pool のタグ。未指定はデフォルト Pool</param>
+        public static Bounds GetCullingBounds(ParticleSystem prefab, string poolTag) {
+            return s_manager != null && prefab != null
+                ? s_manager.GetCullingBounds(prefab, NormalizePoolTag(poolTag))
+                : DefaultCullingBounds;
+        }
+
+        /// <summary>
+        /// 指定した Pool の返却済みインスタンスとキャッシュを破棄し、貸出中のインスタンスは返却時に破棄する
+        /// </summary>
+        /// <param name="poolTag">対象 Pool のタグ。null、空文字、空白のみの場合はデフォルト Pool</param>
+        public static void ClearCache(string poolTag) {
+            if (s_manager != null) {
+                s_manager.ClearCache(NormalizePoolTag(poolTag));
+            }
+        }
+
+        /// <summary>
+        /// デフォルトを含むすべての Pool のキャッシュを解放する
+        /// </summary>
+        public static void ClearAllCaches() {
+            if (s_manager != null) {
+                s_manager.ClearAllCaches();
+            }
         }
 
         /// <summary>
@@ -52,6 +82,14 @@ namespace GameFramework.VfxSystem {
         /// <param name="camera">対象カメラ</param>
         internal static bool IsCameraExcludedFromCulling(Camera camera) {
             return ExcludedCameras.Contains(camera);
+        }
+
+        /// <summary>
+        /// タグ未指定の値をデフォルト Pool のキーに揃える
+        /// </summary>
+        /// <param name="poolTag">Player または API に指定されたタグ</param>
+        internal static string NormalizePoolTag(string poolTag) {
+            return string.IsNullOrWhiteSpace(poolTag) ? string.Empty : poolTag;
         }
 
         /// <summary>

@@ -18,6 +18,8 @@ namespace GameFramework.VfxSystem {
 
         [SerializeField, Tooltip("ルートに ParticleSystem を持ち、Transform と粒子コンポーネントだけで構成する Prefab")]
         private ParticleSystem _prefab;
+        [SerializeField, Tooltip("再生に使う Pool のタグ。空欄はデフォルト Pool")]
+        private string _poolTag;
         [SerializeField, Tooltip("有効化と同時に再生を要求する")]
         private bool _playOnEnable = true;
         [SerializeField, Min(0.0f), Tooltip("Prefab 内の各 ParticleSystem の Simulation Speed に掛ける倍率")]
@@ -35,6 +37,11 @@ namespace GameFramework.VfxSystem {
 
         /// <summary>再生する Prefab</summary>
         public ParticleSystem Prefab => _prefab;
+        /// <summary>次回の再生から使う Pool のタグ。空文字はデフォルト Pool</summary>
+        public string PoolTag {
+            get => ParticleSystemPlayback.NormalizePoolTag(_poolTag);
+            set => _poolTag = ParticleSystemPlayback.NormalizePoolTag(value);
+        }
         /// <summary>有効化時に再生を要求するか</summary>
         public bool PlayOnEnable => _playOnEnable;
         /// <summary>Prefab に対する再生速度倍率</summary>
@@ -90,13 +97,11 @@ namespace GameFramework.VfxSystem {
         }
 
         /// <summary>
-        /// 配置された ParticleSystem を変換したときの初期値を設定する
+        /// 配置の変換時に再生用 Prefab を設定する
         /// </summary>
         /// <param name="prefab">生成した ParticleSystem Prefab</param>
-        /// <param name="playOnEnable">有効化時に再生するか</param>
-        internal void SetConvertedPrefab(ParticleSystem prefab, bool playOnEnable) {
+        internal void SetConvertedPrefab(ParticleSystem prefab) {
             _prefab = prefab;
-            _playOnEnable = playOnEnable;
         }
     }
 }
