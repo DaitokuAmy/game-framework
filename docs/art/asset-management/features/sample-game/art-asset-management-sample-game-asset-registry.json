@@ -284,12 +284,6 @@
           "note": "照射中に固定サイズ範囲の光粒を繰り返し発生させる。発生 Box のローカル Z 幅 1 を照射距離に合わせて上書きする。"
         },
         {
-          "kind": "source",
-          "label": "照射区間の粒子のエフェクト定義",
-          "path": "Assets/SampleGameAssets/ParticleSystem/World/lazer/lazer001/Data/dat_ps_wld_lazer001_body.json",
-          "note": "発生範囲を上書きする要素の既定形状、発生周期、光粒の寿命と色を定義する。"
-        },
-        {
           "kind": "unity",
           "label": "先端発光",
           "path": "Assets/SampleGameAssets/ParticleSystem/World/lazer/lazer001/Prefabs/pfb_ps_wld_lazer001_head.prefab",
@@ -324,12 +318,6 @@
           "label": "現行 Prefab",
           "path": "Assets/SampleGameAssets/ParticleSystem/World/muzzle/muzzle001/Prefabs/pfb_ps_wld_muzzle001.prefab",
           "note": "銃口に追従し、暖色の閃光と短い火花を単発で再生する。"
-        },
-        {
-          "kind": "source",
-          "label": "銃口炎のエフェクト定義",
-          "path": "Assets/SampleGameAssets/ParticleSystem/World/muzzle/muzzle001/Data/dat_ps_wld_muzzle001.json",
-          "note": "閃光と火花の発生、寿命、色の変化を定義する。"
         }
       ],
       "details": {
@@ -347,13 +335,7 @@
           "kind": "unity",
           "label": "現行 Prefab",
           "path": "Assets/SampleGameAssets/ParticleSystem/World/explosion/explosion001/Prefabs/pfb_ps_wld_explosion001.prefab",
-          "note": "バトル設定から参照する UnityAIParticleSystem の Prefab。閃光、火球、飛散する破片、火花、残煙で構成。"
-        },
-        {
-          "kind": "source",
-          "label": "爆発のエフェクト定義",
-          "path": "Assets/SampleGameAssets/ParticleSystem/World/explosion/explosion001/Data/dat_ps_wld_explosion001.json",
-          "note": "各レイヤーの発生時刻、寿命、移動と色の変化を定義する。"
+          "note": "バトル設定から参照する Shuriken の Prefab。閃光、火球、飛散する破片、火花、残煙で構成。"
         }
       ],
       "details": {
@@ -372,12 +354,6 @@
           "label": "現行 Prefab",
           "path": "Assets/SampleGameAssets/ParticleSystem/World/pulse/pulse001/Prefabs/pfb_ps_wld_pulse001.prefab",
           "note": "攻撃半径に合わせて、水色の主波と遅れて広がる副波を表示する。"
-        },
-        {
-          "kind": "source",
-          "label": "パルスのエフェクト定義",
-          "path": "Assets/SampleGameAssets/ParticleSystem/World/pulse/pulse001/Data/dat_ps_wld_pulse001.json",
-          "note": "主波と副波の発生間隔、半径、色の変化を定義する。"
         }
       ],
       "details": {
@@ -393,7 +369,7 @@
       "assets": [
         {
           "kind": "unity",
-          "label": "着弾 UnityAIParticleSystem Prefab",
+          "label": "着弾 Shuriken Prefab",
           "path": "Assets/SampleGameAssets/ParticleSystem/World/bulletimpact/bulletimpact001/Prefabs/pfb_ps_wld_bulletimpact001.prefab",
           "note": "弾の Projectile Prefab にネストし、衝突通知で再生する。"
         }

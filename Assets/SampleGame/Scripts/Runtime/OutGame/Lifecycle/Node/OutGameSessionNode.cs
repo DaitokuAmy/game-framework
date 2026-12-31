@@ -2,6 +2,7 @@ using System.Collections;
 using Cysharp.Threading.Tasks;
 using GameFramework;
 using GameFramework.NavigationSystem;
+using GameFramework.VfxSystem;
 using SampleGame.Application;
 using SampleGame.Infrastructure;
 using SampleGame.OutGame.Application;
@@ -68,6 +69,12 @@ namespace SampleGame.OutGame.Lifecycle {
         protected override void Deactivate(TransitionHandle<INavNode> handle) {
             _sessionUseCase.Deactivate();
             base.Deactivate(handle);
+        }
+
+        /// <inheritdoc/>
+        protected override void Release() {
+            base.Release();
+            ParticleSystemPlayback.ClearAllCaches();
         }
     }
 }

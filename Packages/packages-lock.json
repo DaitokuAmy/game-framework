@@ -46,14 +46,6 @@
         "com.unity.nuget.newtonsoft-json": "3.2.2"
       }
     },
-    "com.daitokuamy.unityaiparticlesystem": {
-      "version": "file:com.daitokuamy.unityaiparticlesystem-0.1.2.tgz",
-      "depth": 0,
-      "source": "local-tarball",
-      "dependencies": {
-        "com.unity.burst": "2.0.0"
-      }
-    },
     "com.daitokuamy.unitydebugmenu": {
       "version": "https://github.com/DaitokuAmy/unity-debug-menu.git?path=/Packages/com.daitokuamy.unitydebugmenu",
       "depth": 0,

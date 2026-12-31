@@ -169,9 +169,9 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 5e822b69226112146b241214e8162da2, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: SampleGameEngine::SampleGameEngine.UnityAIParticleBulletProjectileComponent
-  _bodyPlayer: {fileID: 0}
-  _hitPlayer: {fileID: 4171578894961220374}
+  m_EditorClassIdentifier: SampleGameEngine::SampleGameEngine.ShurikenBulletProjectileComponent
+  _bodyParticleSystem: {fileID: 0}
+  _hitParticleSystem: {fileID: 6015765283191398219}
 --- !u!114 &381735587583341316
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -246,17 +246,11 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 6c4714e949645d241acc38ae99961ea6, type: 3}
---- !u!114 &4171578894961220374 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 3026319925833611614, guid: 6c4714e949645d241acc38ae99961ea6, type: 3}
+--- !u!198 &6015765283191398219 stripped
+ParticleSystem:
+  m_CorrespondingSourceObject: {fileID: 4856995523226352899, guid: 6c4714e949645d241acc38ae99961ea6, type: 3}
   m_PrefabInstance: {fileID: 1160742429890028104}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9364b5d263844adb8e73346d61cf514a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityAIParticleSystem.Runtime::UnityAIParticleSystem.ParticleEffectPlayer
 --- !u!4 &7035712601822110735 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8194323997744760391, guid: 6c4714e949645d241acc38ae99961ea6, type: 3}

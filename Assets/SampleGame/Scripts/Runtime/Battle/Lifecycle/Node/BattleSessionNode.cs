@@ -70,7 +70,7 @@ namespace SampleGame.Battle.Lifecycle {
             builder.Register<IProjectileViewPort, ProjectilePresenter>(Lifetime.Scoped);
             builder.Register<IRelayActorCoordinator, RelayActorCoordinator>(Lifetime.Scoped).WithParameter(LoadedScene);
             builder.Register<VfxManager>(resolver => {
-                var manager = new VfxManager(new[] { new UnityAIParticleVfxConnector() });
+                var manager = new VfxManager();
                 manager.RegisterLateUpdate(resolver.Resolve<UpdateScheduler>(), (int)LateUpdateOrder.Vfx);
                 return manager;
             }, Lifetime.Scoped);
@@ -138,6 +138,7 @@ namespace SampleGame.Battle.Lifecycle {
             _battleFlowUseCase = null;
             _sessionUseCase = null;
             base.Release();
+            ParticleSystemPlayback.ClearAllCaches();
         }
 
         /// <summary>

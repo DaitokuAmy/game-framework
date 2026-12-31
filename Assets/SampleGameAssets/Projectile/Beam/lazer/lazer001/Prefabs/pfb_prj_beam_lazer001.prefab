@@ -62,14 +62,13 @@ MonoBehaviour:
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 518010287b21bf046bc35a2345cdef15, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: SampleGameEngine::SampleGameEngine.UnityAIParticleBeamProjectileComponent
+  m_EditorClassIdentifier: SampleGameEngine::SampleGameEngine.ShurikenBeamProjectileComponent
   _shaft: {fileID: 6258883806692283426}
-  _bodyPlayer: {fileID: 7892825196220765760}
-  _bodyElementKey: body
-  _muzzlePlayer: {fileID: 2269418908672241162}
-  _headPlayer: {fileID: 7598531547539266647}
-  _contactPlayer: {fileID: 4588418082890891506}
-  _hitPlayer: {fileID: 0}
+  _bodyParticleSystem: {fileID: 2007678451740619346}
+  _muzzleParticleSystem: {fileID: 3416916975534563776}
+  _headParticleSystem: {fileID: 2885462828234410632}
+  _contactParticleSystem: {fileID: 5530806040230703007}
+  _hitParticleSystem: {fileID: 0}
 --- !u!1 &1932622282816319986
 GameObject:
   m_ObjectHideFlags: 0
@@ -249,22 +248,16 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 8a2ecab4c5dfbf8418cdf81be1cc8554, type: 3}
+--- !u!198 &2885462828234410632 stripped
+ParticleSystem:
+  m_CorrespondingSourceObject: {fileID: 3891849721117712907, guid: 8a2ecab4c5dfbf8418cdf81be1cc8554, type: 3}
+  m_PrefabInstance: {fileID: 2164429957330970755}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &7475089931741645251 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 8769989672184209728, guid: 8a2ecab4c5dfbf8418cdf81be1cc8554, type: 3}
   m_PrefabInstance: {fileID: 2164429957330970755}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &7598531547539266647 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8609459423439516884, guid: 8a2ecab4c5dfbf8418cdf81be1cc8554, type: 3}
-  m_PrefabInstance: {fileID: 2164429957330970755}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9364b5d263844adb8e73346d61cf514a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityAIParticleSystem.Runtime::UnityAIParticleSystem.ParticleEffectPlayer
 --- !u!1001 &3486145171598152219
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -327,17 +320,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 2396073232930277925, guid: 9e777590094dcf64d8328107e00b7832, type: 3}
   m_PrefabInstance: {fileID: 3486145171598152219}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &2269418908672241162 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 3395677736729820177, guid: 9e777590094dcf64d8328107e00b7832, type: 3}
+--- !u!198 &3416916975534563776 stripped
+ParticleSystem:
+  m_CorrespondingSourceObject: {fileID: 2236623746816308187, guid: 9e777590094dcf64d8328107e00b7832, type: 3}
   m_PrefabInstance: {fileID: 3486145171598152219}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9364b5d263844adb8e73346d61cf514a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityAIParticleSystem.Runtime::UnityAIParticleSystem.ParticleEffectPlayer
 --- !u!1001 &4910692611033802768
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -400,17 +387,11 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 6006686261238478598, guid: 4a64386a0ec1b1d44b1bf6a31c9f4b4a, type: 3}
   m_PrefabInstance: {fileID: 4910692611033802768}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &4588418082890891506 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 8902241004304656610, guid: 4a64386a0ec1b1d44b1bf6a31c9f4b4a, type: 3}
+--- !u!198 &5530806040230703007 stripped
+ParticleSystem:
+  m_CorrespondingSourceObject: {fileID: 641505812246103951, guid: 4a64386a0ec1b1d44b1bf6a31c9f4b4a, type: 3}
   m_PrefabInstance: {fileID: 4910692611033802768}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9364b5d263844adb8e73346d61cf514a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityAIParticleSystem.Runtime::UnityAIParticleSystem.ParticleEffectPlayer
 --- !u!1001 &8244423967794362677
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -468,19 +449,13 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 08c3375f1e59cb248aad57e445f200af, type: 3}
+--- !u!198 &2007678451740619346 stripped
+ParticleSystem:
+  m_CorrespondingSourceObject: {fileID: 7617459441695050599, guid: 08c3375f1e59cb248aad57e445f200af, type: 3}
+  m_PrefabInstance: {fileID: 8244423967794362677}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &4032522081577901736 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5016014502593292189, guid: 08c3375f1e59cb248aad57e445f200af, type: 3}
   m_PrefabInstance: {fileID: 8244423967794362677}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &7892825196220765760 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 2297646529410019189, guid: 08c3375f1e59cb248aad57e445f200af, type: 3}
-  m_PrefabInstance: {fileID: 8244423967794362677}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 9364b5d263844adb8e73346d61cf514a, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityAIParticleSystem.Runtime::UnityAIParticleSystem.ParticleEffectPlayer

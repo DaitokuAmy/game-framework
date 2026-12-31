@@ -1,6 +1,6 @@
 # SampleGame 爆発 VFX 制作ノート
 
-敵機の撃破などで共用する爆発を UnityAIParticleSystem に置き換え、空中での発破、火の粉と破片の飛散、黒煙への移行を調整した。現行の演出は [定義 JSON](../../Assets/SampleGameAssets/ParticleSystem/World/explosion/explosion001/Data/dat_ps_wld_explosion001.json) と [Prefab](../../Assets/SampleGameAssets/ParticleSystem/World/explosion/explosion001/Prefabs/pfb_ps_wld_explosion001.prefab) で確認できる。
+敵機の撃破などで共用する爆発を UnityAIParticleSystem に置き換え、空中での発破、火の粉と破片の飛散、黒煙への移行を調整した。Shuriken への移行後の演出は [Prefab](../../Assets/SampleGameAssets/ParticleSystem/World/explosion/explosion001/Prefabs/pfb_ps_wld_explosion001.prefab) で確認できる。
 
 ## 試したことと残した判断
 

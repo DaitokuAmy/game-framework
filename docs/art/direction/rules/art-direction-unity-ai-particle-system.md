@@ -184,14 +184,14 @@ SampleGame の [炎マスク](../../../../Assets/SampleGameAssets/ParticleSystem
 - **距離 Emit** で粒をその場に残す場合、等速なら尾の長さは「速さ × 寿命」が目安。毎秒 6 単位で寿命 0.2 秒なら約 1.2 単位。`spacing` が 0.1 で毎回一粒なら約 12 粒。尾を長くせず隙間を詰めるには `spacing` を下げる。高速時と急旋回でも粒数とつながりを見る。
 - **停止** では周期・距離 Emit が止まった後も、発生済みの有限寿命の粒は寿命に従う。持続する芯は `untilStop` の `stopDuration` と `events.onStopping` で引く。止めた瞬間に再生元を非表示にすると余韻も切れるため、実際の終了・回収タイミングで確認する。
 
-## SampleGame の実例を読む
+## SampleGame の移行前の設定例
 
 | 定義 | 見比べるところ |
 | --- | --- |
-| [弾の着弾](../../../../Assets/SampleGameAssets/ParticleSystem/World/bulletimpact/bulletimpact001/Data/dat_ps_wld_bulletimpact001.json) | `onPlay` で閃光 1、火花 20、残り火 8 を同時に出す。閃光は 0.095 秒、火花は 0.085〜0.17 秒。出だしを揃え、消える順に差を付ける |
-| [爆発](../../../../Assets/SampleGameAssets/ParticleSystem/World/explosion/explosion001/Data/dat_ps_wld_explosion001.json) | `hotCore` は球の UV を流す 0.26 秒の補助層。`smokeCore` は 0.244 秒から出始める。発生時刻と実際に煙が濃くなる時刻を比較する |
-| [地面のパルス](../../../../Assets/SampleGameAssets/ParticleSystem/World/pulse/pulse001/Data/dat_ps_wld_pulse001.json) | 環状 Mesh の先行波 `front` に対して `echo` は 0.07 秒遅れる。先行波の拡大が緩む区間と二本の間隔を見る |
-| [レーザー本体](../../../../Assets/SampleGameAssets/ParticleSystem/World/lazer/lazer001/Data/dat_ps_wld_lazer001_body.json)・[銃口](../../../../Assets/SampleGameAssets/ParticleSystem/World/lazer/lazer001/Data/dat_ps_wld_lazer001_muzzle.json) | 本体は 0.1 秒周期で 5 粒ずつ二回補う。銃口の芯は停止後 0.065 秒で引く。持続中の密度と止めた後の残光を個別に調整できる |
+| 弾の着弾 | `onPlay` で閃光 1、火花 20、残り火 8 を同時に出す。閃光は 0.095 秒、火花は 0.085〜0.17 秒。出だしを揃え、消える順に差を付ける |
+| 爆発 | `hotCore` は球の UV を流す 0.26 秒の補助層。`smokeCore` は 0.244 秒から出始める。発生時刻と実際に煙が濃くなる時刻を比較する |
+| 地面のパルス | 環状 Mesh の先行波 `front` に対して `echo` は 0.07 秒遅れる。先行波の拡大が緩む区間と二本の間隔を見る |
+| レーザー本体・銃口 | 本体は 0.1 秒周期で 5 粒ずつ二回補う。銃口の芯は停止後 0.065 秒で引く。持続中の密度と止めた後の残光を個別に調整できる |
 
 ### 爆発で、煙の出始めと消え方を変える
 
