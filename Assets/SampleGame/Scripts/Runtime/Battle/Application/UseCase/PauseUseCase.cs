@@ -3,6 +3,7 @@ using System.Threading;
 using Cysharp.Threading.Tasks;
 using GameFramework;
 using SampleGame.Application;
+using SampleGame.Battle.DomainService;
 using UnityEngine;
 using VContainer;
 
@@ -20,7 +21,7 @@ namespace SampleGame.Battle.Application {
         [Inject]
         private IUserInputGateway _userInputGateway;
         [Inject]
-        private BattleFlowUseCase _battleFlowUseCase;
+        private BattleProgressDomainService _battleProgressDomainService;
         private DisposableScope _pauseScope;
         private CancellationTokenSource _dialogCancellation;
 
@@ -41,7 +42,7 @@ namespace SampleGame.Battle.Application {
                 return;
             }
 
-            if (_battleFlowUseCase.Finished) {
+            if (_battleProgressDomainService.Finished) {
                 _appNavigator.TransitionToSortieTopAsync().Forget();
                 return;
             }
@@ -73,6 +74,7 @@ namespace SampleGame.Battle.Application {
                     if (!_appNavigator.IsTransitioning) {
                         await _appNavigator.TransitionToSortieTopAsync();
                     }
+
                     return;
                 }
             }

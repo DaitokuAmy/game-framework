@@ -27,7 +27,7 @@ namespace SampleGame.Battle.Application {
         private IHudViewModelPort _hudViewModelPort;
 
         /// <summary>決着済みか</summary>
-        public bool Finished => _battleProgressDomainService.State?.Finished == true;
+        public bool Finished => _battleProgressDomainService.Finished;
 
         /// <summary>
         /// 敵機と主武器の表示、接触判定に使う操作先を受け取る
@@ -51,9 +51,11 @@ namespace SampleGame.Battle.Application {
                 if (TickStep(0.1f)) {
                     return true;
                 }
+
                 _battleProgressDomainService.ContinueWeaponInput();
                 seconds -= 0.1f;
             }
+
             return TickStep(seconds);
         }
 
@@ -76,6 +78,7 @@ namespace SampleGame.Battle.Application {
             if (!_battleDomainService.IsPlayerInRestraintAction) {
                 player.SetAimDirection(aim.direction);
             }
+
             var previousArmor = _battleProgressDomainService.State.Armor;
             var wasReloading = _battleProgressDomainService.State.Reload > 0.0f;
             var laser = _battleProgressDomainService.State.Roster.Laser;
@@ -110,6 +113,7 @@ namespace SampleGame.Battle.Application {
                 var point = state.Explosions[i];
                 _battleEffectViewPort.Explode(new Vector3(point.X, point.Y, point.Z));
             }
+
             _hudViewModelPort.SetBattle(state, body.position, aim.direction);
             return state.Finished;
         }

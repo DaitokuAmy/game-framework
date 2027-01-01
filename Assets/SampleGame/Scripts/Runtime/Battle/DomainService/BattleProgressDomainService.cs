@@ -11,6 +11,8 @@ namespace SampleGame.Battle.DomainService {
 
         /// <summary>最新の防衛状況</summary>
         public IBattleState State => _modelStore.BattleProgress;
+        /// <summary>決着済みか</summary>
+        public bool Finished => State?.Finished == true;
         /// <summary>決着後に経過した秒数</summary>
         public float ResultElapsed => _modelStore.BattleProgress.ResultElapsed;
 
@@ -85,6 +87,7 @@ namespace SampleGame.Battle.DomainService {
             if (playerPosition.Y < -4.0f) {
                 _modelStore.Player.TakeDamage(_modelStore.Player.Armor);
             }
+
             progress.EndTick();
         }
 

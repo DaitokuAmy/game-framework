@@ -1,5 +1,5 @@
-using SampleGame.Battle.DomainService;
 using Cysharp.Threading.Tasks;
+using SampleGame.Battle.DomainService;
 using UnityEngine;
 using VContainer;
 
@@ -11,27 +11,25 @@ namespace SampleGame.Battle.Application {
         [Inject]
         private BattleDomainService _battleDomainService;
         [Inject]
+        private BattleProgressDomainService _battleProgressDomainService;
+        [Inject]
         private IPlayerActorCoordinator _playerActorCoordinator;
         [Inject]
         private ICameraActorCoordinator _cameraActorCoordinator;
-        [Inject]
-        private BattleFlowUseCase _battleFlowUseCase;
-        [Inject]
-        private WeaponUseCase _weaponUseCase;
 
         /// <summary>
         /// 成立した拘束攻撃をプレイヤーに反映する
         /// </summary>
         public bool TryStartRestraint() {
             var playerId = _battleDomainService.PlayerId;
-            if (playerId == null || _battleFlowUseCase.Finished ||
+            if (playerId == null || _battleProgressDomainService.Finished ||
                 !_playerActorCoordinator.TryGetPlayerViewPort(playerId, out var player) ||
                 !_battleDomainService.TryStartPlayerRestraint()) {
                 return false;
             }
 
             player.SetMoveInput(Vector3.zero);
-            _weaponUseCase.SetFireInput(false, false, false);
+            _battleProgressDomainService.SetWeaponInput(default);
             player.PlayRestraint();
             return true;
         }
@@ -41,7 +39,7 @@ namespace SampleGame.Battle.Application {
         /// </summary>
         public async UniTask ReleaseRestraintAsync() {
             var playerId = _battleDomainService.PlayerId;
-            if (playerId == null || _battleFlowUseCase.Finished ||
+            if (playerId == null || _battleProgressDomainService.Finished ||
                 !_playerActorCoordinator.TryGetPlayerViewPort(playerId, out var player) ||
                 !_battleDomainService.TryReleasePlayerRestraint()) {
                 return;

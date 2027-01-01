@@ -5,7 +5,9 @@ using NUnit.Framework;
 namespace GameFramework.Tests {
     /// <summary>監視可能なコレクションの差分を検証する</summary>
     public sealed class ObservableCollectionTests {
-        /// <summary>辞書への再入更新を即時反映し、差分は変更順に配信することを検証する</summary>
+        /// <summary>
+        /// 辞書への再入更新を即時反映し、差分は変更順に配信することを検証する
+        /// </summary>
         [Test]
         public void Dictionary_ReentrantReplacement_DeliversChangesInOrder() {
             var dictionary = new ObservableDictionary<string, int>();
@@ -30,7 +32,9 @@ namespace GameFramework.Tests {
             Assert.That(changes[1].NewItem.Value, Is.EqualTo(readOnly["key"]));
         }
 
-        /// <summary>リストの差分から通知順に同じ要素を復元できることを検証する</summary>
+        /// <summary>
+        /// リストの差分から通知順に同じ要素を復元できることを検証する
+        /// </summary>
         [Test]
         public void List_ReentrantClearAndAdd_CanReplayChanges() {
             var list = new ObservableList<int>();
@@ -69,7 +73,9 @@ namespace GameFramework.Tests {
             Assert.That(copy, Is.EqualTo(readOnly));
         }
 
-        /// <summary>集合の削除差分が実際に格納されていた要素を返すことを検証する</summary>
+        /// <summary>
+        /// 集合の削除差分が実際に格納されていた要素を返すことを検証する
+        /// </summary>
         [Test]
         public void HashSet_RemoveEqualItem_ReportsStoredItem() {
             var set = new ObservableHashSet<string>(System.StringComparer.OrdinalIgnoreCase);
