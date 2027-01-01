@@ -77,10 +77,10 @@
 
 既存の Node や Coordinator は `public` だが、Application が利用するのは Navigator や Coordinator の契約。新規の具象型を Lifecycle で生成・登録し、他層が契約だけを使うなら `internal` にできる。`public` の基底型や公開メソッドにその型が現れる場合は、公開範囲の整合も確認する。
 
-## 同じ役割のクラス間の依存
+## 同じ層の手続き型間の依存
 
-- 手続きを担当するクラスは、同じ役割の別クラスを呼び出さない。例として UseCase、DomainService、Presenter、Repository、Gateway がある。
-- 処理を組み立てるときは、[アセンブリ設計](dev-architecture-sample-game-assembly-design.md) の依存方向に従い、必要な責務を持つ別の役割を直接使うことを推奨する。例えば UseCase は、担当する処理に必要な DomainService や Port を直接使う。
+- UseCase、DomainService、Presenter、Repository、Gateway は、同じ層の別の手続き型のメソッドやプロパティを使わない。Infrastructure の Repository から Gateway を使う場合も対象とし、契約経由では実装側の層で判断する。
+- 処理を組み立てるときは、[アセンブリ設計](dev-architecture-sample-game-assembly-design.md) の依存方向に従い、必要な責務を持つ型や契約を使う。例えば UseCase は、担当する処理に必要な DomainService や Port を直接使う。同じ層で共有する手順は Processor に置ける。
 
 ## UseCase を境にした処理の流れ
 
