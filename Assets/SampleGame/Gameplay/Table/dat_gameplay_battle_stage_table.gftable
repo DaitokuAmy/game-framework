@@ -1,0 +1,20 @@
+{
+  "schema": "battle-stage",
+  "records": [
+    {
+      "id": "stage_001",
+      "assetKey": "0001",
+      "dataKey": ""
+    },
+    {
+      "id": "stage_002",
+      "assetKey": "0002",
+      "dataKey": ""
+    },
+    {
+      "id": "stage_003",
+      "assetKey": "0003",
+      "dataKey": ""
+    }
+  ]
+}

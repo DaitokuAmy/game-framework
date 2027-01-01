@@ -1,0 +1,4 @@
+interface:
+  display_name: "Unity パッケージをリリース"
+  short_description: "Unity パッケージのバージョン更新、検証、プッシュ、タグ作成を実行"
+  default_prompt: "$release-unity-package を使って現在の変更から Unity パッケージをリリースしてください。"

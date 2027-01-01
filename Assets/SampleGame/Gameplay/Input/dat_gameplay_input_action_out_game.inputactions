@@ -1,0 +1,47 @@
+{
+    "version": 1,
+    "name": "dat_gameplay_input_action_out_game",
+    "maps": [
+        {
+            "name": "OutGame",
+            "id": "fae4319e-7afd-402c-9c23-e9f3457afc06",
+            "actions": [
+                {
+                    "name": "Back",
+                    "type": "Button",
+                    "id": "266154d8-8a61-4609-8fc5-862bf614920a",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                }
+            ],
+            "bindings": [
+                {
+                    "name": "",
+                    "id": "f172a6d6-0a62-4ec1-bacf-0d647ee8d9dc",
+                    "path": "<Keyboard>/escape",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Back",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "f90247fd-be2f-4629-a00a-e1f9f50f1603",
+                    "path": "<Gamepad>/buttonEast",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "Back",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                }
+            ]
+        }
+    ],
+    "controlSchemes": []
+}

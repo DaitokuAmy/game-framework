@@ -1,0 +1,394 @@
+{
+  "records": [
+    {
+      "category": "character",
+      "id": "0001",
+      "name": "バトル用兵士",
+      "description": "プレイヤーとして使う兵士。本体と背負い装備の原本を持つ。Unity 側にはバトル用 Prefab、ActorData、装填・回避・被弾のシーケンスを配置",
+      "status": "integrated",
+      "assets": [
+        {
+          "kind": "art",
+          "label": "本体・装備の多視点画像",
+          "path": "art-source/sample-game/character/0001/turnaround",
+          "note": ""
+        },
+        {
+          "kind": "model",
+          "label": "本体・装備の3D制作データ",
+          "path": "art-source/sample-game/character/0001/blender",
+          "note": "Blend、FBX、外部TGA"
+        },
+        {
+          "kind": "unity",
+          "label": "キャラクターの組み込み一式",
+          "path": "Assets/SampleGameAssets/Actor/Character/0001",
+          "note": "Prefab、メッシュ、マテリアル、テクスチャ"
+        }
+      ],
+      "details": {
+        "equipment": "本体・背負い装備"
+      }
+    },
+    {
+      "category": "character",
+      "id": "0002",
+      "name": "装備差し替え用キャラクター",
+      "description": "素体に、バックパック、胸部装備、ヘッドセット、スカートを組み合わせる。素体、装備付き、装備単体をそれぞれ取り込む",
+      "status": "integrated",
+      "assets": [
+        {
+          "kind": "art",
+          "label": "本体・装備の多視点画像",
+          "path": "art-source/sample-game/character/0002/turnaround",
+          "note": ""
+        },
+        {
+          "kind": "model",
+          "label": "本体・装備の3D制作データ",
+          "path": "art-source/sample-game/character/0002/blender",
+          "note": "Blend、FBX、外部TGA"
+        },
+        {
+          "kind": "unity",
+          "label": "キャラクターの組み込み一式",
+          "path": "Assets/SampleGameAssets/Actor/Character/0002",
+          "note": "Prefab、メッシュ、マテリアル、テクスチャ"
+        }
+      ],
+      "details": {
+        "equipment": "素体・バックパック・胸部装備・ヘッドセット・スカート"
+      }
+    },
+    {
+      "category": "enemy",
+      "id": "0001",
+      "name": "防衛戦の飛行機体",
+      "description": "機体モデルとテクスチャを共用。突撃機・狙撃機・指揮機は、装甲の色やサイズで見分ける Prefab バリエーション",
+      "status": "integrated",
+      "assets": [
+        {
+          "kind": "art",
+          "label": "機体の四面図",
+          "path": "art-source/sample-game/enemy/0001/turnaround",
+          "note": "共通機体の改修コンセプト。正面・右側面・背面・左側面を各1枚"
+        },
+        {
+          "kind": "model",
+          "label": "3D制作データ",
+          "path": "art-source/sample-game/enemy/0001/blender",
+          "note": "FBX"
+        },
+        {
+          "kind": "unity",
+          "label": "Unity組み込み一式",
+          "path": "Assets/SampleGameAssets/Actor/Enemy/0001",
+          "note": "共通メッシュ・マテリアル・テクスチャ。Prefabバリエーションは 00 突撃機（橙の装甲）、01 狙撃機（紫の装甲）、02 指揮機（赤の大型機）"
+        }
+      ],
+      "details": {
+        "variants": "00 突撃機 / 01 狙撃機 / 02 指揮機"
+      }
+    },
+    {
+      "category": "enemy",
+      "id": "0002",
+      "name": "防衛戦の指揮機",
+      "description": "最終波に登場する指揮機の専用機体。幅広の低い胴体と左右の大型推進ポッドで通常機と識別する",
+      "status": "in-progress",
+      "assets": [
+        {
+          "kind": "art",
+          "label": "指揮機の四面図",
+          "path": "art-source/sample-game/enemy/0002/turnaround",
+          "note": "専用モデルの制作コンセプト。正面・右側面・背面・左側面を各1枚"
+        }
+      ]
+    },
+    {
+      "category": "enemy",
+      "id": "0003",
+      "name": "クモ型地上機",
+      "description": "人間大の地上機。左右4本ずつの長い脚を折り曲げて関節を胴体より高く構え、正面に円形センサーを持つ",
+      "status": "in-progress",
+      "assets": [
+        {
+          "kind": "art",
+          "label": "クモ型地上機の四面図",
+          "path": "art-source/sample-game/enemy/0003/turnaround",
+          "note": "膝関節を胴体より上に置いた案。正面・右側面・背面・左側面を各1枚"
+        }
+      ]
+    },
+    {
+      "category": "weapon",
+      "id": "0001",
+      "name": "マシンガン",
+      "description": "マシンガンの武器モデル、銃口位置を持つ Prefab、武器の ActorData と射撃シーケンスを管理",
+      "status": "integrated",
+      "assets": [
+        {
+          "kind": "art",
+          "label": "マシンガンの四面図",
+          "path": "art-source/sample-game/weapon/0001/turnaround",
+          "note": "前端を細く絞ったライフル型マシンガンの改修案。正面・右側面・背面・左側面を各1枚"
+        },
+        {
+          "kind": "model",
+          "label": "3D制作データ",
+          "path": "art-source/sample-game/weapon/0001/blender",
+          "note": "マシンガンの編集用Blend・FBX（2,856三角形）・ベースカラーTGA（2048×2048）"
+        },
+        {
+          "kind": "unity",
+          "label": "Unity組み込み一式",
+          "path": "Assets/SampleGameAssets/Actor/Weapon/0001",
+          "note": "銃口付きPrefab、メッシュ、マテリアル、テクスチャ、武器ActorData・射撃設定"
+        }
+      ],
+      "details": {
+        "usage": "マシンガンの表示用モデル"
+      }
+    },
+    {
+      "category": "weapon",
+      "id": "0002",
+      "name": "レーザー武器",
+      "description": "青緑色に発光する前部エミッターと肩付け用のストックを備えた両手持ちのレーザー銃",
+      "status": "in-progress",
+      "assets": [
+        {
+          "kind": "art",
+          "label": "レーザー武器の四面図",
+          "path": "art-source/sample-game/weapon/0002/turnaround",
+          "note": "正面・右側面・背面・左側面を各1枚"
+        }
+      ]
+    },
+    {
+      "category": "weapon",
+      "id": "0003",
+      "name": "グレネードランチャー",
+      "description": "大型の前部カバーと箱型の弾倉を備えた携行武器",
+      "status": "in-progress",
+      "assets": [
+        {
+          "kind": "art",
+          "label": "グレネードランチャーの四面図",
+          "path": "art-source/sample-game/weapon/0003/turnaround",
+          "note": "正面・右側面・背面・左側面を各1枚"
+        },
+        {
+          "kind": "art",
+          "label": "グレネードランチャーのBlender原本",
+          "path": "art-source/sample-game/weapon/0003/blender",
+          "note": "Blender原本、FBX、512×512のベースカラー"
+        },
+        {
+          "kind": "unity",
+          "label": "グレネードランチャーの表示用Prefab",
+          "path": "Assets/SampleGameAssets/Actor/Weapon/0003/Prefabs/pfb_act_wpn_0003_00.prefab",
+          "note": "モデルFBXのPrefab Variant。バトルの武器マスターには未登録"
+        }
+      ]
+    },
+    {
+      "category": "mission-thumbnail",
+      "id": "0001",
+      "name": "初動迎撃",
+      "description": "ミッション選択のプレビュー画像",
+      "status": "integrated",
+      "assets": [
+        {
+          "kind": "unity",
+          "label": "組み込み用サムネイル 0001",
+          "path": "Assets/SampleGameAssets/UI/Mission/0001/Textures/tex_ui_mis_0001_thumb.png",
+          "note": ""
+        }
+      ],
+      "details": {
+        "purpose": "ミッション選択の詳細欄"
+      }
+    },
+    {
+      "category": "mission-thumbnail",
+      "id": "0002",
+      "name": "包囲を破れ",
+      "description": "ミッション選択のプレビュー画像",
+      "status": "integrated",
+      "assets": [
+        {
+          "kind": "unity",
+          "label": "組み込み用サムネイル 0002",
+          "path": "Assets/SampleGameAssets/UI/Mission/0002/Textures/tex_ui_mis_0002_thumb.png",
+          "note": ""
+        }
+      ],
+      "details": {
+        "purpose": "ミッション選択の詳細欄"
+      }
+    },
+    {
+      "category": "mission-thumbnail",
+      "id": "0003",
+      "name": "紫電の雨",
+      "description": "ミッション選択のプレビュー画像",
+      "status": "integrated",
+      "assets": [
+        {
+          "kind": "unity",
+          "label": "組み込み用サムネイル 0003",
+          "path": "Assets/SampleGameAssets/UI/Mission/0003/Textures/tex_ui_mis_0003_thumb.png",
+          "note": ""
+        }
+      ],
+      "details": {
+        "purpose": "ミッション選択の詳細欄"
+      }
+    },
+    {
+      "category": "mission-thumbnail",
+      "id": "0004",
+      "name": "最後の通信",
+      "description": "ミッション選択のプレビュー画像",
+      "status": "integrated",
+      "assets": [
+        {
+          "kind": "unity",
+          "label": "組み込み用サムネイル 0004",
+          "path": "Assets/SampleGameAssets/UI/Mission/0004/Textures/tex_ui_mis_0004_thumb.png",
+          "note": ""
+        }
+      ],
+      "details": {
+        "purpose": "ミッション選択の詳細欄"
+      }
+    },
+    {
+      "category": "particle-system",
+      "id": "0001",
+      "name": "レーザー照射・命中",
+      "description": "武器 0002 の照射。ビーム本体、先端、命中中のループを表示する。",
+      "status": "integrated",
+      "assets": [
+        {
+          "kind": "unity",
+          "label": "現行 Prefab",
+          "path": "Assets/SampleGameAssets/Projectile/Beam/lazer/lazer001/Prefabs/pfb_prj_beam_lazer001.prefab",
+          "note": "芯のメッシュを照射距離まで伸ばし、Body は発生範囲だけを同じ距離に合わせる。Muzzle は銃口、Head と Contact は照射先に追従する。"
+        },
+        {
+          "kind": "unity",
+          "label": "照射区間の UnityAIParticleSystem Prefab",
+          "path": "Assets/SampleGameAssets/ParticleSystem/World/lazer/lazer001/Prefabs/pfb_ps_wld_lazer001_body.prefab",
+          "note": "照射中に固定サイズ範囲の光粒を繰り返し発生させる。発生 Box のローカル Z 幅 1 を照射距離に合わせて上書きする。"
+        },
+        {
+          "kind": "unity",
+          "label": "先端発光",
+          "path": "Assets/SampleGameAssets/ParticleSystem/World/lazer/lazer001/Prefabs/pfb_ps_wld_lazer001_head.prefab",
+          "note": "照射中のビーム先端を丸く見せるための持続発光。"
+        },
+        {
+          "kind": "unity",
+          "label": "接触中の火花",
+          "path": "Assets/SampleGameAssets/ParticleSystem/World/lazer/lazer001/Prefabs/pfb_ps_wld_lazer001_contact.prefab",
+          "note": "敵や地形への接触中、同じ接触点で初期サイズと初期角度をばらつかせた星形の閃光を繰り返す。"
+        },
+        {
+          "kind": "unity",
+          "label": "レーザーの銃口発光",
+          "path": "Assets/SampleGameAssets/ParticleSystem/World/lazer/lazer001/Prefabs/pfb_ps_wld_lazer001_muzzle.prefab",
+          "note": "銃口位置を追従し、照射中の発光に星形の短い閃光を重ねる。"
+        }
+      ],
+      "details": {
+        "improvement": "長距離照射時と至近距離の命中時で、先端と接触火花の見え方を確認する。"
+      }
+    },
+    {
+      "category": "particle-system",
+      "id": "0002",
+      "name": "マシンガンの銃口炎",
+      "description": "武器 0001 の発射シーケンスで銃口に再生する。",
+      "status": "integrated",
+      "assets": [
+        {
+          "kind": "unity",
+          "label": "現行 Prefab",
+          "path": "Assets/SampleGameAssets/ParticleSystem/World/muzzle/muzzle001/Prefabs/pfb_ps_wld_muzzle001.prefab",
+          "note": "銃口に追従し、暖色の閃光と短い火花を単発で再生する。"
+        }
+      ],
+      "details": {
+        "improvement": "発射が伝わる閃光と火花に調整し、連射中の視界を確保する。"
+      }
+    },
+    {
+      "category": "particle-system",
+      "id": "0003",
+      "name": "爆発",
+      "description": "敵機の撃破、自爆、着弾、敗北時に共用する単発の爆発。",
+      "status": "integrated",
+      "assets": [
+        {
+          "kind": "unity",
+          "label": "現行 Prefab",
+          "path": "Assets/SampleGameAssets/ParticleSystem/World/explosion/explosion001/Prefabs/pfb_ps_wld_explosion001.prefab",
+          "note": "バトル設定から参照する Shuriken の Prefab。閃光、火球、飛散する破片、火花、残煙で構成。"
+        }
+      ],
+      "details": {
+        "improvement": "バトルのカメラ距離で火球と飛散する破片の見え方を確認する。"
+      }
+    },
+    {
+      "category": "particle-system",
+      "id": "0004",
+      "name": "プレイヤーのパルス攻撃",
+      "description": "プレイヤーの周囲に広がる範囲攻撃を表示する。",
+      "status": "integrated",
+      "assets": [
+        {
+          "kind": "unity",
+          "label": "現行 Prefab",
+          "path": "Assets/SampleGameAssets/ParticleSystem/World/pulse/pulse001/Prefabs/pfb_ps_wld_pulse001.prefab",
+          "note": "攻撃半径に合わせて、水色の主波と遅れて広がる副波を表示する。"
+        }
+      ],
+      "details": {
+        "improvement": "リングで実際の攻撃範囲を読み取れるようにする。"
+      }
+    },
+    {
+      "category": "particle-system",
+      "id": "0005",
+      "name": "曳光弾の着弾",
+      "description": "曳光弾が敵や射程内の地形に当たった点で、短い閃光と飛び散る火花を出す。",
+      "status": "integrated",
+      "assets": [
+        {
+          "kind": "unity",
+          "label": "着弾 Shuriken Prefab",
+          "path": "Assets/SampleGameAssets/ParticleSystem/World/bulletimpact/bulletimpact001/Prefabs/pfb_ps_wld_bulletimpact001.prefab",
+          "note": "弾の Projectile Prefab にネストし、衝突通知で再生する。"
+        }
+      ]
+    },
+    {
+      "category": "particle-system",
+      "id": "0006",
+      "name": "曳光弾の先端発光",
+      "description": "曳光弾の先端に、交差した光跡の端を隠す小さな円形ビルボードを表示する。",
+      "status": "integrated",
+      "assets": [
+        {
+          "kind": "unity",
+          "label": "先端発光 Prefab",
+          "path": "Assets/SampleGameAssets/ParticleSystem/World/tracertip/tracertip001/Prefabs/pfb_ps_wld_tracertip001.prefab",
+          "note": "Unity の Particle System で飛翔中に1粒を表示し、停止時に消える。"
+        }
+      ]
+    }
+  ]
+}

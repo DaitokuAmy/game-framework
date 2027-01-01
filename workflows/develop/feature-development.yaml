@@ -1,0 +1,300 @@
+name: 機能開発
+model_settings:
+  model: gpt-6.2-sol
+  model_reasoning_effort: low
+inputs:
+  - 対象の PBI のパス
+  - 成果物の対象名と機能名
+start: product_intake
+max_revisions: 2
+revision_outcomes:
+  - changes_requested
+  - game_design_issue
+  - specification_issue
+  - wireframe_issue
+  - design_issue
+  - logic_issue
+  - view_issue
+  - integration_issue
+  - coding_issue
+  - failed
+
+backlog:
+  folder: backlog/{target}/pbi-{id}-{subject}/
+  index: README.md
+  tasks: pbi.json
+  record: 工程と判定、差し戻し理由、判断、成果物へのリンクを記録する。
+  status:
+    started: 進行中
+    complete: 完了
+    blocked: 保留
+
+steps:
+  product_intake:
+    agent: planning-product-owner
+    skills: []
+    task: PBI の課題・優先順位・依存先を確認し、届ける価値と守るべき条件、今回扱う範囲を明確にする。
+    output: 着手判断、対象範囲、必須の受け入れ条件
+    next:
+      ready: game_design
+      blocked: blocked
+
+  game_design:
+    agent: planning-planner
+    skills: []
+    output_path: docs/planning/game-design/features/{target}/planning-game-design-{target}-{feature}.md
+    task: PBI の目的と着手時の判断をもとに、プレイヤー体験、ルール、既存機能との関係をゲームデザインに定める。ゲーム上の挙動を変えない共通基盤の改善では、PBI の目的を仕様に引き継ぐ。
+    output: ゲームデザイン、未決定事項
+    next:
+      ready: specification
+      no_game_design_change: specification
+      blocked: blocked
+
+  specification:
+    agent: planning-planner
+    skills: []
+    template: docs/planning/specification/templates/planning-specification-feature-specification.md
+    output_path: docs/planning/specification/features/{target}/planning-specification-{target}-{feature}.md
+    task: 解く課題とユーザーストーリーを起点に、対象範囲、挙動、設定項目、受け入れ条件を PBI 形式で定義する。差し戻し時は指摘を反映する。
+    output: PBI 形式の機能仕様書、受け入れ条件
+    next:
+      ready: specification_review
+      blocked: blocked
+
+  specification_review:
+    model_settings:
+      model: gpt-6.3-astra
+      model_reasoning_effort: high
+    agent: planning-specification-reviewer
+    skills:
+      - name: develop-design-review
+    task: 仕様レビューを行い、ゲームデザインとの整合と受け入れ条件を確認する。
+    output: 判定、差し戻し理由、未確認事項
+    next:
+      passed: product_scope
+      changes_requested: specification
+      game_design_issue: game_design
+      blocked: blocked
+
+  product_scope:
+    model_settings:
+      model: gpt-6.3-astra
+      model_reasoning_effort: high
+    agent: planning-product-owner
+    skills: []
+    task: レビュー済みの仕様が PBI の目的を満たすか確認し、今回の範囲と後回しにする項目を判断する。画面やユーザー操作の変更がある場合は UI 設計とレビューを必須とする。
+    output: 範囲の判断、UI 設計の要否と根拠、保留事項
+    next:
+      ui_required: ui_design
+      no_ui_change: class_design
+      changes_requested: specification
+      blocked: blocked
+
+  ui_design:
+    agent: art-ui-designer
+    skills: []
+    output_path: docs/planning/specification/features/{target}/planning-specification-{target}-{feature}-wireframes.md
+    task: レビュー済みの仕様とアート方針に沿って、画面遷移、操作、表示状態、ワイヤーフレームをまとめる。
+    output: 画面設計とワイヤーフレーム、未決定事項
+    next:
+      ready: wireframe_review
+      specification_issue: specification
+      blocked: blocked
+
+  wireframe_review:
+    model_settings:
+      model: gpt-6.3-astra
+      model_reasoning_effort: high
+    agent: art-wireframe-reviewer
+    skills:
+      - name: art-wireframe-review
+    task: 画面遷移とワイヤーフレームが機能仕様を満たし、クラス設計・実装に渡せるか確認する。
+    output: 判定、画面や状態ごとの指摘、未確認事項
+    next:
+      passed: class_design
+      changes_requested: ui_design
+      specification_issue: specification
+      blocked: blocked
+
+  class_design:
+    agent: primary
+    skills:
+      - name: sample-game-architecture
+        when: SampleGame のクラス設計を行う場合
+    template: docs/develop/design/templates/dev-design-class-design.md
+    output_path: docs/develop/design/features/{target}/dev-design-{target}-{feature}-class-design.md
+    task: >-
+      レビュー済みの仕様と画面設計をもとに、クラスの責務・所属アセンブリ、主要 API、連携例をまとめる。
+      Logic、View、結合それぞれの担当範囲と共有契約を確定する。
+      Logic の受け入れ条件は事前状態・入力・期待結果がわかる Non-Play テスト項目に落とし込む。
+      View の表示状態・入力と、結合で確認する UseCase の分岐・接続も受け入れ条件に対応付ける。
+      手動再生は、自動検証で判定できない見た目や操作感が受け入れ条件にある場合に指定する。
+    output: クラス設計書、担当ごとの検証項目、共有契約、手動再生の対象となる受け入れ条件
+    next:
+      ready: class_design_review
+      blocked: blocked
+
+  class_design_review:
+    model_settings:
+      model: gpt-6.3-astra
+      model_reasoning_effort: high
+    agent: develop-design-reviewer
+    skills:
+      - name: develop-design-review
+    task: クラス設計をレビューし、共有契約と担当ごとの完了条件がそろい、主要な設計判断を実装担当に残さず実装できるか確認する。
+    output: 判定、差し戻し理由、未確認事項
+    next:
+      passed: implement_logic
+      changes_requested: class_design
+      specification_issue: specification
+      wireframe_issue: ui_design
+      blocked: blocked
+
+  implement_logic:
+    agent: primary
+    skills:
+      - name: develop-implementation
+        when: C# を実装または修正する場合
+      - name: test-unity-package
+        when: Unity パッケージの Non-Play テストを実行する場合
+    task: >-
+      Logic 担当として、合意した Model・DomainService・結果型を実装する。
+      対象の受け入れ条件に対応するテストを作成または更新し、Unity Test Runner の Edit Mode など、
+      Play Mode に入らない実行方法で該当テストを通す。
+      該当するテストの実行と成功を確認してから View に渡す。Logic の変更がない場合は、その根拠を記録して View に進む。
+    output: Logic の変更ファイル（変更した C# は artifacts に全件）、結果型と状態の意味、仕様項目と対応するテスト、実行結果、未解決事項
+    next:
+      ready: implement_view
+      failed: implement_logic
+      design_issue: class_design
+      specification_issue: specification
+      blocked: blocked
+
+  implement_view:
+    agent: primary
+    skills:
+      - name: develop-implementation
+        when: C# を実装または修正する場合
+    task: >-
+      View 担当として、共有契約と Logic から引き継いだ結果型・状態を使い、
+      View・ViewModel・Presenter の表示と入力を実装する。
+      仮データやテストで、対象の表示状態と入力の対応を確認してから結合に渡す。
+      View の変更がない場合は、その根拠を記録して結合に進む。
+    output: View の変更ファイル（変更した C# は artifacts に全件）、表示・入力と共有契約の対応、確認結果、結合で接続する箇所と未解決事項
+    next:
+      ready: integrate
+      failed: implement_view
+      logic_issue: implement_logic
+      design_issue: class_design
+      specification_issue: specification
+      blocked: blocked
+
+  integrate:
+    agent: primary
+    skills:
+      - name: develop-implementation
+        when: C# を実装または修正する場合
+    reports_tests: true
+    task: >-
+      結合担当として、UseCase の処理順と分岐を実装し、Application の契約を Presenter・Gateway・Repository などの実装と接続する。
+      DI の登録と解放の責務を確認し、変更に対応するテストのモードとフィルターを指定する。
+      直近の自動検証が失敗している場合は、その診断に対応する。
+      整形・コンパイル・関連テストの実行は次のランナー工程に引き継ぐ。
+    output: 結合差分（変更した C# は artifacts に全件）、変更した契約・接続箇所、関連テストの指定、手動 QA が必要な受け入れ条件
+    next:
+      passed: verify_integration
+      logic_issue: implement_logic
+      view_issue: implement_view
+      design_issue: class_design
+      specification_issue: specification
+      blocked: blocked
+
+  verify_integration:
+    runner: integration_verification
+    skills: []
+    next:
+      passed: review
+      failed: integrate
+      coding_issue: repair_coding
+      blocked: blocked
+
+  repair_coding:
+    agent: primary
+    skills: []
+    task: >-
+      ランナーによる自動修正後も残った Roslyn コーディング診断を修正する。
+      GFC001 は既存の summary の内容を保ってタグと本文の行配置を揃え、GFC002 は実際のシグネチャに合わせて param を修正する。
+      挙動や宣言のシグネチャは変更せず、再検証はランナーに引き継ぐ。
+    output: 修正した C# ファイルと対応した診断
+    next:
+      ready: verify_integration
+      blocked: blocked
+
+  review:
+    model_settings:
+      model: gpt-6.3-astra
+      model_reasoning_effort: high
+    agent: unity_reviewer
+    skills:
+      - name: code-review
+    task: >-
+      Logic・View・結合の差分と検証結果を確認し、指摘は原因の担当へ返す。
+      手動再生が必要と合意した受け入れ条件がある場合は manual_qa_required、それ以外の通過は passed を返す。
+    output: 指摘と根拠、未確認事項
+    next:
+      passed: product_acceptance
+      manual_qa_required: qa
+      logic_issue: implement_logic
+      view_issue: implement_view
+      integration_issue: integrate
+      design_issue: class_design
+      specification_issue: specification
+      blocked: blocked
+
+  qa:
+    agent: primary
+    skills: []
+    task: 手動再生が必要と合意した見た目・操作感の受け入れ条件をゲーム内で検証し、期待と結果を照合する。
+    output: 受け入れ条件ごとの結果、失敗の原因区分、未確認事項
+    next:
+      passed: product_acceptance
+      logic_issue: implement_logic
+      view_issue: implement_view
+      integration_issue: integrate
+      design_issue: class_design
+      specification_issue: specification
+      wireframe_issue: ui_design
+      blocked: blocked
+
+  product_acceptance:
+    model_settings:
+      model: gpt-6.3-astra
+      model_reasoning_effort: high
+    agent: planning-product-owner
+    skills: []
+    task: 自動検証、コードレビュー、必要な場合は手動 QA の結果を PBI の目的と必須の受け入れ条件に照合し、達成状況と後回しにした項目を確認する。必須の確認が残る場合は該当工程へ差し戻すか保留する。
+    output: 受け入れ判断、判断理由、後回しにする項目
+    next:
+      accepted: complete
+      logic_issue: implement_logic
+      view_issue: implement_view
+      integration_issue: integrate
+      design_issue: class_design
+      specification_issue: specification
+      wireframe_issue: ui_design
+      blocked: blocked
+
+end:
+  complete: 仕様・クラス設計・コードのレビュー、必要なワイヤーフレームレビュー、Logic・View・結合の検証、必要な手動 QA を通過し、プロダクトオーナーが受け入れた。
+  blocked: 未解決の失敗、指摘、未確認事項、またはユーザーの判断が必要な内容と、再開する工程を記録する。
+
+retrospective:
+  model_settings:
+    model: gpt-6.3-astra
+    model_reasoning_effort: high
+  run_after: [complete, blocked]
+  agent: develop-retrospective-facilitator
+  skills: []
+  task: PBI に残した判断、差し戻し、検証結果を振り返り、再発防止と工程改善を提案する。
+  output_path: backlog/{target}/pbi-{id}-{subject}/retrospective.md
+  output: 問題と根拠、改善案、次回の確認方法

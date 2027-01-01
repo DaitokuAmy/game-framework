@@ -1,0 +1,93 @@
+{
+  "schema": "battle-machine-gun",
+  "records": [
+    {
+      "id": "0001",
+      "roleId": "0001",
+      "initiallyOwned": true,
+      "range": 80,
+      "name": "SABLE AR",
+      "assetKey": "wpn_0001_00",
+      "dataKey": "0001",
+      "powerBonuses": [
+        0,
+        2
+      ],
+      "capacityBonuses": [
+        0,
+        2
+      ],
+      "reloadBonuses": [
+        0,
+        0.1
+      ],
+      "rangeBonuses": [
+        0,
+        2
+      ],
+      "reloadDuration": 1.7,
+      "blastRadius": 0.0,
+      "magazine": 32,
+      "power": 29,
+      "interval": 0.13
+    },
+    {
+      "id": "0003",
+      "roleId": "0003",
+      "range": 80,
+      "name": "NOVA GL",
+      "assetKey": "wpn_0001_00",
+      "dataKey": "0001",
+      "powerBonuses": [
+        0,
+        2
+      ],
+      "capacityBonuses": [
+        0,
+        2
+      ],
+      "reloadBonuses": [
+        0,
+        0.1
+      ],
+      "rangeBonuses": [
+        0,
+        2
+      ],
+      "reloadDuration": 1.7,
+      "blastRadius": 4.5,
+      "magazine": 8,
+      "power": 74,
+      "interval": 0.48
+    },
+    {
+      "id": "0004",
+      "roleId": "0004",
+      "range": 80,
+      "name": "RAIL GUN",
+      "assetKey": "wpn_0001_00",
+      "dataKey": "0001",
+      "powerBonuses": [
+        0,
+        2
+      ],
+      "capacityBonuses": [
+        0,
+        2
+      ],
+      "reloadBonuses": [
+        0,
+        0.1
+      ],
+      "rangeBonuses": [
+        0,
+        2
+      ],
+      "reloadDuration": 1.7,
+      "blastRadius": 0.0,
+      "magazine": 6,
+      "power": 175,
+      "interval": 0.62
+    }
+  ]
+}

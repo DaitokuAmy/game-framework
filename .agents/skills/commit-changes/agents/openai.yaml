@@ -1,0 +1,4 @@
+interface:
+  display_name: "変更をコミット"
+  short_description: "Git の差分を目的ごとに分け、リポジトリの規則に沿ってコミット"
+  default_prompt: "$commit-changes を使って現在の Git の差分を確認し、目的ごとにコミットしてください。"

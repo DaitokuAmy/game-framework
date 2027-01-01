@@ -4,17 +4,11 @@ using System.Reflection;
 using System.Runtime.ExceptionServices;
 using System.Threading;
 using UnityEngine;
-using GameFramework.Core;
 
 #if USE_R3
 using R3;
 #endif
-#if USE_UNI_RX
-using UniRx;
-#endif
-#if USE_UNI_TASK
 using Cysharp.Threading.Tasks;
-#endif
 
 namespace GameFramework {
     /// <summary>
@@ -75,43 +69,6 @@ namespace GameFramework {
         }
 #endif
 
-#if USE_UNI_RX
-        /// <summary>
-        /// UniRxのStreamをCoroutineRunnerに対応したCoroutineに変換して実行する
-        /// </summary>
-        /// <param name="source">Coroutine化するStream</param>
-        /// <param name="scope">Streamのキャンセルスコープ</param>
-        /// <param name="onNext">Streamの戻り値確保用</param>
-        /// <param name="onError">Streamのエラー確保用</param>
-        /// <param name="throwException">エラー時にExceptionを吐き出すか</param>
-        public static IEnumerator StartAsEnumerator<T>(this IObservable<T> source, IScope scope, Action<T> onNext = null,
-            Action<Exception> onError = null, bool throwException = true) {
-            // Rx実行
-            var done = false;
-            var exception = default(Exception);
-            source.Subscribe(x => { onNext?.Invoke(x); },
-                    ex => {
-                        onError?.Invoke(ex);
-                        exception = ex;
-                        done = true;
-                    },
-                    () => { done = true; }
-                )
-                .RegisterTo(scope);
-
-            // 完了待ち
-            while (!done && exception == null) {
-                yield return null;
-            }
-
-            // エラーが発生していたら再スロー
-            if (exception != null && throwException) {
-                ExceptionDispatchInfo.Capture(exception).Throw();
-            }
-        }
-#endif
-
-#if USE_UNI_TASK
         /// <summary>
         /// コルーチン実行（UniTask）
         /// </summary>
@@ -140,6 +97,5 @@ namespace GameFramework {
 
             return completionSource.Task;
         }
-#endif
     }
 }

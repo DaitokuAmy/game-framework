@@ -1,0 +1,1234 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-5891932226721793654
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8544d52f6c67b33479c981b8b88076cc, type: 3}
+  m_Name: RectTransformTweenPlayableClip
+  m_EditorClassIdentifier: UnityTweenPlayables::UnityTweenPlayables.UI.RectTransformTweenPlayableClip
+  _behaviour:
+    anchoredPosition:
+      active: 1
+      ease:
+        mode: 0
+        easeType: 15
+        templateCurveKey: 
+        customCurve:
+          serializedVersion: 2
+          m_Curve: []
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+      relative: 0
+      start: {x: -17, y: 10, z: 0}
+      end: {x: 10, y: -7, z: 0}
+      ignoreMasks: 0
+    sizeDelta:
+      active: 0
+      ease:
+        mode: 0
+        easeType: 0
+        templateCurveKey: 
+        customCurve:
+          serializedVersion: 2
+          m_Curve: []
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+      relative: 0
+      start: {x: 0, y: 0}
+      end: {x: 0, y: 0}
+      ignoreMasks: 0
+    anchorMin:
+      active: 0
+      ease:
+        mode: 0
+        easeType: 0
+        templateCurveKey: 
+        customCurve:
+          serializedVersion: 2
+          m_Curve: []
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+      relative: 0
+      start: {x: 0, y: 0}
+      end: {x: 0, y: 0}
+      ignoreMasks: 0
+    anchorMax:
+      active: 0
+      ease:
+        mode: 0
+        easeType: 0
+        templateCurveKey: 
+        customCurve:
+          serializedVersion: 2
+          m_Curve: []
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+      relative: 0
+      start: {x: 0, y: 0}
+      end: {x: 0, y: 0}
+      ignoreMasks: 0
+    pivot:
+      active: 0
+      ease:
+        mode: 0
+        easeType: 0
+        templateCurveKey: 
+        customCurve:
+          serializedVersion: 2
+          m_Curve: []
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+      relative: 0
+      start: {x: 0, y: 0}
+      end: {x: 0, y: 0}
+      ignoreMasks: 0
+    rotation:
+      active: 1
+      ease:
+        mode: 0
+        easeType: 15
+        templateCurveKey: 
+        customCurve:
+          serializedVersion: 2
+          m_Curve: []
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+      relative: 0
+      start: {x: 0, y: 0, z: 0.8}
+      end: {x: 0, y: 0, z: -0.65}
+      ignoreMasks: 0
+    scale:
+      active: 0
+      ease:
+        mode: 0
+        easeType: 0
+        templateCurveKey: 
+        customCurve:
+          serializedVersion: 2
+          m_Curve: []
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+      relative: 0
+      start: {x: 0, y: 0, z: 0}
+      end: {x: 0, y: 0, z: 0}
+      ignoreMasks: 0
+--- !u!114 &-2375660673802588249
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8544d52f6c67b33479c981b8b88076cc, type: 3}
+  m_Name: RectTransformTweenPlayableClip
+  m_EditorClassIdentifier: UnityTweenPlayables::UnityTweenPlayables.UI.RectTransformTweenPlayableClip
+  _behaviour:
+    anchoredPosition:
+      active: 1
+      ease:
+        mode: 0
+        easeType: 15
+        templateCurveKey: 
+        customCurve:
+          serializedVersion: 2
+          m_Curve: []
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+      relative: 0
+      start: {x: 10, y: -7, z: 0}
+      end: {x: -17, y: 10, z: 0}
+      ignoreMasks: 0
+    sizeDelta:
+      active: 0
+      ease:
+        mode: 0
+        easeType: 0
+        templateCurveKey: 
+        customCurve:
+          serializedVersion: 2
+          m_Curve: []
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+      relative: 0
+      start: {x: 0, y: 0}
+      end: {x: 0, y: 0}
+      ignoreMasks: 0
+    anchorMin:
+      active: 0
+      ease:
+        mode: 0
+        easeType: 0
+        templateCurveKey: 
+        customCurve:
+          serializedVersion: 2
+          m_Curve: []
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+      relative: 0
+      start: {x: 0, y: 0}
+      end: {x: 0, y: 0}
+      ignoreMasks: 0
+    anchorMax:
+      active: 0
+      ease:
+        mode: 0
+        easeType: 0
+        templateCurveKey: 
+        customCurve:
+          serializedVersion: 2
+          m_Curve: []
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+      relative: 0
+      start: {x: 0, y: 0}
+      end: {x: 0, y: 0}
+      ignoreMasks: 0
+    pivot:
+      active: 0
+      ease:
+        mode: 0
+        easeType: 0
+        templateCurveKey: 
+        customCurve:
+          serializedVersion: 2
+          m_Curve: []
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+      relative: 0
+      start: {x: 0, y: 0}
+      end: {x: 0, y: 0}
+      ignoreMasks: 0
+    rotation:
+      active: 1
+      ease:
+        mode: 0
+        easeType: 15
+        templateCurveKey: 
+        customCurve:
+          serializedVersion: 2
+          m_Curve: []
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+      relative: 0
+      start: {x: 0, y: 0, z: -0.65}
+      end: {x: 0, y: 0, z: 0.8}
+      ignoreMasks: 0
+    scale:
+      active: 0
+      ease:
+        mode: 0
+        easeType: 0
+        templateCurveKey: 
+        customCurve:
+          serializedVersion: 2
+          m_Curve: []
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+      relative: 0
+      start: {x: 0, y: 0, z: 0}
+      end: {x: 0, y: 0, z: 0}
+      ignoreMasks: 0
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bfda56da833e2384a9677cd3c976a436, type: 3}
+  m_Name: tln_ui_introduction_title_base_background
+  m_EditorClassIdentifier: Unity.Timeline::UnityEngine.Timeline.TimelineAsset
+  m_Version: 0
+  m_Tracks:
+  - {fileID: 6721948744223623088}
+  - {fileID: 1407274653198489049}
+  m_FixedDuration: 0
+  m_EditorSettings:
+    m_Framerate: 60
+    m_ScenePreview: 1
+  m_DurationMode: 0
+  m_MarkerTrack: {fileID: 0}
+--- !u!114 &258478001608203815
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8544d52f6c67b33479c981b8b88076cc, type: 3}
+  m_Name: RectTransformTweenPlayableClip
+  m_EditorClassIdentifier: UnityTweenPlayables::UnityTweenPlayables.UI.RectTransformTweenPlayableClip
+  _behaviour:
+    anchoredPosition:
+      active: 1
+      ease:
+        mode: 0
+        easeType: 15
+        templateCurveKey: 
+        customCurve:
+          serializedVersion: 2
+          m_Curve: []
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+      relative: 0
+      start: {x: 10, y: -7, z: 0}
+      end: {x: -17, y: 10, z: 0}
+      ignoreMasks: 0
+    sizeDelta:
+      active: 0
+      ease:
+        mode: 0
+        easeType: 0
+        templateCurveKey: 
+        customCurve:
+          serializedVersion: 2
+          m_Curve: []
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+      relative: 0
+      start: {x: 0, y: 0}
+      end: {x: 0, y: 0}
+      ignoreMasks: 0
+    anchorMin:
+      active: 0
+      ease:
+        mode: 0
+        easeType: 0
+        templateCurveKey: 
+        customCurve:
+          serializedVersion: 2
+          m_Curve: []
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+      relative: 0
+      start: {x: 0, y: 0}
+      end: {x: 0, y: 0}
+      ignoreMasks: 0
+    anchorMax:
+      active: 0
+      ease:
+        mode: 0
+        easeType: 0
+        templateCurveKey: 
+        customCurve:
+          serializedVersion: 2
+          m_Curve: []
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+      relative: 0
+      start: {x: 0, y: 0}
+      end: {x: 0, y: 0}
+      ignoreMasks: 0
+    pivot:
+      active: 0
+      ease:
+        mode: 0
+        easeType: 0
+        templateCurveKey: 
+        customCurve:
+          serializedVersion: 2
+          m_Curve: []
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+      relative: 0
+      start: {x: 0, y: 0}
+      end: {x: 0, y: 0}
+      ignoreMasks: 0
+    rotation:
+      active: 1
+      ease:
+        mode: 0
+        easeType: 15
+        templateCurveKey: 
+        customCurve:
+          serializedVersion: 2
+          m_Curve: []
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+      relative: 0
+      start: {x: 0, y: 0, z: -0.65}
+      end: {x: 0, y: 0, z: 0.8}
+      ignoreMasks: 0
+    scale:
+      active: 0
+      ease:
+        mode: 0
+        easeType: 0
+        templateCurveKey: 
+        customCurve:
+          serializedVersion: 2
+          m_Curve: []
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+      relative: 0
+      start: {x: 0, y: 0, z: 0}
+      end: {x: 0, y: 0, z: 0}
+      ignoreMasks: 0
+--- !u!114 &1407274653198489049
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 055c3dab0773c8b4c907859d2d6e6c0c, type: 3}
+  m_Name: Orbital Station Drift
+  m_EditorClassIdentifier: UnityTweenPlayables::UnityTweenPlayables.UI.RectTransformTweenPlayableTrack
+  m_Version: 3
+  m_AnimClip: {fileID: 0}
+  m_Locked: 0
+  m_Muted: 0
+  m_CustomPlayableFullTypename: 
+  m_Curves: {fileID: 0}
+  m_Parent: {fileID: 11400000}
+  m_Children: []
+  m_Clips:
+  - m_Version: 1
+    m_Start: 0
+    m_ClipIn: 0
+    m_Asset: {fileID: 258478001608203815}
+    m_Duration: 5
+    m_TimeScale: 1
+    m_ParentTrack: {fileID: 1407274653198489049}
+    m_EaseInDuration: 0
+    m_EaseOutDuration: 0
+    m_BlendInDuration: -1
+    m_BlendOutDuration: -1
+    m_MixInCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_MixOutCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_BlendInCurveMode: 0
+    m_BlendOutCurveMode: 0
+    m_ExposedParameterNames: []
+    m_AnimationCurves: {fileID: 0}
+    m_Recordable: 0
+    m_PostExtrapolationMode: 1
+    m_PreExtrapolationMode: 0
+    m_PostExtrapolationTime: 0
+    m_PreExtrapolationTime: 0
+    m_DisplayName: Drift out
+  - m_Version: 1
+    m_Start: 5
+    m_ClipIn: 0
+    m_Asset: {fileID: 3172688181571599604}
+    m_Duration: 5
+    m_TimeScale: 1
+    m_ParentTrack: {fileID: 1407274653198489049}
+    m_EaseInDuration: 0
+    m_EaseOutDuration: 0
+    m_BlendInDuration: -1
+    m_BlendOutDuration: -1
+    m_MixInCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_MixOutCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_BlendInCurveMode: 0
+    m_BlendOutCurveMode: 0
+    m_ExposedParameterNames: []
+    m_AnimationCurves: {fileID: 0}
+    m_Recordable: 0
+    m_PostExtrapolationMode: 1
+    m_PreExtrapolationMode: 0
+    m_PostExtrapolationTime: 0
+    m_PreExtrapolationTime: 0
+    m_DisplayName: Drift back
+  - m_Version: 1
+    m_Start: 10
+    m_ClipIn: 0
+    m_Asset: {fileID: -2375660673802588249}
+    m_Duration: 5
+    m_TimeScale: 1
+    m_ParentTrack: {fileID: 1407274653198489049}
+    m_EaseInDuration: 0
+    m_EaseOutDuration: 0
+    m_BlendInDuration: -1
+    m_BlendOutDuration: -1
+    m_MixInCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_MixOutCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_BlendInCurveMode: 0
+    m_BlendOutCurveMode: 0
+    m_ExposedParameterNames: []
+    m_AnimationCurves: {fileID: 0}
+    m_Recordable: 0
+    m_PostExtrapolationMode: 1
+    m_PreExtrapolationMode: 0
+    m_PostExtrapolationTime: 0
+    m_PreExtrapolationTime: 0
+    m_DisplayName: Drift out
+  - m_Version: 1
+    m_Start: 15
+    m_ClipIn: 0
+    m_Asset: {fileID: -5891932226721793654}
+    m_Duration: 5
+    m_TimeScale: 1
+    m_ParentTrack: {fileID: 1407274653198489049}
+    m_EaseInDuration: 0
+    m_EaseOutDuration: 0
+    m_BlendInDuration: -1
+    m_BlendOutDuration: -1
+    m_MixInCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_MixOutCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_BlendInCurveMode: 0
+    m_BlendOutCurveMode: 0
+    m_ExposedParameterNames: []
+    m_AnimationCurves: {fileID: 0}
+    m_Recordable: 0
+    m_PostExtrapolationMode: 1
+    m_PreExtrapolationMode: 0
+    m_PostExtrapolationTime: 0
+    m_PreExtrapolationTime: 0
+    m_DisplayName: Drift back
+  m_Markers:
+    m_Objects: []
+--- !u!114 &1718283843280883899
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8544d52f6c67b33479c981b8b88076cc, type: 3}
+  m_Name: RectTransformTweenPlayableClip
+  m_EditorClassIdentifier: UnityTweenPlayables::UnityTweenPlayables.UI.RectTransformTweenPlayableClip
+  _behaviour:
+    anchoredPosition:
+      active: 1
+      ease:
+        mode: 0
+        easeType: 15
+        templateCurveKey: 
+        customCurve:
+          serializedVersion: 2
+          m_Curve: []
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+      relative: 0
+      start: {x: -20, y: 12, z: 0}
+      end: {x: 0, y: 0, z: 0}
+      ignoreMasks: 0
+    sizeDelta:
+      active: 0
+      ease:
+        mode: 0
+        easeType: 0
+        templateCurveKey: 
+        customCurve:
+          serializedVersion: 2
+          m_Curve: []
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+      relative: 0
+      start: {x: 0, y: 0}
+      end: {x: 0, y: 0}
+      ignoreMasks: 0
+    anchorMin:
+      active: 0
+      ease:
+        mode: 0
+        easeType: 0
+        templateCurveKey: 
+        customCurve:
+          serializedVersion: 2
+          m_Curve: []
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+      relative: 0
+      start: {x: 0, y: 0}
+      end: {x: 0, y: 0}
+      ignoreMasks: 0
+    anchorMax:
+      active: 0
+      ease:
+        mode: 0
+        easeType: 0
+        templateCurveKey: 
+        customCurve:
+          serializedVersion: 2
+          m_Curve: []
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+      relative: 0
+      start: {x: 0, y: 0}
+      end: {x: 0, y: 0}
+      ignoreMasks: 0
+    pivot:
+      active: 0
+      ease:
+        mode: 0
+        easeType: 0
+        templateCurveKey: 
+        customCurve:
+          serializedVersion: 2
+          m_Curve: []
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+      relative: 0
+      start: {x: 0, y: 0}
+      end: {x: 0, y: 0}
+      ignoreMasks: 0
+    rotation:
+      active: 1
+      ease:
+        mode: 0
+        easeType: 15
+        templateCurveKey: 
+        customCurve:
+          serializedVersion: 2
+          m_Curve: []
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+      relative: 0
+      start: {x: 0, y: 0, z: 0.6}
+      end: {x: 0, y: 0, z: 0}
+      ignoreMasks: 0
+    scale:
+      active: 1
+      ease:
+        mode: 0
+        easeType: 15
+        templateCurveKey: 
+        customCurve:
+          serializedVersion: 2
+          m_Curve: []
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+      relative: 0
+      start: {x: 1.075, y: 1.075, z: 1.075}
+      end: {x: 1.06, y: 1.06, z: 1.06}
+      ignoreMasks: 0
+--- !u!114 &3172688181571599604
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8544d52f6c67b33479c981b8b88076cc, type: 3}
+  m_Name: RectTransformTweenPlayableClip
+  m_EditorClassIdentifier: UnityTweenPlayables::UnityTweenPlayables.UI.RectTransformTweenPlayableClip
+  _behaviour:
+    anchoredPosition:
+      active: 1
+      ease:
+        mode: 0
+        easeType: 15
+        templateCurveKey: 
+        customCurve:
+          serializedVersion: 2
+          m_Curve: []
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+      relative: 0
+      start: {x: -17, y: 10, z: 0}
+      end: {x: 10, y: -7, z: 0}
+      ignoreMasks: 0
+    sizeDelta:
+      active: 0
+      ease:
+        mode: 0
+        easeType: 0
+        templateCurveKey: 
+        customCurve:
+          serializedVersion: 2
+          m_Curve: []
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+      relative: 0
+      start: {x: 0, y: 0}
+      end: {x: 0, y: 0}
+      ignoreMasks: 0
+    anchorMin:
+      active: 0
+      ease:
+        mode: 0
+        easeType: 0
+        templateCurveKey: 
+        customCurve:
+          serializedVersion: 2
+          m_Curve: []
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+      relative: 0
+      start: {x: 0, y: 0}
+      end: {x: 0, y: 0}
+      ignoreMasks: 0
+    anchorMax:
+      active: 0
+      ease:
+        mode: 0
+        easeType: 0
+        templateCurveKey: 
+        customCurve:
+          serializedVersion: 2
+          m_Curve: []
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+      relative: 0
+      start: {x: 0, y: 0}
+      end: {x: 0, y: 0}
+      ignoreMasks: 0
+    pivot:
+      active: 0
+      ease:
+        mode: 0
+        easeType: 0
+        templateCurveKey: 
+        customCurve:
+          serializedVersion: 2
+          m_Curve: []
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+      relative: 0
+      start: {x: 0, y: 0}
+      end: {x: 0, y: 0}
+      ignoreMasks: 0
+    rotation:
+      active: 1
+      ease:
+        mode: 0
+        easeType: 15
+        templateCurveKey: 
+        customCurve:
+          serializedVersion: 2
+          m_Curve: []
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+      relative: 0
+      start: {x: 0, y: 0, z: 0.8}
+      end: {x: 0, y: 0, z: -0.65}
+      ignoreMasks: 0
+    scale:
+      active: 0
+      ease:
+        mode: 0
+        easeType: 0
+        templateCurveKey: 
+        customCurve:
+          serializedVersion: 2
+          m_Curve: []
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+      relative: 0
+      start: {x: 0, y: 0, z: 0}
+      end: {x: 0, y: 0, z: 0}
+      ignoreMasks: 0
+--- !u!114 &6721948744223623088
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 055c3dab0773c8b4c907859d2d6e6c0c, type: 3}
+  m_Name: Earth Horizon Drift
+  m_EditorClassIdentifier: UnityTweenPlayables::UnityTweenPlayables.UI.RectTransformTweenPlayableTrack
+  m_Version: 3
+  m_AnimClip: {fileID: 0}
+  m_Locked: 0
+  m_Muted: 0
+  m_CustomPlayableFullTypename: 
+  m_Curves: {fileID: 0}
+  m_Parent: {fileID: 11400000}
+  m_Children: []
+  m_Clips:
+  - m_Version: 1
+    m_Start: 0
+    m_ClipIn: 0
+    m_Asset: {fileID: 7536356147447572979}
+    m_Duration: 10
+    m_TimeScale: 1
+    m_ParentTrack: {fileID: 6721948744223623088}
+    m_EaseInDuration: 0
+    m_EaseOutDuration: 0
+    m_BlendInDuration: -1
+    m_BlendOutDuration: -1
+    m_MixInCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_MixOutCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_BlendInCurveMode: 0
+    m_BlendOutCurveMode: 0
+    m_ExposedParameterNames: []
+    m_AnimationCurves: {fileID: 0}
+    m_Recordable: 0
+    m_PostExtrapolationMode: 1
+    m_PreExtrapolationMode: 0
+    m_PostExtrapolationTime: 0
+    m_PreExtrapolationTime: 0
+    m_DisplayName: Drift out
+  - m_Version: 1
+    m_Start: 10
+    m_ClipIn: 0
+    m_Asset: {fileID: 1718283843280883899}
+    m_Duration: 10
+    m_TimeScale: 1
+    m_ParentTrack: {fileID: 6721948744223623088}
+    m_EaseInDuration: 0
+    m_EaseOutDuration: 0
+    m_BlendInDuration: -1
+    m_BlendOutDuration: -1
+    m_MixInCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_MixOutCurve:
+      serializedVersion: 2
+      m_Curve:
+      - serializedVersion: 3
+        time: 0
+        value: 1
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      - serializedVersion: 3
+        time: 1
+        value: 0
+        inSlope: 0
+        outSlope: 0
+        tangentMode: 0
+        weightedMode: 0
+        inWeight: 0
+        outWeight: 0
+      m_PreInfinity: 2
+      m_PostInfinity: 2
+      m_RotationOrder: 4
+    m_BlendInCurveMode: 0
+    m_BlendOutCurveMode: 0
+    m_ExposedParameterNames: []
+    m_AnimationCurves: {fileID: 0}
+    m_Recordable: 0
+    m_PostExtrapolationMode: 1
+    m_PreExtrapolationMode: 0
+    m_PostExtrapolationTime: 0
+    m_PreExtrapolationTime: 0
+    m_DisplayName: Drift back
+  m_Markers:
+    m_Objects: []
+--- !u!114 &7536356147447572979
+MonoBehaviour:
+  m_ObjectHideFlags: 1
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8544d52f6c67b33479c981b8b88076cc, type: 3}
+  m_Name: RectTransformTweenPlayableClip
+  m_EditorClassIdentifier: UnityTweenPlayables::UnityTweenPlayables.UI.RectTransformTweenPlayableClip
+  _behaviour:
+    anchoredPosition:
+      active: 1
+      ease:
+        mode: 0
+        easeType: 15
+        templateCurveKey: 
+        customCurve:
+          serializedVersion: 2
+          m_Curve: []
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+      relative: 0
+      start: {x: 0, y: 0, z: 0}
+      end: {x: -20, y: 12, z: 0}
+      ignoreMasks: 0
+    sizeDelta:
+      active: 0
+      ease:
+        mode: 0
+        easeType: 0
+        templateCurveKey: 
+        customCurve:
+          serializedVersion: 2
+          m_Curve: []
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+      relative: 0
+      start: {x: 0, y: 0}
+      end: {x: 0, y: 0}
+      ignoreMasks: 0
+    anchorMin:
+      active: 0
+      ease:
+        mode: 0
+        easeType: 0
+        templateCurveKey: 
+        customCurve:
+          serializedVersion: 2
+          m_Curve: []
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+      relative: 0
+      start: {x: 0, y: 0}
+      end: {x: 0, y: 0}
+      ignoreMasks: 0
+    anchorMax:
+      active: 0
+      ease:
+        mode: 0
+        easeType: 0
+        templateCurveKey: 
+        customCurve:
+          serializedVersion: 2
+          m_Curve: []
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+      relative: 0
+      start: {x: 0, y: 0}
+      end: {x: 0, y: 0}
+      ignoreMasks: 0
+    pivot:
+      active: 0
+      ease:
+        mode: 0
+        easeType: 0
+        templateCurveKey: 
+        customCurve:
+          serializedVersion: 2
+          m_Curve: []
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+      relative: 0
+      start: {x: 0, y: 0}
+      end: {x: 0, y: 0}
+      ignoreMasks: 0
+    rotation:
+      active: 1
+      ease:
+        mode: 0
+        easeType: 15
+        templateCurveKey: 
+        customCurve:
+          serializedVersion: 2
+          m_Curve: []
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+      relative: 0
+      start: {x: 0, y: 0, z: 0}
+      end: {x: 0, y: 0, z: 0.6}
+      ignoreMasks: 0
+    scale:
+      active: 1
+      ease:
+        mode: 0
+        easeType: 15
+        templateCurveKey: 
+        customCurve:
+          serializedVersion: 2
+          m_Curve: []
+          m_PreInfinity: 2
+          m_PostInfinity: 2
+          m_RotationOrder: 4
+      relative: 0
+      start: {x: 1.06, y: 1.06, z: 1.06}
+      end: {x: 1.075, y: 1.075, z: 1.075}
+      ignoreMasks: 0

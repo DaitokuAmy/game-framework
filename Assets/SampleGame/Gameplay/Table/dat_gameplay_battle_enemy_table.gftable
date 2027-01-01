@@ -1,0 +1,23 @@
+{
+  "schema": "battle-enemy",
+  "records": [
+    {
+      "id": "0001",
+      "assetKey": "enm_0001_00",
+      "health": 38,
+      "score": 100
+    },
+    {
+      "id": "0002",
+      "assetKey": "enm_0001_01",
+      "health": 100,
+      "score": 200
+    },
+    {
+      "id": "0003",
+      "assetKey": "enm_0001_02",
+      "health": 700,
+      "score": 1500
+    }
+  ]
+}

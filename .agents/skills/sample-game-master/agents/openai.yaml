@@ -1,0 +1,4 @@
+interface:
+  display_name: "SampleGame のマスターデータ"
+  short_description: "定義データのスキーマ、テーブル間の参照と利用側の読み込みを整備"
+  default_prompt: "$sample-game-master を使って、既存のステージを使うミッションを追加し、テーブルの参照と出撃先を確認してください。"

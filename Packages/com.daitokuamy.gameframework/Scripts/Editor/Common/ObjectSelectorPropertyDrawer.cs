@@ -6,10 +6,8 @@ namespace GameFramework.Editor {
     /// ObjectSelectorAttribute型用のPropertyDrawer
     /// </summary>
     [CustomPropertyDrawer(typeof(ObjectSelectorAttribute))]
-    public class ObjectSelectorPropertyDrawerPropertyDrawer : PropertyDrawer {
-        /// <summary>
-        /// GUI描画
-        /// </summary>
+    public sealed class ObjectSelectorPropertyDrawerPropertyDrawer : PropertyDrawer {
+        /// <inheritdoc/>
         public override void OnGUI(Rect position, SerializedProperty property, GUIContent label) {
             if (property.propertyType != SerializedPropertyType.ObjectReference) {
                 EditorGUI.PropertyField(position, property, label);

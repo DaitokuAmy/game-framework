@@ -1,0 +1,33 @@
+using UnityEngine;
+
+namespace GameFramework.GimmickSystem {
+    /// <summary>
+    /// GameObjectのアクティブコントロールをするGimmick
+    /// </summary>
+    public class GameObjectActiveGimmick : ActiveGimmick {
+        [SerializeField, Tooltip("Active制御する対象")]
+        private GameObject[] _targets;
+
+        /// <inheritdoc/>
+        protected override void ActivateInternal(bool immediate) {
+            foreach (var obj in _targets) {
+                if (obj == null) {
+                    continue;
+                }
+
+                obj.SetActive(true);
+            }
+        }
+
+        /// <inheritdoc/>
+        protected override void DeactivateInternal(bool immediate) {
+            foreach (var obj in _targets) {
+                if (obj == null) {
+                    continue;
+                }
+
+                obj.SetActive(false);
+            }
+        }
+    }
+}

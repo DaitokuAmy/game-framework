@@ -12,9 +12,7 @@ namespace GameFramework.Editor {
         private static readonly float LineSpace = EditorGUIUtility.standardVerticalSpacing;
         private static readonly float Indent = 15.0f;
 
-        /// <summary>
-        /// GUI描画
-        /// </summary>
+        /// <inheritdoc/>
         public override void OnGUI(Rect position, SerializedProperty property, GUIContent label) {
             var lineRect = position;
             lineRect.height = LineHeight;
@@ -56,9 +54,7 @@ namespace GameFramework.Editor {
             }
         }
 
-        /// <summary>
-        /// 高さ計算
-        /// </summary>
+        /// <inheritdoc/>
         public override float GetPropertyHeight(SerializedProperty property, GUIContent label) {
             // 乱数使用時は2行 + 1行
             var useRandomProp = property.FindPropertyRelative("useRandom");
@@ -78,34 +74,34 @@ namespace GameFramework.Editor {
     /// MinMaxFloat用のPropertyDrawer
     /// </summary>
     [CustomPropertyDrawer(typeof(MinMaxFloat))]
-    public class MinMaxFloatDrawer : MinMaxValueDrawer {
+    public sealed class MinMaxFloatDrawer : MinMaxValueDrawer {
     }
 
     /// <summary>
     /// MinMaxVector2用のPropertyDrawer
     /// </summary>
     [CustomPropertyDrawer(typeof(MinMaxVector2))]
-    public class MinMaxVector2Drawer : MinMaxValueDrawer {
+    public sealed class MinMaxVector2Drawer : MinMaxValueDrawer {
     }
 
     /// <summary>
     /// MinMaxVector3用のPropertyDrawer
     /// </summary>
     [CustomPropertyDrawer(typeof(MinMaxVector3))]
-    public class MinMaxVector3Drawer : MinMaxValueDrawer {
+    public sealed class MinMaxVector3Drawer : MinMaxValueDrawer {
     }
 
     /// <summary>
     /// MinMaxVector4用のPropertyDrawer
     /// </summary>
     [CustomPropertyDrawer(typeof(MinMaxVector4))]
-    public class MinMaxVector4Drawer : MinMaxValueDrawer {
+    public sealed class MinMaxVector4Drawer : MinMaxValueDrawer {
     }
 
     /// <summary>
     /// MinMaxAnimationCurve用のPropertyDrawer
     /// </summary>
     [CustomPropertyDrawer(typeof(MinMaxAnimationCurve))]
-    public class MinMaxAnimationCurveDrawer : MinMaxValueDrawer {
+    public sealed class MinMaxAnimationCurveDrawer : MinMaxValueDrawer {
     }
 }

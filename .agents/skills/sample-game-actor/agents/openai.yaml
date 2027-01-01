@@ -1,0 +1,4 @@
+interface:
+  display_name: "SampleGame の Actor とアクション"
+  short_description: "Actor の生成と解放、表示状態の反映、再生と割り込みを実装"
+  default_prompt: "$sample-game-actor を使って、プレイヤーに溜めと発射の表示を追加し、被弾時に割り込めるようにしてください。"

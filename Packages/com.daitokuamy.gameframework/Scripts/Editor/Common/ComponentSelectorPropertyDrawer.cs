@@ -6,10 +6,8 @@ namespace GameFramework.Editor {
     /// ComponentSelectorAttribute用のインスペクタ拡張
     /// </summary>
     [CustomPropertyDrawer(typeof(ComponentSelectorAttribute))]
-    public class ComponentSelectorPropertyDrawer : PropertyDrawer {
-        /// <summary>
-        /// GUI描画
-        /// </summary>
+    public sealed class ComponentSelectorPropertyDrawer : PropertyDrawer {
+        /// <inheritdoc/>
         public override void OnGUI(Rect position, SerializedProperty property, GUIContent label) {
             var leftRect = position;
             var rightRect = position;

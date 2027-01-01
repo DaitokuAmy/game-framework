@@ -19,6 +19,7 @@ namespace GameFramework {
             }
 
             Loggers.Add(logger);
+            DomainReloadHook.Register(ResetLoggers);
         }
 
         /// <summary>
@@ -108,6 +109,13 @@ namespace GameFramework {
             foreach (var logger in Loggers) {
                 logger.LogException(exception, context);
             }
+        }
+        /// <summary>
+        /// 追加したロガーを解除し、Unity のロガーを既定値に戻す
+        /// </summary>
+        private static void ResetLoggers() {
+            Loggers.Clear();
+            Loggers.Add(Debug.unityLogger);
         }
     }
 }

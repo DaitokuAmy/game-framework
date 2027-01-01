@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace GameFramework {
     /// <summary>
-    /// モニタリング対象のIStateRouterにつけるインターフェース
+    /// State Monitor に遷移経路の情報を提供する
     /// </summary>
     public interface IMonitoredStateRouter {
         /// <summary>表示名</summary>

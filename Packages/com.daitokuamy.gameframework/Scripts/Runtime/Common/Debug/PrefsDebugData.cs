@@ -14,6 +14,7 @@ namespace GameFramework {
             get {
                 if (s_instance == null) {
                     s_instance = new T();
+                    DomainReloadHook.Register(static () => s_instance = null);
                     LoadValues();
                 }
 

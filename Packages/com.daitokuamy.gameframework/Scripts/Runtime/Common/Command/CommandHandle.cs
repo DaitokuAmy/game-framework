@@ -1,12 +1,11 @@
 using System;
 using System.Collections;
-using GameFramework.Core;
 
 namespace GameFramework {
     /// <summary>
     /// コマンドのハンドル
     /// </summary>
-    public struct CommandHandle : IProcess, IDisposable {
+    public struct CommandHandle : IEnumerator, IDisposable {
         /// <summary>空のコマンド</summary>
         public static readonly CommandHandle Empty = new();
 
@@ -31,16 +30,12 @@ namespace GameFramework {
             _command = command;
         }
 
-        /// <summary>
-        /// 継続中か
-        /// </summary>
+        /// <inheritdoc/>
         bool IEnumerator.MoveNext() {
             return !IsDone;
         }
 
-        /// <summary>
-        /// 未対応
-        /// </summary>
+        /// <inheritdoc/>
         void IEnumerator.Reset() {}
         
         /// <summary>

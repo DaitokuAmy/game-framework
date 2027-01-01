@@ -1,0 +1,20 @@
+{
+    "name": "SampleGame.Tests.Editor",
+    "rootNamespace": "SampleGame.Tests",
+    "references": [
+        "GUID:f4641246f93b4bdcb3bd96619bec7fc3",
+        "GUID:abc30cb273e0c8e4794b88bf5e5fa977",
+        "GUID:a8aee891689d13c4eba2c7d06bd50ee8",
+        "GUID:e3695dd90e1123f4f9b8cd3922d359e2",
+        "GUID:9dffa8fac81f43cfb8fb12f44d4a9d1d",
+        "GUID:85b654615a3197642a8aa060f9a9b403"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "nunit.framework.dll"
+    ],
+    "autoReferenced": false
+}

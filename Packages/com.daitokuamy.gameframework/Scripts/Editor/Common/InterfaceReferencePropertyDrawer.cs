@@ -6,10 +6,8 @@ namespace GameFramework.Editor {
     /// InterfaceReference型用のPropertyDrawer
     /// </summary>
     [CustomPropertyDrawer(typeof(InterfaceReferenceBase), true)]
-    public class InterfaceReferencePropertyDrawer : PropertyDrawer {
-        /// <summary>
-        /// GUI描画
-        /// </summary>
+    public sealed class InterfaceReferencePropertyDrawer : PropertyDrawer {
+        /// <inheritdoc/>
         public override void OnGUI(Rect position, SerializedProperty property, GUIContent label) {
             var targetProp = property.FindPropertyRelative("_target");
 

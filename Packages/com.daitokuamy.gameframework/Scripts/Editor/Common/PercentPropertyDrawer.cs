@@ -1,4 +1,3 @@
-using GameFramework.Core;
 using UnityEditor;
 using UnityEngine;
 
@@ -7,12 +6,10 @@ namespace GameFramework.Editor {
     /// Percent型用のPropertyDrawer
     /// </summary>
     [CustomPropertyDrawer(typeof(Percent))]
-    public class PercentPropertyDrawer : PropertyDrawer {
-        /// <summary>
-        /// GUI描画
-        /// </summary>
+    public sealed class PercentPropertyDrawer : PropertyDrawer {
+        /// <inheritdoc/>
         public override void OnGUI(Rect position, SerializedProperty property, GUIContent label) {
-            var valueProp = property.FindPropertyRelative("_value");
+            var valueProp = property.FindPropertyRelative("RawValue");
             var current = valueProp.intValue / (float)Percent.UnitValue;
 
             label.text += " (Percent)";

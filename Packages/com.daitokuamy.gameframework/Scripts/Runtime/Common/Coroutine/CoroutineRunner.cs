@@ -198,7 +198,17 @@ namespace GameFramework {
                     continue;
                 }
 
-                if (!coroutine.MoveNext()) {
+                bool running;
+                try {
+                    running = coroutine.MoveNext();
+                }
+                catch (Exception exception) {
+                    coroutineInfo.Abort(exception);
+                    _cachedRemoveIndices.Add(i);
+                    continue;
+                }
+
+                if (!running) {
                     if (coroutine.Exception != null) {
                         // エラー終了通知
                         coroutineInfo.Abort(coroutine.Exception);
