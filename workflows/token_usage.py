@@ -1,4 +1,4 @@
-"""Collect actual token counts reported by Codex CLI events."""
+"""Summarize Codex CLI token counts and workflow execution time."""
 
 import json
 
@@ -30,11 +30,15 @@ def codex_usage(lines):
 
 def summarize_attempts(attempts):
     by_step = {}
-    total = {"attempts": 0, "unmeasured_attempts": 0, **ZERO_USAGE}
+    empty = {"attempts": 0, "unmeasured_attempts": 0, "timed_attempts": 0, "elapsed_ms": 0, **ZERO_USAGE}
+    total = empty.copy()
     for attempt in attempts:
-        step = by_step.setdefault(attempt["step"], {"attempts": 0, "unmeasured_attempts": 0, **ZERO_USAGE})
+        step = by_step.setdefault(attempt["step"], empty.copy())
         for row in (step, total):
             row["attempts"] += 1
+            if "elapsed_ms" in attempt:
+                row["timed_attempts"] += 1
+                row["elapsed_ms"] += attempt["elapsed_ms"]
             usage = attempt["usage"]
             if usage is None:
                 row["unmeasured_attempts"] += 1
@@ -49,15 +53,19 @@ def summarize_attempts(attempts):
 def token_usage_table(attempts):
     summary = summarize_attempts(attempts)
     rows = [
-        "| 工程 | 試行 | 未計測 | 入力 | うちキャッシュ | 出力 | 合計 |",
-        "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
+        "| 工程 | 試行 | トークン未計測 | 入力 | うちキャッシュ | 出力 | 合計 | 実行秒 |",
+        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     fields = ("attempts", "unmeasured_attempts", *COUNTERS, "total_tokens")
     for name, row in (*summary["by_step"].items(), ("全工程", summary["total"])):
         numbers = [f"{row[key]:,}" for key in fields]
         if row["attempts"] and row["attempts"] == row["unmeasured_attempts"]:
             numbers[2:] = ["—"] * 4
+        numbers.append(f"{row['elapsed_ms'] / 1000:,.3f}" if row["timed_attempts"] else "—")
         rows.append(f"| {name} | " + " | ".join(numbers) + " |")
     if summary["total"]["unmeasured_attempts"]:
         rows.append("トークン数は計測できた試行の小計です。")
+    missing = summary["total"]["attempts"] - summary["total"]["timed_attempts"]
+    if missing:
+        rows.append(f"実行秒は未計測の {missing} 試行を除きます。")
     return "\n".join(rows)

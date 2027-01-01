@@ -25,6 +25,8 @@ class IntegrationVerificationTests(unittest.TestCase):
                 },
                 "end": {"complete": "Complete"},
                 "revision_outcomes": [],
+                "max_revisions": 2,
+                "backlog": {"index": "README.md", "status": {"started": "Started", "complete": "Complete"}},
             }
             state = {"current": "verify_integration", "terminal": None, "retrospective_done": True,
                      "events": [], "revisions": {}}
@@ -36,7 +38,7 @@ class IntegrationVerificationTests(unittest.TestCase):
                 return {"outcome": "passed", "summary": "reviewed", "artifacts": []}
 
             verified = {"outcome": "passed", "summary": "compact result", "artifacts": []}
-            with patch("run_workflow.verify_integration", return_value=verified) as runner, patch("run_workflow.save_progress"):
+            with patch("run_workflow.verify_integration", return_value=verified) as runner:
                 code = execute(root, workflow, {}, root, {"target": "sample-game", "feature": "test"},
                                root / "state.json", state, invoke)
             runner.assert_called_once()
@@ -44,6 +46,7 @@ class IntegrationVerificationTests(unittest.TestCase):
             self.assertEqual(len(calls), 1)
             self.assertEqual(calls[0].count("compact result"), 1)
             self.assertEqual(state["token_usage"]["attempts"][0]["usage"]["input_tokens"], 0)
+            self.assertEqual(state["token_usage"]["by_step"]["verify_integration"]["timed_attempts"], 1)
             self.assertEqual(state["token_usage"]["attempts"][1]["usage"]["input_tokens"], 90)
 
     def test_orders_commands_and_reports_only_scoped_warning(self):
@@ -111,7 +114,7 @@ class IntegrationVerificationTests(unittest.TestCase):
                 {"step": "verify_integration", "outcome": "coding_issue", "summary": "Changed.cs GFC002", "artifacts": []},
             ]
             step = {"skills": [], "task": "修正", "output": "修正差分"}
-            prompt = prompt_for(root, step, "repair_coding", {}, root, {"events": events}, {})
+            prompt = prompt_for(root, step, "repair_coding", {}, root, {"events": events}, {}, {})
             self.assertIn("Changed.cs GFC002", prompt)
             self.assertNotIn("Old.cs GFC001", prompt)
             self.assertNotIn("unrelated integration history", prompt)

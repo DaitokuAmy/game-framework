@@ -63,9 +63,13 @@ python workflows/run_workflow.py backlog/sample-game/pbi-0001-mission-preview
 - `--resume` は CLI エラーや中断後に、最後に保存した工程から続ける。中断した工程がファイルを変更済みの場合は、その差分を確認してから再開する。旧形式の累計回数は履歴から工程別に集計し直す。旧上限による保留で差し戻し先に修正枠が残っていれば、その工程から再開する。それ以外の保留と完了では未保存の振り返りだけを再開できる。
 - `--feature` で成果物の機能名を指定できる。既定値は PBI フォルダ名の主題部分。終了コードは完了が `0`、保留が `1`、実行エラーが `2`。
 
+## 工程に渡す資料
+
+ランナーは各工程の開始時に、PBI の `README.md` の手書き部分、進捗、`pbi.json` があればその全項目、時系列の工程履歴を渡す。自動生成したレポートは同じ履歴を含むため、入力から外す。成果物の中身や旧形式の `tasks.md` は必要に応じて担当が確認する。`repair_coding` は従来どおり直近の診断だけを受け取る。
+
 ## トークン使用量を比較する
 
-ランナーは Codex CLI の JSONL にある `turn.completed.usage` を読み、各試行のトークン実測値を PBI の `.workflow-state.json` に保存する。終了時には工程別と全工程の合計を表示する。保存済みの値は、ワークフローを実行せずに再表示できる。
+ランナーは Codex CLI の JSONL にある `turn.completed.usage` を読み、各試行のトークン実測値と実行時間を PBI の `.workflow-state.json` に保存する。終了時には工程別と全工程の合計を表示する。保存済みの値は、ワークフローを実行せずに再表示できる。
 
 ```powershell
 python -X utf8 workflows/run_workflow.py backlog/sample-game/pbi-0001-class-selection --token-usage
@@ -74,4 +78,5 @@ python -X utf8 workflows/run_workflow.py backlog/sample-game/pbi-0001-class-sele
 - `token_usage.attempts` は試行単位、`by_step` は工程別、`total` は全工程の集計。差し戻しや再開時の試行、振り返りも積み上げる。
 - 合計は入力＋出力。キャッシュ済み入力は入力の内数で、合計に二重加算しない。ランナーが直接実行する自動検証は AI トークン0件。
 - 計測開始前の工程や、CLI が使用量を返す前に終了した試行は未計測とする。未計測がある場合、表示値は計測分の小計になる。
+- 実行秒は Codex CLI または結合自動検証の呼び出し時間（`elapsed_ms`）の合計。失敗・中断時にも記録し、時間を取得できた試行数を `timed_attempts` に残す。人の判断待ちや再開までの時間は含まない。旧記録などで計測値がない欄は `—` で示す。
 - 比較時は同じ変更内容、モデル、検証条件をそろえ、総量と未計測件数を確認する。入力の比較ではキャッシュ済み入力も分けて見る。
