@@ -13,7 +13,10 @@ revision_outcomes:
   - specification_issue
   - wireframe_issue
   - design_issue
-  - implementation_issue
+  - logic_issue
+  - view_issue
+  - integration_issue
+  - coding_issue
   - failed
 
 backlog:
@@ -120,8 +123,13 @@ steps:
         when: SampleGame のクラス設計を行う場合
     template: docs/develop/design/templates/dev-design-class-design.md
     output_path: docs/develop/design/features/{target}/dev-design-{target}-{feature}-class-design.md
-    task: レビュー済みの仕様と、対象に含まれる場合はレビュー済みの画面設計をもとに、クラスと責務・所属アセンブリの一覧、主要 API、複数の連携例をテンプレートにまとめる。
-    output: クラス設計書、検証方針
+    task: >-
+      レビュー済みの仕様と画面設計をもとに、クラスの責務・所属アセンブリ、主要 API、連携例をまとめる。
+      Logic、View、結合それぞれの担当範囲と共有契約を確定する。
+      Logic の受け入れ条件は事前状態・入力・期待結果がわかる Non-Play テスト項目に落とし込む。
+      View の表示状態・入力と、結合で確認する UseCase の分岐・接続も受け入れ条件に対応付ける。
+      手動再生は、自動検証で判定できない見た目や操作感が受け入れ条件にある場合に指定する。
+    output: クラス設計書、担当ごとの検証項目、共有契約、手動再生の対象となる受け入れ条件
     next:
       ready: class_design_review
       blocked: blocked
@@ -133,34 +141,93 @@ steps:
     agent: develop-design-reviewer
     skills:
       - name: develop-design-review
-    task: クラス設計をレビューし、主要な設計判断を実装担当に残さず実装できるか確認する。
+    task: クラス設計をレビューし、共有契約と担当ごとの完了条件がそろい、主要な設計判断を実装担当に残さず実装できるか確認する。
     output: 判定、差し戻し理由、未確認事項
     next:
-      passed: implement
+      passed: implement_logic
       changes_requested: class_design
       specification_issue: specification
       wireframe_issue: ui_design
       blocked: blocked
 
-  implement:
-    agent: primary
-    skills: []
-    task: レビュー済みの仕様とクラス設計に沿って実装し、変更箇所と検証する項目をまとめる。
-    output: 実装差分、検証項目
-    next:
-      ready: verify
-      blocked: blocked
-
-  verify:
+  implement_logic:
     agent: primary
     skills:
+      - name: develop-implementation
+        when: C# を実装または修正する場合
       - name: test-unity-package
-        when: Unity パッケージのテストを実行する場合
-    task: 変更に必要なコンパイル、関連テスト、動作確認を行う。
-    output: 実行した確認と結果、失敗または未確認の項目
+        when: Unity パッケージの Non-Play テストを実行する場合
+    task: >-
+      Logic 担当として、合意した Model・DomainService・結果型を実装する。
+      対象の受け入れ条件に対応するテストを作成または更新し、Unity Test Runner の Edit Mode など、
+      Play Mode に入らない実行方法で該当テストを通す。
+      該当するテストの実行と成功を確認してから View に渡す。Logic の変更がない場合は、その根拠を記録して View に進む。
+    output: Logic の変更ファイル（変更した C# は artifacts に全件）、結果型と状態の意味、仕様項目と対応するテスト、実行結果、未解決事項
+    next:
+      ready: implement_view
+      failed: implement_logic
+      design_issue: class_design
+      specification_issue: specification
+      blocked: blocked
+
+  implement_view:
+    agent: primary
+    skills:
+      - name: develop-implementation
+        when: C# を実装または修正する場合
+    task: >-
+      View 担当として、共有契約と Logic から引き継いだ結果型・状態を使い、
+      View・ViewModel・Presenter の表示と入力を実装する。
+      仮データやテストで、対象の表示状態と入力の対応を確認してから結合に渡す。
+      View の変更がない場合は、その根拠を記録して結合に進む。
+    output: View の変更ファイル（変更した C# は artifacts に全件）、表示・入力と共有契約の対応、確認結果、結合で接続する箇所と未解決事項
+    next:
+      ready: integrate
+      failed: implement_view
+      logic_issue: implement_logic
+      design_issue: class_design
+      specification_issue: specification
+      blocked: blocked
+
+  integrate:
+    agent: primary
+    skills:
+      - name: develop-implementation
+        when: C# を実装または修正する場合
+    reports_tests: true
+    task: >-
+      結合担当として、UseCase の処理順と分岐を実装し、Application の契約を Presenter・Gateway・Repository などの実装と接続する。
+      DI の登録と解放の責務を確認し、変更に対応するテストのモードとフィルターを指定する。
+      直近の自動検証が失敗している場合は、その診断に対応する。
+      整形・コンパイル・関連テストの実行は次のランナー工程に引き継ぐ。
+    output: 結合差分（変更した C# は artifacts に全件）、変更した契約・接続箇所、関連テストの指定、手動 QA が必要な受け入れ条件
+    next:
+      passed: verify_integration
+      logic_issue: implement_logic
+      view_issue: implement_view
+      design_issue: class_design
+      specification_issue: specification
+      blocked: blocked
+
+  verify_integration:
+    runner: integration_verification
+    skills: []
     next:
       passed: review
-      failed: revise
+      failed: integrate
+      coding_issue: repair_coding
+      blocked: blocked
+
+  repair_coding:
+    agent: primary
+    skills: []
+    task: >-
+      ランナーによる自動修正後も残った Roslyn コーディング診断を修正する。
+      GFC001 は既存の summary の内容を保ってタグと本文の行配置を揃え、GFC002 は実際のシグネチャに合わせて param を修正する。
+      挙動や宣言のシグネチャは変更せず、再検証はランナーに引き継ぐ。
+    output: 修正した C# ファイルと対応した診断
+    next:
+      ready: verify_integration
       blocked: blocked
 
   review:
@@ -170,33 +237,33 @@ steps:
     agent: unity_reviewer
     skills:
       - name: code-review
-    task: 実装差分と検証結果を確認し、対応が必要な指摘を挙げる。
+    task: >-
+      Logic・View・結合の差分と検証結果を確認し、指摘は原因の担当へ返す。
+      手動再生が必要と合意した受け入れ条件がある場合は manual_qa_required、それ以外の通過は passed を返す。
     output: 指摘と根拠、未確認事項
     next:
-      passed: qa
-      changes_requested: revise
+      passed: product_acceptance
+      manual_qa_required: qa
+      logic_issue: implement_logic
+      view_issue: implement_view
+      integration_issue: integrate
+      design_issue: class_design
+      specification_issue: specification
       blocked: blocked
 
   qa:
     agent: primary
     skills: []
-    task: ゲーム内で受け入れ条件を検証し、期待する挙動と実際の結果を照合する。
+    task: 手動再生が必要と合意した見た目・操作感の受け入れ条件をゲーム内で検証し、期待と結果を照合する。
     output: 受け入れ条件ごとの結果、失敗の原因区分、未確認事項
     next:
       passed: product_acceptance
-      implementation_issue: revise
+      logic_issue: implement_logic
+      view_issue: implement_view
+      integration_issue: integrate
       design_issue: class_design
       specification_issue: specification
       wireframe_issue: ui_design
-      blocked: blocked
-
-  revise:
-    agent: primary
-    skills: []
-    task: 検証の失敗またはレビュー指摘を修正する。仕様変更が必要なら判断事項を返す。
-    output: 修正差分、失敗または指摘への対応
-    next:
-      ready: verify
       blocked: blocked
 
   product_acceptance:
@@ -205,18 +272,20 @@ steps:
       model_reasoning_effort: high
     agent: planning-product-owner
     skills: []
-    task: QA 結果とレビュー判定を PBI の目的・必須の受け入れ条件に照合し、達成状況と後回しにした項目を確認する。未通過の必須工程があれば完了にしない。
+    task: 自動検証、コードレビュー、必要な場合は手動 QA の結果を PBI の目的と必須の受け入れ条件に照合し、達成状況と後回しにした項目を確認する。必須の確認が残る場合は該当工程へ差し戻すか保留する。
     output: 受け入れ判断、判断理由、後回しにする項目
     next:
       accepted: complete
-      implementation_issue: revise
+      logic_issue: implement_logic
+      view_issue: implement_view
+      integration_issue: integrate
       design_issue: class_design
       specification_issue: specification
       wireframe_issue: ui_design
       blocked: blocked
 
 end:
-  complete: 仕様・クラス設計・コードのレビュー、必要なワイヤーフレームレビュー、実装検証、QA を通過し、プロダクトオーナーが受け入れた。
+  complete: 仕様・クラス設計・コードのレビュー、必要なワイヤーフレームレビュー、Logic・View・結合の検証、必要な手動 QA を通過し、プロダクトオーナーが受け入れた。
   blocked: 未解決の失敗、指摘、未確認事項、またはユーザーの判断が必要な内容と、再開する工程を記録する。
 
 retrospective:

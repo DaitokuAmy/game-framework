@@ -16,6 +16,9 @@ from urllib.parse import quote
 
 import yaml
 
+from integration_verification import verify_integration
+from token_usage import ZERO_USAGE, codex_usage, summarize_attempts, token_usage_table
+
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_WORKFLOW = ROOT / "workflows/develop/feature-development.yaml"
@@ -90,7 +93,14 @@ def validate_workflow(root, workflow, agents, fields):
         raise ValueError("Invalid workflow start, end, retrospective, or revision limit.")
     revision_outcomes = set(workflow["revision_outcomes"])
     for name, step in {**steps, "retrospective": retrospective}.items():
-        if step["agent"] != "primary" and step["agent"] not in agents:
+        runner = step.get("runner")
+        if runner is not None:
+            if (
+                runner != "integration_verification" or "agent" in step or "reports_tests" in step
+                or set(step["next"]) not in ({"passed", "failed", "blocked"}, {"passed", "failed", "blocked", "coding_issue"})
+            ):
+                raise ValueError(f"Invalid automatic verification step: {name}")
+        elif step["agent"] != "primary" and step["agent"] not in agents:
             raise ValueError(f"Unknown agent in {name}: {step['agent']}")
         if "template" in step and not repo_path(root, step["template"]).is_file():
             raise ValueError(f"Missing template in {name}.")
@@ -144,7 +154,21 @@ def prompt_for(root, step, name, fields, pbi, state, agent):
     history = [
         {key: event[key] for key in ("step", "outcome", "summary", "artifacts")}
         for event in state["events"]
+        if event["step"] != "verify_integration"
     ]
+    latest_verification = next(
+        (event for event in reversed(state["events"]) if event["step"] == "verify_integration"), None
+    )
+    if name == "repair_coding":
+        if latest_verification is None or latest_verification["outcome"] != "coding_issue":
+            raise ValueError("Coding repair requires diagnostics from the latest verification.")
+        return (
+            "リポジトリの AGENTS.md に従う。\n"
+            f"担当工程: {name}\n目的: {step['task']}\n成果物: {step['output']}\n"
+            "対象は以下の診断に示したファイルと箇所。診断に対応した差分だけを作る。"
+            "outcome は ready または blocked。summary に修正内容か保留理由、artifacts に修正したファイルの相対パスを返す。\n"
+            + latest_verification["summary"]
+        )
     instructions = [
         agent.get("developer_instructions", "リポジトリの AGENTS.md に従い、担当工程を実行する。"),
         f"担当工程: {name}\n目的: {step['task']}\n成果物: {step['output']}",
@@ -159,6 +183,13 @@ def prompt_for(root, step, name, fields, pbi, state, agent):
     ]
     if skills:
         instructions.append("該当するスキルを読んで適用する:\n" + "\n".join(skills))
+    if latest_verification:
+        instructions.append("直近の結合自動検証:\n" + latest_verification["summary"])
+    if step.get("reports_tests"):
+        instructions.append(
+            "tests に関連する Unity テストの mode (EditMode または PlayMode) と filter "
+            "(テストやフィクスチャの名前) を指定する。空配列の場合はランナーが EditMode の影響範囲テストを実行する。"
+        )
     if "template" in step:
         instructions.append(f"テンプレート: {step['template']} を使う。")
     if name == "retrospective":
@@ -180,7 +211,7 @@ def prompt_for(root, step, name, fields, pbi, state, agent):
     return "\n\n".join(instructions)
 
 
-def run_codex(root, executable, agent, outcomes, prompt, timeout):
+def run_codex(root, executable, agent, outcomes, prompt, timeout, reports_tests=False, record_usage=None):
     schema = {
         "type": "object",
         "properties": {
@@ -191,12 +222,27 @@ def run_codex(root, executable, agent, outcomes, prompt, timeout):
         "required": ["outcome", "summary", "artifacts"],
         "additionalProperties": False,
     }
+    if reports_tests:
+        schema["properties"]["tests"] = {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "mode": {"type": "string", "enum": ["EditMode", "PlayMode"]},
+                    "filter": {"type": "string"},
+                },
+                "required": ["mode", "filter"],
+                "additionalProperties": False,
+            },
+        }
+        schema["required"].append("tests")
     with tempfile.TemporaryDirectory(prefix="workflow-codex-") as directory:
         schema_path = Path(directory) / "result-schema.json"
         result_path = Path(directory) / "result.json"
+        events_path = Path(directory) / "events.jsonl"
         schema_path.write_text(json.dumps(schema), encoding="utf-8")
         command = [
-            executable, "--ask-for-approval", "never", "exec", "--ephemeral",
+            executable, "--ask-for-approval", "never", "exec", "--ephemeral", "--json",
             "--sandbox", agent.get("sandbox_mode", "workspace-write"),
             "--output-schema", str(schema_path), "--output-last-message", str(result_path),
         ]
@@ -204,12 +250,23 @@ def run_codex(root, executable, agent, outcomes, prompt, timeout):
             command.extend(("--model", agent["model"]))
         if "model_reasoning_effort" in agent:
             command.extend(("-c", "model_reasoning_effort=" + json.dumps(agent["model_reasoning_effort"])))
-        completed = subprocess.run(
-            [*command, "-"], cwd=root, input=prompt, encoding="utf-8",
-            errors="replace", capture_output=True, timeout=timeout, check=False,
-        )
+        try:
+            with events_path.open("wb") as events:
+                completed = subprocess.run(
+                    [*command, "-"], cwd=root, input=prompt, encoding="utf-8",
+                    errors="replace", stdout=events, stderr=subprocess.PIPE, timeout=timeout, check=False,
+                )
+        finally:
+            if record_usage is not None and events_path.is_file():
+                with events_path.open(encoding="utf-8", errors="replace") as events:
+                    record_usage(codex_usage(events))
         if completed.returncode != 0 or not result_path.is_file():
-            message = (completed.stderr or completed.stdout).strip()[-2000:]
+            message = completed.stderr.strip()[-2000:]
+            if not message:
+                with events_path.open(encoding="utf-8", errors="replace") as events:
+                    for line in events:
+                        if '"turn.failed"' in line or '"type":"error"' in line:
+                            message = line.strip()[-2000:]
             raise ValueError(f"Codex did not return an outcome ({completed.returncode}). {message}")
         return json.loads(result_path.read_text(encoding="utf-8"))
 
@@ -233,11 +290,21 @@ def validate_result(root, step, fields, outcomes, result):
         expected = repo_path(root, step["output_path"].format_map(fields))
         if not any(path.parent == expected.parent and path.suffix == ".md" for path in paths):
             raise ValueError(f"No Markdown artifact was reported in {expected.parent.relative_to(root)}.")
-    return {
+    validated = {
         "outcome": result["outcome"],
         "summary": summary.strip(),
         "artifacts": [path.relative_to(root).as_posix() for path in dict.fromkeys(paths)],
     }
+    if step.get("reports_tests"):
+        tests = result.get("tests")
+        if not isinstance(tests, list) or any(
+            not isinstance(test, dict) or test.get("mode") not in ("EditMode", "PlayMode")
+            or not isinstance(test.get("filter"), str) or not test["filter"].strip() or "\x00" in test["filter"]
+            for test in tests
+        ):
+            raise ValueError("Expected Unity test modes and non-empty test filters.")
+        validated["tests"] = [{"mode": test["mode"], "filter": test["filter"].strip()} for test in tests]
+    return validated
 
 
 def update_report(path, body):
@@ -293,6 +360,8 @@ def migrate_revision_counts(workflow, state):
 
 
 def save_progress(root, workflow, pbi, state_path, state):
+    if "token_usage" in state:
+        state["token_usage"].update(summarize_attempts(state["token_usage"]["attempts"]))
     write_text(state_path, json.dumps(state, ensure_ascii=False, indent=2) + "\n")
     status = workflow["backlog"]["status"][state["terminal"] or "started"]
     report = [
@@ -322,17 +391,62 @@ def agent_for_step(workflow, agents, step):
     }
 
 
-def execute(root, workflow, agents, pbi, fields, state_path, state, invoke):
+def saved_attempts(state, workflow):
+    if "token_usage" in state:
+        return state["token_usage"]["attempts"]
+    return [
+        {"step": event["step"], "usage": (
+            ZERO_USAGE.copy() if workflow["steps"].get(event["step"], {}).get("runner") else None
+        )}
+        for event in state["events"]
+    ]
+
+
+def execute(root, workflow, agents, pbi, fields, state_path, state, invoke, timeout=900):
     migrate_revision_counts(workflow, state)
+    state.setdefault("token_usage", {"attempts": saved_attempts(state, workflow)})
+    attempts = state["token_usage"]["attempts"]
+
+    def run_agent(name, agent, outcomes, prompt, reports_tests):
+        attempt = {"step": name, "model": agent.get("model"), "status": "started", "usage": None}
+        attempts.append(attempt)
+        save_progress(root, workflow, pbi, state_path, state)
+
+        def record_usage(usage):
+            attempt["usage"] = usage
+
+        try:
+            result = invoke(agent, outcomes, prompt, reports_tests, record_usage)
+        except KeyboardInterrupt:
+            attempt["status"] = "interrupted"
+            raise
+        except Exception:
+            attempt["status"] = "failed"
+            raise
+        else:
+            attempt["status"] = "returned"
+            return result
+        finally:
+            save_progress(root, workflow, pbi, state_path, state)
+
     save_progress(root, workflow, pbi, state_path, state)
     revisions = set(workflow["revision_outcomes"])
     while state["terminal"] is None:
         name = state["current"]
         step = workflow["steps"][name]
-        agent = agent_for_step(workflow, agents, step)
-        print(f"{name} ({step['agent']})", flush=True)
-        prompt = prompt_for(root, step, name, fields, pbi, state, agent)
-        result = validate_result(root, step, fields, step["next"], invoke(agent, step["next"], prompt))
+        if step.get("runner") == "integration_verification":
+            print(f"{name} (runner)", flush=True)
+            attempts.append({"step": name, "usage": ZERO_USAGE.copy()})
+            try:
+                raw_result = verify_integration(root, state["events"], timeout)
+            finally:
+                save_progress(root, workflow, pbi, state_path, state)
+        else:
+            agent = agent_for_step(workflow, agents, step)
+            print(f"{name} ({step['agent']})", flush=True)
+            prompt = prompt_for(root, step, name, fields, pbi, state, agent)
+            raw_result = run_agent(name, agent, step["next"], prompt, step.get("reports_tests", False))
+        result = validate_result(root, step, fields, step["next"], raw_result)
         state["events"].append({"step": name, **result})
         next_step = step["next"][result["outcome"]]
         if result["outcome"] in revisions and not reserve_revision(workflow, state, next_step):
@@ -352,7 +466,8 @@ def execute(root, workflow, agents, pbi, fields, state_path, state, invoke):
         print(f"retrospective ({step['agent']})", flush=True)
         prompt = prompt_for(root, step, "retrospective", fields, pbi, state, agent)
         outcomes = ("ready", "blocked")
-        result = validate_result(root, step, fields, outcomes, invoke(agent, outcomes, prompt))
+        raw_result = run_agent("retrospective", agent, outcomes, prompt, False)
+        result = validate_result(root, step, fields, outcomes, raw_result)
         path = repo_path(root, step["output_path"].format_map(fields))
         update_report(path, "# 振り返り\n\n" + result["summary"])
         state["events"].append({
@@ -363,6 +478,7 @@ def execute(root, workflow, agents, pbi, fields, state_path, state, invoke):
         state["retrospective_done"] = True
         save_progress(root, workflow, pbi, state_path, state)
     print(f"Result: {state['terminal']}")
+    print(token_usage_table(attempts))
     return 0 if state["terminal"] == "complete" else 1
 
 
@@ -371,9 +487,10 @@ def main():
     parser.add_argument("pbi", help="Existing PBI directory, relative to the repository root")
     parser.add_argument("--feature", help="Feature slug for the documents; defaults to the PBI subject")
     parser.add_argument("--workflow", type=Path, default=DEFAULT_WORKFLOW)
-    parser.add_argument("--timeout", type=int, default=900, help="Seconds allowed per Codex execution")
+    parser.add_argument("--timeout", type=int, default=900, help="Seconds allowed per Codex execution or verification command")
     parser.add_argument("--dry-run", action="store_true", help="Validate and display the plan without executing")
     parser.add_argument("--resume", action="store_true", help="Resume a previously interrupted workflow")
+    parser.add_argument("--token-usage", action="store_true", help="Print measured token usage from saved workflow state")
     args = parser.parse_args()
     try:
         pbi = repo_path(ROOT, args.pbi)
@@ -389,19 +506,23 @@ def main():
             raise ValueError("PBI path does not match the workflow.")
         if not (pbi / workflow["backlog"]["index"]).is_file():
             raise ValueError("The PBI README must exist before running the workflow.")
+        state_path = pbi / ".workflow-state.json"
+        if args.token_usage:
+            state = json.loads(state_path.read_text(encoding="utf-8"))
+            print(token_usage_table(saved_attempts(state, workflow)))
+            return 0
         agents = read_agents(ROOT)
         validate_workflow(ROOT, workflow, agents, fields)
         if args.dry_run:
             for name, step in workflow["steps"].items():
                 transitions = ", ".join(f"{result} → {dest}" for result, dest in step["next"].items())
-                print(f"{name} ({step['agent']}): {transitions}")
+                print(f"{name} ({step.get('runner') or step['agent']}): {transitions}")
             print(f"retrospective: {workflow['retrospective']['output_path'].format_map(fields)}")
             return 0
 
         executable = shutil.which("codex")
         if not executable:
             raise ValueError("The Codex CLI is not on PATH.")
-        state_path = pbi / ".workflow-state.json"
         settings = {"workflow_hash": hashlib.sha256(source).hexdigest(), "fields": fields}
         with pbi_lock(pbi / ".workflow-state.lock"):
             if args.resume:
@@ -416,10 +537,10 @@ def main():
                     "revisions": {}, "events": [], "retrospective_done": False,
                 }
 
-            def invoke(agent, outcomes, prompt):
-                return run_codex(ROOT, executable, agent, outcomes, prompt, args.timeout)
+            def invoke(agent, outcomes, prompt, reports_tests, record_usage):
+                return run_codex(ROOT, executable, agent, outcomes, prompt, args.timeout, reports_tests, record_usage)
 
-            return execute(ROOT, workflow, agents, pbi, fields, state_path, state, invoke)
+            return execute(ROOT, workflow, agents, pbi, fields, state_path, state, invoke, args.timeout)
     except (OSError, ValueError, KeyError, TypeError, yaml.YAMLError, subprocess.TimeoutExpired) as error:
         print(f"Workflow error: {error}", file=sys.stderr)
         return 2

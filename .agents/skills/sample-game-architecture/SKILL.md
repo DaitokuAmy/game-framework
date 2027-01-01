@@ -11,7 +11,7 @@ description: SampleGame の機能を複数の層に分解する、Session を追
 
 - 同じ機能の通常経路と、解除・再入場の経路をたどる。入力元、成立条件を持つモデル、UseCase の呼び出し順、出力先、所有者を特定する。例は [ミッション選択](../../../docs/develop/design/features/sample-game/examples/dev-design-sample-game-mission-selection.md) か [ジャンプ](../../../docs/develop/design/features/sample-game/examples/dev-design-sample-game-player-jump.md) を選ぶ。
 - [クラスの配置と公開範囲](../../../docs/develop/architecture/rules/sample-game/dev-architecture-sample-game-class-placement.md) で契約と実装を分ける。操作を依頼する側が必要とする機能に絞って Port を定義し、既存の Port で足りるならそこを使う。参照を取れるという理由で Node や Coordinator に処理を集めない。
-- UseCase 同士、DomainService 同士、Presenter 同士、Repository 同士、Gateway 同士など、手続きを担当する同じ役割のクラス間の呼び出しを禁止する。処理の組み立てには、アセンブリ設計の依存方向に従い、必要な責務を持つ別の役割を直接使う。複数の UseCase または複数の DomainService が共有する手順は同じ層の internal な `…Processor` に置き、各利用元が new して保持する。DI には登録しない。ゲームの状態を UseCase や Processor に置かず、依存先のフィールド名には役割を含める。[クラスの配置](../../../docs/develop/architecture/rules/sample-game/dev-architecture-sample-game-class-placement.md) を確認する。
+- 手続き型の接続を変えるときは [同じ層の手続き型間の依存](../../../docs/develop/architecture/rules/sample-game/dev-architecture-sample-game-class-placement.md#同じ層の手続き型間の依存) を読む。手順の共用が必要なら [UseCase と DomainService の共通処理](../../../docs/develop/architecture/rules/sample-game/dev-architecture-sample-game-class-placement.md#usecase-と-domainservice-の共通処理) を参照する。
 - モデルは DomainService 内の `internal ModelStore` が生成・保持・解放する。UseCase は DomainService を使う。複数体を扱う場合は、定義を選ぶ ID と実体を選ぶ ID を区別する。
 
 ## セッションに組み込む
